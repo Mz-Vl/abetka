@@ -1,3 +1,4 @@
+import { addApostrophes } from '../data/apostrophe.js';
 import { wordsForLetter } from '../data/words.js';
 
 /**
@@ -8,6 +9,12 @@ export const LessonStore = (() => {
   let data = { lessons: [], activeId: null, customWords: [] };
   try { data = Object.assign(data, JSON.parse(localStorage.getItem(KEY) || '{}') || {}); } catch (e) { /* ignore */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* ignore */ } };
+  // words saved before an apostrophe rule existed (піря) get the apostrophe now (пір’я)
+  const fixWords = (list) => Array.from(new Set((Array.isArray(list) ? list : []).map((w) => addApostrophes(w).word)));
+  const before = JSON.stringify(data);
+  data.customWords = fixWords(data.customWords);
+  (data.lessons || []).forEach((l) => { l.words = fixWords(l.words); });
+  if (JSON.stringify(data) !== before) save();
   return {
     all: () => data.lessons.slice(),
     get: (id) => data.lessons.find(l => l.id === id) || null,
