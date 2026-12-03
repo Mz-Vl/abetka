@@ -93,10 +93,11 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
         </a>
         <button type="button" class="icon-btn" id="btn-prev-letter" aria-label="Попередня літера" title="Попередня літера"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
-        <div class="letter-title">
+        <button type="button" class="letter-title" id="btn-letter-info" aria-haspopup="dialog" aria-label="Літера «А»: скільки разів практикувалась">
           <span class="big-letter type-vowel" id="active-letter-badge">Аа</span>
           <span class="letter-type-pill type-vowel" id="letter-type-pill">голосна</span>
-        </div>
+          <span class="letter-info-icon" aria-hidden="true">i</span>
+        </button>
         <button type="button" class="icon-btn" id="btn-next-letter" aria-label="Наступна літера" title="Наступна літера"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
 
@@ -389,6 +390,22 @@
       <div class="lesson-done-actions">
         <a class="ctrl-btn btn-next" id="btn-progress-next" href="#/">▶ <span id="text-progress-next">Нова літера</span></a>
         <button type="button" class="ctrl-btn btn-secondary" id="btn-progress-close">Закрити</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="letter-info-modal" hidden>
+    <div class="modal-card progress-card" role="dialog" aria-modal="true" aria-labelledby="letter-info-title">
+      <div class="big-letter letter-info-big" id="letter-info-big" aria-hidden="true">Аа</div>
+      <h2 class="modal-title" id="letter-info-title">Літера «А»</h2>
+      <p class="lesson-done-text" id="letter-info-status"></p>
+      <dl class="stat-list">
+        <div><dt id="letter-info-upper-name">Велика «А»</dt><dd id="letter-info-upper">—</dd></div>
+        <div><dt id="letter-info-lower-name">Маленька «а»</dt><dd id="letter-info-lower">—</dd></div>
+        <div><dt>Гра «Знайди пару»</dt><dd id="letter-info-game">—</dd></div>
+      </dl>
+      <div class="lesson-done-actions">
+        <button type="button" class="ctrl-btn btn-secondary" id="btn-letter-info-close">Закрити</button>
       </div>
     </div>
   </div>

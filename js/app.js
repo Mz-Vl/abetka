@@ -146,6 +146,7 @@ function updateLetterTitles() {
   const typeEl = $('letter-type-pill');
   typeEl.textContent = type === 'sign' ? 'не позначає звука' : LETTER_TYPE_LABEL[type];
   typeEl.className = `letter-type-pill type-${type}`;
+  $('btn-letter-info').setAttribute('aria-label', `${letterName(ch)}, ${typeEl.textContent}. Скільки разів практикувалась`);
   $('step-label-upper').textContent = ch === 'Ь' ? 'Великий' : 'Велика';
   $('step-label-lower').textContent = ch === 'Ь' ? 'Малий' : 'Маленька';
   upperTrainer.setStageNextLabel(ch === 'Ь' ? 'Далі: малий ь' : `Далі: маленька ${lower}`);
@@ -224,7 +225,7 @@ function refreshProgress() {
   if (inLesson()) renderLessonStrip();
 }
 
-const timesLabel = (n) => `${n} ${pluralUk(n, ['раз', 'рази', 'разів'])}`;
+const timesLabel = (n) => `${n.toLocaleString('uk-UA')} ${pluralUk(n, ['раз', 'рази', 'разів'])}`;
 
 function letterChip(ch, { href = letterHref(ch, 'upper'), small = false, active = false } = {}) {
   const a = document.createElement('a');
@@ -238,8 +239,10 @@ function letterChip(ch, { href = letterHref(ch, 'upper'), small = false, active 
     const count = document.createElement('span');
     count.className = 'chip-count';
     count.setAttribute('aria-hidden', 'true');
+    // at most two digits in the badge; the exact number is in the hint and in the letter's info sheet
     count.textContent = times > 99 ? '99+' : String(times);
     a.appendChild(count);
+    a.title = `Написано ${timesLabel(times)}`;
   }
   const status = st === 'done' ? ', пройдено' : st === 'partial' ? ', почато' : '';
   const timesText = times >= 1 ? `, написано ${timesLabel(times)}` : '';
@@ -434,6 +437,40 @@ $('btn-progress-close').addEventListener('click', () => closeProgress());
 $('btn-progress-next').addEventListener('click', () => closeProgress({ restoreFocus: false }));
 progressModal.addEventListener('click', (e) => { if (e.target === progressModal) closeProgress(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeProgress(); });
+
+// ---------- Letter info: how many times it was practised ----------
+const letterInfoModal = $('letter-info-modal');
+let letterInfoReturnFocus = null;
+const formatTimes = (n) => (n ? `${n.toLocaleString('uk-UA')} ${pluralUk(n, ['раз', 'рази', 'разів'])}` : 'ще не писали');
+function showLetterInfo() {
+  const ch = app.letter;
+  const lower = ch.toLowerCase();
+  const sign = ch === 'Ь';
+  const e = ProgressStore.get(ch);
+  const found = Math.min(4, (e.game || []).length);
+  const status = ProgressStore.status(ch);
+  $('letter-info-big').textContent = sign ? 'ь' : `${ch}${lower}`;
+  $('letter-info-big').className = `big-letter letter-info-big type-${letterType(ch)}`;
+  $('letter-info-title').textContent = sign ? 'Знак «Ь»' : `Літера «${ch}»`;
+  $('letter-info-status').textContent = status === 'done' ? '✅ Вивчено' : status === 'partial' ? 'Почато — пройдено ще не всі кроки' : 'Ще не почато';
+  $('letter-info-upper-name').textContent = sign ? 'Великий «Ь»' : `Велика «${ch}»`;
+  $('letter-info-lower-name').textContent = sign ? 'Малий «ь»' : `Маленька «${lower}»`;
+  $('letter-info-upper').textContent = formatTimes(ProgressStore.formTimes(ch, 'uppercase'));
+  $('letter-info-lower').textContent = formatTimes(ProgressStore.formTimes(ch, 'lowercase'));
+  $('letter-info-game').textContent = `${found} з 4 пар`;
+  letterInfoReturnFocus = document.activeElement;
+  letterInfoModal.hidden = false;
+  setTimeout(() => $('btn-letter-info-close').focus(), 50);
+}
+function closeLetterInfo() {
+  if (letterInfoModal.hidden) return;
+  letterInfoModal.hidden = true;
+  if (letterInfoReturnFocus && document.contains(letterInfoReturnFocus)) letterInfoReturnFocus.focus();
+}
+$('btn-letter-info').addEventListener('click', showLetterInfo);
+$('btn-letter-info-close').addEventListener('click', closeLetterInfo);
+letterInfoModal.addEventListener('click', (e) => { if (e.target === letterInfoModal) closeLetterInfo(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLetterInfo(); });
 
 // ---------- End of a lesson ----------
 const doneModal = $('lesson-done-modal');
