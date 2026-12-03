@@ -162,10 +162,10 @@ function updateNextLabels() {
     // On the last word of the last lesson letter the button ends the lesson instead of starting over
     const ws = wordTrainer.words || [];
     const idx = ws.indexOf(wordTrainer.word);
-    wordsLbl.textContent = isLastLessonWord() ? 'Завершити урок' : `Наступне слово: ${ws[idx + 1]}`;
+    wordTrainer.setStageNextLabel(isLastLessonWord() ? 'Завершити урок' : `Наступне слово: ${ws[idx + 1]}`);
   } else {
     gameLbl.textContent = 'Далі: слова';
-    wordsLbl.textContent = `Наступна літера: ${neighbourLetter(1)}`;
+    wordTrainer.setStageNextLabel(`Наступна літера: ${neighbourLetter(1)}`);
   }
 }
 
@@ -177,16 +177,20 @@ $('btn-next-letter-game').addEventListener('click', () => {
   if (inLesson() && !isLastLessonLetter()) goLetter(neighbourLetter(1), 'upper');
   else goStep('words');
 });
-$('btn-next-letter-words').addEventListener('click', () => {
+// "Next" on the words step: watch → trace (see WordTrainer.goNext), then the next word or letter
+$('btn-next-letter-words').addEventListener('click', () => wordTrainer.goNext());
+wordTrainer.onNextStage = () => {
   if (inLesson()) {
     if (isLastLessonWord()) showLessonDone();
     else wordTrainer.stepWord(1);
     return;
   }
   goLetter(neighbourLetter(1), 'upper');
-});
+};
 wordTrainer.onWordChange = () => { $('btn-next-letter-words').classList.remove('ready'); updateNextLabels(); };
-// a traced word makes the "next" button pulse, as on the letter steps
+// a watched or traced word makes the "next" button pulse, as on the letter steps
+wordTrainer.onWatched = () => $('btn-next-letter-words').classList.add('ready');
+wordTrainer.onModeChange = () => $('btn-next-letter-words').classList.remove('ready');
 wordTrainer.onFinished = () => $('btn-next-letter-words').classList.add('ready');
 $('btn-prev-letter').addEventListener('click', () => goLetter(neighbourLetter(-1), app.step, { replace: true }));
 $('btn-next-letter').addEventListener('click', () => goLetter(neighbourLetter(1), app.step, { replace: true }));
@@ -198,8 +202,8 @@ document.querySelectorAll('.mode-btn').forEach((btn) => {
     const letterTrainer = { 1: upperTrainer, 2: lowerTrainer }[stage];
     // letter steps keep the guided order (morph → strokes → trace) and update the buttons themselves
     if (letterTrainer) { letterTrainer.requestMode(btn.dataset.mode); return; }
-    setPressed(document.querySelectorAll(`.mode-btn[data-stage="${stage}"]`), (b) => b === btn);
-    wordTrainer.setMode(btn.dataset.mode);
+    // the words step: «Обведи» opens after watching the word (WordTrainer.requestMode)
+    wordTrainer.requestMode(btn.dataset.mode);
   });
 });
 

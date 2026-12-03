@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { letterUrl, stubSpeech } from './helpers.js';
+import { letterUrl, stubSpeech, watchWordAndOpenTrace } from './helpers.js';
 
 test.beforeEach(async ({ page }) => stubSpeech(page));
 
@@ -16,12 +16,15 @@ async function withLesson(page, words) {
 
 test.describe('End of a lesson', () => {
   test('the last word offers to finish the lesson instead of starting over', async ({ page }) => {
+    await page.clock.install();
     await withLesson(page, ['ма', 'Мама']);
     await page.goto(letterUrl('М', 'words'));
     const next = page.locator('#btn-next-letter-words');
+    await watchWordAndOpenTrace(page);
     await expect(next).toContainText('Наступне слово: Мама');
     await next.click();
     await expect(page.locator('#heading-stage-4')).toHaveText('Слово «Мама»');
+    await watchWordAndOpenTrace(page);
     await expect(next).toContainText('Завершити урок');
 
     await next.click();
@@ -32,8 +35,10 @@ test.describe('End of a lesson', () => {
   });
 
   test('"Finish" leaves the lesson and returns home', async ({ page }) => {
+    await page.clock.install();
     await withLesson(page, ['ма']);
     await page.goto(letterUrl('М', 'words'));
+    await watchWordAndOpenTrace(page);
     await page.locator('#btn-next-letter-words').click();
     await page.locator('#btn-lesson-done-finish').click();
     await expect(page).toHaveURL(/#\/$/);
@@ -42,15 +47,18 @@ test.describe('End of a lesson', () => {
   });
 
   test('"Words again" goes back to the first word; "Restart" to the first letter', async ({ page }) => {
+    await page.clock.install();
     await withLesson(page, ['ма', 'ам', 'Мама']);
     await page.goto(letterUrl('М', 'words'));
     await page.locator('#word-picker [data-word="Мама"]').click();
+    await watchWordAndOpenTrace(page);
     await page.locator('#btn-next-letter-words').click();
     await page.locator('#btn-lesson-done-words').click();
     await expect(page.locator('#lesson-done-modal')).toBeHidden();
     await expect(page.locator('#heading-stage-4')).toHaveText('Слово «ма»');
 
     await page.locator('#word-picker [data-word="Мама"]').click();
+    await watchWordAndOpenTrace(page);
     await page.locator('#btn-next-letter-words').click();
     await page.locator('#btn-lesson-done-restart').click();
     await expect(page).toHaveURL(/#\/letter\/%D0%90\/upper$/);
@@ -58,8 +66,10 @@ test.describe('End of a lesson', () => {
   });
 
   test('Escape closes the dialog and keeps the lesson', async ({ page }) => {
+    await page.clock.install();
     await withLesson(page, ['ма']);
     await page.goto(letterUrl('М', 'words'));
+    await watchWordAndOpenTrace(page);
     await page.locator('#btn-next-letter-words').click();
     await expect(page.locator('#lesson-done-modal')).toBeVisible();
     await page.keyboard.press('Escape');

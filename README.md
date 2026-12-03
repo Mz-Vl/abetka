@@ -19,6 +19,8 @@ The user interface is in Ukrainian.
 - **Letter steps (capital / small):** every time a letter form is opened it is shown in order:
   morph (printed → script) → strokes → trace; later modes are locked and "Next" leads through them.
   Once traced in this visit, every mode is open and "Next" goes to the next step.
+- **Words step:** each word is guided too: watch how it is written → «Обведи» (locked until the animation ends) →
+  the next word or letter.
 - **Words:** about 20% of suggested words and syllables start with a capital letter (names are always
   capitalized); lesson syllables mix consonant-first («на») and some vowel-first («ан») ones.
   Capitals in words use the script capital shape; after Г, Ґ, Р, Ф the next letter is written separately.

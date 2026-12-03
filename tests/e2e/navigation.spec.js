@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { letterUrl, stubSpeech } from './helpers.js';
+import { letterUrl, stubSpeech, watchWordAndOpenTrace } from './helpers.js';
 
 test.beforeEach(async ({ page }) => stubSpeech(page));
 
@@ -17,6 +17,7 @@ test.describe('Navigation', () => {
   });
 
   test('walks through the steps with the stepper and the Next button', async ({ page }) => {
+    await page.clock.install();
     await page.goto('/');
     await page.getByRole('link', { name: 'Літера М', exact: true }).click();
     await expect(page).toHaveURL(/#\/letter\/(М|%D0%9C)\/upper$/);
@@ -42,7 +43,9 @@ test.describe('Navigation', () => {
       await expect(page.locator(heading)).toHaveText(title);
       await expect(page.locator(`.stage-panel[data-step="${step}"]`)).toBeVisible();
     }
-    // The last step leads to the next letter in NUSH order (М → Н)
+    // The words step is guided too: watch the word, then trace, then the next letter in NUSH order (М → Н)
+    await expect(page.locator('#text-next-letter-words')).toHaveText('Далі: Обведи');
+    await watchWordAndOpenTrace(page);
     await expect(page.locator('#text-next-letter-words')).toHaveText('Наступна літера: Н');
     await page.locator('#btn-next-letter-words').click();
     await expect(page.locator('#active-letter-badge')).toHaveText('Нн');
