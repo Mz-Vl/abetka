@@ -9,7 +9,7 @@ export const CONNECT_VARIANTS = {};
 // capitals Г, Ґ, Р, Ф end on the left or at the top, so in copybooks they are not joined either
 export const NO_EXIT_LETTERS = new Set(['ґ', 'Г', 'Ґ', 'Р', 'Ф']);
 // Letters starting with an oval: the join goes to the nearest (left) part of the oval, not through the letter
-export const OVAL_START_LETTERS = new Set(['а', 'о', 'д', 'с', 'є', 'б']);
+export const OVAL_START_LETTERS = new Set(['а', 'о', 'д', 'с', 'є', 'б', 'ф']);
 
 export function buildWordItems(word) {
   const pointsOf = (spec) => spec.filter(p => p !== 'C');

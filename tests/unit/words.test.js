@@ -116,3 +116,16 @@ describe('pluralUk', () => {
     '%i → %s', (n, form) => expect(pluralUk(n, ['раз', 'рази', 'разів'])).toBe(form),
   );
 });
+
+describe('join into a small «ф»', () => {
+  it('reaches the left side of its oval, not its middle', () => {
+    const items = buildWordItems('торф');
+    const join = items.find((it) => it.kind === 'join' && it.ch === 'ф');
+    const f = items.filter((it) => it.kind === 'letter' && it.ch === 'ф').flatMap((it) => it.pts);
+    const fStart = items.find((it) => it.kind === 'letter' && it.ch === 'ф').pts[0];
+    const end = join.pts[join.pts.length - 1];
+    const left = Math.min(...f.map((p) => p[0]));
+    expect(end[0]).toBeLessThan(fStart[0] - 15); // not at the start point in the middle
+    expect(end[0] - left).toBeLessThan(25); // close to the left edge of the oval
+  });
+});
