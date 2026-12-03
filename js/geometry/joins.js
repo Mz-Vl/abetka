@@ -1,3 +1,4 @@
+import { APOSTROPHE } from '../data/apostrophe.js';
 import { LETTER_SPECS } from '../data/letter-specs.js';
 import { SLANT_K, buildStroke } from './stroke.js';
 
@@ -11,6 +12,9 @@ export const NO_EXIT_LETTERS = new Set(['ґ', 'Г', 'Ґ', 'Р', 'Ф']);
 // Letters starting with an oval: the join goes to the nearest (left) part of the oval, not through the letter
 export const OVAL_START_LETTERS = new Set(['а', 'о', 'д', 'с', 'є', 'б', 'ф']);
 
+// Apostrophe in design units (y = 1 is the mid line): a small comma-like stroke from the top down-left
+export const APOSTROPHE_SPEC = [[0.05, 1.62], [0.07, 1.48], [0.03, 1.32], [-0.06, 1.18]];
+
 export function buildWordItems(word) {
   const pointsOf = (spec) => spec.filter(p => p !== 'C');
   const shift = (spec, dx) => spec.map(p => (p === 'C' ? p : [p[0] + dx, p[1]]));
@@ -21,8 +25,22 @@ export function buildWordItems(word) {
   const later = [];
   let cursorX = 0;
   let exit = null;
+  let prevBody = [];
 
   letters.forEach((ch, i) => {
+    if (ch === APOSTROPHE) {
+      // A short stroke above the row, between two letters that are NOT joined; written after the word,
+      // like the dots of «ї»
+      // compare in slanted space at the apostrophe's height, so it clears tall letters like «в», «б»
+      const atHeight = (pt) => pt[0] + (pt[1] - APOSTROPHE_SPEC[0][1]) * SLANT_K;
+      const clear = prevBody.length ? Math.max(...prevBody.map(atHeight)) + 0.1 : cursorX;
+      const x = Math.max(cursorX + 0.02, clear);
+      later.push({ kind: 'letter', spec: APOSTROPHE_SPEC.map(([px, py]) => [px + x, py]), li: i, ch });
+      // the next letter sits lower than the apostrophe, so add the slant offset between the two heights
+      cursorX = x + 0.02 + (APOSTROPHE_SPEC[APOSTROPHE_SPEC.length - 1][1] - 0.5) * SLANT_K;
+      exit = null;
+      return;
+    }
     const raw = LETTER_SPECS[ch.toUpperCase()];
     if (!raw) return;
     // A capital (e.g. at the start of a name) uses the script capital shape; both cases share one scale
@@ -39,6 +57,7 @@ export function buildWordItems(word) {
     const dx = i === 0 ? -minX : cursorX + GAP - minX;
     const placed = specs.map(sp => shift(sp, dx));
     cursorX = maxX + dx;
+    prevBody = placed.filter((_, k) => !marks[k]).flatMap(pointsOf);
 
     if (exit) {
       const first = pointsOf(placed[0]);

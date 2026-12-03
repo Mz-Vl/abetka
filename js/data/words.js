@@ -1,5 +1,6 @@
 import { LETTER_SPECS } from './letter-specs.js';
 import { letterType } from './alphabet.js';
+import { APOSTROPHE, addApostrophes, misplacedApostrophe, normalizeApostrophes } from './apostrophe.js';
 
 /**
  * Built-in training words. How letters are joined in a word lives in geometry/joins.js.
@@ -10,7 +11,7 @@ export const WORD_BANK = [
   'ма', 'на', 'ну', 'мама', 'ми', 'сон', 'сом', 'ніс', 'сир', 'рак', 'рука', 'вода', 'сова', 'липа', 'лис', 'ліс',
   'коза', 'кіт', 'дім', 'сад', 'зима', 'тато', 'дуб', 'гора', 'гуси', 'ґава', 'жук', 'жаба', 'шапка', 'хата', 'муха',
   'чай', 'ніч', 'цибуля', 'щука', 'фарба', 'юла', 'яма', 'ялинка', 'їжак', 'єнот', 'мій', 'кінь', 'сіль', 'день', 'пень',
-  'вікно', 'бобер', 'булка',
+  'вікно', 'бобер', 'булка', 'м’яч', 'п’ять', 'сім’я', 'в’юн', 'з’їв',
   // names and places — always written with a capital letter
   'Ніна', 'Інна', 'Оля', 'Ліна', 'Марко', 'Рома', 'Тарас', 'Іван', 'Яна', 'Юра', 'Єва', 'Галя', 'Київ', 'Львів', 'Дніпро'
 ];
@@ -55,17 +56,20 @@ export function wordsForLetter(ch) {
 }
 
 
-// Validates a custom word: Ukrainian letters only, up to 10 letters.
+// Validates a custom word: Ukrainian letters (and an apostrophe) only, up to 10 letters.
 // The first letter keeps its case (names: «Оля»), the rest is lowercase.
+// A missing apostrophe is added where the spelling rule is unambiguous (мята → м’ята), see apostrophe.js.
 export function normalizeTrainingWord(raw) {
-  const cleaned = String(raw || '').replace(/[’'ʼ`\s-]/g, '');
+  const cleaned = normalizeApostrophes(raw).replace(/[\s-]/g, '');
   if (!cleaned) return { ok: false, msg: 'Введи слово або склад.' };
-  const word = cleaned.charAt(0) + cleaned.slice(1).toLowerCase();
-  const bad = [...word].filter(c => !LETTER_SPECS[c.toUpperCase()]);
+  const typed = cleaned.charAt(0) + cleaned.slice(1).toLowerCase();
+  const bad = [...typed].filter(c => c !== APOSTROPHE && !LETTER_SPECS[c.toUpperCase()]);
   if (bad.length) return { ok: false, msg: `Не можу написати «${bad.join('')}» — використовуй лише українські літери.` };
-  if (word.length > 10) return { ok: false, msg: 'Слово задовге: до 10 букв, щоб воно вмістилося в рядок.' };
-  if (word.charAt(0) === 'Ь') return { ok: false, msg: 'Слово не може починатися з великого «Ь».' };
-  return { ok: true, word };
+  if (misplacedApostrophe(typed)) return { ok: false, msg: 'Апостроф пишемо лише після приголосної перед я, ю, є, ї.' };
+  if (typed.replaceAll(APOSTROPHE, '').length > 10) return { ok: false, msg: 'Слово задовге: до 10 букв, щоб воно вмістилося в рядок.' };
+  if (typed.charAt(0) === 'Ь') return { ok: false, msg: 'Слово не може починатися з великого «Ь».' };
+  const { word, added } = addApostrophes(typed);
+  return { ok: true, word, apostropheAdded: added.length > 0 };
 }
 
 export function parseWordList(raw) {
@@ -76,7 +80,7 @@ export function parseWordList(raw) {
  * Syllables from the chosen letters: mostly consonant + vowel («на», «но»),
  * and about every third one the other way round, starting with the vowel («ан», «он»).
  */
-// «м'я», «б'ю», «з'їв»: these pairs are written with an apostrophe, which the trainer does not draw
+// «м'я», «б'ю», «з'ї»: such pairs need an apostrophe — fine in words, but not offered as bare syllables
 const needsApostrophe = (c, v) => v === 'ї' || ('бпвмфр'.includes(c) && 'яює'.includes(v)) || (c === 'й' && v !== 'о');
 
 export function syllablesFor(letters) {

@@ -80,9 +80,23 @@ describe('wordsForLetter', () => {
 
 describe('normalizeTrainingWord', () => {
   it.each([
-    ['Оля', 'Оля'], ['МАМА', 'Мама'], ['мАмА', 'мама'], ["м'ята", 'мята'],
+    ['Оля', 'Оля'], ['МАМА', 'Мама'], ['мАмА', 'мама'],
   ])('%s → %s', (raw, word) => {
-    expect(normalizeTrainingWord(raw)).toEqual({ ok: true, word });
+    expect(normalizeTrainingWord(raw)).toEqual({ ok: true, word, apostropheAdded: false });
+  });
+
+  it.each([
+    ["м'ята", 'м’ята', false], ['мʼята', 'м’ята', false], ['мята', 'м’ята', true], ['МЯЧ', 'М’яч', true],
+  ])('apostrophe: %s → %s (added: %s)', (raw, word, apostropheAdded) => {
+    expect(normalizeTrainingWord(raw)).toEqual({ ok: true, word, apostropheAdded });
+  });
+
+  it('rejects an apostrophe in a wrong place', () => {
+    expect(normalizeTrainingWord("ма'ма")).toMatchObject({ ok: false, msg: expect.stringContaining('Апостроф') });
+  });
+
+  it('does not count the apostrophe as a letter in the length limit', () => {
+    expect(normalizeTrainingWord('пʼятдесятий').ok).toBe(true);
   });
 
   it('rejects a word that starts with a capital Ь', () => {
