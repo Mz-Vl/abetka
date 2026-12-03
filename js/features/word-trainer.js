@@ -1,5 +1,6 @@
 import { speechManager } from '../audio/speech.js';
 import { letterType } from '../data/alphabet.js';
+import { APOSTROPHE } from '../data/apostrophe.js';
 import { normalizeTrainingWord, parseWordList } from '../data/words.js';
 import { TRACE_COLORS, TracingSession, starsText } from './tracing.js';
 import { buildWordItems, mergeContinuousStrokes } from '../geometry/joins.js';
@@ -101,10 +102,10 @@ export class WordTrainer {
   addOwnWords(raw) {
     const msgEl = document.getElementById('word-add-msg');
     const items = parseWordList(raw);
-    const added = [], errors = [];
+    const added = [], errors = [], withApostrophe = [];
     items.forEach(item => {
       const r = normalizeTrainingWord(item);
-      if (r.ok) added.push(r.word); else errors.push(r.msg);
+      if (r.ok) { added.push(r.word); if (r.apostropheAdded) withApostrophe.push(r.word); } else errors.push(r.msg);
     });
     if (!added.length) {
       if (msgEl) { msgEl.textContent = errors[0] || 'Введи слово або склад.'; msgEl.classList.remove('ok'); }
@@ -118,7 +119,8 @@ export class WordTrainer {
       added.slice().reverse().forEach(w => LessonStore.addCustomWord(w));
     }
     if (msgEl) {
-      msgEl.textContent = errors.length ? errors[0] : (lesson ? `Додано до уроку «${lesson.name}».` : 'Додано до твоїх слів.');
+      const note = withApostrophe.length ? ` Поставили апостроф: ${withApostrophe.join(', ')}.` : '';
+      msgEl.textContent = errors.length ? errors[0] : (lesson ? `Додано до уроку «${lesson.name}».` : 'Додано до твоїх слів.') + note;
       msgEl.classList.toggle('ok', !errors.length);
     }
     this.refreshWords(added[0], true);
@@ -142,7 +144,7 @@ export class WordTrainer {
     this.printEl.innerHTML = '';
     [...word].forEach(c => {
       const span = document.createElement('span');
-      span.className = `type-${letterType(c)}`;
+      span.className = c === APOSTROPHE ? 'apostrophe' : `type-${letterType(c)}`;
       span.textContent = c;
       this.printEl.appendChild(span);
     });
@@ -253,6 +255,7 @@ export class WordTrainer {
     const describe = (st) => {
       if (st.kind === 'join') return `Проведи коротку лінію з’єднання до букви «${st.ch}».`;
       if (st.kind === 'dot') return `Тепер постав крапку над буквою «${st.ch}».`;
+      if (st.ch === APOSTROPHE) return 'Тепер постав апостроф — коротку рисочку вгорі між буквами.';
       const joinIn = st.parts[0].kind === 'join';
       const step = st.stepsInLetter > 1 ? ` — рух ${st.stepInLetter} з ${st.stepsInLetter}` : '';
       const tail = st.exitTo ? ` і лінію з’єднання до «${st.exitTo}»` : '';

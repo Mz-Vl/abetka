@@ -477,6 +477,7 @@ b.legend-count { color: #3a1f00; background: #ffb340; border-radius: 50%; font-s
 .word-print .type-vowel { color: var(--vowel); }
 .word-print .type-consonant { color: var(--consonant); }
 .word-print .type-sign { color: var(--sign); }
+.word-print .apostrophe { color: var(--accent-text); }
 .word-canvas { max-width: 900px; aspect-ratio: auto; min-height: 0; max-height: none; }
 .join-legend { display: flex; justify-content: center; gap: 18px; font-size: 14px; font-weight: 600; color: var(--text-muted); }
 .join-legend i { display: inline-block; width: 26px; height: 6px; border-radius: 3px; vertical-align: middle; margin-right: 6px; }

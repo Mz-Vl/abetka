@@ -22,6 +22,10 @@ The user interface is in Ukrainian.
 - **Words:** about 20% of suggested words and syllables start with a capital letter (names are always
   capitalized); lesson syllables mix consonant-first («на») and some vowel-first («ан») ones.
   Capitals in words use the script capital shape; after Г, Ґ, Р, Ф the next letter is written separately.
+- **Apostrophe:** a typed word gets a missing apostrophe where the spelling rule is unambiguous
+  (мята → м’ята, звязок → зв’язок, зїв → з’їв; see `js/data/apostrophe.js`); meaning-dependent cases
+  (пір’я / буря) are kept as typed. In the written word the letters around it are not joined, and the
+  apostrophe is a separate short stroke at the top, traced after the letters (like the dots of «ї»).
 - **Lessons:** the last word of a lesson offers "Finish", "Words again" or "Restart the lesson" instead of starting over.
 - **Progress:** each letter chip shows how many times the letter was written in both forms.
 
@@ -39,7 +43,7 @@ js/features/          exercises: letter trainer, tracing, forms & game, words, l
 js/ui/                router and DOM helpers
 js/utils/             small helpers (Ukrainian plural forms)
 tests/unit/           Vitest: geometry baseline, words and syllables, speech text, router, site build, CI config
-tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, counters, settings, accessibility (axe)
+tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, counters, apostrophe, settings, accessibility (axe)
 tests/golden/         geometry baseline captured from the old single-file version
 ```
 

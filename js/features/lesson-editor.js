@@ -77,11 +77,15 @@ export function createLessonEditor({ onSaved, onDeleted }) {
 
   const addDraftWords = () => {
     const errors = [];
+    const withApostrophe = [];
     parseWordList(wordInput.value).forEach((item) => {
       const r = normalizeTrainingWord(item);
-      if (r.ok) { if (!draft.words.includes(r.word)) draft.words.push(r.word); } else errors.push(r.msg);
+      if (r.ok) {
+        if (!draft.words.includes(r.word)) draft.words.push(r.word);
+        if (r.apostropheAdded) withApostrophe.push(r.word);
+      } else errors.push(r.msg);
     });
-    msg.textContent = errors[0] || '';
+    msg.textContent = errors[0] || (withApostrophe.length ? `Поставили апостроф: ${withApostrophe.join(', ')}.` : '');
     if (!errors.length) wordInput.value = '';
     renderDraft();
   };
