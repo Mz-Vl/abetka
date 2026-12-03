@@ -2,9 +2,9 @@ import { TOP_HINT, arc, archChain, curlLeft, dot, hookRight, line, scaleXY, scal
 import { CAP, DESC } from '../geometry/stroke.js';
 
 /**
- * 3. БАЗА УСІХ 33 ЛІТЕР (66 ФОРМ)
- * U — велика, l — маленька; p — друковані штрихи; s — писані штрихи [назва, підказка, точки].
- * Друковані штрихи впорядковані так, щоб відповідати писаним — тоді морфінг виглядає природно.
+ * All 33 letters (66 forms).
+ * U — uppercase, l — lowercase; p — print strokes; s — script strokes [label, hint, points].
+ * Print strokes are ordered to match the script ones so the morph looks natural.
  */
 export const H = CAP;
 export const LETTER_SPECS = {

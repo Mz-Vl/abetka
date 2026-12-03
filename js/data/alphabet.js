@@ -33,8 +33,8 @@ export const NUSH_LETTER_GROUPS = [
   }
 ];
 
-// Як назву літери читає голос. Голосні називаємо ОДНІЄЮ літерою («буква А»):
-// запис «Аа» синтезатор мовлення читає як «А-а», тобто двічі.
+// How the voice pronounces each letter name. Vowels are written as ONE letter ("буква А"):
+// speech synthesis reads "Аа" as "А-а", i.e. twice.
 export const LETTER_PHONETICS = {
   'А': { spoken: 'буква А' },
   'Б': { spoken: 'буква Бе' },
@@ -71,7 +71,7 @@ export const LETTER_PHONETICS = {
   'Я': { spoken: 'буква Я' }
 };
 
-// Голосні та приголосні: голосні — червоні, приголосні — сині, знак м’якшення — сірий
+// Vowels are red, consonants blue, the soft sign grey
 export const VOWEL_LETTERS = new Set(['А', 'О', 'У', 'Е', 'И', 'І', 'Я', 'Ю', 'Є', 'Ї']);
 export function letterType(ch) {
   const up = ch.toUpperCase();
@@ -80,7 +80,7 @@ export function letterType(ch) {
 }
 export const LETTER_TYPE_LABEL = { vowel: 'голосна', consonant: 'приголосна', sign: 'знак' };
 
-// Відмінкові форми для озвучення: «про букву Ща», «для букви Ща», «писаній букві Ща»
+// Grammatical case forms for speech: "про букву Ща", "для букви Ща", "писаній букві Ща"
 export function spokenCase(phon, grammaticalCase) {
   const s = phon.spoken;
   if (s.startsWith('знак')) {

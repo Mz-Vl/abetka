@@ -8,7 +8,7 @@ import { ProgressStore } from '../state/progress.js';
 import { setButtonLabel } from '../ui/dom.js';
 
 /**
- * 7. РУШІЙ АНІМАЦІЇ ТРЕНАЖЕРА (ЕТАПИ 1 ТА 2)
+ * Letter trainer animation (uppercase and lowercase steps): morph, strokes, tracing
  */
 export class LetterTrainerController {
   constructor(stageId, letterKey, caseKey) {
@@ -190,7 +190,7 @@ export class LetterTrainerController {
 
   updatePlayPauseButton() {
     if (this.nextStageBtn) {
-      // «Далі» видно завжди; коли літеру показано чи обведено — кнопка «підморгує»
+      // "Next" is always visible; it pulses once the letter has been shown or traced
       this.nextStageBtn.classList.toggle('ready', this.isFinished);
       this.restartBtn.hidden = this.isFinished && this.mode !== 'trace';
     }
@@ -240,7 +240,7 @@ export class LetterTrainerController {
   setupTraceMode() {
     this.svg.innerHTML = '';
     const scriptStrokes = this.letterData.activeScriptStrokes;
-    // Наближаємо літеру, щоб її було зручно обводити пальцем на телефоні
+    // Zoom in on the letter so it is comfortable to trace with a finger on a phone
     const allPts = scriptStrokes.flatMap(st => st.points);
     const minX = Math.min(...allPts.map(p => p[0])), maxX = Math.max(...allPts.map(p => p[0]));
     const minY = Math.min(...allPts.map(p => p[1]), GRID_CONFIG.midLineY), maxY = Math.max(...allPts.map(p => p[1]), GRID_CONFIG.baseLineY);
@@ -399,7 +399,7 @@ export class LetterTrainerController {
     const strokes = this.letterData.activeScriptStrokes;
     const preDelay = 520;
     const pauseBetween = 320;
-    // Тривалість кожного штриха залежить від його довжини: крапка — мить, «ш» — довше
+    // Each stroke's duration depends on its length: a dot is instant, "ш" takes longer
     let currentStrokeIdx = 0;
     let timeInStep = tMs;
     let drawDuration = this.strokeDurations[0] || 1200;

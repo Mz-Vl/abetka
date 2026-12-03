@@ -14,14 +14,14 @@ Object.keys(LETTER_SPECS).forEach(char => {
       pts: buildStroke(sp, true, scriptMid, scriptKind)
     }))
   });
-  // Писаний знак м’якшення завжди маленький, навіть на етапі «велика літера»
+  // The script soft sign is always lowercase, even on the "uppercase" step
   RAW_LETTERS_SHAPES[char] = char === 'Ь'
     ? { upper: buildCase(spec.U, H / 2, 'upper', 'lower', 0.5), lower: buildCase(spec.l, 0.5, 'lower') }
     : { upper: buildCase(spec.U, H / 2, 'upper'), lower: buildCase(spec.l, 0.5, 'lower') };
 });
 
 /**
- * 4. ПОБУДОВА ПОВНОГО СЛОВНИКА ALPHABET_DATA З УЗГОДЖЕНИМИ СЕГМЕНТАМИ ДЛЯ МОРФІНГУ
+ * Builds ALPHABET_DATA with print/script strokes paired up for morphing
  */
 export const ALPHABET_DATA = {};
 

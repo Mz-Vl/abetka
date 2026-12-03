@@ -2,7 +2,7 @@ import { pointsToPathD } from '../render/path.js';
 import { createSvgElement, easeInOutCubic } from '../render/svg.js';
 
 /**
- * 7b. РЕЖИМ «ОБВЕДИ» — пальцем, мишкою або стилусом
+ * "Trace" mode — with a finger, mouse or stylus
  * strokes: [{ pts, parts: [{ pts, kind: 'letter' | 'join' | 'dot' }] }]
  */
 export const TRACE_COLORS = { letter: '#1d4ed8', join: '#f97316', dot: '#1d4ed8' };
@@ -108,14 +108,14 @@ export class TracingSession {
   onDown(evt) {
     if (this.finished || this.activePointer !== null) return;
     if (evt.pointerType === 'pen') this.penSeen = true;
-    if (this.penSeen && evt.pointerType === 'touch') return; // долоня на екрані, коли пишуть стилусом
+    if (this.penSeen && evt.pointerType === 'touch') return; // palm resting on the screen while writing with a stylus
     this.stopDemo();
     evt.preventDefault();
     this.activePointer = evt.pointerId;
     this.pointerType = evt.pointerType || 'mouse';
     try { this.svg.setPointerCapture(evt.pointerId); } catch (e) { /* ignore */ }
     const p0 = this.toSvgPoint(evt);
-    // Якщо дитина відірвала палець посеред правильного штриха і продовжує з того ж місця — дописуємо, а не починаємо заново
+    // If the child lifts the finger mid-stroke and resumes from the same spot, continue instead of starting over
     const partial = this.partialPts;
     if (partial && partial.length && Math.hypot(p0[0] - partial[partial.length - 1][0], p0[1] - partial[partial.length - 1][1]) <= this.tolerance() * 1.8) {
       this.userPts = partial.concat([p0]);
@@ -177,7 +177,7 @@ export class TracingSession {
 
     const guideLen = G.reduce((acc, p, i) => (i ? acc + d(G[i - 1], p) : 0), 0);
     const userLen = U.reduce((acc, p, i) => (i ? acc + d(U[i - 1], p) : 0), 0);
-    // Початок зараховуємо біля будь-якої з перших точок зразка (маленький гачок на початку можна «зрізати»)
+    // Accept a start near any of the first guide points (the small entry hook may be skipped)
     const headCount = Math.max(6, Math.round(G.length * 0.12));
     let startIdx = 0, bestStart = Infinity;
     for (let j = 0; j < Math.min(headCount, G.length); j++) {
@@ -186,7 +186,7 @@ export class TracingSession {
     }
     const startOk = bestStart <= tol * 2.3;
 
-    // Просування вздовж зразка в правильному напрямку
+    // Progress along the guide in the correct direction
     let cur = startIdx, reached = startIdx;
     U.forEach(u => {
       let best = -1, bestD = Infinity;
@@ -204,7 +204,7 @@ export class TracingSession {
       this.acceptStroke();
       return;
     }
-    // Правильний початок і точна лінія, але штрих ще не завершений — зберігаємо, щоб можна було дописати
+    // Correct start and accurate line but the stroke is unfinished — keep it so it can be continued
     if (startOk && precision >= 0.62 && progress > (this.partialProgress || 0) + 0.04 && progress < 0.8) {
       this.partialPts = this.userPts.slice();
       this.partialProgress = progress;

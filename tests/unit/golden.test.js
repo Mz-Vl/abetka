@@ -1,7 +1,7 @@
 /**
- * Характеризаційний тест: геометрія всіх 33 літер (66 форм) і з'єднань у 49 словах
- * мусить збігатися з еталоном, знятим зі старої однофайлової версії (tests/golden/golden-hashes.json).
- * Якщо форму літери змінено свідомо — переконайтеся, що зміни правильні, і оновіть еталон.
+ * Characterization test: the geometry of all 33 letters (66 forms) and of the joins in 49 words
+ * must match the baseline captured from the old single-file version (tests/golden/golden-hashes.json).
+ * If a letter shape is changed on purpose, verify the change and re-capture the baseline.
  */
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import golden from '../golden/golden-hashes.json' with { type: 'json' };
@@ -22,13 +22,13 @@ async function loadSnapshot(grid) {
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe.each(['normal', 'notebook'])('еталон геометрії — сітка «%s»', (grid) => {
-  it.each(Object.keys(golden[grid].letters))('літера %s не змінилася', async (ch) => {
+describe.each(['normal', 'notebook'])('geometry baseline — "%s" grid', (grid) => {
+  it.each(Object.keys(golden[grid].letters))('letter %s is unchanged', async (ch) => {
     const snap = await loadSnapshot(grid);
     expect(snap.letters[ch]).toBe(golden[grid].letters[ch]);
   });
 
-  it('усі слова з банку з’єднуються так само', async () => {
+  it('all bank words are joined the same way', async () => {
     const snap = await loadSnapshot(grid);
     const changed = Object.keys(golden[grid].words).filter((w) => snap.words[w] !== golden[grid].words[w]);
     expect(changed).toEqual([]);

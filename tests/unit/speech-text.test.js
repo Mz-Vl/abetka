@@ -3,32 +3,32 @@ import { collapseLetterPairs, prepareSpeechText } from '../../js/audio/speech-te
 import { LETTER_PHONETICS, UKRAINIAN_ALPHABET_ORDER } from '../../js/data/alphabet.js';
 import { ALPHABET_DATA } from '../../js/data/letters.js';
 
-describe('озвучення назви літери — без подвоєння «АА»', () => {
+describe('letter name speech — no doubled "АА"', () => {
   it.each([
     ['Це буква Аа.', 'Це буква А.'],
     ['Літера «Аа»', 'Літера «А»'],
     ['Усі 4 форми: «Її»', 'Усі 4 форми: «Ї»'],
     ['Пишемо Ее та Єє', 'Пишемо Е та Є'],
-  ])('«%s» → «%s»', (input, expected) => {
+  ])('"%s" → "%s"', (input, expected) => {
     expect(collapseLetterPairs(input)).toBe(expected);
   });
 
   it.each([
     'Бе', 'Ка', 'Ем', 'Ну', 'Ма', 'Мама', 'Аня', 'Ой', 'Уу-ух',
-  ])('не чіпає звичайні слова й назви приголосних: «%s»', (word) => {
+  ])('leaves ordinary words and consonant names intact: "%s"', (word) => {
     expect(collapseLetterPairs(word)).toBe(word);
   });
 
-  it('прибирає зірочки та емодзі', () => {
+  it('strips stars and emoji', () => {
     expect(prepareSpeechText('🌟 Молодець! ⭐⭐☆')).toBe('Молодець!');
   });
 
-  it.each(UKRAINIAN_ALPHABET_ORDER)('назва літери %s у словнику вимови не містить пари «Аа»', (ch) => {
+  it.each(UKRAINIAN_ALPHABET_ORDER)('pronunciation of letter %s has no "Аа"-style pair', (ch) => {
     expect(LETTER_PHONETICS[ch].spoken).toBe(collapseLetterPairs(LETTER_PHONETICS[ch].spoken));
     expect(LETTER_PHONETICS[ch].spoken).not.toMatch(new RegExp(`${ch}${ch.toLowerCase()}`));
   });
 
-  it.each(UKRAINIAN_ALPHABET_ORDER)('усі фрази для літери %s вимовляють її назву один раз', (ch) => {
+  it.each(UKRAINIAN_ALPHABET_ORDER)('every phrase for letter %s says its name once', (ch) => {
     const d = ALPHABET_DATA[ch];
     const phrases = [
       d.uppercase.morphStartSpeech, d.uppercase.morphDoneSpeech,

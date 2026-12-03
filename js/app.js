@@ -1,6 +1,6 @@
 /**
- * Точка входу: екрани, кроки вивчення літери, уроки, налаштування, свайпи.
- * Самі вправи живуть у js/features/*, дані й геометрія — у js/data та js/geometry.
+ * Entry point: screens, letter steps, lessons, settings, swipes.
+ * The exercises live in js/features/*, data and geometry in js/data and js/geometry.
  */
 import { speechManager } from './audio/speech.js';
 import { GRID_MODE } from './config/grid.js';
@@ -21,10 +21,10 @@ const STEP_TITLES = { upper: 'Велика', lower: 'Маленька', forms: '
 const isKnownLetter = (ch) => Boolean(ALPHABET_DATA[ch]);
 const letterName = (ch) => (ch === 'Ь' ? 'знак «Ь»' : `літера «${ch}»`);
 
-// ---------- Стан ----------
+// ---------- State ----------
 const app = { screen: null, letter: 'А', step: 'upper' };
 
-// ---------- Вправи ----------
+// ---------- Exercises ----------
 const upperTrainer = new LetterTrainerController(1, app.letter, 'uppercase');
 const lowerTrainer = new LetterTrainerController(2, app.letter, 'lowercase');
 const formsAndGame = new ComparisonAndGameController(app.letter);
@@ -34,7 +34,7 @@ const panelByStep = {
   upper: $('panel-stage-1'), lower: $('panel-stage-2'), forms: $('panel-stage-3'), game: $('panel-stage-game'), words: $('panel-stage-4'),
 };
 
-// Налаштування, збережені раніше
+// Apply previously saved settings
 speechManager.onToggle = (enabled) => { Settings.set({ sound: enabled }); syncSettingsUI(); };
 if (!Settings.get('sound')) speechManager.setEnabled(false);
 [upperTrainer, lowerTrainer].forEach((t) => t.setSlowMode(Settings.get('slow')));
@@ -46,7 +46,7 @@ function applySpeed(slow) {
   syncSettingsUI();
 }
 
-// ---------- Послідовність літер ----------
+// ---------- Letter sequence ----------
 const activeLesson = () => LessonStore.active();
 const inLesson = () => Boolean(activeLesson()?.letters?.length);
 function letterSequence() {
@@ -63,7 +63,7 @@ const isLastLessonLetter = () => {
   return !l || l.letters.indexOf(app.letter) >= l.letters.length - 1;
 };
 
-// ---------- Навігація ----------
+// ---------- Navigation ----------
 const goStep = (step) => navigate(letterHref(app.letter, step));
 const goLetter = (ch, step = app.step, { replace = false } = {}) => navigate(letterHref(ch, step), { replace });
 
@@ -97,7 +97,7 @@ function render() {
     document.title = { home: 'Українська абетка — 1 клас НУШ', lessons: 'Уроки · Абетка', settings: 'Налаштування · Абетка' }[route.screen];
     if (screenChanged) window.scrollTo({ top: 0 });
   }
-  // Після переходу на інший екран фокус — на початок вмісту (для клавіатури й екранного читача)
+  // After switching screens move focus to the content start (keyboard and screen reader users)
   if (screenChanged && !isFirstRender) $('main').focus({ preventScroll: true });
 }
 
@@ -161,7 +161,7 @@ function updateNextLabels() {
   }
 }
 
-// Кнопки «Далі» на кожному кроці
+// "Next" buttons on every step
 upperTrainer.onNextStage = () => goStep('lower');
 lowerTrainer.onNextStage = () => goStep('forms');
 $('btn-next-forms').addEventListener('click', () => goStep('game'));
@@ -180,7 +180,7 @@ wordTrainer.onWordChange = () => updateNextLabels();
 $('btn-prev-letter').addEventListener('click', () => goLetter(neighbourLetter(-1), app.step, { replace: true }));
 $('btn-next-letter').addEventListener('click', () => goLetter(neighbourLetter(1), app.step, { replace: true }));
 
-// Перемикачі режимів усередині вправи
+// Mode toggles inside an exercise
 document.querySelectorAll('.mode-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
     const stage = btn.dataset.stage;
@@ -190,7 +190,7 @@ document.querySelectorAll('.mode-btn').forEach((btn) => {
   });
 });
 
-// ---------- Прогрес ----------
+// ---------- Progress ----------
 [upperTrainer, lowerTrainer, formsAndGame].forEach((t) => { t.onProgress = () => refreshProgress(); });
 
 function stepDone(step, ch = app.letter) {
@@ -224,7 +224,7 @@ function letterChip(ch, { href = letterHref(ch, 'upper'), small = false, active 
   return a;
 }
 
-// ---------- Головна ----------
+// ---------- Home ----------
 function renderHome() {
   const grouping = Settings.get('grouping');
   setPressed(document.querySelectorAll('[data-grouping]'), (b) => b.dataset.grouping === grouping);
@@ -275,7 +275,7 @@ document.querySelectorAll('[data-grouping]').forEach((btn) => {
   });
 });
 
-// ---------- Уроки ----------
+// ---------- Lessons ----------
 function renderLessonStrip() {
   const lesson = activeLesson();
   $('lesson-banner').hidden = !lesson;
@@ -382,7 +382,7 @@ $('btn-home-lesson-continue').addEventListener('click', () => {
   goLetter(ch, lesson.letters.includes(app.letter) ? app.step : 'upper');
 });
 
-// 🔁 Урок «Повторення»: літери з найменшою кількістю зірочок
+// 🔁 "Review" lesson: the letters with the fewest stars
 $('btn-lesson-review').addEventListener('click', () => {
   const started = UKRAINIAN_ALPHABET_ORDER.filter((c) => ProgressStore.status(c) !== 'none');
   if (!started.length) {
@@ -398,7 +398,7 @@ $('btn-lesson-review').addEventListener('click', () => {
   startLesson('auto-review');
 });
 
-// ---------- Налаштування ----------
+// ---------- Settings ----------
 function syncSettingsUI() {
   setPressed(document.querySelectorAll('[data-sound]'), (b) => (b.dataset.sound === 'on') === speechManager.isEnabled);
   setPressed(document.querySelectorAll('[data-grid]'), (b) => b.dataset.grid === GRID_MODE);
@@ -417,7 +417,7 @@ document.querySelectorAll('[data-speed]').forEach((btn) => {
 document.querySelectorAll('[data-grid]').forEach((btn) => {
   btn.addEventListener('click', () => {
     if (btn.dataset.grid === GRID_MODE) return;
-    // Геометрія літер будується під сітку один раз під час завантаження — тому перезавантажуємо сторінку
+    // Letter geometry is built for the grid once at load time, so reload the page
     try { localStorage.setItem('abetka-grid', btn.dataset.grid); } catch { /* ignore */ }
     location.reload();
   });
@@ -429,7 +429,7 @@ $('btn-reset-progress').addEventListener('click', () => {
   showToast('Прогрес скинуто');
 });
 
-// ---------- Тост ----------
+// ---------- Toast ----------
 const toastEl = $('swipe-toast');
 let toastTimer = null;
 function showToast(text) {
@@ -439,7 +439,7 @@ function showToast(text) {
   toastTimer = setTimeout(() => toastEl.classList.remove('visible'), 1400);
 }
 
-// ---------- Свайп і клавіші ← → на екрані літери ----------
+// ---------- Swipe and ← → keys on the letter screen ----------
 function animatePanel(step) {
   const panel = panelByStep[app.step];
   panel.classList.remove('swipe-left', 'swipe-right');
@@ -480,8 +480,8 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowLeft') swipeStep(-1);
 });
 
-// ---------- Старт ----------
-// Посилання на кроки задаємо одразу, щоб вони працювали ще до першого показу екрана літери
+// ---------- Start ----------
+// Set step links right away so they work before the letter screen is first shown
 document.querySelectorAll('#stepper .step').forEach((el) => { el.href = letterHref(app.letter, el.dataset.step); });
 document.querySelectorAll('a.brand, [data-nav]').forEach((a) => { a.href = screenHref(a.dataset.nav || 'home'); });
 updateLetterTitles();

@@ -3,8 +3,8 @@ import { letterUrl, spoken, stubSpeech, traceLetter } from './helpers.js';
 
 test.beforeEach(async ({ page }) => stubSpeech(page));
 
-test.describe('Вправи', () => {
-  test('перетворення друкованої літери на писану завершується підказкою', async ({ page }) => {
+test.describe('Exercises', () => {
+  test('print-to-script morph ends with a success hint', async ({ page }) => {
     await page.goto(letterUrl('О'));
     await expect(page.locator('#hint-stage-1')).toHaveClass(/success-banner/, { timeout: 8000 });
     await expect(page.locator('#hint-text-1')).toHaveText('Це та сама буква О');
@@ -12,7 +12,7 @@ test.describe('Вправи', () => {
     await expect(page.locator('#btn-play-pause-1')).toHaveAttribute('aria-label', 'Показати ще раз');
   });
 
-  test('пауза змінює іконку й підпис кнопки', async ({ page }) => {
+  test('pause updates the button icon and label', async ({ page }) => {
     await page.goto(letterUrl('О'));
     const btn = page.locator('#btn-play-pause-1');
     await expect(btn).toHaveAttribute('aria-label', 'Пауза');
@@ -21,7 +21,7 @@ test.describe('Вправи', () => {
     await expect(page.locator('#icon-play-pause-1')).toHaveText('▶️');
   });
 
-  test('обведення великої «А» дає 3 зірочки, і прогрес зберігається після перезавантаження', async ({ page }) => {
+  test('tracing uppercase А gives 3 stars and progress survives a reload', async ({ page }) => {
     await page.goto(letterUrl('А'));
     await page.locator('.mode-btn[data-stage="1"][data-mode="trace"]').click();
     await traceLetter(page, { stage: 1, letter: 'А', caseKey: 'uppercase' });
@@ -31,7 +31,7 @@ test.describe('Вправи', () => {
     await expect(page.locator('#stepper .step[data-step="upper"]')).toHaveClass(/done/);
   });
 
-  test('обведення з неправильного місця підказує, звідки почати', async ({ page }) => {
+  test('tracing from the wrong place shows a corrective hint', async ({ page }) => {
     await page.goto(letterUrl('А'));
     await page.locator('.mode-btn[data-stage="1"][data-mode="trace"]').click();
     const box = await page.locator('#svg-stage-1').boundingBox();
@@ -42,7 +42,7 @@ test.describe('Вправи', () => {
     await expect(page.locator('#hint-text-1')).toHaveText(/червоної крапки|повністю|точно|до кінця/);
   });
 
-  test('гра «Знайди пару»: 4 правильні відповіді позначають крок як пройдений', async ({ page }) => {
+  test('find-the-pair game: 4 correct answers mark the step as done', async ({ page }) => {
     await page.goto(letterUrl('Л', 'game'));
     const correct = ['Л:script-upper', 'Л:script-lower', 'Л:print-upper', 'Л:print-lower'];
     for (const [i, key] of correct.entries()) {
@@ -54,14 +54,14 @@ test.describe('Вправи', () => {
     await expect(page.locator('#stepper .step[data-step="game"]')).toHaveClass(/done/);
   });
 
-  test('гра: неправильна відповідь не зараховується', async ({ page }) => {
+  test('game: a wrong answer is not counted', async ({ page }) => {
     await page.goto(letterUrl('Л', 'game'));
     await page.locator('[data-option-key="Л:script-lower"]').click();
     await expect(page.locator('#game-feedback')).toContainText('Спробуй ще раз');
     await expect(page.locator('#game-score')).toHaveText('0');
   });
 
-  test('слова: власне слово додається, а латиниця відхиляється', async ({ page }) => {
+  test('words: a custom word is added and Latin input is rejected', async ({ page }) => {
     await page.goto(letterUrl('М', 'words'));
     await page.locator('#word-add summary').click();
     await page.locator('#word-add-input').fill('mama');
@@ -76,7 +76,7 @@ test.describe('Вправи', () => {
     await expect(page.locator('#word-picker .word-chip.own', { hasText: 'мак' })).toBeVisible();
   });
 
-  test('слова: обведення слова «ма» до кінця', async ({ page }) => {
+  test('words: tracing the word «ма» to the end', async ({ page }) => {
     await page.goto(letterUrl('М', 'words'));
     await page.locator('#word-picker .word-chip', { hasText: /^ма$/ }).click();
     await page.locator('.mode-btn[data-stage="4"][data-mode="trace"]').click();
@@ -99,9 +99,9 @@ test.describe('Вправи', () => {
   });
 });
 
-test.describe('Озвучення', () => {
-  test('назва голосної звучить один раз: «буква А», а не «буква Аа»', async ({ page }) => {
-    // На Android фразу запускаємо з невеликою затримкою, тому чекаємо через expect.poll
+test.describe('Speech', () => {
+  test('a vowel name is spoken once: «буква А», not «буква Аа»', async ({ page }) => {
+    // On Android speech starts after a short delay, so wait with expect.poll
     await page.goto(letterUrl('А', 'forms'));
     await page.locator('#reference-grid .form-card').first().click();
     await expect.poll(() => spoken(page)).toContain('Це велика друкована буква А.');
@@ -113,7 +113,7 @@ test.describe('Озвучення', () => {
     expect(await spoken(page)).not.toMatch(/Аа|А-а/);
   });
 
-  test('вимкнений звук нічого не вимовляє і запам’ятовується', async ({ page }) => {
+  test('muted sound says nothing and is remembered', async ({ page }) => {
     await page.goto(letterUrl('А', 'forms'));
     await page.locator('#btn-global-sound').click();
     await expect(page.locator('#btn-global-sound')).toHaveAttribute('aria-pressed', 'false');

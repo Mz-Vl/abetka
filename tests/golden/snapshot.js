@@ -1,8 +1,8 @@
 /**
- * Знімок «геометрії» абетки, незалежний від інтерфейсу.
- * Ця функція виконується і в браузері (на старому index.html), і в Node (на нових модулях),
- * тому вона не має залежностей і отримує все потрібне через аргумент.
- * Озвучення й тексти підказок для дітей сюди свідомо не входять: їх ми змінюємо.
+ * UI-independent snapshot of the alphabet geometry.
+ * Runs both in the browser (on the old index.html) and in Node (on the new modules),
+ * so it has no imports and receives everything through its argument.
+ * Speech and hint texts are intentionally excluded: those are expected to change.
  */
 export function snapshotAbetka({ ALPHABET_DATA, WORD_BANK, buildWordItems, mergeContinuousStrokes }) {
   const letters = {};

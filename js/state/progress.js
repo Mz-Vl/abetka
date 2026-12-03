@@ -1,13 +1,13 @@
 import { UKRAINIAN_ALPHABET_ORDER } from '../data/alphabet.js';
 
 /**
- * 7a. ПРОГРЕС ДИТИНИ (зберігається в цьому браузері)
+ * Child's progress (stored in this browser)
  */
 export const ProgressStore = (() => {
   const KEY = 'abetka-progress-v1';
   let data = {};
   try { data = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { data = {}; }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* приватний режим */ } };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* private mode */ } };
   const entry = (ch) => (data[ch] = data[ch] || { upper: 0, lower: 0, game: [] });
   const api = {
     get: (ch) => data[ch] || { upper: 0, lower: 0, game: [] },

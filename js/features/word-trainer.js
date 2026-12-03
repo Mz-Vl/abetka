@@ -9,7 +9,7 @@ import { LessonStore, wordListFor } from '../state/lessons.js';
 import { setButtonLabel } from '../ui/dom.js';
 
 /**
- * 8a. ЕТАП 4: СКЛАДИ Й СЛОВА З З'ЄДНАННЯМИ
+ * "Words" step: syllables and words with joined letters
  */
 export class WordTrainer {
   constructor(letterKey) {
@@ -206,7 +206,7 @@ export class WordTrainer {
     const pen = createSvgElement('circle', { r: 8, fill: '#ea580c', stroke: '#ffffff', 'stroke-width': 2.5, opacity: 0 });
     this.svg.appendChild(pen);
 
-    // розклад: неперервні лінії пишуться без паузи, як у зошиті
+    // schedule: continuous lines are drawn without a pause, as in a copybook
     const schedule = [];
     let t = 400;
     this.items.forEach((it, i) => {

@@ -3,8 +3,8 @@ import { letterUrl, stubSpeech } from './helpers.js';
 
 test.beforeEach(async ({ page }) => stubSpeech(page));
 
-test.describe('Уроки', () => {
-  test('створення уроку, проходження його літер і вихід', async ({ page }) => {
+test.describe('Lessons', () => {
+  test('create a lesson, walk through its letters and exit', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('link', { name: 'Уроки' }).click();
     await expect(page.locator('.lesson-empty')).toBeVisible();
@@ -19,11 +19,11 @@ test.describe('Уроки', () => {
 
     await expect(page.locator('#lesson-banner')).toBeVisible();
     await expect(page.locator('#lesson-banner-title')).toHaveText('📚 Мама');
-    await expect(page.locator('#active-letter-badge')).toHaveText('Аа'); // літери впорядковано за алфавітом
+    await expect(page.locator('#active-letter-badge')).toHaveText('Аа'); // letters are sorted alphabetically
     await page.locator('#btn-next-letter').click();
     await expect(page.locator('#active-letter-badge')).toHaveText('Мм');
     await page.locator('#btn-next-letter').click();
-    await expect(page.locator('#active-letter-badge')).toHaveText('Аа'); // по колу лише в межах уроку
+    await expect(page.locator('#active-letter-badge')).toHaveText('Аа'); // wraps around within the lesson only
 
     await page.locator('#stepper .step[data-step="words"]').click();
     await expect(page.locator('#word-source-note')).toHaveText('Слова з уроку «Мама» (2)');
@@ -34,7 +34,7 @@ test.describe('Уроки', () => {
     await expect(page.locator('.lesson-item')).toHaveCount(1);
   });
 
-  test('урок без літер не зберігається', async ({ page }) => {
+  test('a lesson without letters is not saved', async ({ page }) => {
     await page.goto('/#/lessons');
     await page.locator('#btn-lesson-new').click();
     await page.locator('#lesson-save').click();
@@ -43,15 +43,15 @@ test.describe('Уроки', () => {
     await expect(page.getByRole('dialog')).toBeHidden();
   });
 
-  test('«Повторити» без пройдених літер показує підказку', async ({ page }) => {
+  test('review without any progress shows a hint', async ({ page }) => {
     await page.goto('/#/lessons');
     await page.locator('#btn-lesson-review').click();
     await expect(page.locator('#swipe-toast')).toContainText('Спершу пройди кілька літер');
   });
 });
 
-test.describe('Налаштування', () => {
-  test('вигляд сітки «Як у зошиті» зберігається після перезавантаження', async ({ page }) => {
+test.describe('Settings', () => {
+  test('notebook grid style persists after reload', async ({ page }) => {
     await page.goto('/#/settings');
     await page.locator('[data-grid="notebook"]').click();
     await page.waitForLoadState('load');
@@ -59,7 +59,7 @@ test.describe('Налаштування', () => {
     await expect(page).toHaveURL(/#\/settings$/);
   });
 
-  test('повільна швидкість застосовується в тренажері', async ({ page }) => {
+  test('slow speed is applied in the trainer', async ({ page }) => {
     await page.goto('/#/settings');
     await page.locator('[data-speed="slow"]').click();
     await page.goto(letterUrl('А'));
@@ -67,7 +67,7 @@ test.describe('Налаштування', () => {
     await expect(page.locator('#icon-speed-1')).toHaveText('🐢');
   });
 
-  test('скидання прогресу просить підтвердження', async ({ page }) => {
+  test('resetting progress asks for confirmation', async ({ page }) => {
     await page.goto('/#/settings');
     await page.evaluate(() => localStorage.setItem('abetka-progress-v1', JSON.stringify({ 'Л': { upper: 3, lower: 0, game: [] } })));
     await page.reload();

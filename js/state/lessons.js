@@ -1,7 +1,7 @@
 import { wordsForLetter } from '../data/words.js';
 
 /**
- * 7a'. ЗАНЯТТЯ ТА ВЛАСНІ СЛОВА (зберігаються в цьому браузері)
+ * Lessons and custom words (stored in this browser)
  */
 export const LessonStore = (() => {
   const KEY = 'abetka-lessons-v1';
@@ -30,7 +30,7 @@ export const LessonStore = (() => {
 })();
 
 
-// Слова для вправи: слова заняття → власні слова з цією літерою → вбудовані слова
+// Words for the exercise: lesson words → custom words with this letter → built-in words
 export function wordListFor(letterKey) {
   const lesson = LessonStore.active();
   if (lesson && lesson.words && lesson.words.length) return lesson.words.slice();

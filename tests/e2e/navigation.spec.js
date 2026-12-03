@@ -3,8 +3,8 @@ import { letterUrl, stubSpeech } from './helpers.js';
 
 test.beforeEach(async ({ page }) => stubSpeech(page));
 
-test.describe('Навігація', () => {
-  test('головна показує всі 33 літери, згруповані за НУШ і за алфавітом', async ({ page }) => {
+test.describe('Navigation', () => {
+  test('home shows all 33 letters grouped by NUSH and alphabetically', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'Обери літеру' })).toBeVisible();
     const chips = page.locator('#letter-groups-container .letter-chip-btn');
@@ -16,7 +16,7 @@ test.describe('Навігація', () => {
     await expect(chips.last()).toHaveText('Я');
   });
 
-  test('проходження всіх 5 кроків кнопкою «Далі»', async ({ page }) => {
+  test('walks through all 5 steps with the Next button', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('link', { name: 'Літера М', exact: true }).click();
     await expect(page).toHaveURL(/#\/letter\/(М|%D0%9C)\/upper$/);
@@ -35,14 +35,14 @@ test.describe('Навігація', () => {
       await expect(page.locator(heading)).toHaveText(title);
       await expect(page.locator(`.stage-panel[data-step="${step}"]`)).toBeVisible();
     }
-    // Останній крок веде до наступної літери за програмою НУШ (М → Н)
+    // The last step leads to the next letter in NUSH order (М → Н)
     await expect(page.locator('#text-next-letter-words')).toHaveText('Наступна літера: Н');
     await page.locator('#btn-next-letter-words').click();
     await expect(page.locator('#active-letter-badge')).toHaveText('Нн');
     await expect(page).toHaveURL(/\/upper$/);
   });
 
-  test('кроки можна відкрити напряму, а «Назад» у браузері повертає попередній крок', async ({ page }) => {
+  test('steps open via deep link and browser Back returns to the previous step', async ({ page }) => {
     await page.goto(letterUrl('Ш', 'forms'));
     await expect(page.locator('#active-letter-badge')).toHaveText('Шш');
     await expect(page.locator('#reference-grid .form-card')).toHaveCount(4);
@@ -52,7 +52,7 @@ test.describe('Навігація', () => {
     await expect(page.locator('#panel-stage-3')).toBeVisible();
   });
 
-  test('стрілки ◀ ▶ і клавіатура змінюють літеру, залишаючись на тому ж кроці', async ({ page }) => {
+  test('◀ ▶ buttons and arrow keys change the letter and keep the step', async ({ page }) => {
     await page.goto(letterUrl('А', 'lower'));
     await page.locator('#btn-next-letter').click();
     await expect(page.locator('#active-letter-badge')).toHaveText('Оо');
@@ -60,15 +60,15 @@ test.describe('Навігація', () => {
     await page.keyboard.press('ArrowLeft');
     await expect(page.locator('#active-letter-badge')).toHaveText('Аа');
     await page.locator('#btn-prev-letter').click();
-    await expect(page.locator('#active-letter-badge')).toHaveText('ь'); // з першої літери — на останню (Ь)
+    await expect(page.locator('#active-letter-badge')).toHaveText('ь'); // wraps from the first letter to the last one (Ь)
   });
 
-  test('невідома літера в адресі веде на головну', async ({ page }) => {
+  test('an unknown letter in the URL leads home', async ({ page }) => {
     await page.goto('/#/letter/Q/upper');
     await expect(page.locator('#screen-home')).toBeVisible();
   });
 
-  test('«Продовжити» на головній повертає до останньої літери й кроку', async ({ page }) => {
+  test('Continue on home returns to the last letter and step', async ({ page }) => {
     await page.goto(letterUrl('К', 'game'));
     await expect(page.locator('#heading-game')).toBeVisible();
     await page.getByRole('link', { name: 'Усі літери' }).click();

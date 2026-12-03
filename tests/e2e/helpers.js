@@ -2,7 +2,7 @@ import { expect } from '@playwright/test';
 
 export const letterUrl = (letter, step = 'upper') => `/#/letter/${encodeURIComponent(letter)}/${step}`;
 
-/** Підміняє синтез мовлення: усе, що мав би сказати голос, складаємо в window.__spoken. */
+/** Stubs speech synthesis: everything the voice would say is collected in window.__spoken. */
 export async function stubSpeech(page) {
   await page.addInitScript(() => {
     window.__spoken = [];
@@ -23,8 +23,8 @@ export async function stubSpeech(page) {
 export const spoken = (page) => page.evaluate(() => window.__spoken.join(' | '));
 
 /**
- * Обводить поточну літеру «мишкою» точно по зразку.
- * Точки штрихів беремо з модуля даних, переводимо з координат SVG в екранні й ведемо вказівник.
+ * Traces the current letter with the mouse exactly along the guide.
+ * Stroke points come from the data module and are converted from SVG to screen coordinates.
  */
 export async function traceLetter(page, { stage, letter, caseKey }) {
   const svg = page.locator(`#svg-stage-${stage}`);

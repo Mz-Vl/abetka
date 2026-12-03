@@ -1,4 +1,4 @@
-// Мінімальний статичний сервер для розробки й тестів (ES-модулі не працюють через file://).
+// Minimal static server for development and tests (ES modules do not work over file://).
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
@@ -18,4 +18,4 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404).end('Not found');
   }
-}).listen(port, () => console.log(`Абетка: http://localhost:${port}/`));
+}).listen(port, () => console.log(`Abetka: http://localhost:${port}/`));

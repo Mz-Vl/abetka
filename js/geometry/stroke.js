@@ -1,31 +1,31 @@
 import { GRID_CONFIG } from '../config/grid.js';
 
 /**
- * 2. ГЕОМЕТРИЧНИЙ РУШІЙ КАЛІГРАФІЧНИХ ТРАЄКТОРІЙ
+ * Calligraphic stroke geometry.
  *
- * Літери описуються ОПОРНИМИ ТОЧКАМИ, через які проходить лінія (а не контрольними точками Безьє).
- * Система координат «зошита»: y = 0 — нижня лінія рядка, y = 1 — середня лінія (висота маленької літери),
- * y = CAP — верхня лінія (велика літера), y = DESC — лінія виносних елементів. Одиниця = 90 px.
- * x — горизонталь БЕЗ нахилу; нахил 65° додається автоматично для писаних форм (зсув), тому
- * «вертикальна» паличка в даних стає правильною похилою, а еліпс — плавним похилим овалом.
- * Маркер 'C' після точки означає гострий кут (поворот чи повернення по тій самій лінії).
- * Кожен штрих перетворюється на щільну лінію через центрипетальний сплайн Кетмелла–Рома
- * і перевибирається до STROKE_SAMPLES точок за довжиною дуги — це дає плавний морфінг.
+ * Letters are described by the POINTS the line passes through (not Bézier control points).
+ * Copybook coordinates: y = 0 — base line, y = 1 — mid line (x-height),
+ * y = CAP — top line (capital height), y = DESC — descender line. One unit = 90 px.
+ * x is horizontal WITHOUT slant; the 65° slant is added automatically for script forms (shear), so
+ * a "vertical" stroke in the data becomes a proper slanted one and an ellipse a smooth slanted oval.
+ * A 'C' marker after a point means a sharp corner (a turn or retracing the same line).
+ * Each stroke becomes a dense line via a centripetal Catmull–Rom spline
+ * and is resampled to STROKE_SAMPLES points by arc length — this gives a smooth morph.
  */
 export const STROKE_SAMPLES = 64;
 export const UNIT_PX = 90;
 export const BASE_LINE_Y = 220;
 export const CANVAS_CENTER_X = 180;
 export const SLANT_K = 1 / Math.tan((GRID_CONFIG.slantAngleDeg * Math.PI) / 180);
-export const CAP = 165 / 90;   // ≈ 1.83 — висота великої літери в одиницях дизайну
-export const DESC = -65 / 90;  // ≈ -0.72 — глибина виносних елементів
+export const CAP = 165 / 90;   // ≈ 1.83 — capital height in design units
+export const DESC = -65 / 90;  // ≈ -0.72 — descender depth
 export const GEOM = {
   top: GRID_CONFIG.topAscenderY, mid: GRID_CONFIG.midLineY, base: GRID_CONFIG.baseLineY, bot: GRID_CONFIG.bottomDescenderY,
   unitU: (GRID_CONFIG.baseLineY - GRID_CONFIG.topAscenderY) / CAP,
   xh: GRID_CONFIG.baseLineY - GRID_CONFIG.midLineY
 };
-// Вертикальне розміщення: велика літера — від нижньої до верхньої лінії; маленька — у робочому рядку,
-// виносні елементи вгору й униз — до допоміжних ліній
+// Vertical placement: a capital spans base to top line; a lowercase letter sits in the working row,
+// ascenders and descenders reach the helper lines
 export function letterY(y, kind) {
   if (kind === 'upper') return GEOM.base - y * GEOM.unitU;
   if (y >= 0 && y <= 1) return GEOM.base - y * GEOM.xh;
@@ -36,7 +36,7 @@ export function letterY(y, kind) {
 export function toScreen(p, slant, yMid, kind = 'lower') {
   const unitX = kind === 'upper' ? GEOM.unitU : GEOM.xh;
   const ys = letterY(p[1], kind);
-  const shear = slant ? (letterY(yMid, kind) - ys) * SLANT_K : 0; // нахил 65° рахуємо на екрані
+  const shear = slant ? (letterY(yMid, kind) - ys) * SLANT_K : 0; // the 65° slant is applied in screen space
   return [CANVAS_CENTER_X + p[0] * unitX + shear, ys];
 }
 
@@ -106,7 +106,7 @@ export function resamplePoly(poly, count) {
   return out;
 }
 
-// spec: масив опорних точок [x, y] та маркерів 'C' (кут). Повертає STROKE_SAMPLES екранних точок.
+// spec: array of points [x, y] and 'C' (corner) markers. Returns STROKE_SAMPLES screen points.
 export function buildStroke(spec, slant, yMid, kind = 'lower') {
   const segments = [[]];
   spec.forEach(item => {
@@ -124,7 +124,7 @@ export function buildStroke(spec, slant, yMid, kind = 'lower') {
     const p = dense[0][0];
     return Array.from({ length: STROKE_SAMPLES }, () => [Number(p[0].toFixed(1)), Number(p[1].toFixed(1))]);
   }
-  // Розподіляємо інтервали між сегментами пропорційно довжині (кути зберігаються точно)
+  // Distribute samples between segments proportionally to length (corners stay exact)
   const intervals = STROKE_SAMPLES - 1;
   let alloc = lengths.map(L => Math.max(1, Math.round((L / total) * intervals)));
   let diff = intervals - alloc.reduce((a, b) => a + b, 0);

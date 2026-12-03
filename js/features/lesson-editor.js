@@ -1,5 +1,5 @@
 /**
- * Вікно «Новий урок / Редагувати урок»: назва, літери, слова для тренування.
+ * "New lesson / Edit lesson" dialog: name, letters, training words.
  */
 import { UKRAINIAN_ALPHABET_ORDER, letterType } from '../data/alphabet.js';
 import { normalizeTrainingWord, parseWordList, suggestWordsFor } from '../data/words.js';

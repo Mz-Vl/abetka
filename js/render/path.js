@@ -1,4 +1,4 @@
-// Плавна крива через усі точки (Кетмелл–Ром → кубічні Безьє); гострі кути зберігаються.
+// Smooth curve through all points (Catmull–Rom → cubic Bézier); sharp corners are preserved.
 export function pointsToPathD(pts) {
   if (!pts || pts.length === 0) return '';
   const n = pts.length;

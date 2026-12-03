@@ -1,4 +1,4 @@
-name: Публікація на GitHub Pages
+name: Deploy to GitHub Pages
 
 on:
   push:
@@ -22,7 +22,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Зібрати сайт (лише файли застосунку, без тестів)
+      - name: Assemble site (app files only, no tests)
         run: |
           mkdir _site
           cp -r index.html icon.svg css js _site/

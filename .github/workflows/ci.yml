@@ -1,4 +1,4 @@
-name: Тести
+name: Tests
 
 on:
   push:
@@ -16,11 +16,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Модульні тести (Vitest)
+      - name: Unit tests (Vitest)
         run: npm run test:unit
-      - name: Встановити Chromium для Playwright
+      - name: Install Chromium for Playwright
         run: npx playwright install --with-deps chromium
-      - name: E2E-тести (Playwright)
+      - name: E2E tests (Playwright)
         run: npm run test:e2e
       - uses: actions/upload-artifact@v4
         if: failure()

@@ -3,11 +3,11 @@ import { SLANT_K, buildStroke } from './stroke.js';
 
 export const ENTRY_HOOK_LETTERS = new Set([]);
 export const LOW_ENTRY_LETTERS = new Set(['л', 'м', 'в', 'я']);
-// Варіанти букв у з'єднанні: «в» і «б» закінчуються вгорі й виходять праворуч до наступної букви
+// Letter variants used when joining (e.g. "в" and "б" end at the top and exit right to the next letter)
 export const CONNECT_VARIANTS = {};
-// після цих букв наступна пишеться з відривом (унизу праворуч немає звідки вести з'єднання)
+// after these letters the next one is written separately (no bottom-right exit to join from)
 export const NO_EXIT_LETTERS = new Set(['ґ']);
-// Букви з овалом на початку: з'єднання йде до найближчої (лівої) частини овалу, а не крізь букву
+// Letters starting with an oval: the join goes to the nearest (left) part of the oval, not through the letter
 export const OVAL_START_LETTERS = new Set(['а', 'о', 'д', 'с', 'є', 'б']);
 
 export function buildWordItems(word) {
@@ -44,7 +44,7 @@ export function buildWordItems(word) {
       let tQ = norm([first[1][0] - Q[0], first[1][1] - Q[1]]);
       if (tQ[1] < -0.3) tQ = norm([0.35, 1]);
       if (OVAL_START_LETTERS.has(ch)) {
-        // найближча точка лівої частини першого елемента в межах рядка
+        // nearest point on the left part of the first element within the row
         const body = placed.filter((_, k) => !marks[k]).flatMap(pointsOf);
         const leftX = Math.min(...body.map(pt => pt[0]));
         const dense = [];
@@ -82,20 +82,20 @@ export function buildWordItems(word) {
       const pts = pointsOf(sp);
       if (pts[pts.length - 1][0] > exitX) { exitX = pts[pts.length - 1][0]; exitIdx = k; }
     });
-    // Нижнє з'єднання: лінія до наступної букви завжди виходить знизу праворуч, біля нижньої лінії рядка.
-    // Якщо буква закінчується вгорі (о, б, в, ь, ю…), з'єднання починається з її правого нижнього краю.
+    // Bottom join: the line to the next letter always leaves at the bottom right, near the base line.
+    // If a letter ends at the top (о, б, в, ь, ю…), the join starts from its bottom-right edge.
     const ep = pointsOf(placed[exitIdx]);
     const a = ep[ep.length - 2];
     let b = ep[ep.length - 1];
     let t = norm([b[0] - a[0], b[1] - a[1]]);
     if (t[0] < 0.2) t = norm([1, 0.12]);
     const bodyPts = placed.filter((_, k) => !marks[k]).flatMap(pointsOf);
-    // правий край рахуємо лише в межах рядка (без виносних елементів угорі)
+    // measure the right edge within the row only (ignoring ascenders)
     const rowPts = bodyPts.filter(pt => pt[1] < 0.75);
     const rightX = Math.max(...(rowPts.length ? rowPts : bodyPts).map(pt => pt[0]));
     if (NO_EXIT_LETTERS.has(ch)) { exit = null; return; }
     if (b[1] > 0.45 || b[0] < rightX - 0.15) {
-      // щільно вибираємо точки контуру, щоб знайти правий нижній край
+      // densely sample the outline to find the bottom-right edge
       const dense = [];
       placed.filter((_, k) => !marks[k]).forEach(sp => {
         const pp = pointsOf(sp);
@@ -111,13 +111,13 @@ export function buildWordItems(word) {
         b = low.reduce((best, pt) => (pt[0] + pt[1] * 0.15 > best[0] + best[1] * 0.15 ? pt : best));
         t = norm([1, 0.35]);
       }
-      // унизу праворуч немає звідки вести лінію (як у «ґ») — наступну букву пишемо з відривом
+      // nothing to join from at the bottom right (as in "ґ") — write the next letter separately
       if (!low.length || b[0] < rightX - 0.4) { exit = null; return; }
     }
     exit = { p: b, t };
   });
 
-  // центруємо слово
+  // center the word
   const all = items.concat(later).flatMap(it => pointsOf(it.spec));
   const minX = Math.min(...all.map(p => p[0] + (p[1] - 0.5) * SLANT_K));
   const maxX = Math.max(...all.map(p => p[0] + (p[1] - 0.5) * SLANT_K));
@@ -125,8 +125,8 @@ export function buildWordItems(word) {
   return items.concat(later).map(it => ({ kind: it.kind, li: it.li, ch: it.ch, pts: buildStroke(shift(it.spec, -cx), true, 0.5) }));
 }
 
-// Рухи для обведення слова: кожна буква — окремо (як окрема літера, з тими самими рухами),
-// а лінія з'єднання пишеться разом із тією буквою, до якої вона веде. Кілька букв одним рухом не зливаються.
+// Tracing moves for a word: each letter separately (same moves as the standalone letter),
+// and a join is written together with the letter it leads to. Several letters never merge into one move.
 export function mergeContinuousStrokes(items) {
   const close = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 2;
   const merged = [];
@@ -139,7 +139,7 @@ export function mergeContinuousStrokes(items) {
         k++;
         continue;
       }
-      // з'єднання торкається букви збоку (наприклад, овалу «а») — дописуємо його в кінці попередньої букви
+      // the join touches the letter from the side (e.g. the oval of "а") — append it to the previous letter
       const prev = merged[merged.length - 1];
       if (prev && prev.kind === 'letter' && close(prev.pts[prev.pts.length - 1], it.pts[0])) {
         prev.pts = prev.pts.concat(it.pts.slice(1));
@@ -152,7 +152,7 @@ export function mergeContinuousStrokes(items) {
     }
     merged.push({ kind: it.kind, li: it.li, ch: it.ch, pts: it.pts.slice(), parts: [it] });
   }
-  // нумерація рухів у межах кожної букви
+  // number the moves within each letter
   const totals = {};
   merged.forEach(m => { if (m.kind !== 'join') totals[m.li] = (totals[m.li] || 0) + 1; });
   const seen = {};

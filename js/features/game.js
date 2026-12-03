@@ -5,7 +5,7 @@ import { createSvgElement, renderCalligraphyGrid } from '../render/svg.js';
 import { ProgressStore } from '../state/progress.js';
 
 /**
- * 8. КОНТРОЛЕР ЕТАПУ 3: ТАБЛИЦЯ ФОРМ ТА ГРА «ЗНАЙДИ ПАРУ»
+ * "Compare" step (4 forms of a letter) and the "Find the pair" game
  */
 export class ComparisonAndGameController {
   constructor(letterKey) {

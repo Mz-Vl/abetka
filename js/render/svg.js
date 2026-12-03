@@ -1,7 +1,7 @@
 import { GRID_CONFIG } from '../config/grid.js';
 
 /**
- * 6. SVG-ПОБУДОВА КАЛІГРАФІЧНОЇ СІТКИ ТА ІНТЕРПОЛЯЦІЯ
+ * SVG helpers: element creation, copybook grid, interpolation
  */
 export const SVG_NS = 'http://www.w3.org/2000/svg';
 

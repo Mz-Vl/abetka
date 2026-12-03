@@ -2,8 +2,7 @@ import { LETTER_SPECS } from './letter-specs.js';
 import { letterType } from './alphabet.js';
 
 /**
- * 7c. З'ЄДНАННЯ БУКВ У СЛОВІ (наступний рівень)
- * Букви ставляться поруч, а між виходом попередньої та входом наступної будується плавна лінія з'єднання.
+ * Built-in training words. How letters are joined in a word lives in geometry/joins.js.
  */
 export const WORD_BANK = [
   'ма', 'на', 'ну', 'мама', 'ми', 'сон', 'сом', 'ніс', 'сир', 'рак', 'рука', 'вода', 'сова', 'липа', 'лис', 'ліс',
@@ -20,7 +19,7 @@ export function wordsForLetter(ch) {
 }
 
 
-// Перевірка слова для конструктора: лише українські літери, до 10 букв
+// Validates a custom word: Ukrainian letters only, up to 10 letters
 export function normalizeTrainingWord(raw) {
   const word = String(raw || '').toLowerCase().replace(/[’'ʼ`\s-]/g, '');
   if (!word) return { ok: false, msg: 'Введи слово або склад.' };
@@ -35,7 +34,7 @@ export function parseWordList(raw) {
 }
 
 
-// Слова для уроку з обраних літер: склади (приголосна + голосна) + слова з банку
+// Words for a lesson from the chosen letters: syllables (consonant + vowel) + words from the bank
 export function suggestWordsFor(letters, existing = []) {
   const lows = letters.map((c) => c.toLowerCase());
   let found = WORD_BANK.filter((w) => [...w].every((c) => lows.includes(c)));

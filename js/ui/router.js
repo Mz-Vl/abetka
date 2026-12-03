@@ -1,16 +1,16 @@
 /**
- * Маршрути застосунку (через # в адресі — працює на GitHub Pages без налаштувань сервера):
- *   #/                       — головна, вибір літери
- *   #/letter/<літера>/<крок> — екран літери; крок: upper | lower | forms | game | words
- *   #/lessons                — уроки
- *   #/settings               — налаштування
+ * App routes (hash-based — works on GitHub Pages with no server config):
+ *   #/                       — home, letter picker
+ *   #/letter/<letter>/<step> — letter screen; step: upper | lower | forms | game | words
+ *   #/lessons                — lessons
+ *   #/settings               — settings
  */
 export const STEPS = ['upper', 'lower', 'forms', 'game', 'words'];
 
 export function parseHash(hash, isKnownLetter = () => true) {
   const raw = String(hash || '').replace(/^#/, '');
   let path = raw;
-  try { path = decodeURIComponent(raw); } catch { /* залишаємо як є */ }
+  try { path = decodeURIComponent(raw); } catch { /* keep as is */ }
   const parts = path.split('/').filter(Boolean);
   if (parts[0] === 'lessons') return { screen: 'lessons' };
   if (parts[0] === 'settings') return { screen: 'settings' };
@@ -31,7 +31,7 @@ export function screenHref(screen) {
   return screen === 'home' ? '#/' : `#/${screen}`;
 }
 
-/** Перехід за адресою. replace — без нового запису в історії (свайп, стрілки). */
+/** Navigates to href. replace — no new history entry (swipes, arrows). */
 export function navigate(href, { replace = false } = {}) {
   if (location.hash === href) return false;
   if (replace) {

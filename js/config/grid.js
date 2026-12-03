@@ -1,7 +1,7 @@
 /**
- * 1. КОНФІГУРАЦІЯ СІТКИ ТА ПОРЯДОК ВИВЧЕННЯ (1 КЛАС НУШ: ГРИБЧУК, ТКАЧУК)
+ * Handwriting grid configuration
  */
-// Вигляд сітки: «звичайна» (зручніше обводити на телефоні) або «як у зошиті» (вузький рядок для маленьких літер)
+// Grid style: "normal" (easier to trace on a phone) or "notebook" (narrow row for lowercase letters, like in a copybook)
 export const GRID_MODE = (() => {
   try {
     if (/grid=notebook/.test(location.hash)) return 'notebook';

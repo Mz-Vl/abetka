@@ -1,6 +1,6 @@
 /**
- * Одноразовий скрипт: знімає еталон геометрії зі СТАРОЇ однофайлової версії (коміт main до рефакторингу).
- * Використання: node tests/golden/capture-from-legacy.mjs <шлях до старого index.html>
+ * One-off script: captures the geometry baseline from the OLD single-file version (main before the refactor).
+ * Usage: node tests/golden/capture-from-legacy.mjs <path to the old index.html>
  */
 import { chromium } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
@@ -21,4 +21,4 @@ for (const grid of ['normal', 'notebook']) {
 await browser.close();
 const out = new URL('./golden-hashes.json', import.meta.url);
 writeFileSync(out, JSON.stringify(result, null, 2) + '\n');
-console.log('Збережено', out.pathname, Object.keys(result.normal.letters).length, 'літер,', Object.keys(result.normal.words).length, 'слів');
+console.log('Saved', out.pathname, Object.keys(result.normal.letters).length, 'letters,', Object.keys(result.normal.words).length, 'words');

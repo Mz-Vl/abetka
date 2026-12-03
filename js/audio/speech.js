@@ -1,7 +1,7 @@
 import { prepareSpeechText } from './speech-text.js';
 
 /**
- * 5. МОДУЛЬ ОФЛАЙН-ОЗВУЧЕННЯ УКРАЇНСЬКОЮ МОВОЮ (WEB SPEECH API)
+ * Offline Ukrainian speech (Web Speech API)
  */
 export class UkrainianSpeechManager {
   constructor() {
@@ -13,7 +13,7 @@ export class UkrainianSpeechManager {
     this.globalBtn = document.getElementById('btn-global-sound');
     this.iconSoundOn = document.getElementById('icon-sound-on');
     this.iconSoundOff = document.getElementById('icon-sound-off');
-    this.onToggle = null; // app.js зберігає вибір і оновлює налаштування
+    this.onToggle = null; // app.js persists the choice and updates the settings screen
     this.noticeShown = false;
     this.speechSessionId = 0;
     this.phraseTimer = null;
@@ -33,7 +33,7 @@ export class UkrainianSpeechManager {
     this.isWebView = this.isAndroid && /; wv\)|Version\/[\d.]+ Chrome/i.test(navigator.userAgent || '');
     this.unlocked = false;
     this.langFallback = false;
-    // Android Chrome вмикає синтез мовлення лише після першого дотику — «будимо» його тихою фразою
+    // Android Chrome enables speech synthesis only after the first touch — wake it up with a silent utterance
     const unlock = () => {
       if (this.unlocked || !this.supported) return;
       this.unlocked = true;
@@ -55,7 +55,7 @@ export class UkrainianSpeechManager {
     this.setEnabled(!this.isEnabled, { announce: true });
   }
 
-  /** Вмикає або вимикає звук. announce — сказати «Звук увімкнено!» (лише після дії користувача). */
+  /** Turns sound on or off. announce — say "Звук увімкнено!" (only after a user action). */
   setEnabled(enabled, { announce = false } = {}) {
     this.isEnabled = !!enabled;
     if (!this.isEnabled) this.stop();
@@ -205,7 +205,7 @@ export class UkrainianSpeechManager {
 
         const item = phrases[index];
         const utterance = new SpeechSynthesisUtterance(item.text);
-        // Якщо українського голосу немає, на Android мова 'uk-UA' часто дає тишу — тоді читаємо системним голосом
+        // Without a Ukrainian voice, lang 'uk-UA' is often silent on Android — fall back to the system voice
         if (!this.langFallback) utterance.lang = 'uk-UA';
         utterance.rate = item.rate;
         utterance.pitch = item.pitch;
@@ -239,7 +239,7 @@ export class UkrainianSpeechManager {
         window.speechSynthesis.speak(utterance);
 
         if (index === 0) {
-          // сторож: якщо за 2,5 с голос так і не почав говорити — підказуємо, що перевірити
+          // watchdog: if speech has not started within 2.5 s, tell the user what to check
           setTimeout(() => {
             if (currentSession !== this.speechSessionId || started) return;
             if (!this.ukVoice && !this.langFallback) {
@@ -254,7 +254,7 @@ export class UkrainianSpeechManager {
         }
       };
 
-      // Android Chrome «ковтає» нову фразу, якщо її запустити одразу після cancel() — даємо коротку паузу
+      // Android Chrome drops an utterance started right after cancel() — add a short delay
       const busy = (() => { try { return window.speechSynthesis.speaking || window.speechSynthesis.pending; } catch (e) { return false; } })();
       if (this.isAndroid || busy) {
         this.phraseTimer = setTimeout(() => speakPhraseAt(0), 140);

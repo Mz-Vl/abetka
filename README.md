@@ -1,59 +1,60 @@
-# Українська абетка
+# Abetka — Ukrainian alphabet
 
-Вебзастосунок для першокласників (1 клас НУШ, Грибчук, Ткачук): як друкована літера стає писаною,
-обведення пальцем чи стилусом, гра «Знайди пару» та з’єднання букв у словах. Працює в браузері,
-без збірки й без залежностей у робочій версії. Публікується на GitHub Pages.
+A web app for first graders (Ukrainian NUSH curriculum, Hrybchuk & Tkachuk): see how a printed letter
+turns into a handwritten one, trace it with a finger or stylus, play "Find the pair" and practise joined
+letters in words. Runs in the browser with no build step and no runtime dependencies; published on GitHub Pages.
+The user interface is in Ukrainian.
 
-## Як влаштовано
+## How it is organized
 
-| Екран | Адреса | Що там |
+| Screen | Route | What is there |
 |---|---|---|
-| Головна | `#/` | вибір літери, прогрес, «Продовжити», поточний урок |
-| Літера | `#/letter/А/<крок>` | 5 кроків: `upper` → `lower` → `forms` → `game` → `words` |
-| Уроки | `#/lessons` | набори літер і слів для дорослого |
-| Налаштування | `#/settings` | звук, сітка, порядок літер, швидкість, скидання прогресу |
+| Home | `#/` | letter picker, progress, "Continue", current lesson |
+| Letter | `#/letter/А/<step>` | 5 steps: `upper` → `lower` → `forms` → `game` → `words` |
+| Lessons | `#/lessons` | sets of letters and words, managed by a parent or teacher |
+| Settings | `#/settings` | sound, grid style, letter order, animation speed, progress reset |
 
 ```
-index.html            розмітка всіх екранів
-css/styles.css        стилі (токени → компоненти → екрани → адаптивність)
-js/app.js             точка входу: маршрути, кроки, уроки, налаштування, свайпи
-js/config/grid.js     параметри сітки («звичайна» / «як у зошиті»)
-js/data/              алфавіт і вимова, форми 33 літер (letter-specs), банк слів
-js/geometry/          сплайни й нахил (stroke), елементи прописів, з’єднання букв у слові
-js/render/            SVG-сітка й шляхи
-js/audio/             озвучення (Web Speech API) і підготовка тексту до мовлення
-js/state/             прогрес, уроки, налаштування (localStorage)
-js/features/          вправи: тренажер літери, обведення, порівняння й гра, слова, редактор уроку
-js/ui/                маршрутизатор і помічники DOM
-tests/unit/           Vitest: еталон геометрії, озвучення, маршрути
-tests/e2e/            Playwright: навігація, вправи, уроки, налаштування, доступність (axe)
-tests/golden/         еталон геометрії, знятий зі старої однофайлової версії
+index.html            markup of all screens
+css/styles.css        styles (tokens → components → screens → responsive)
+js/app.js             entry point: routing, steps, lessons, settings, swipes
+js/config/grid.js     handwriting grid ("normal" / "notebook")
+js/data/              alphabet and pronunciation, shapes of all 33 letters, word bank
+js/geometry/          splines and slant, copybook building blocks, joining letters in a word
+js/render/            SVG grid and paths
+js/audio/             speech (Web Speech API) and text preparation for speech
+js/state/             progress, lessons, settings (localStorage)
+js/features/          exercises: letter trainer, tracing, forms & game, words, lesson editor
+js/ui/                router and DOM helpers
+tests/unit/           Vitest: geometry baseline, speech text, router
+tests/e2e/            Playwright: navigation, exercises, lessons, settings, accessibility (axe)
+tests/golden/         geometry baseline captured from the old single-file version
 ```
 
-## Запуск
+## Running locally
 
 ```bash
 npm install
 npm start            # http://localhost:8080
 ```
 
-ES-модулі не працюють, якщо відкрити `index.html` просто як файл, тому потрібен локальний сервер (`npm start`).
+ES modules do not load when `index.html` is opened as a file, so a local server is required (`npm start`).
 
-## Тести
+## Tests
 
 ```bash
 npm run test:unit    # Vitest
-npm run test:e2e     # Playwright (desktop + mobile)
-npm test             # усе разом
+npx playwright test  # Playwright (desktop + mobile)
+npm test             # both
 ```
 
-- **Еталон геометрії** (`tests/unit/golden.test.js`) порівнює форми всіх 33 літер і з’єднання в 49 словах
-  з еталоном старої версії для обох видів сітки. Якщо форму літери змінено свідомо, перезніміть еталон:
-  `npm run golden:capture -- <шлях до index.html, з якого знімати>`.
-- **E2E-тести** підміняють `speechSynthesis`, тож перевіряють, *що саме* мав би сказати голос.
-- **Доступність**: axe-core (WCAG 2.1 AA) на кожному екрані; усі кнопки-іконки мусять мати `aria-label`.
+- **Geometry baseline** (`tests/unit/golden.test.js`) compares all 33 letters and the joins in 49 words
+  with the baseline of the old version, for both grid styles. If a letter shape is changed on purpose,
+  re-capture it: `npm run golden:capture -- <path to the index.html to capture from>`.
+- **E2E tests** stub `speechSynthesis`, so they assert *what exactly* the voice would say.
+- **Accessibility**: axe-core (WCAG 2.1 AA) on every screen; every icon button must have an `aria-label`.
 
-## Публікація
+## Deployment
 
-Після злиття в `main` workflow `.github/workflows/pages.yml` публікує застосунок на GitHub Pages.
-Один раз у репозиторії: **Settings → Pages → Source: GitHub Actions**.
+After a merge into `main`, `.github/workflows/pages.yml` publishes the app to GitHub Pages.
+One-time setup in the repository: **Settings → Pages → Source: GitHub Actions**.
