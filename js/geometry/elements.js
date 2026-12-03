@@ -45,7 +45,7 @@ export function uChain(xs, top, opts = {}) {
   const b = xs[xs.length - 1];
   const end = opts.end || 'hook';
   if (end === 'hook') pts.push(...hookRight(b, top).slice(1));
-  if (end === 'tail') pts.push([b, 0.28], [b + 0.03, 0.05], [b + 0.13, 0], [b + 0.17, -0.12], [b + 0.13, -0.3], [b + 0.04, -0.38], [b - 0.01, -0.3], [b + 0.07, -0.22], [b + 0.2, -0.22]);
+  if (end === 'tail') pts.push([b, 0.28], [b + 0.03, 0.06], [b + 0.12, 0.0], [b + 0.2, -0.08], [b + 0.21, -0.24], [b + 0.13, -0.38], [b + 0.03, -0.38], [b + 0.03, -0.27], [b + 0.14, -0.21], [b + 0.28, -0.18]);
   if (end === 'curl') pts.push(...curlLeft(b, top).slice(1));
   if (end === 'curlWide') pts.push([b, 0.36], [b - 0.03, 0.1], [b - 0.16, 0.0], [b - 0.36, 0.03], [b - 0.5, 0.16], [b - 0.52, 0.28]);
   if (end === 'loop') pts.push([b, 0.2], [b - 0.03, -0.35], [b - 0.13, -0.62], [b - 0.3, -0.69], [b - 0.42, -0.56], [b - 0.3, -0.3], [b - 0.02, -0.08], [b + 0.3, 0.14]);
