@@ -48,3 +48,18 @@ export async function traceLetter(page, { stage, letter, caseKey }) {
     await page.mouse.up();
   }
 }
+
+/**
+ * Guided order on a letter step: watches the morph and the strokes to the end (with Playwright's
+ * fake clock, so it takes no real time) and opens tracing via the "Next" button.
+ * Call page.clock.install() before page.goto().
+ */
+export async function watchAnimationsAndOpenTrace(page, stage) {
+  const next = page.locator(`#btn-next-stage-${stage}`);
+  for (let i = 0; i < 2; i++) {
+    await page.clock.runFor(20000);
+    await expect(next).toHaveClass(/ready/);
+    await next.click();
+  }
+  await expect(page.locator(`.mode-btn[data-stage="${stage}"][data-mode="trace"]`)).toHaveAttribute('aria-pressed', 'true');
+}

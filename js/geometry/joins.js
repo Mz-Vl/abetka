@@ -5,8 +5,9 @@ export const ENTRY_HOOK_LETTERS = new Set([]);
 export const LOW_ENTRY_LETTERS = new Set(['л', 'м', 'в', 'я']);
 // Letter variants used when joining (e.g. "в" and "б" end at the top and exit right to the next letter)
 export const CONNECT_VARIANTS = {};
-// after these letters the next one is written separately (no bottom-right exit to join from)
-export const NO_EXIT_LETTERS = new Set(['ґ']);
+// after these letters the next one is written separately (no bottom-right exit to join from);
+// capitals Г, Ґ, Р, Ф end on the left or at the top, so in copybooks they are not joined either
+export const NO_EXIT_LETTERS = new Set(['ґ', 'Г', 'Ґ', 'Р', 'Ф']);
 // Letters starting with an oval: the join goes to the nearest (left) part of the oval, not through the letter
 export const OVAL_START_LETTERS = new Set(['а', 'о', 'д', 'с', 'є', 'б']);
 
@@ -24,8 +25,10 @@ export function buildWordItems(word) {
   letters.forEach((ch, i) => {
     const raw = LETTER_SPECS[ch.toUpperCase()];
     if (!raw) return;
-    const specs = raw.l.s.map(s => s[2].slice());
-    const marks = specs.map((sp, k) => pointsOf(sp).length === 1 || (ch === 'й' && k === 1));
+    // A capital (e.g. at the start of a name) uses the script capital shape; both cases share one scale
+    const isCapital = ch !== ch.toLowerCase();
+    const specs = (isCapital ? raw.U : raw.l).s.map(s => s[2].slice());
+    const marks = specs.map((sp, k) => pointsOf(sp).length === 1 || (ch.toLowerCase() === 'й' && k === 1));
     if (i < letters.length - 1 && CONNECT_VARIANTS[ch]) specs[0] = CONNECT_VARIANTS[ch];
     if (exit && ENTRY_HOOK_LETTERS.has(ch)) specs[0] = specs[0].slice(2);
     if (exit && LOW_ENTRY_LETTERS.has(ch)) specs[0] = specs[0].slice(1);

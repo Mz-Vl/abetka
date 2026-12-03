@@ -76,6 +76,7 @@ export class WordTrainer {
       b.type = 'button';
       b.className = 'word-chip' + (w === this.word ? ' active' : '');
       b.textContent = w;
+      b.dataset.word = w;
       b.addEventListener('click', () => this.setWord(w, true));
       this.pickerEl.appendChild(b);
       if (!lesson && custom.includes(w)) {
@@ -145,7 +146,7 @@ export class WordTrainer {
       span.textContent = c;
       this.printEl.appendChild(span);
     });
-    this.pickerEl.querySelectorAll('.word-chip').forEach(c => c.classList.toggle('active', c.textContent === word));
+    this.pickerEl.querySelectorAll('.word-chip').forEach(c => c.classList.toggle('active', c.dataset.word === word));
     if (autoStart) this.restart();
   }
 
@@ -268,6 +269,7 @@ export class WordTrainer {
         const text = `Чудово! Ти написав слово «${this.word}»! ${starsText(stars)}`;
         this.setHint(text, `Чудово! Ти написав слово ${this.word}!`, true);
         speechManager.speak(`Чудово! Ти написав слово ${this.word}!`, null, true);
+        if (typeof this.onFinished === 'function') this.onFinished();
       }
     });
   }

@@ -14,6 +14,17 @@ The user interface is in Ukrainian.
 | Lessons | `#/lessons` | sets of letters and words, managed by a parent or teacher |
 | Settings | `#/settings` | sound, letter order, animation speed, progress reset |
 
+### Learning flow
+
+- **Letter steps (capital / small):** a form that has not been traced yet is shown in order:
+  morph (printed → script) → strokes → trace; later modes are locked and "Next" leads through them.
+  Once traced, every mode is open and "Next" goes to the next step. A new letter always starts with the morph.
+- **Words:** about 20% of suggested words and syllables start with a capital letter (names are always
+  capitalized); lesson syllables mix consonant-first («на») and some vowel-first («ан») ones.
+  Capitals in words use the script capital shape; after Г, Ґ, Р, Ф the next letter is written separately.
+- **Lessons:** the last word of a lesson offers "Finish", "Words again" or "Restart the lesson" instead of starting over.
+- **Progress:** each letter chip shows how many times the letter was written in both forms.
+
 ```
 index.html            markup of all screens
 css/styles.css        styles (tokens → components → screens → responsive)
@@ -26,8 +37,9 @@ js/audio/             speech (Web Speech API) and text preparation for speech
 js/state/             progress, lessons, settings (localStorage)
 js/features/          exercises: letter trainer, tracing, forms & game, words, lesson editor
 js/ui/                router and DOM helpers
-tests/unit/           Vitest: geometry baseline, speech text, router
-tests/e2e/            Playwright: navigation, exercises, lessons, settings, accessibility (axe)
+js/utils/             small helpers (Ukrainian plural forms)
+tests/unit/           Vitest: geometry baseline, words and syllables, speech text, router, site build, CI config
+tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, counters, settings, accessibility (axe)
 tests/golden/         geometry baseline captured from the old single-file version
 ```
 

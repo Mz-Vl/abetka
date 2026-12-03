@@ -17,8 +17,10 @@ test.describe('Navigation', () => {
   });
 
   test('walks through all 5 steps with the Next button', async ({ page }) => {
+    // a letter traced before: "Next" goes straight to the next step (no guided order)
+    await page.addInitScript(() => localStorage.setItem('abetka-progress-v1', JSON.stringify({ 'М': { upper: 3, lower: 3, game: [] } })));
     await page.goto('/');
-    await page.getByRole('link', { name: 'Літера М', exact: true }).click();
+    await page.getByRole('link', { name: /^Літера М,/ }).click();
     await expect(page).toHaveURL(/#\/letter\/(М|%D0%9C)\/upper$/);
     await expect(page.locator('#active-letter-badge')).toHaveText('Мм');
     await expect(page.locator('#stepper .step[aria-current="step"]')).toHaveAttribute('data-step', 'upper');

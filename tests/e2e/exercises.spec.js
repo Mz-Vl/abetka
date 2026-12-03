@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { letterUrl, spoken, stubSpeech, traceLetter } from './helpers.js';
+import { letterUrl, spoken, stubSpeech, traceLetter, watchAnimationsAndOpenTrace } from './helpers.js';
 
 test.beforeEach(async ({ page }) => stubSpeech(page));
 
@@ -22,8 +22,9 @@ test.describe('Exercises', () => {
   });
 
   test('tracing uppercase А gives 3 stars and progress survives a reload', async ({ page }) => {
+    await page.clock.install();
     await page.goto(letterUrl('А'));
-    await page.locator('.mode-btn[data-stage="1"][data-mode="trace"]').click();
+    await watchAnimationsAndOpenTrace(page, 1);
     await traceLetter(page, { stage: 1, letter: 'А', caseKey: 'uppercase' });
     await expect(page.locator('#hint-text-1')).toContainText('Чудово! Ти написав велику писану «А» ⭐⭐⭐');
     await expect(page.locator('#stepper .step[data-step="upper"]')).toHaveClass(/done/);
@@ -32,8 +33,9 @@ test.describe('Exercises', () => {
   });
 
   test('tracing from the wrong place shows a corrective hint', async ({ page }) => {
+    await page.clock.install();
     await page.goto(letterUrl('А'));
-    await page.locator('.mode-btn[data-stage="1"][data-mode="trace"]').click();
+    await watchAnimationsAndOpenTrace(page, 1);
     const box = await page.locator('#svg-stage-1').boundingBox();
     await page.mouse.move(box.x + box.width - 10, box.y + 10);
     await page.mouse.down();

@@ -35,8 +35,9 @@ export function wordListFor(letterKey) {
   const lesson = LessonStore.active();
   if (lesson && lesson.words && lesson.words.length) return lesson.words.slice();
   const low = letterKey.toLowerCase();
-  const own = LessonStore.customWords().filter(w => w.includes(low));
-  const builtIn = wordsForLetter(letterKey).filter(w => !own.includes(w));
+  const own = LessonStore.customWords().filter(w => w.toLowerCase().includes(low));
+  const ownLower = own.map(w => w.toLowerCase());
+  const builtIn = wordsForLetter(letterKey).filter(w => !ownLower.includes(w.toLowerCase()));
   return own.concat(builtIn).slice(0, 10);
 }
 
