@@ -22,7 +22,7 @@ async function loadSnapshot(grid) {
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe.each(['normal', 'notebook'])('geometry baseline — "%s" grid', (grid) => {
+describe.each(['normal'])('geometry baseline — "%s" grid', (grid) => {
   it.each(Object.keys(golden[grid].letters))('letter %s is unchanged', async (ch) => {
     const snap = await loadSnapshot(grid);
     expect(snap.letters[ch]).toBe(golden[grid].letters[ch]);

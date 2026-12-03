@@ -12,13 +12,13 @@ The user interface is in Ukrainian.
 | Home | `#/` | letter picker, progress, "Continue", current lesson |
 | Letter | `#/letter/А/<step>` | 5 steps: `upper` → `lower` → `forms` → `game` → `words` |
 | Lessons | `#/lessons` | sets of letters and words, managed by a parent or teacher |
-| Settings | `#/settings` | sound, grid style, letter order, animation speed, progress reset |
+| Settings | `#/settings` | sound, letter order, animation speed, progress reset |
 
 ```
 index.html            markup of all screens
 css/styles.css        styles (tokens → components → screens → responsive)
 js/app.js             entry point: routing, steps, lessons, settings, swipes
-js/config/grid.js     handwriting grid ("normal" / "notebook")
+js/config/grid.js     handwriting grid (line positions and slant)
 js/data/              alphabet and pronunciation, shapes of all 33 letters, word bank
 js/geometry/          splines and slant, copybook building blocks, joining letters in a word
 js/render/            SVG grid and paths
@@ -49,7 +49,7 @@ npm test             # both
 ```
 
 - **Geometry baseline** (`tests/unit/golden.test.js`) compares all 33 letters and the joins in 49 words
-  with the baseline of the old version, for both grid styles. If a letter shape is changed on purpose,
+  with the baseline of the old version. If a letter shape is changed on purpose,
   re-capture it: `npm run golden:capture -- <path to the index.html to capture from>`.
 - **E2E tests** stub `speechSynthesis`, so they assert *what exactly* the voice would say.
 - **Accessibility**: axe-core (WCAG 2.1 AA) on every screen; every icon button must have an `aria-label`.

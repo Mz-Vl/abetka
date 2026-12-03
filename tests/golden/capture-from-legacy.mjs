@@ -11,7 +11,7 @@ import { hashSnapshot } from './hash.js';
 const legacy = resolve(process.argv[2] || 'index.html');
 const browser = await chromium.launch();
 const result = {};
-for (const grid of ['normal', 'notebook']) {
+for (const grid of ['normal']) {
   const page = await browser.newPage();
   await page.goto(`file://${legacy}#grid=${grid}`);
   const snap = await page.evaluate(`(${snapshotAbetka.toString()})({ ALPHABET_DATA, WORD_BANK, buildWordItems, mergeContinuousStrokes })`);
