@@ -5,6 +5,7 @@ import { TracingSession, starsText } from './tracing.js';
 import { pointsToPathD } from '../render/path.js';
 import { createSvgElement, easeInOutCubic, interpolatePoints, renderCalligraphyGrid } from '../render/svg.js';
 import { ProgressStore } from '../state/progress.js';
+import { setButtonLabel } from '../ui/dom.js';
 
 /**
  * 7. РУШІЙ АНІМАЦІЇ ТРЕНАЖЕРА (ЕТАПИ 1 ТА 2)
@@ -24,11 +25,9 @@ export class LetterTrainerController {
     this.legendEl = document.getElementById(`legend-stage-${stageId}`);
     this.playPauseBtn = document.getElementById(`btn-play-pause-${stageId}`);
     this.playPauseIcon = document.getElementById(`icon-play-pause-${stageId}`);
-    this.playPauseText = document.getElementById(`text-play-pause-${stageId}`);
     this.restartBtn = document.getElementById(`btn-restart-${stageId}`);
     this.speedBtn = document.getElementById(`btn-speed-${stageId}`);
     this.speedIcon = document.getElementById(`icon-speed-${stageId}`);
-    this.speedText = document.getElementById(`text-speed-${stageId}`);
     this.nextStageBtn = document.getElementById(`btn-next-stage-${stageId}`);
     this.demoBtn = document.getElementById(`btn-demo-${stageId}`);
     this.onNextStage = null;
@@ -159,7 +158,7 @@ export class LetterTrainerController {
     this.isSlow = isSlow;
     this.speedMultiplier = this.isSlow ? 0.45 : 1.0;
     this.speedIcon.textContent = this.isSlow ? '🐢' : '🐰';
-    this.speedText.textContent = this.isSlow ? 'Повільно' : 'Звичайно';
+    setButtonLabel(this.speedBtn, this.isSlow ? 'Швидкість: повільно' : 'Швидкість: звичайно');
     this.speedBtn.classList.toggle('slow-active', this.isSlow);
   }
 
@@ -191,18 +190,19 @@ export class LetterTrainerController {
 
   updatePlayPauseButton() {
     if (this.nextStageBtn) {
-      this.nextStageBtn.hidden = !this.isFinished;
+      // «Далі» видно завжди; коли літеру показано чи обведено — кнопка «підморгує»
+      this.nextStageBtn.classList.toggle('ready', this.isFinished);
       this.restartBtn.hidden = this.isFinished && this.mode !== 'trace';
     }
     if (this.isFinished) {
       this.playPauseIcon.textContent = '🔄';
-      this.playPauseText.textContent = 'Ще раз';
+      setButtonLabel(this.playPauseBtn, 'Показати ще раз');
     } else if (this.isPaused) {
       this.playPauseIcon.textContent = '▶️';
-      this.playPauseText.textContent = 'Продовжити';
+      setButtonLabel(this.playPauseBtn, 'Продовжити');
     } else {
       this.playPauseIcon.textContent = '⏸';
-      this.playPauseText.textContent = 'Пауза';
+      setButtonLabel(this.playPauseBtn, 'Пауза');
     }
   }
 

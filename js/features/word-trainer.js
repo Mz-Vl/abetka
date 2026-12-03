@@ -6,6 +6,7 @@ import { buildWordItems, mergeContinuousStrokes } from '../geometry/joins.js';
 import { pointsToPathD } from '../render/path.js';
 import { createSvgElement, renderCalligraphyGrid } from '../render/svg.js';
 import { LessonStore, wordListFor } from '../state/lessons.js';
+import { setButtonLabel } from '../ui/dom.js';
 
 /**
  * 8a. ЕТАП 4: СКЛАДИ Й СЛОВА З З'ЄДНАННЯМИ
@@ -40,7 +41,7 @@ export class WordTrainer {
     this.joinToggle.addEventListener('click', () => {
       this.highlightJoins = !this.highlightJoins;
       this.joinToggle.setAttribute('aria-pressed', String(this.highlightJoins));
-      this.joinToggle.querySelector('span:last-child').textContent = this.highlightJoins ? 'З’єднання кольором' : 'Усе одним кольором';
+      setButtonLabel(this.joinToggle, this.highlightJoins ? 'Виділяти з’єднання кольором' : 'Усе одним кольором');
       this.restart();
     });
     this.setLetter(letterKey, false);
@@ -104,7 +105,10 @@ export class WordTrainer {
       const r = normalizeTrainingWord(item);
       if (r.ok) added.push(r.word); else errors.push(r.msg);
     });
-    if (!added.length) { if (msgEl) msgEl.textContent = errors[0] || 'Введи слово або склад.'; return false; }
+    if (!added.length) {
+      if (msgEl) { msgEl.textContent = errors[0] || 'Введи слово або склад.'; msgEl.classList.remove('ok'); }
+      return false;
+    }
     const lesson = LessonStore.active();
     if (lesson) {
       lesson.words = Array.from(new Set((lesson.words || []).concat(added)));
@@ -112,7 +116,10 @@ export class WordTrainer {
     } else {
       added.slice().reverse().forEach(w => LessonStore.addCustomWord(w));
     }
-    if (msgEl) msgEl.textContent = errors.length ? errors[0] : (lesson ? `Додано до уроку «${lesson.name}».` : 'Додано до твоїх слів.');
+    if (msgEl) {
+      msgEl.textContent = errors.length ? errors[0] : (lesson ? `Додано до уроку «${lesson.name}».` : 'Додано до твоїх слів.');
+      msgEl.classList.toggle('ok', !errors.length);
+    }
     this.refreshWords(added[0], true);
     return true;
   }

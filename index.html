@@ -2,300 +2,338 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Українська абетка: Усі 33 літери (1 клас НУШ)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="description" content="Українська абетка для 1 класу НУШ: як друкована літера стає писаною, обведення пальцем, гра «Знайди пару» та з’єднання букв у словах.">
+  <title>Українська абетка — 1 клас НУШ</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/styles.css">
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Перейти до вмісту</a>
 
-  <header class="header" id="app-header">
-    <div class="header-inner">
-      <div class="header-collapsible" id="header-collapsible">
-        <div class="brand">
-          <div class="brand-badge" id="brand-badge" aria-hidden="true">Аа</div>
-          <div>
-            <div class="brand-title">Українська абетка</div>
-            <div class="brand-subtitle">Усі 33 літери • 1 клас НУШ (Грибчук, Ткачук)</div>
-          </div>
-        </div>
-
-        <button type="button" class="global-sound-btn" id="btn-global-sound" aria-pressed="true" aria-label="Вимкнути або увімкнути звук">
-          <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" fill-opacity="0.18"></polygon>
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-          </svg>
-          <svg id="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="display: none;" aria-hidden="true">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" fill-opacity="0.12"></polygon>
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" opacity="0.4"></path>
-            <line x1="22" y1="2" x2="2" y2="22" stroke="#dc2626" stroke-width="2.8"></line>
-          </svg>
-          <span id="text-global-sound">Звук увімк.</span>
-        </button>
-      </div>
-
-      <nav class="stage-nav" aria-label="Етапи навчання">
-        <button type="button" class="stage-tab active" data-stage="1" id="tab-stage-1"><span>1. Велика А</span></button>
-        <button type="button" class="stage-tab" data-stage="2" id="tab-stage-2"><span>2. Маленька а</span></button>
-        <button type="button" class="stage-tab" data-stage="3" id="tab-stage-3"><span>3. Гра</span></button>
-        <button type="button" class="stage-tab" data-stage="4" id="tab-stage-4"><span>4. Слова</span></button>
-      </nav>
+  <!-- ШАПКА: бренд, прогрес і кнопки-іконки -->
+  <header class="app-bar" id="app-header">
+    <div class="app-bar-inner">
+      <a class="brand" href="#/" aria-label="Українська абетка — на головну">
+        <span class="brand-badge" aria-hidden="true">Аа</span>
+        <span class="brand-text">
+          <span class="brand-title">Абетка</span>
+          <span class="brand-subtitle">1 клас НУШ</span>
+        </span>
+      </a>
+      <span class="app-bar-spacer"></span>
+      <span class="progress-counter" id="progress-counter" title="Пройдено літер: обвели велику й маленьку та відгадали гру">⭐ 0/33</span>
+      <button type="button" class="icon-btn" id="btn-global-sound" aria-pressed="true" aria-label="Вимкнути звук" title="Вимкнути звук">
+        <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" fill-opacity="0.18"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" hidden aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" fill-opacity="0.12"></polygon>
+          <line x1="22" y1="2" x2="2" y2="22" stroke="#dc2626" stroke-width="2.8"></line>
+        </svg>
+      </button>
+      <a class="icon-btn" href="#/lessons" data-nav="lessons" aria-label="Уроки" title="Уроки">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z" fill="currentColor" fill-opacity="0.12"></path><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"></path></svg>
+      </a>
+      <a class="icon-btn" href="#/settings" data-nav="settings" aria-label="Налаштування" title="Налаштування">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      </a>
     </div>
   </header>
 
-  <main class="main-container">
+  <main class="main-container" id="main" tabindex="-1">
     <div class="voice-notice" id="voice-notice" role="status" aria-live="polite"></div>
 
-    <!-- РЕЖИМ УРОКУ -->
-    <section class="lesson-banner" id="lesson-banner" hidden aria-label="Урок">
-      <div class="lesson-banner-top">
-        <button type="button" class="letter-nav-btn" id="btn-lesson-exit">← Вийти з уроку</button>
-        <div class="lesson-banner-title" id="lesson-banner-title">📚 Урок</div>
-        <button type="button" class="letter-nav-btn" id="btn-lesson-edit2" aria-label="Змінити урок" title="Змінити урок">✏️</button>
+    <!-- ========== ГОЛОВНА: ВИБІР ЛІТЕРИ ========== -->
+    <section class="screen" id="screen-home" data-screen="home" aria-labelledby="home-title">
+      <div class="card home-hero">
+        <div>
+          <h1 class="screen-title" id="home-title">Обери літеру</h1>
+          <p class="screen-lead">Подивись, як друкована літера стає писаною, обведи її пальцем, пограй і напиши слово.</p>
+        </div>
+        <a class="ctrl-btn btn-next" id="btn-continue" href="#/" hidden>
+          <span id="text-continue">Продовжити</span><span class="nudge" aria-hidden="true">➡️</span>
+        </a>
       </div>
-      <div class="lesson-banner-letters" id="lesson-banner-letters"></div>
-      <div class="lesson-banner-info" id="lesson-banner-info"></div>
-    </section>
 
-    <!-- ПАНЕЛЬ ВИБОРУ ЛІТЕРИ ТА ГРУПУВАННЯ -->
-    <section class="letter-selector-card" aria-label="Вибір літери та групування">
-      <div class="letter-selector-header">
-        <div class="letter-selector-title">
-          <span>Літера:</span>
-          <span class="current-letter-pill" id="active-letter-badge">Літера «А»</span>
-          <span class="letter-type-pill type-vowel" id="letter-type-pill">голосна</span>
-          <span class="lesson-pill" id="lesson-pill" hidden></span>
-          <span class="progress-counter" id="progress-counter" title="Пройдено: велика, маленька і гра">⭐ 0/33</span>
+      <section class="card lesson-card" id="home-lesson" hidden aria-label="Поточний урок">
+        <div class="lesson-card-top">
+          <h2 class="lesson-card-title" id="home-lesson-title">📚 Урок</h2>
+          <button type="button" class="ctrl-btn btn-next small" id="btn-home-lesson-continue">▶ Продовжити урок</button>
+          <button type="button" class="icon-btn" id="btn-home-lesson-exit" aria-label="Вийти з уроку" title="Вийти з уроку">✕</button>
         </div>
-        <div class="letter-nav">
-          <button type="button" class="letter-nav-btn" id="btn-prev-letter" aria-label="Попередня літера">◀</button>
-          <button type="button" class="letter-nav-btn toggle" id="btn-toggle-selector" aria-expanded="true">Сховати ▴</button>
-          <button type="button" class="letter-nav-btn" id="btn-next-letter" aria-label="Наступна літера">▶</button>
+        <div class="letter-chips-row" id="home-lesson-letters"></div>
+      </section>
+
+      <section class="card" aria-labelledby="letters-title">
+        <div class="card-head">
+          <h2 class="card-title" id="letters-title">Літери</h2>
+          <div class="segmented small" role="group" aria-label="Порядок літер">
+            <button type="button" class="segmented-btn" data-grouping="nush" aria-pressed="true">За НУШ</button>
+            <button type="button" class="segmented-btn" data-grouping="alphabet" aria-pressed="false">А–Я</button>
+          </div>
         </div>
-      </div>
-      <div class="selector-body" id="selector-body">
-        <div class="grouping-switcher" role="group" aria-label="Спосіб групування літер">
-          <button type="button" class="grouping-btn active" data-grouping="nush" id="btn-group-nush">
-            За програмою НУШ
-          </button>
-          <button type="button" class="grouping-btn" data-grouping="alphabet" id="btn-group-alpha">
-            За алфавітом
-          </button>
-        </div>
-        <div class="lesson-bar">
-          <label for="lesson-select" class="lesson-bar-label">📚 Уроки:</label>
-          <select id="lesson-select" class="lesson-select" aria-label="Обрати урок"></select>
-          <button type="button" class="ctrl-btn btn-next small" id="btn-lesson-start">▶ Почати</button>
-          <button type="button" class="letter-nav-btn" id="btn-lesson-edit" aria-label="Редагувати урок" title="Редагувати урок">✏️</button>
-          <button type="button" class="letter-nav-btn toggle" id="btn-lesson-new">＋ Новий урок</button>
-          <button type="button" class="letter-nav-btn toggle" id="btn-lesson-review" title="Урок із літер, які варто повторити">🔁 Повторити</button>
-          <div class="lesson-storage-note" id="lesson-storage-note" hidden>⚠️ У цьому режимі перегляду уроки й зірочки можуть не зберегтися. Відкрийте файл у Safari або Chrome.</div>
-        </div>
+        <div class="letter-groups-container" id="letter-groups-container"></div>
         <div class="type-legend" aria-label="Позначення кольорами">
           <span><b class="type-vowel">А</b> голосні</span>
           <span><b class="type-consonant">Б</b> приголосні</span>
-          <span><b class="type-sign">Ь</b> знак м’якшення</span>
+          <span><b class="type-sign">Ь</b> знак</span>
+          <span><b class="legend-done">★</b> пройдено</span>
         </div>
-        <div class="letter-groups-container" id="letter-groups-container"></div>
-        <div class="grid-switch" role="group" aria-label="Вигляд сітки">
-          <span class="grid-switch-label">Сітка:</span>
-          <button type="button" class="grouping-btn" data-grid="normal" id="btn-grid-normal">Звичайна</button>
-          <button type="button" class="grouping-btn" data-grid="notebook" id="btn-grid-notebook">Як у зошиті</button>
-        </div>
-        <div class="progress-footer">
-          <span>★ — почато, жовта літера — пройдено (обвели велику й маленьку та відгадали гру). Проведи пальцем ліворуч або праворуч по картці, щоб змінити літеру.</span>
-          <button type="button" class="link-btn" id="btn-reset-progress">Скинути прогрес</button>
-        </div>
-      </div>
+      </section>
     </section>
 
-    <!-- ЕТАП 1: ВЕЛИКА ЛІТЕРА -->
-    <section class="stage-panel active" id="panel-stage-1" aria-labelledby="heading-stage-1">
-      <div class="trainer-card">
-        <div class="trainer-top-bar">
-          <h1 class="stage-heading" id="heading-stage-1">Велика літера «А»</h1>
-          <div class="mode-switcher" role="group" aria-label="Режим показу великої літери">
-            <button type="button" class="mode-btn active" data-stage="1" data-mode="morph">Перетворення</button>
-            <button type="button" class="mode-btn" data-stage="1" data-mode="strokes">По штрихах</button>
-            <button type="button" class="mode-btn" data-stage="1" data-mode="trace">✍️ Обведи</button>
-          </div>
+    <!-- ========== ЕКРАН ЛІТЕРИ: 5 КРОКІВ ========== -->
+    <section class="screen" id="screen-letter" data-screen="letter" hidden aria-label="Вивчення літери">
+      <div class="letter-bar">
+        <a class="icon-btn" href="#/" aria-label="Усі літери" title="Усі літери">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+        </a>
+        <button type="button" class="icon-btn" id="btn-prev-letter" aria-label="Попередня літера" title="Попередня літера">◀</button>
+        <div class="letter-title">
+          <span class="big-letter type-vowel" id="active-letter-badge">Аа</span>
+          <span class="letter-type-pill type-vowel" id="letter-type-pill">голосна</span>
         </div>
-
-        <div class="canvas-wrapper">
-          <svg id="svg-stage-1" class="calligraphy-svg" viewBox="0 0 360 320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Анімація написання великої літери"></svg>
-        </div>
-
-        <div class="strokes-legend" id="legend-stage-1"></div>
-
-        <div class="hint-banner" id="hint-stage-1">
-          <span class="hint-banner-text" id="hint-text-1">Дивись, як друкована «А» перетворюється на писану!</span>
-          <button type="button" class="speak-btn" id="btn-speak-1" aria-label="Послухати пояснення">
-            <span>🔊</span><span>Послухати</span>
-          </button>
-        </div>
-
-        <div class="controls-bar">
-          <button type="button" class="ctrl-btn btn-primary" id="btn-play-pause-1">
-            <span id="icon-play-pause-1">⏸</span><span id="text-play-pause-1">Пауза</span>
-          </button>
-          <button type="button" class="ctrl-btn btn-secondary" id="btn-restart-1">
-            <span>🔄</span><span>Повторити</span>
-          </button>
-          <button type="button" class="ctrl-btn btn-speed" id="btn-demo-1" hidden>
-            <span>👀</span><span>Покажи</span>
-          </button>
-          <button type="button" class="ctrl-btn btn-next" id="btn-next-stage-1" hidden>
-            <span id="text-next-stage-1">Далі: маленька</span><span class="nudge">➡️</span>
-          </button>
-          <button type="button" class="ctrl-btn btn-speed" id="btn-speed-1">
-            <span id="icon-speed-1">🐰</span><span id="text-speed-1">Звичайно</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ЕТАП 2: МАЛЕНЬКА ЛІТЕРА -->
-    <section class="stage-panel" id="panel-stage-2" aria-labelledby="heading-stage-2">
-      <div class="trainer-card">
-        <div class="trainer-top-bar">
-          <h1 class="stage-heading" id="heading-stage-2">Маленька літера «а»</h1>
-          <div class="mode-switcher" role="group" aria-label="Режим показу маленької літери">
-            <button type="button" class="mode-btn active" data-stage="2" data-mode="morph">Перетворення</button>
-            <button type="button" class="mode-btn" data-stage="2" data-mode="strokes">По штрихах</button>
-            <button type="button" class="mode-btn" data-stage="2" data-mode="trace">✍️ Обведи</button>
-          </div>
-        </div>
-
-        <div class="canvas-wrapper">
-          <svg id="svg-stage-2" class="calligraphy-svg" viewBox="0 0 360 320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Анімація написання маленької літери"></svg>
-        </div>
-
-        <div class="strokes-legend" id="legend-stage-2"></div>
-
-        <div class="hint-banner" id="hint-stage-2">
-          <span class="hint-banner-text" id="hint-text-2">Дивись, як маленька друкована «а» стає писаною!</span>
-          <button type="button" class="speak-btn" id="btn-speak-2" aria-label="Послухати пояснення">
-            <span>🔊</span><span>Послухати</span>
-          </button>
-        </div>
-
-        <div class="controls-bar">
-          <button type="button" class="ctrl-btn btn-primary" id="btn-play-pause-2">
-            <span id="icon-play-pause-2">⏸</span><span id="text-play-pause-2">Пауза</span>
-          </button>
-          <button type="button" class="ctrl-btn btn-secondary" id="btn-restart-2">
-            <span>🔄</span><span>Повторити</span>
-          </button>
-          <button type="button" class="ctrl-btn btn-speed" id="btn-demo-2" hidden>
-            <span>👀</span><span>Покажи</span>
-          </button>
-          <button type="button" class="ctrl-btn btn-next" id="btn-next-stage-2" hidden>
-            <span id="text-next-stage-2">Далі: гра</span><span class="nudge">➡️</span>
-          </button>
-          <button type="button" class="ctrl-btn btn-speed" id="btn-speed-2">
-            <span id="icon-speed-2">🐰</span><span id="text-speed-2">Звичайно</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ЕТАП 3: ПОРІВНЯННЯ ТА ГРА -->
-    <section class="stage-panel" id="panel-stage-3" aria-labelledby="heading-stage-3">
-      <div class="reference-section">
-        <div class="section-title" id="heading-stage-3">
-          <span id="ref-section-heading">Усі 4 форми літери «А»</span>
-        </div>
-        <div class="hint-banner" id="ref-banner-3" style="margin-bottom: 16px;">
-          <span class="hint-banner-text" id="ref-active-desc">Натисни на будь-яку картку з динаміком, щоб почути розповідь про цю букву.</span>
-          <button type="button" class="speak-btn" id="btn-speak-ref" aria-label="Послухати опис обраної букви">
-            <span>🔊</span><span>Послухати</span>
-          </button>
-        </div>
-        <div class="forms-grid" id="reference-grid"></div>
+        <button type="button" class="icon-btn" id="btn-next-letter" aria-label="Наступна літера" title="Наступна літера">▶</button>
       </div>
 
-      <div class="game-section">
-        <div class="section-title">
-          <span>Гра «Знайди пару»</span>
-          <div class="score-badge">
-            <span>⭐</span><span>Зірочки: <span id="game-score">0</span></span>
-          </div>
-        </div>
+      <section class="lesson-strip" id="lesson-banner" hidden aria-label="Урок">
+        <span class="lesson-strip-title" id="lesson-banner-title">📚 Урок</span>
+        <div class="letter-chips-row" id="lesson-banner-letters"></div>
+        <button type="button" class="icon-btn small" id="btn-lesson-edit2" aria-label="Змінити урок" title="Змінити урок">✏️</button>
+        <button type="button" class="icon-btn small" id="btn-lesson-exit" aria-label="Вийти з уроку" title="Вийти з уроку">✕</button>
+        <div class="lesson-banner-info" id="lesson-banner-info"></div>
+      </section>
 
-        <div class="game-prompt-box">
-          <div class="game-question-row">
-            <div class="game-question-text" id="game-question">Знайди писану пару для цієї літери:</div>
-            <button type="button" class="speak-btn" id="btn-speak-question" aria-label="Послухати завдання гри">
-              <span>🔊</span><span>Послухати</span>
+      <nav class="stepper" id="stepper" aria-label="Кроки вивчення літери">
+        <a class="step" data-step="upper" href="#/"><span class="step-dot" aria-hidden="true">1</span><span class="step-label" id="step-label-upper">Велика</span></a>
+        <a class="step" data-step="lower" href="#/"><span class="step-dot" aria-hidden="true">2</span><span class="step-label" id="step-label-lower">Маленька</span></a>
+        <a class="step" data-step="forms" href="#/"><span class="step-dot" aria-hidden="true">3</span><span class="step-label">Порівняй</span></a>
+        <a class="step" data-step="game" href="#/"><span class="step-dot" aria-hidden="true">4</span><span class="step-label">Гра</span></a>
+        <a class="step" data-step="words" href="#/"><span class="step-dot" aria-hidden="true">5</span><span class="step-label">Слова</span></a>
+      </nav>
+
+      <!-- КРОК 1: ВЕЛИКА ЛІТЕРА -->
+      <section class="stage-panel" id="panel-stage-1" data-step="upper" aria-labelledby="heading-stage-1">
+        <div class="trainer-card">
+          <div class="trainer-top-bar">
+            <h1 class="stage-heading" id="heading-stage-1">Велика літера «А»</h1>
+            <div class="segmented" role="group" aria-label="Як показати велику літеру">
+              <button type="button" class="segmented-btn mode-btn" data-stage="1" data-mode="morph" aria-pressed="true">✨ Перетворення</button>
+              <button type="button" class="segmented-btn mode-btn" data-stage="1" data-mode="strokes" aria-pressed="false">✏️ Штрихи</button>
+              <button type="button" class="segmented-btn mode-btn" data-stage="1" data-mode="trace" aria-pressed="false">✍️ Обведи</button>
+            </div>
+          </div>
+          <div class="canvas-wrapper">
+            <svg id="svg-stage-1" class="calligraphy-svg" viewBox="0 0 360 320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Анімація написання великої літери"></svg>
+          </div>
+          <div class="strokes-legend" id="legend-stage-1"></div>
+          <div class="hint-banner" id="hint-stage-1">
+            <button type="button" class="icon-btn speak-btn" id="btn-speak-1" aria-label="Послухати підказку" title="Послухати">🔊</button>
+            <span class="hint-banner-text" id="hint-text-1" aria-live="polite">Дивись, як друкована «А» перетворюється на писану!</span>
+          </div>
+          <div class="controls-bar">
+            <button type="button" class="icon-btn lg" id="btn-play-pause-1" aria-label="Пауза" title="Пауза"><span id="icon-play-pause-1" aria-hidden="true">⏸</span></button>
+            <button type="button" class="icon-btn lg" id="btn-restart-1" aria-label="Почати спочатку" title="Почати спочатку"><span aria-hidden="true">🔄</span></button>
+            <button type="button" class="icon-btn lg" id="btn-speed-1" aria-label="Швидкість: звичайно" title="Швидкість: звичайно"><span id="icon-speed-1" aria-hidden="true">🐰</span></button>
+            <button type="button" class="icon-btn lg" id="btn-demo-1" aria-label="Покажи, як писати" title="Покажи, як писати" hidden><span aria-hidden="true">👀</span></button>
+            <span class="controls-spacer"></span>
+            <button type="button" class="ctrl-btn btn-next" id="btn-next-stage-1">
+              <span id="text-next-stage-1">Далі</span><span class="nudge" aria-hidden="true">➡️</span>
             </button>
           </div>
-          <div class="target-card" id="game-target-card"></div>
         </div>
+      </section>
 
-        <div class="options-grid" id="game-options-grid"></div>
-        <div class="game-feedback hidden" id="game-feedback"></div>
-
-        <div class="controls-bar">
-          <button type="button" class="ctrl-btn btn-primary" id="btn-next-question" style="display: none;">
-            <span>Наступне завдання</span><span>➡️</span>
-          </button>
-          <button type="button" class="ctrl-btn btn-next" id="btn-next-letter-game">
-            <span id="text-next-letter-game">Далі: слова</span><span class="nudge">➡️</span>
-          </button>
-        </div>
-      </div>
-    </section>
-    <!-- ЕТАП 4: СКЛАДИ Й СЛОВА З З'ЄДНАННЯМИ -->
-    <section class="stage-panel" id="panel-stage-4" aria-labelledby="heading-stage-4">
-      <div class="trainer-card">
-        <div class="trainer-top-bar">
-          <h1 class="stage-heading" id="heading-stage-4">Слово «мама»</h1>
-          <div class="mode-switcher" role="group" aria-label="Режим роботи зі словом">
-            <button type="button" class="mode-btn active" data-stage="4" data-mode="watch">Дивись</button>
-            <button type="button" class="mode-btn" data-stage="4" data-mode="trace">✍️ Обведи</button>
+      <!-- КРОК 2: МАЛЕНЬКА ЛІТЕРА -->
+      <section class="stage-panel" id="panel-stage-2" data-step="lower" aria-labelledby="heading-stage-2">
+        <div class="trainer-card">
+          <div class="trainer-top-bar">
+            <h1 class="stage-heading" id="heading-stage-2">Маленька літера «а»</h1>
+            <div class="segmented" role="group" aria-label="Як показати маленьку літеру">
+              <button type="button" class="segmented-btn mode-btn" data-stage="2" data-mode="morph" aria-pressed="true">✨ Перетворення</button>
+              <button type="button" class="segmented-btn mode-btn" data-stage="2" data-mode="strokes" aria-pressed="false">✏️ Штрихи</button>
+              <button type="button" class="segmented-btn mode-btn" data-stage="2" data-mode="trace" aria-pressed="false">✍️ Обведи</button>
+            </div>
+          </div>
+          <div class="canvas-wrapper">
+            <svg id="svg-stage-2" class="calligraphy-svg" viewBox="0 0 360 320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Анімація написання маленької літери"></svg>
+          </div>
+          <div class="strokes-legend" id="legend-stage-2"></div>
+          <div class="hint-banner" id="hint-stage-2">
+            <button type="button" class="icon-btn speak-btn" id="btn-speak-2" aria-label="Послухати підказку" title="Послухати">🔊</button>
+            <span class="hint-banner-text" id="hint-text-2" aria-live="polite">Дивись, як маленька друкована «а» стає писаною!</span>
+          </div>
+          <div class="controls-bar">
+            <button type="button" class="icon-btn lg" id="btn-play-pause-2" aria-label="Пауза" title="Пауза"><span id="icon-play-pause-2" aria-hidden="true">⏸</span></button>
+            <button type="button" class="icon-btn lg" id="btn-restart-2" aria-label="Почати спочатку" title="Почати спочатку"><span aria-hidden="true">🔄</span></button>
+            <button type="button" class="icon-btn lg" id="btn-speed-2" aria-label="Швидкість: звичайно" title="Швидкість: звичайно"><span id="icon-speed-2" aria-hidden="true">🐰</span></button>
+            <button type="button" class="icon-btn lg" id="btn-demo-2" aria-label="Покажи, як писати" title="Покажи, як писати" hidden><span aria-hidden="true">👀</span></button>
+            <span class="controls-spacer"></span>
+            <button type="button" class="ctrl-btn btn-next" id="btn-next-stage-2">
+              <span id="text-next-stage-2">Далі</span><span class="nudge" aria-hidden="true">➡️</span>
+            </button>
           </div>
         </div>
-        <div class="word-picker" id="word-picker" aria-label="Обери слово"></div>
-        <div class="word-add-row">
-          <input type="text" id="word-add-input" class="text-input" placeholder="Своє слово або склад: ма, сом…" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Додати своє слово або склад">
-          <button type="button" class="ctrl-btn btn-secondary small" id="word-add-btn">＋ Додати</button>
+      </section>
+
+      <!-- КРОК 3: ПОРІВНЯЙ 4 ФОРМИ -->
+      <section class="stage-panel" id="panel-stage-3" data-step="forms" aria-labelledby="heading-stage-3">
+        <div class="trainer-card">
+          <h1 class="stage-heading" id="heading-stage-3"><span id="ref-section-heading">Усі 4 форми літери «А»</span></h1>
+          <div class="hint-banner" id="ref-banner-3">
+            <button type="button" class="icon-btn speak-btn" id="btn-speak-ref" aria-label="Послухати опис" title="Послухати">🔊</button>
+            <span class="hint-banner-text" id="ref-active-desc" aria-live="polite">Натисни на картку, щоб почути розповідь про цю букву.</span>
+          </div>
+          <div class="forms-grid" id="reference-grid"></div>
+          <div class="controls-bar">
+            <span class="controls-spacer"></span>
+            <button type="button" class="ctrl-btn btn-next" id="btn-next-forms">
+              <span>Далі: гра</span><span class="nudge" aria-hidden="true">➡️</span>
+            </button>
+          </div>
         </div>
-        <div class="word-add-msg" id="word-add-msg" role="status" aria-live="polite"></div>
-        <div class="word-source-note" id="word-source-note"></div>
-        <div class="word-print" id="word-print" aria-label="Слово друкованими буквами">мама</div>
-        <div class="canvas-wrapper word-canvas">
-          <svg id="svg-stage-4" class="calligraphy-svg" viewBox="0 0 360 320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Написання слова з'єднаними буквами"></svg>
+      </section>
+
+      <!-- КРОК 4: ГРА «ЗНАЙДИ ПАРУ» -->
+      <section class="stage-panel" id="panel-stage-game" data-step="game" aria-labelledby="heading-game">
+        <div class="trainer-card game-section">
+          <div class="trainer-top-bar">
+            <h1 class="stage-heading" id="heading-game">Гра «Знайди пару»</h1>
+            <span class="score-badge" title="Зірочки за правильні відповіді"><span aria-hidden="true">⭐</span><span id="game-score">0</span></span>
+          </div>
+          <div class="game-prompt-box">
+            <div class="hint-banner game-question-row">
+              <button type="button" class="icon-btn speak-btn" id="btn-speak-question" aria-label="Послухати завдання" title="Послухати">🔊</button>
+              <span class="hint-banner-text game-question-text" id="game-question">Знайди писану пару для цієї літери:</span>
+            </div>
+            <div class="target-card" id="game-target-card"></div>
+          </div>
+          <div class="options-grid" id="game-options-grid"></div>
+          <div class="game-feedback hidden" id="game-feedback" role="status" aria-live="polite"></div>
+          <div class="controls-bar">
+            <button type="button" class="ctrl-btn btn-primary" id="btn-next-question" style="display: none;">
+              <span>Наступне завдання</span><span aria-hidden="true">🔀</span>
+            </button>
+            <span class="controls-spacer"></span>
+            <button type="button" class="ctrl-btn btn-next" id="btn-next-letter-game">
+              <span id="text-next-letter-game">Далі: слова</span><span class="nudge" aria-hidden="true">➡️</span>
+            </button>
+          </div>
         </div>
-        <div class="join-legend" aria-hidden="true">
-          <span><i style="background:#1d4ed8"></i>букви</span>
-          <span><i style="background:#f97316"></i>з’єднання</span>
+      </section>
+
+      <!-- КРОК 5: СЛОВА З З'ЄДНАННЯМИ -->
+      <section class="stage-panel" id="panel-stage-4" data-step="words" aria-labelledby="heading-stage-4">
+        <div class="trainer-card">
+          <div class="trainer-top-bar">
+            <h1 class="stage-heading" id="heading-stage-4">Слово «мама»</h1>
+            <div class="segmented" role="group" aria-label="Режим роботи зі словом">
+              <button type="button" class="segmented-btn mode-btn" data-stage="4" data-mode="watch" aria-pressed="true">👀 Дивись</button>
+              <button type="button" class="segmented-btn mode-btn" data-stage="4" data-mode="trace" aria-pressed="false">✍️ Обведи</button>
+            </div>
+          </div>
+          <div class="word-picker" id="word-picker" role="group" aria-label="Обери слово"></div>
+          <details class="word-add" id="word-add">
+            <summary>＋ Своє слово або склад</summary>
+            <div class="word-add-row">
+              <input type="text" id="word-add-input" class="text-input" placeholder="ма, сом, мама…" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Своє слово або склад">
+              <button type="button" class="ctrl-btn btn-secondary small" id="word-add-btn">Додати</button>
+            </div>
+          </details>
+          <div class="word-add-msg" id="word-add-msg" role="status" aria-live="polite"></div>
+          <div class="word-source-note" id="word-source-note"></div>
+          <div class="word-print" id="word-print" aria-label="Слово друкованими буквами">мама</div>
+          <div class="canvas-wrapper word-canvas">
+            <svg id="svg-stage-4" class="calligraphy-svg" viewBox="0 0 360 320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Написання слова з’єднаними буквами"></svg>
+          </div>
+          <div class="join-legend" aria-hidden="true">
+            <span><i style="background:#1d4ed8"></i>букви</span>
+            <span><i style="background:#f97316"></i>з’єднання</span>
+          </div>
+          <div class="hint-banner" id="hint-stage-4">
+            <button type="button" class="icon-btn speak-btn" id="btn-speak-4" aria-label="Послухати підказку" title="Послухати">🔊</button>
+            <span class="hint-banner-text" id="hint-text-4" aria-live="polite">Дивись, як букви з’єднуються в слові.</span>
+          </div>
+          <div class="controls-bar">
+            <button type="button" class="icon-btn lg" id="btn-restart-4" aria-label="Почати спочатку" title="Почати спочатку"><span aria-hidden="true">🔄</span></button>
+            <button type="button" class="icon-btn lg" id="btn-demo-4" aria-label="Покажи, як писати" title="Покажи, як писати" hidden><span aria-hidden="true">👀</span></button>
+            <button type="button" class="icon-btn lg" id="btn-join-toggle" aria-pressed="true" aria-label="Виділяти з’єднання кольором" title="Виділяти з’єднання кольором"><span aria-hidden="true">🎨</span></button>
+            <span class="controls-spacer"></span>
+            <button type="button" class="ctrl-btn btn-next" id="btn-next-letter-words">
+              <span id="text-next-letter-words">Наступна літера</span><span class="nudge" aria-hidden="true">➡️</span>
+            </button>
+          </div>
         </div>
-        <div class="hint-banner" id="hint-stage-4">
-          <span class="hint-banner-text" id="hint-text-4">Дивись, як букви з’єднуються в слові.</span>
-          <button type="button" class="speak-btn" id="btn-speak-4" aria-label="Послухати пояснення">
-            <span>🔊</span><span>Послухати</span>
-          </button>
+      </section>
+    </section>
+
+    <!-- ========== УРОКИ (для дорослого) ========== -->
+    <section class="screen" id="screen-lessons" data-screen="lessons" hidden aria-labelledby="lessons-title">
+      <div class="card">
+        <h1 class="screen-title" id="lessons-title">📚 Уроки</h1>
+        <p class="screen-lead">Урок — це кілька літер і слів, які дитина проходить по черзі. Зручно, щоб повторити те, що вчили в класі.</p>
+        <div class="button-row">
+          <button type="button" class="ctrl-btn btn-primary small" id="btn-lesson-new">＋ Новий урок</button>
+          <button type="button" class="ctrl-btn btn-secondary small" id="btn-lesson-review" title="Урок із літер, які варто повторити">🔁 Повторити слабкі літери</button>
         </div>
-        <div class="controls-bar">
-          <button type="button" class="ctrl-btn btn-secondary" id="btn-restart-4">
-            <span>🔄</span><span>Повторити</span>
-          </button>
-          <button type="button" class="ctrl-btn btn-speed" id="btn-demo-4" hidden>
-            <span>👀</span><span>Покажи</span>
-          </button>
-          <button type="button" class="ctrl-btn btn-toggle" id="btn-join-toggle" aria-pressed="true">
-            <span>🎨</span><span>З’єднання кольором</span>
-          </button>
-          <button type="button" class="ctrl-btn btn-next" id="btn-next-letter-words">
-            <span id="text-next-letter-words">Наступна літера</span><span class="nudge">➡️</span>
-          </button>
+        <div class="lesson-storage-note" id="lesson-storage-note" hidden>⚠️ У цьому режимі перегляду уроки й зірочки можуть не зберегтися. Відкрийте сторінку у звичайному вікні Safari або Chrome.</div>
+      </div>
+      <div class="lesson-list" id="lesson-list"></div>
+    </section>
+
+    <!-- ========== НАЛАШТУВАННЯ ========== -->
+    <section class="screen" id="screen-settings" data-screen="settings" hidden aria-labelledby="settings-title">
+      <div class="card settings-card">
+        <h1 class="screen-title" id="settings-title">⚙️ Налаштування</h1>
+
+        <div class="setting-row">
+          <div class="setting-text"><div class="setting-name">Озвучення</div><div class="setting-hint">Голос читає підказки й хвалить за правильні відповіді.</div></div>
+          <div class="segmented" role="group" aria-label="Озвучення">
+            <button type="button" class="segmented-btn" data-sound="on" aria-pressed="true">🔊 Увімк.</button>
+            <button type="button" class="segmented-btn" data-sound="off" aria-pressed="false">🔇 Вимк.</button>
+          </div>
         </div>
+
+        <div class="setting-row">
+          <div class="setting-text"><div class="setting-name">Сітка</div><div class="setting-hint">«Як у зошиті» — вузький рядок для маленьких літер, як у прописах.</div></div>
+          <div class="segmented" role="group" aria-label="Вигляд сітки">
+            <button type="button" class="segmented-btn" data-grid="normal" aria-pressed="false">Звичайна</button>
+            <button type="button" class="segmented-btn" data-grid="notebook" aria-pressed="false">Як у зошиті</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-text"><div class="setting-name">Порядок літер</div><div class="setting-hint">За програмою НУШ (Грибчук, Ткачук) або за алфавітом.</div></div>
+          <div class="segmented" role="group" aria-label="Порядок літер у налаштуваннях">
+            <button type="button" class="segmented-btn" data-grouping="nush" aria-pressed="true">За НУШ</button>
+            <button type="button" class="segmented-btn" data-grouping="alphabet" aria-pressed="false">За алфавітом</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-text"><div class="setting-name">Швидкість анімації</div><div class="setting-hint">Повільно — коли дитина тільки знайомиться з літерою.</div></div>
+          <div class="segmented" role="group" aria-label="Швидкість анімації">
+            <button type="button" class="segmented-btn" data-speed="normal" aria-pressed="true">🐰 Звичайно</button>
+            <button type="button" class="segmented-btn" data-speed="slow" aria-pressed="false">🐢 Повільно</button>
+          </div>
+        </div>
+
+        <div class="setting-row danger-zone">
+          <div class="setting-text"><div class="setting-name">Прогрес</div><div class="setting-hint">Зірочки зберігаються лише в цьому браузері.</div></div>
+          <button type="button" class="ctrl-btn btn-danger small" id="btn-reset-progress">Скинути прогрес</button>
+        </div>
+
+        <p class="settings-tip">💡 На екрані літери проведи пальцем ліворуч або праворуч (або натисни ← →), щоб перейти до сусідньої літери.</p>
       </div>
     </section>
   </main>
 
-  <!-- РЕДАКТОР ЗАНЯТТЯ -->
+  <!-- РЕДАКТОР УРОКУ -->
   <div class="modal-backdrop" id="lesson-modal" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="lesson-modal-title">
       <h2 class="modal-title" id="lesson-modal-title">Новий урок</h2>
@@ -305,8 +343,8 @@
       <div class="lesson-letter-grid" id="lesson-letters"></div>
       <div class="modal-section-title">Слова й склади для тренування</div>
       <div class="word-add-row">
-        <input type="text" id="lesson-word-input" class="text-input" placeholder="ма, ам, мама — через кому або пробіл" autocomplete="off" autocapitalize="none" spellcheck="false">
-        <button type="button" class="ctrl-btn btn-secondary small" id="lesson-word-add">＋ Додати</button>
+        <input type="text" id="lesson-word-input" class="text-input" placeholder="ма, ам, мама — через кому або пробіл" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Слова й склади уроку">
+        <button type="button" class="ctrl-btn btn-secondary small" id="lesson-word-add">Додати</button>
       </div>
       <button type="button" class="link-btn" id="lesson-word-suggest">✨ Підібрати слова з обраних літер</button>
       <div class="lesson-word-list" id="lesson-words"></div>
@@ -321,6 +359,5 @@
   </div>
 
   <div class="swipe-toast" id="swipe-toast" aria-live="polite"></div>
-
 </body>
 </html>

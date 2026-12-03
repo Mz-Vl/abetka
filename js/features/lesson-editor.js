@@ -1,0 +1,123 @@
+/**
+ * Вікно «Новий урок / Редагувати урок»: назва, літери, слова для тренування.
+ */
+import { UKRAINIAN_ALPHABET_ORDER, letterType } from '../data/alphabet.js';
+import { normalizeTrainingWord, parseWordList, suggestWordsFor } from '../data/words.js';
+import { LessonStore } from '../state/lessons.js';
+import { $ } from '../ui/dom.js';
+
+const byAlphabet = (a, b) => UKRAINIAN_ALPHABET_ORDER.indexOf(a) - UKRAINIAN_ALPHABET_ORDER.indexOf(b);
+
+/**
+ * @param {{ onSaved: (lessonId: string, wasActive: boolean) => void, onDeleted: (lessonId: string, wasActive: boolean) => void }} hooks
+ */
+export function createLessonEditor({ onSaved, onDeleted }) {
+  const modal = $('lesson-modal');
+  const nameInput = $('lesson-name');
+  const lettersBox = $('lesson-letters');
+  const wordsBox = $('lesson-words');
+  const wordInput = $('lesson-word-input');
+  const msg = $('lesson-msg');
+  let draft = null;
+  let returnFocusTo = null;
+
+  const renderDraft = () => {
+    lettersBox.innerHTML = '';
+    UKRAINIAN_ALPHABET_ORDER.forEach((ch) => {
+      const picked = draft.letters.includes(ch);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `letter-chip-btn type-${letterType(ch)}` + (picked ? ' picked' : '');
+      b.textContent = ch;
+      b.setAttribute('aria-pressed', String(picked));
+      b.addEventListener('click', () => {
+        draft.letters = picked ? draft.letters.filter((x) => x !== ch) : draft.letters.concat(ch).sort(byAlphabet);
+        renderDraft();
+        lettersBox.querySelectorAll('button')[UKRAINIAN_ALPHABET_ORDER.indexOf(ch)]?.focus();
+      });
+      lettersBox.appendChild(b);
+    });
+    wordsBox.innerHTML = '';
+    draft.words.forEach((w) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'word-chip own';
+      chip.textContent = w;
+      const x = document.createElement('span');
+      x.className = 'word-chip-remove';
+      x.setAttribute('aria-hidden', 'true');
+      x.textContent = '×';
+      chip.appendChild(x);
+      chip.setAttribute('aria-label', `Видалити слово ${w}`);
+      chip.addEventListener('click', () => { draft.words = draft.words.filter((v) => v !== w); renderDraft(); });
+      wordsBox.appendChild(chip);
+    });
+  };
+
+  const open = (lesson) => {
+    returnFocusTo = document.activeElement;
+    draft = lesson
+      ? { id: lesson.id, name: lesson.name, letters: lesson.letters.slice(), words: (lesson.words || []).slice(), isNew: false }
+      : { id: `lesson-${Date.now()}`, name: '', letters: [], words: [], isNew: true };
+    $('lesson-modal-title').textContent = draft.isNew ? 'Новий урок' : 'Редагувати урок';
+    $('lesson-delete').hidden = draft.isNew;
+    nameInput.value = draft.name;
+    wordInput.value = '';
+    msg.textContent = '';
+    renderDraft();
+    modal.hidden = false;
+    setTimeout(() => nameInput.focus(), 50);
+  };
+
+  const close = () => {
+    modal.hidden = true;
+    draft = null;
+    if (returnFocusTo && document.contains(returnFocusTo)) returnFocusTo.focus();
+  };
+
+  const addDraftWords = () => {
+    const errors = [];
+    parseWordList(wordInput.value).forEach((item) => {
+      const r = normalizeTrainingWord(item);
+      if (r.ok) { if (!draft.words.includes(r.word)) draft.words.push(r.word); } else errors.push(r.msg);
+    });
+    msg.textContent = errors[0] || '';
+    if (!errors.length) wordInput.value = '';
+    renderDraft();
+  };
+
+  $('lesson-word-add').addEventListener('click', addDraftWords);
+  wordInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addDraftWords(); } });
+  $('lesson-word-suggest').addEventListener('click', () => {
+    if (!draft.letters.length) { msg.textContent = 'Спершу обери літери уроку.'; return; }
+    const add = suggestWordsFor(draft.letters, draft.words);
+    draft.words = draft.words.concat(add);
+    msg.textContent = add.length ? '' : 'Нових слів не знайшлося — додай свої.';
+    renderDraft();
+  });
+  $('lesson-cancel').addEventListener('click', close);
+  modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) close(); });
+
+  $('lesson-delete').addEventListener('click', () => {
+    if (!draft || !window.confirm(`Видалити урок «${draft.name || 'без назви'}»?`)) return;
+    const id = draft.id;
+    const wasActive = LessonStore.active()?.id === id;
+    LessonStore.remove(id);
+    close();
+    onDeleted(id, wasActive);
+  });
+
+  $('lesson-save').addEventListener('click', () => {
+    if (wordInput.value.trim()) addDraftWords();
+    if (!draft.letters.length) { msg.textContent = 'Обери хоча б одну літеру.'; return; }
+    const name = nameInput.value.trim() || `Літери ${draft.letters.join(', ')}`;
+    const id = draft.id;
+    const wasActive = LessonStore.active()?.id === id;
+    LessonStore.upsert({ id, name, letters: draft.letters, words: draft.words });
+    close();
+    onSaved(id, wasActive);
+  });
+
+  return { open, isOpen: () => !modal.hidden };
+}

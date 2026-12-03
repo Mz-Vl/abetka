@@ -1,4 +1,5 @@
 import { LETTER_SPECS } from './letter-specs.js';
+import { letterType } from './alphabet.js';
 
 /**
  * 7c. З'ЄДНАННЯ БУКВ У СЛОВІ (наступний рівень)
@@ -33,3 +34,21 @@ export function parseWordList(raw) {
   return String(raw || '').split(/[,;\n]+|\s+/).map(x => x.trim()).filter(Boolean);
 }
 
+
+// Слова для уроку з обраних літер: склади (приголосна + голосна) + слова з банку
+export function suggestWordsFor(letters, existing = []) {
+  const lows = letters.map((c) => c.toLowerCase());
+  let found = WORD_BANK.filter((w) => [...w].every((c) => lows.includes(c)));
+  if (found.length < 3) {
+    found = found.concat(
+      WORD_BANK.filter((w) => lows.some((c) => w.includes(c)) && !found.includes(w))
+        .sort((a, b) => a.length - b.length)
+        .slice(0, 4),
+    );
+  }
+  const vow = lows.filter((c) => letterType(c) === 'vowel');
+  const cons = lows.filter((c) => letterType(c) === 'consonant');
+  const syll = [];
+  cons.forEach((c) => vow.forEach((v) => syll.push(c + v)));
+  return Array.from(new Set(syll.concat(found))).filter((w) => !existing.includes(w)).slice(0, 8);
+}

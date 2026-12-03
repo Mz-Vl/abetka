@@ -13,7 +13,7 @@ export class UkrainianSpeechManager {
     this.globalBtn = document.getElementById('btn-global-sound');
     this.iconSoundOn = document.getElementById('icon-sound-on');
     this.iconSoundOff = document.getElementById('icon-sound-off');
-    this.textGlobalSound = document.getElementById('text-global-sound');
+    this.onToggle = null; // app.js зберігає вибір і оновлює налаштування
     this.noticeShown = false;
     this.speechSessionId = 0;
     this.phraseTimer = null;
@@ -52,24 +52,25 @@ export class UkrainianSpeechManager {
   }
 
   toggleGlobalSound() {
-    this.isEnabled = !this.isEnabled;
-    if (!this.isEnabled) {
-      this.stop();
-      document.body.classList.add('audio-muted');
-      this.globalBtn.classList.add('sound-muted');
-      this.globalBtn.setAttribute('aria-pressed', 'false');
-      this.iconSoundOn.style.display = 'none';
-      this.iconSoundOff.style.display = 'block';
-      this.textGlobalSound.textContent = 'Без звуку';
-    } else {
-      document.body.classList.remove('audio-muted');
-      this.globalBtn.classList.remove('sound-muted');
-      this.globalBtn.setAttribute('aria-pressed', 'true');
-      this.iconSoundOn.style.display = 'block';
-      this.iconSoundOff.style.display = 'none';
-      this.textGlobalSound.textContent = 'Звук увімк.';
-      this.speak('Звук увімкнено!', this.globalBtn);
+    this.setEnabled(!this.isEnabled, { announce: true });
+  }
+
+  /** Вмикає або вимикає звук. announce — сказати «Звук увімкнено!» (лише після дії користувача). */
+  setEnabled(enabled, { announce = false } = {}) {
+    this.isEnabled = !!enabled;
+    if (!this.isEnabled) this.stop();
+    document.body.classList.toggle('audio-muted', !this.isEnabled);
+    if (this.globalBtn) {
+      this.globalBtn.classList.toggle('sound-muted', !this.isEnabled);
+      this.globalBtn.setAttribute('aria-pressed', String(this.isEnabled));
+      const label = this.isEnabled ? 'Вимкнути звук' : 'Увімкнути звук';
+      this.globalBtn.setAttribute('aria-label', label);
+      this.globalBtn.setAttribute('title', label);
     }
+    if (this.iconSoundOn) this.iconSoundOn.hidden = !this.isEnabled;
+    if (this.iconSoundOff) this.iconSoundOff.hidden = this.isEnabled;
+    if (typeof this.onToggle === 'function') this.onToggle(this.isEnabled);
+    if (this.isEnabled && announce) this.speak('Звук увімкнено!', this.globalBtn);
   }
 
   highlightMutedToggle() {
@@ -77,7 +78,7 @@ export class UkrainianSpeechManager {
     this.globalBtn.classList.remove('attention-pulse');
     void this.globalBtn.offsetWidth;
     this.globalBtn.classList.add('attention-pulse');
-    this.showNotice('🔇 Звук зараз вимкнено. Натисни кнопку «Без звуку» вгорі, щоб увімкнути озвучення.');
+    this.showNotice('🔇 Звук зараз вимкнено. Натисни кнопку з динаміком угорі, щоб увімкнути озвучення.');
   }
 
   loadVoices() {
@@ -230,7 +231,7 @@ export class UkrainianSpeechManager {
             speakPhraseAt(index);
             return;
           }
-          if (code === 'not-allowed') this.showNotice('🔊 Торкніться будь-якої кнопки «Послухати» — браузер дозволяє звук лише після дотику.');
+          if (code === 'not-allowed') this.showNotice('🔊 Торкніться будь-якої кнопки 🔊 — браузер дозволяє звук лише після дотику.');
           this.clearActiveVisuals();
         };
 

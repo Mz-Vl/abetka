@@ -47,7 +47,7 @@ export class ComparisonAndGameController {
     const phon = this.data.phonetic;
 
     const headingSpan = document.getElementById('ref-section-heading');
-    if (headingSpan) headingSpan.textContent = `Усі 4 форми: «${this.data.letter}${this.data.lowerLetter}»`;
+    if (headingSpan) headingSpan.textContent = this.data.letter === 'Ь' ? 'Усі 4 форми знака «Ь»' : `Усі 4 форми літери «${this.data.letter}${this.data.lowerLetter}»`;
 
     const intro = `Натисни на будь-яку картку з динаміком, щоб почути розповідь про ${spokenCase(phon, 'acc')}.`;
     this.refDesc.textContent = intro;
@@ -203,11 +203,13 @@ export class ComparisonAndGameController {
     const shuffledOptions = [...task.options].sort(() => Math.random() - 0.5);
 
     this.optionsGridEl.innerHTML = '';
-    shuffledOptions.forEach(opt => {
+    shuffledOptions.forEach((opt, idx) => {
       const optFormObj = this.getFormObject(opt.letter, opt.formId);
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'option-btn';
+      btn.dataset.optionKey = opt.key;
+      btn.setAttribute('aria-label', `Варіант ${idx + 1}`);
       btn.appendChild(this.buildMiniLetterSvg(optFormObj));
 
       btn.addEventListener('click', () => this.handleOptionClick(btn, opt.key, task.correctKey));
