@@ -21,3 +21,15 @@ describe.each([['capital', 'U'], ['small', 'l']])('letter «Я» (%s)', (_, form
     expect(ovalW / ovalH).toBeGreaterThan(0.75);
   });
 });
+
+describe('capital «Я»', () => {
+  const raw = LETTER_SPECS['Я'].U.s[0][2];
+  const stickX = raw[raw.indexOf('C') + 1][0];
+  const pts = raw.filter((p) => p !== 'C');
+  // the leg rises from the base line; where it reaches the oval it should meet the right stick
+  const legEnd = pts.find((p) => p[1] > 0.8);
+
+  it('brings the leg into the place where the oval meets the stick', () => {
+    expect(Math.abs(legEnd[0] - stickX)).toBeLessThan(0.1);
+  });
+});
