@@ -1,3 +1,5 @@
+import { prepareSpeechText } from './speech-text.js';
+
 /**
  * 5. МОДУЛЬ ОФЛАЙН-ОЗВУЧЕННЯ УКРАЇНСЬКОЮ МОВОЮ (WEB SPEECH API)
  */
@@ -155,7 +157,8 @@ export class UkrainianSpeechManager {
       });
   }
 
-  speak(text, triggerEl = null, isAuto = false) {
+  speak(rawText, triggerEl = null, isAuto = false) {
+    const text = prepareSpeechText(rawText);
     if (!text) return;
     if (!this.isEnabled) {
       if (!isAuto && triggerEl) this.highlightMutedToggle();
