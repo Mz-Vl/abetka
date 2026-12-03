@@ -32,3 +32,14 @@ test('every icon button has an accessible name', async ({ page }) => {
     els.filter((el) => !(el.getAttribute('aria-label') || '').trim()).map((el) => el.id || el.outerHTML.slice(0, 60)));
   expect(unlabeled).toEqual([]);
 });
+
+test('a11y: progress sheet has no serious violations', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#progress-counter').click();
+  await page.waitForTimeout(500);
+  const { violations } = await new AxeBuilder({ page }).include('#progress-modal').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  const serious = violations
+    .filter((v) => ['serious', 'critical'].includes(v.impact))
+    .map((v) => `${v.id}: ${v.help} (${v.nodes.length}) → ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(', ')}`);
+  expect(serious).toEqual([]);
+});

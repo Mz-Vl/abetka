@@ -27,7 +27,9 @@ The user interface is in Ukrainian.
   added for known stems only, since a soft р looks the same (буря, моряк, вірю). Words saved earlier are fixed on load. In the written word the letters around it are not joined, and the
   apostrophe is a separate short stroke at the top, traced after the letters (like the dots of «ї»).
 - **Lessons:** the last word of a lesson offers "Finish", "Words again" or "Restart the lesson" instead of starting over.
-- **Progress:** each letter chip shows how many times the letter was written in both forms.
+- **Progress:** each letter chip shows how many times the letter was written in both forms. The ring in the
+  header counts learned letters (both forms traced and all 4 pairs found in the game); tapping it opens a sheet
+  that explains the marks on the chips and leads to the next started or new letter.
 
 ```
 index.html            markup of all screens
@@ -43,7 +45,7 @@ js/features/          exercises: letter trainer, tracing, forms & game, words, l
 js/ui/                router and DOM helpers
 js/utils/             small helpers (Ukrainian plural forms)
 tests/unit/           Vitest: geometry baseline, words and syllables, speech text, router, site build, CI config
-tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, counters, apostrophe, settings, accessibility (axe)
+tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, counters, progress sheet, apostrophe, settings, accessibility (axe)
 tests/golden/         geometry baseline captured from the old single-file version
 ```
 

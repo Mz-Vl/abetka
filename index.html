@@ -26,7 +26,10 @@
         </span>
       </a>
       <span class="app-bar-spacer"></span>
-      <span class="progress-counter" id="progress-counter" title="Пройдено літер: обвели велику й маленьку та відгадали гру">⭐ 0/33</span>
+      <button type="button" class="progress-counter" id="progress-counter" aria-haspopup="dialog" aria-label="Вивчено 0 з 33 літер. Показати поступ">
+        <svg class="progress-ring" viewBox="0 0 24 24" aria-hidden="true"><circle class="progress-ring-track" cx="12" cy="12" r="9"></circle><circle class="progress-ring-fill" id="progress-ring-fill" cx="12" cy="12" r="9" pathLength="100" stroke-dasharray="0 100"></circle></svg>
+        <span id="progress-counter-text">0/33</span>
+      </button>
       <button type="button" class="icon-btn" id="btn-global-sound" aria-pressed="true" aria-label="Вимкнути звук" title="Вимкнути звук">
         <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" fill-opacity="0.18"></polygon>
@@ -366,6 +369,26 @@
         <button type="button" class="ctrl-btn btn-next" id="btn-lesson-done-finish">🏁 Завершити урок</button>
         <button type="button" class="ctrl-btn btn-secondary" id="btn-lesson-done-words">✍️ Ще раз слова</button>
         <button type="button" class="ctrl-btn btn-secondary" id="btn-lesson-done-restart">🔁 Пройти урок спочатку</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="progress-modal" hidden>
+    <div class="modal-card progress-card" role="dialog" aria-modal="true" aria-labelledby="progress-title" aria-describedby="progress-text">
+      <h2 class="modal-title" id="progress-title">Твій поступ</h2>
+      <div class="progress-big" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><circle class="progress-ring-track" cx="12" cy="12" r="9"></circle><circle class="progress-ring-fill" id="progress-big-fill" cx="12" cy="12" r="9" pathLength="100" stroke-dasharray="0 100"></circle></svg>
+        <span class="progress-big-num"><b id="progress-big-done">0</b><small>з 33</small></span>
+      </div>
+      <p class="lesson-done-text" id="progress-text"></p>
+      <ul class="progress-legend">
+        <li><span class="letter-chip-btn type-vowel small progress-done" aria-hidden="true">А</span><span><b>Вивчено</b> — обвели велику й маленьку і знайшли всі 4 пари в грі</span></li>
+        <li><span class="letter-chip-btn type-vowel small progress-partial" aria-hidden="true">А</span><span><b>Почато</b> — пройдено ще не всі кроки</span></li>
+        <li><span class="letter-chip-btn type-vowel small" aria-hidden="true">А<span class="chip-count">3</span></span><span><b>Число</b> — скільки разів написали обидві форми літери</span></li>
+      </ul>
+      <div class="lesson-done-actions">
+        <a class="ctrl-btn btn-next" id="btn-progress-next" href="#/">▶ <span id="text-progress-next">Нова літера</span></a>
+        <button type="button" class="ctrl-btn btn-secondary" id="btn-progress-close">Закрити</button>
       </div>
     </div>
   </div>

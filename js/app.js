@@ -214,7 +214,7 @@ function stepDone(step, ch = app.letter) {
 }
 
 function refreshProgress() {
-  $('progress-counter').textContent = `⭐ ${ProgressStore.doneCount()}/33`;
+  renderProgressCounter();
   document.querySelectorAll('#stepper .step').forEach((el) => {
     const done = stepDone(el.dataset.step);
     el.classList.toggle('done', done);
@@ -386,6 +386,54 @@ function exitLesson() {
   LessonStore.setActive(null);
   onLessonChanged();
 }
+
+// ---------- Progress counter and sheet ----------
+const TOTAL_LETTERS = UKRAINIAN_ALPHABET_ORDER.length;
+const learnedLabel = (n) => `${n} з ${TOTAL_LETTERS} літер`;
+const setRing = (el, n) => el.setAttribute('stroke-dasharray', `${Math.round((n / TOTAL_LETTERS) * 100)} 100`);
+
+function renderProgressCounter() {
+  const done = ProgressStore.doneCount();
+  $('progress-counter-text').textContent = `${done}/${TOTAL_LETTERS}`;
+  setRing($('progress-ring-fill'), done);
+  $('progress-counter').setAttribute('aria-label', `Вивчено ${learnedLabel(done)}. Показати поступ`);
+  $('progress-counter').classList.toggle('all-done', done === TOTAL_LETTERS);
+}
+
+const progressModal = $('progress-modal');
+let progressReturnFocus = null;
+function showProgress() {
+  const order = Settings.get('grouping') === 'nush' ? NUSH_LETTER_GROUPS.flatMap((g) => g.letters) : UKRAINIAN_ALPHABET_ORDER;
+  const done = ProgressStore.doneCount();
+  const started = order.filter((c) => ProgressStore.status(c) === 'partial').length;
+  $('progress-big-done').textContent = String(done);
+  setRing($('progress-big-fill'), done);
+  $('progress-text').textContent = done === TOTAL_LETTERS
+    ? 'Ти вивчив усі літери абетки! Чудова робота!'
+    : `Вивчено ${learnedLabel(done)}.` + (started ? ` Почато ще ${started}.` : '');
+  // the first letter in the chosen order that is not learned yet: a started one first, then a new one
+  const next = order.find((c) => ProgressStore.status(c) === 'partial') || order.find((c) => ProgressStore.status(c) === 'none');
+  const nextBtn = $('btn-progress-next');
+  nextBtn.hidden = !next;
+  if (next) {
+    nextBtn.href = letterHref(next, 'upper');
+    const what = next === 'Ь' ? 'знак «Ь»' : `літеру «${next}»`;
+    $('text-progress-next').textContent = `${ProgressStore.status(next) === 'partial' ? 'Доучити' : 'Почати'} ${what}`;
+  }
+  progressReturnFocus = document.activeElement;
+  progressModal.hidden = false;
+  setTimeout(() => $('btn-progress-close').focus(), 50);
+}
+function closeProgress({ restoreFocus = true } = {}) {
+  if (progressModal.hidden) return;
+  progressModal.hidden = true;
+  if (restoreFocus && progressReturnFocus && document.contains(progressReturnFocus)) progressReturnFocus.focus();
+}
+$('progress-counter').addEventListener('click', showProgress);
+$('btn-progress-close').addEventListener('click', () => closeProgress());
+$('btn-progress-next').addEventListener('click', () => closeProgress({ restoreFocus: false }));
+progressModal.addEventListener('click', (e) => { if (e.target === progressModal) closeProgress(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeProgress(); });
 
 // ---------- End of a lesson ----------
 const doneModal = $('lesson-done-modal');

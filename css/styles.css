@@ -227,9 +227,25 @@ body.audio-muted .form-card-speaker { opacity: 0.5; filter: grayscale(1); }
 .brand-title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
 .brand-subtitle { font-size: 12px; color: var(--text-muted); font-weight: 600; }
 .progress-counter {
-  background: var(--accent-light); color: var(--accent-text); padding: 7px 12px; border-radius: 999px;
-  font-size: 15px; font-weight: 700; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 6px; border: 0; cursor: pointer; font: inherit;
+  background: var(--accent-light); color: var(--accent-text); padding: 6px 12px 6px 8px; border-radius: 999px;
+  font-size: 15px; font-weight: 700; white-space: nowrap; min-height: 36px;
 }
+.progress-counter:active { transform: scale(0.95); }
+.progress-ring { width: 22px; height: 22px; transform: rotate(-90deg); }
+.progress-ring-track { fill: none; stroke: currentColor; stroke-opacity: 0.2; stroke-width: 3.5; }
+.progress-ring-fill { fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; transition: stroke-dasharray 0.6s var(--ease-spring); }
+/* Progress sheet */
+.progress-card { max-width: 440px; align-items: center; text-align: center; gap: 12px; }
+.progress-big { position: relative; width: 120px; height: 120px; color: var(--accent); }
+.progress-big svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.progress-big-num { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text); }
+.progress-big-num b { font-size: 34px; line-height: 1; }
+.progress-big-num small { font-size: 14px; color: var(--text-muted); font-weight: 600; }
+.progress-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; width: 100%; text-align: left; }
+.progress-legend li { display: flex; align-items: center; gap: 14px; font-size: 15px; color: var(--text-muted); }
+.progress-legend b { color: var(--text); }
+.progress-legend .letter-chip-btn { flex: 0 0 auto; width: 40px; height: 40px; font-size: 18px; pointer-events: none; }
 #btn-global-sound { background: var(--bg-card); box-shadow: var(--shadow-sm); }
 #btn-global-sound.sound-muted { background: var(--error-bg); color: var(--error); }
 @keyframes attentionShake {
