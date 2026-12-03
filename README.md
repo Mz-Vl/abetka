@@ -58,3 +58,9 @@ npm test             # both
 
 After a merge into `main`, `.github/workflows/pages.yml` publishes the app to GitHub Pages.
 One-time setup in the repository: **Settings → Pages → Source: GitHub Actions**.
+
+The workflow runs `node scripts/build-site.mjs`, which copies only the app files into `_site/` and adds
+`?v=<commit>` to every CSS/JS URL (including relative ES module imports). Browsers may cache Pages files
+for ~10 minutes; versioned URLs keep a new `index.html` from being combined with an old cached
+`styles.css` or old modules. With "Deploy from a branch" the files are served without versions, so keep
+the source set to **GitHub Actions**.
