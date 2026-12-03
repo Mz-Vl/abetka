@@ -79,3 +79,31 @@ test.describe('Navigation', () => {
     await expect(page.locator('#active-letter-badge')).toHaveText('Кк');
   });
 });
+
+test.describe('Tab bar', () => {
+  test('switches sections and marks the current tab', async ({ page }) => {
+    await page.goto('/#/');
+    const tabs = page.getByRole('navigation', { name: 'Розділи' });
+    await expect(tabs.getByRole('link', { name: 'Літери' })).toHaveAttribute('aria-current', 'page');
+
+    await tabs.getByRole('link', { name: 'Налаштування' }).click();
+    await expect(page).toHaveURL(/#\/settings$/);
+    await expect(page.getByRole('heading', { name: 'Налаштування' })).toBeVisible();
+    await expect(tabs.getByRole('link', { name: 'Налаштування' })).toHaveAttribute('aria-current', 'page');
+    await expect(tabs.getByRole('link', { name: 'Літери' })).not.toHaveAttribute('aria-current', 'page');
+
+    await tabs.getByRole('link', { name: 'Уроки' }).click();
+    await expect(page.getByRole('heading', { name: 'Уроки' })).toBeVisible();
+  });
+
+  test('keeps "Letters" highlighted while a letter is open', async ({ page }) => {
+    await page.goto('/#/letter/М/upper');
+    const tabs = page.getByRole('navigation', { name: 'Розділи' });
+    await expect(tabs.getByRole('link', { name: 'Літери' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  test('settings no longer offer a grid style', async ({ page }) => {
+    await page.goto('/#/settings');
+    await expect(page.locator('[data-grid]')).toHaveCount(0);
+  });
+});

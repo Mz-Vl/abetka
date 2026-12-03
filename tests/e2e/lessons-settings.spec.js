@@ -51,14 +51,6 @@ test.describe('Lessons', () => {
 });
 
 test.describe('Settings', () => {
-  test('notebook grid style persists after reload', async ({ page }) => {
-    await page.goto('/#/settings');
-    await page.locator('[data-grid="notebook"]').click();
-    await page.waitForLoadState('load');
-    await expect(page.locator('[data-grid="notebook"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page).toHaveURL(/#\/settings$/);
-  });
-
   test('slow speed is applied in the trainer', async ({ page }) => {
     await page.goto('/#/settings');
     await page.locator('[data-speed="slow"]').click();

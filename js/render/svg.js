@@ -41,16 +41,16 @@ export function renderCalligraphyGrid(svgEl, isMini = false, x0 = 0, width = GRI
       y1: 0,
       x2: (xTop - dx).toFixed(1),
       y2: GRID_CONFIG.height,
-      stroke: '#e2e8f0',
+      stroke: '#ececf0',
       'stroke-width': isMini ? '1.6' : '1.4'
     }));
   }
 
   const horizontals = [
-    { y: GRID_CONFIG.topAscenderY, color: '#cbd5e1', width: isMini ? 1.8 : 1.5, dash: '6,4' },
-    { y: GRID_CONFIG.midLineY, color: '#94a3b8', width: isMini ? 2.4 : 2.0, dash: '' },
-    { y: GRID_CONFIG.baseLineY, color: '#64748b', width: isMini ? 2.8 : 2.5, dash: '' },
-    { y: GRID_CONFIG.bottomDescenderY, color: '#cbd5e1', width: isMini ? 1.8 : 1.4, dash: '6,4' }
+    { y: GRID_CONFIG.topAscenderY, color: '#d1d1d6', width: isMini ? 1.8 : 1.5, dash: '6,4' },
+    { y: GRID_CONFIG.midLineY, color: '#aeaeb2', width: isMini ? 2.4 : 2.0, dash: '' },
+    { y: GRID_CONFIG.baseLineY, color: '#8e8e93', width: isMini ? 2.8 : 2.5, dash: '' },
+    { y: GRID_CONFIG.bottomDescenderY, color: '#d1d1d6', width: isMini ? 1.8 : 1.4, dash: '6,4' }
   ];
 
   horizontals.forEach(line => {

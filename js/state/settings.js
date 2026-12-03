@@ -1,10 +1,11 @@
 /**
  * Settings and "where we left off" (this browser only).
- * The grid style is stored separately under the legacy key 'abetka-grid' (see config/grid.js)
- * so users of the previous version keep their choice.
+ * The old "abetka-grid" key is removed on load: the app now has a single grid style.
  */
 const KEY = 'abetka-settings-v1';
 const DEFAULTS = { grouping: 'nush', sound: true, slow: false, lastLetter: null, lastStep: 'upper' };
+
+try { localStorage.removeItem('abetka-grid'); } catch { /* storage unavailable */ }
 
 let data = { ...DEFAULTS };
 try {

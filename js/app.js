@@ -3,7 +3,6 @@
  * The exercises live in js/features/*, data and geometry in js/data and js/geometry.
  */
 import { speechManager } from './audio/speech.js';
-import { GRID_MODE } from './config/grid.js';
 import { LETTER_TYPE_LABEL, NUSH_LETTER_GROUPS, UKRAINIAN_ALPHABET_ORDER, letterType } from './data/alphabet.js';
 import { ALPHABET_DATA } from './data/letters.js';
 import { suggestWordsFor } from './data/words.js';
@@ -74,7 +73,9 @@ function render() {
 
   document.querySelectorAll('.screen').forEach((el) => { el.hidden = el.dataset.screen !== route.screen; });
   document.querySelectorAll('[data-nav]').forEach((el) => {
-    if (el.dataset.nav === route.screen) el.setAttribute('aria-current', 'page');
+    // The "Letters" tab stays highlighted while a letter is open
+    const current = el.dataset.nav === route.screen || (el.dataset.nav === 'home' && route.screen === 'letter');
+    if (current) el.setAttribute('aria-current', 'page');
     else el.removeAttribute('aria-current');
   });
 
@@ -231,13 +232,13 @@ function renderHome() {
 
   const groups = grouping === 'nush'
     ? NUSH_LETTER_GROUPS.map((g, i) => ({ ...g, title: `Етап ${i + 1}`, subtitle: g.title.replace(/^Етап \d+:\s*/, '').replace(/\s*\(.*\)$/, '') }))
-    : [{ id: 'alpha', title: 'Усі 33 літери', subtitle: 'від А до Я', accentColor: '#2563eb', letters: UKRAINIAN_ALPHABET_ORDER }];
+    : [{ id: 'alpha', title: 'Усі 33 літери', subtitle: 'від А до Я', accentColor: '#007aff', letters: UKRAINIAN_ALPHABET_ORDER }];
   const container = $('letter-groups-container');
   container.innerHTML = '';
   groups.forEach((group) => {
     const box = document.createElement('div');
     box.className = 'letter-group-box';
-    box.style.borderLeftColor = group.accentColor;
+    box.style.setProperty('--group-accent', group.accentColor);
     const label = document.createElement('div');
     label.className = 'letter-group-label';
     label.innerHTML = `${group.title} · <small></small>`;
@@ -401,7 +402,6 @@ $('btn-lesson-review').addEventListener('click', () => {
 // ---------- Settings ----------
 function syncSettingsUI() {
   setPressed(document.querySelectorAll('[data-sound]'), (b) => (b.dataset.sound === 'on') === speechManager.isEnabled);
-  setPressed(document.querySelectorAll('[data-grid]'), (b) => b.dataset.grid === GRID_MODE);
   setPressed(document.querySelectorAll('[data-grouping]'), (b) => b.dataset.grouping === Settings.get('grouping'));
   setPressed(document.querySelectorAll('[data-speed]'), (b) => (b.dataset.speed === 'slow') === Boolean(Settings.get('slow')));
 }
@@ -413,14 +413,6 @@ document.querySelectorAll('[data-sound]').forEach((btn) => {
 });
 document.querySelectorAll('[data-speed]').forEach((btn) => {
   btn.addEventListener('click', () => applySpeed(btn.dataset.speed === 'slow'));
-});
-document.querySelectorAll('[data-grid]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    if (btn.dataset.grid === GRID_MODE) return;
-    // Letter geometry is built for the grid once at load time, so reload the page
-    try { localStorage.setItem('abetka-grid', btn.dataset.grid); } catch { /* ignore */ }
-    location.reload();
-  });
 });
 $('btn-reset-progress').addEventListener('click', () => {
   if (!window.confirm('Скинути всі зірочки й прогрес?')) return;
