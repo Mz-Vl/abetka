@@ -26,6 +26,13 @@ export class WordTrainer {
     this.demoBtn = document.getElementById('btn-demo-4');
     this.joinToggle = document.getElementById('btn-join-toggle');
     this.mode = 'watch';
+    // Guided order for every word, as on the letter steps: watch to the end → trace → next.
+    // watched: the animation of this word has finished; traced: the word has been traced.
+    this.watched = false;
+    this.traced = false;
+    this.modeBtns = Array.from(document.querySelectorAll('.mode-btn[data-stage="4"]'));
+    this.nextLabelEl = document.getElementById('text-next-letter-words');
+    this.stageNextLabel = 'Далі';
     this.highlightJoins = true;
     this.rafId = null;
     this.traceSession = null;
@@ -137,6 +144,11 @@ export class WordTrainer {
 
   setWord(word, autoStart = true) {
     this.word = word;
+    // a new word always starts with watching how it is written
+    this.mode = 'watch';
+    this.watched = false;
+    this.traced = false;
+    this.syncModeButtons();
     this.items = buildWordItems(word);
     this.strokes = mergeContinuousStrokes(this.items);
     this.headingEl.textContent = `Слово «${word}»`;
@@ -155,7 +167,56 @@ export class WordTrainer {
   setMode(mode) {
     speechManager.stop();
     this.mode = mode;
+    this.syncModeButtons();
+    if (typeof this.onModeChange === 'function') this.onModeChange(mode);
     this.restart();
+  }
+
+  /** «Обведи» opens once the word has been watched to the end (or traced before). */
+  isUnlocked(mode) { return mode === 'watch' || this.watched || this.traced; }
+
+  setStageNextLabel(text) {
+    this.stageNextLabel = text;
+    this.syncModeButtons();
+  }
+
+  syncModeButtons() {
+    this.modeBtns.forEach((btn) => {
+      const locked = !this.isUnlocked(btn.dataset.mode);
+      btn.setAttribute('aria-pressed', String(btn.dataset.mode === this.mode));
+      btn.classList.toggle('locked', locked);
+      if (locked) btn.setAttribute('aria-disabled', 'true'); else btn.removeAttribute('aria-disabled');
+    });
+    // While watching an untraced word, "Next" leads to tracing; afterwards to the next letter or word
+    if (this.nextLabelEl) this.nextLabelEl.textContent = this.mode === 'watch' && !this.traced ? 'Далі: Обведи' : this.stageNextLabel;
+  }
+
+  /** A mode button was pressed: a locked «Обведи» explains what to do first. */
+  requestMode(mode) {
+    if (!this.isUnlocked(mode)) {
+      const msg = 'Спочатку подивись, як пишеться слово, до кінця, а тоді — «Обведи».';
+      this.setHint(msg);
+      speechManager.speak(msg, null, true);
+      this.modeBtns.find((b) => b.dataset.mode === mode)?.classList.add('shake');
+      setTimeout(() => this.modeBtns.forEach((b) => b.classList.remove('shake')), 400);
+      return false;
+    }
+    if (mode !== this.mode) this.setMode(mode);
+    return true;
+  }
+
+  /** "Next" button: from watching to tracing, then to the next letter or word. */
+  goNext() {
+    if (this.mode === 'watch' && !this.traced) {
+      if (this.watched) this.setMode('trace');
+      else {
+        const msg = 'Додивись до кінця — тоді підемо далі.';
+        this.setHint(msg);
+        speechManager.speak(msg, null, true);
+      }
+      return;
+    }
+    if (typeof this.onNextStage === 'function') this.onNextStage();
   }
 
   stopLoop() {
@@ -242,6 +303,9 @@ export class WordTrainer {
         this.rafId = null;
         pen.setAttribute('opacity', 0);
         this.setHint(`Ось так пишемо слово «${this.word}». Тепер спробуй обвести!`, `Ось так пишемо слово ${this.word}. Тепер спробуй обвести!`, true);
+        this.watched = true;
+        this.syncModeButtons();
+        if (typeof this.onWatched === 'function') this.onWatched();
       }
     };
     this.rafId = requestAnimationFrame(frame);
@@ -272,6 +336,8 @@ export class WordTrainer {
         const text = `Чудово! Ти написав слово «${this.word}»! ${starsText(stars)}`;
         this.setHint(text, `Чудово! Ти написав слово ${this.word}!`, true);
         speechManager.speak(`Чудово! Ти написав слово ${this.word}!`, null, true);
+        this.traced = true;
+        this.syncModeButtons();
         if (typeof this.onFinished === 'function') this.onFinished();
       }
     });

@@ -63,3 +63,15 @@ export async function watchAnimationsAndOpenTrace(page, stage) {
   }
   await expect(page.locator(`.mode-btn[data-stage="${stage}"][data-mode="trace"]`)).toHaveAttribute('aria-pressed', 'true');
 }
+
+/**
+ * Words step: the word is watched to the end, then "Next" opens «Обведи» (guided order).
+ * Call page.clock.install() before page.goto().
+ */
+export async function watchWordAndOpenTrace(page) {
+  const next = page.locator('#btn-next-letter-words');
+  await page.clock.runFor(20000);
+  await expect(next).toHaveClass(/ready/);
+  await next.click();
+  await expect(page.locator('.mode-btn[data-stage="4"][data-mode="trace"]')).toHaveAttribute('aria-pressed', 'true');
+}
