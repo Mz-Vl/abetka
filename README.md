@@ -1,0 +1,60 @@
+# Abetka — Ukrainian alphabet
+
+A web app for first graders (Ukrainian NUSH curriculum, Hrybchuk & Tkachuk): see how a printed letter
+turns into a handwritten one, trace it with a finger or stylus, play "Find the pair" and practise joined
+letters in words. Runs in the browser with no build step and no runtime dependencies; published on GitHub Pages.
+The user interface is in Ukrainian.
+
+## How it is organized
+
+| Screen | Route | What is there |
+|---|---|---|
+| Home | `#/` | letter picker, progress, "Continue", current lesson |
+| Letter | `#/letter/А/<step>` | 5 steps: `upper` → `lower` → `forms` → `game` → `words` |
+| Lessons | `#/lessons` | sets of letters and words, managed by a parent or teacher |
+| Settings | `#/settings` | sound, grid style, letter order, animation speed, progress reset |
+
+```
+index.html            markup of all screens
+css/styles.css        styles (tokens → components → screens → responsive)
+js/app.js             entry point: routing, steps, lessons, settings, swipes
+js/config/grid.js     handwriting grid ("normal" / "notebook")
+js/data/              alphabet and pronunciation, shapes of all 33 letters, word bank
+js/geometry/          splines and slant, copybook building blocks, joining letters in a word
+js/render/            SVG grid and paths
+js/audio/             speech (Web Speech API) and text preparation for speech
+js/state/             progress, lessons, settings (localStorage)
+js/features/          exercises: letter trainer, tracing, forms & game, words, lesson editor
+js/ui/                router and DOM helpers
+tests/unit/           Vitest: geometry baseline, speech text, router
+tests/e2e/            Playwright: navigation, exercises, lessons, settings, accessibility (axe)
+tests/golden/         geometry baseline captured from the old single-file version
+```
+
+## Running locally
+
+```bash
+npm install
+npm start            # http://localhost:8080
+```
+
+ES modules do not load when `index.html` is opened as a file, so a local server is required (`npm start`).
+
+## Tests
+
+```bash
+npm run test:unit    # Vitest
+npx playwright test  # Playwright (desktop + mobile)
+npm test             # both
+```
+
+- **Geometry baseline** (`tests/unit/golden.test.js`) compares all 33 letters and the joins in 49 words
+  with the baseline of the old version, for both grid styles. If a letter shape is changed on purpose,
+  re-capture it: `npm run golden:capture -- <path to the index.html to capture from>`.
+- **E2E tests** stub `speechSynthesis`, so they assert *what exactly* the voice would say.
+- **Accessibility**: axe-core (WCAG 2.1 AA) on every screen; every icon button must have an `aria-label`.
+
+## Deployment
+
+After a merge into `main`, `.github/workflows/pages.yml` publishes the app to GitHub Pages.
+One-time setup in the repository: **Settings → Pages → Source: GitHub Actions**.

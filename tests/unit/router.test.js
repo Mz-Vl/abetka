@@ -1,0 +1,40 @@
+import { describe, expect, it } from 'vitest';
+import { letterHref, parseHash, screenHref, STEPS } from '../../js/ui/router.js';
+
+const known = (ch) => 'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ'.includes(ch);
+
+describe('router', () => {
+  it.each([
+    ['', { screen: 'home' }],
+    ['#', { screen: 'home' }],
+    ['#/', { screen: 'home' }],
+    ['#/lessons', { screen: 'lessons' }],
+    ['#/settings', { screen: 'settings' }],
+    ['#grid=notebook', { screen: 'home' }],
+    ['#/щось-невідоме', { screen: 'home' }],
+  ])('%s → %o', (hash, expected) => {
+    expect(parseHash(hash, known)).toEqual(expected);
+  });
+
+  it.each(STEPS)('step %s is recognized', (step) => {
+    expect(parseHash(`#/letter/М/${step}`, known)).toEqual({ screen: 'letter', letter: 'М', step });
+  });
+
+  it('the letter in the URL may be encoded and lowercase', () => {
+    expect(parseHash(letterHref('ї', 'game'), known)).toEqual({ screen: 'letter', letter: 'Ї', step: 'game' });
+    expect(parseHash('#/letter/%D0%AF/words', known)).toEqual({ screen: 'letter', letter: 'Я', step: 'words' });
+  });
+
+  it('unknown step → first step', () => {
+    expect(parseHash('#/letter/А/xyz', known)).toEqual({ screen: 'letter', letter: 'А', step: 'upper' });
+  });
+
+  it('unknown letter → home', () => {
+    expect(parseHash('#/letter/Q/upper', known)).toEqual({ screen: 'home' });
+  });
+
+  it('screen links', () => {
+    expect(screenHref('home')).toBe('#/');
+    expect(screenHref('lessons')).toBe('#/lessons');
+  });
+});

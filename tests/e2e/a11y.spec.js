@@ -1,0 +1,34 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { letterUrl, stubSpeech } from './helpers.js';
+
+test.beforeEach(async ({ page }) => stubSpeech(page));
+
+const pages = [
+  ['home', '/'],
+  ['uppercase step', letterUrl('А', 'upper')],
+  ['forms step', letterUrl('А', 'forms')],
+  ['game step', letterUrl('А', 'game')],
+  ['words step', letterUrl('А', 'words')],
+  ['lessons', '/#/lessons'],
+  ['settings', '/#/settings'],
+];
+
+for (const [name, url] of pages) {
+  test(`a11y: ${name} has no serious violations`, async ({ page }) => {
+    await page.goto(url);
+    await page.waitForTimeout(300);
+    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    const serious = violations
+      .filter((v) => ['serious', 'critical'].includes(v.impact))
+      .map((v) => `${v.id}: ${v.help} (${v.nodes.length}) → ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(', ')}`);
+    expect(serious).toEqual([]);
+  });
+}
+
+test('every icon button has an accessible name', async ({ page }) => {
+  await page.goto(letterUrl('А', 'upper'));
+  const unlabeled = await page.locator('.icon-btn:visible').evaluateAll((els) =>
+    els.filter((el) => !(el.getAttribute('aria-label') || '').trim()).map((el) => el.id || el.outerHTML.slice(0, 60)));
+  expect(unlabeled).toEqual([]);
+});

@@ -1,0 +1,19 @@
+{
+  "name": "abetka",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Ukrainian alphabet for first graders: print-to-script letter morphing, tracing, a matching game and joined letters in words",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test --trace off",
+    "golden:capture": "node tests/golden/capture-from-legacy.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.63.0",
+    "vitest": "4.1.12"
+  }
+}

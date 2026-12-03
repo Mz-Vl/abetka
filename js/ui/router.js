@@ -1,0 +1,44 @@
+/**
+ * App routes (hash-based — works on GitHub Pages with no server config):
+ *   #/                       — home, letter picker
+ *   #/letter/<letter>/<step> — letter screen; step: upper | lower | forms | game | words
+ *   #/lessons                — lessons
+ *   #/settings               — settings
+ */
+export const STEPS = ['upper', 'lower', 'forms', 'game', 'words'];
+
+export function parseHash(hash, isKnownLetter = () => true) {
+  const raw = String(hash || '').replace(/^#/, '');
+  let path = raw;
+  try { path = decodeURIComponent(raw); } catch { /* keep as is */ }
+  const parts = path.split('/').filter(Boolean);
+  if (parts[0] === 'lessons') return { screen: 'lessons' };
+  if (parts[0] === 'settings') return { screen: 'settings' };
+  if (parts[0] === 'letter' && parts[1]) {
+    const letter = parts[1].toUpperCase();
+    if (!isKnownLetter(letter)) return { screen: 'home' };
+    const step = STEPS.includes(parts[2]) ? parts[2] : 'upper';
+    return { screen: 'letter', letter, step };
+  }
+  return { screen: 'home' };
+}
+
+export function letterHref(letter, step = 'upper') {
+  return `#/letter/${encodeURIComponent(letter)}/${step}`;
+}
+
+export function screenHref(screen) {
+  return screen === 'home' ? '#/' : `#/${screen}`;
+}
+
+/** Navigates to href. replace — no new history entry (swipes, arrows). */
+export function navigate(href, { replace = false } = {}) {
+  if (location.hash === href) return false;
+  if (replace) {
+    history.replaceState(null, '', href);
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  } else {
+    location.hash = href;
+  }
+  return true;
+}
