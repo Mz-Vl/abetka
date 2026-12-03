@@ -160,6 +160,10 @@ body.audio-muted .form-card-speaker { opacity: 0.5; filter: grayscale(1); }
 }
 .segmented-btn:hover:not([aria-pressed="true"]) { background: rgba(255, 255, 255, 0.5); }
 .segmented-btn[aria-pressed="true"] { background: #fff; color: var(--text-main); font-weight: 700; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.04); }
+/* A mode that opens later (guided order: morph → strokes → trace) */
+.segmented-btn.locked { color: #8a8a8e; }
+.segmented-btn.locked::after { content: ' 🔒'; font-size: 0.8em; }
+.segmented-btn.shake { animation: shakeWrong 0.35s ease; }
 .segmented.small .segmented-btn { min-height: 36px; padding: 5px 12px; font-size: 14px; }
 
 .text-input {
@@ -171,7 +175,7 @@ body.audio-muted .form-card-speaker { opacity: 0.5; filter: grayscale(1); }
 .text-input:focus { outline: none; background: #fff; box-shadow: 0 0 0 2px var(--primary-bright); }
 
 /* Letter chips (letter picker) */
-.letter-chips-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.letter-chips-row { display: flex; flex-wrap: wrap; gap: 14px 8px; }  /* taller row gap: room for the star and the counter */
 .letter-chip-btn {
   position: relative; width: 50px; height: 50px; border-radius: 15px;
   border: none; background: var(--fill); color: var(--text-main);
@@ -185,13 +189,18 @@ body.audio-muted .form-card-speaker { opacity: 0.5; filter: grayscale(1); }
 .letter-chip-btn.type-consonant { color: var(--consonant); background: var(--consonant-bg); }
 .letter-chip-btn.type-sign { color: var(--sign); background: var(--sign-bg); }
 .letter-chip-btn.progress-done:not(.active) { box-shadow: inset 0 0 0 2.5px var(--accent); }
-.letter-chip-btn.progress-partial::after,
-.letter-chip-btn.progress-done::after {
-  content: '★'; position: absolute; top: -7px; right: -6px; width: 19px; height: 19px; border-radius: 50%;
-  font-size: 12px; line-height: 19px; text-align: center;
-  color: #fff; background: var(--accent); box-shadow: 0 0 0 2px #fff;
+.letter-chip-btn.progress-partial::after {  /* started, not written in both forms yet: a small dot */
+  content: ''; position: absolute; top: -3px; right: -3px; width: 11px; height: 11px; border-radius: 50%;
+  background: #ffc46b; box-shadow: 0 0 0 2px #fff;
 }
-.letter-chip-btn.progress-partial::after { background: #ffc46b; }
+.letter-chip-btn:has(.chip-count)::after { display: none; }
+/* How many times the letter was written (in both forms): a small orange badge in the corner */
+.chip-count {
+  position: absolute; top: -7px; right: -7px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
+  background: #ffb340; color: #3a1f00; box-shadow: 0 0 0 2px #fff;
+  font-size: 12px; font-weight: 800; line-height: 20px; text-align: center; pointer-events: none;
+}
+.letter-chip-btn.small .chip-count { top: -6px; right: -6px; min-width: 17px; height: 17px; line-height: 17px; font-size: 11px; padding: 0 4px; }
 .letter-chip-btn.active { color: #fff; transform: scale(1.06); box-shadow: var(--shadow-lift); }
 .letter-chip-btn.type-vowel.active { background: var(--vowel); }
 .letter-chip-btn.type-consonant.active { background: var(--consonant); }
@@ -276,7 +285,7 @@ body.audio-muted .form-card-speaker { opacity: 0.5; filter: grayscale(1); }
 b.type-vowel { color: var(--vowel); background: var(--vowel-bg); }
 b.type-consonant { color: var(--consonant); background: var(--consonant-bg); }
 b.type-sign { color: var(--sign); background: var(--sign-bg); }
-b.legend-done { color: #fff; background: var(--accent); }
+b.legend-count { color: #3a1f00; background: #ffb340; border-radius: 50%; font-size: 13px; }
 
 .lesson-card { background: linear-gradient(135deg, #e9f8ee, #f4fbf6); }
 .lesson-card-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -522,6 +531,14 @@ b.legend-done { color: #fff; background: var(--accent); }
   border-radius: 50%; width: 18px; height: 18px; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px #fff;
 }
 .lesson-word-list { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* End of a lesson */
+.lesson-done-card { max-width: 440px; align-items: center; text-align: center; gap: 12px; }
+.lesson-done-emoji { font-size: 56px; line-height: 1; animation: donePop 0.6s var(--ease-spring); }
+@keyframes donePop { 0% { transform: scale(0.3) rotate(-20deg); opacity: 0; } 70% { transform: scale(1.15) rotate(6deg); opacity: 1; } 100% { transform: none; } }
+.lesson-done-text { font-size: 17px; font-weight: 500; color: var(--text-muted); }
+.lesson-done-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 4px; }
+.lesson-done-actions .ctrl-btn { width: 100%; }
 .modal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 6px; }
 .modal-actions-spacer { flex: 1; }
 

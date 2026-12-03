@@ -7,6 +7,9 @@ import { createSvgElement, easeInOutCubic, interpolatePoints, renderCalligraphyG
 import { ProgressStore } from '../state/progress.js';
 import { setButtonLabel } from '../ui/dom.js';
 
+const MODES = ['morph', 'strokes', 'trace'];
+const MODE_TITLES = { morph: 'Перетворення', strokes: 'Штрихи', trace: 'Обведи' };
+
 /**
  * Letter trainer animation (uppercase and lowercase steps): morph, strokes, tracing
  */
@@ -33,6 +36,13 @@ export class LetterTrainerController {
     this.onNextStage = null;
     this.onProgress = null;
     this.traceSession = null;
+    this.modeBtns = [...document.querySelectorAll(`.mode-btn[data-stage="${stageId}"]`)];
+    this.nextLabelEl = document.getElementById(`text-next-stage-${stageId}`);
+    this.stageNextLabel = 'Далі';
+    // Guided order for a letter form not traced yet: first watch the morph, then the strokes, then trace.
+    // unlockedIdx is the last mode in MODES the child may open; once traced, every mode is open.
+    this.unlockedIdx = MODES.length - 1;
+    this.traced = true;
 
     this.currentSpeechText = this.letterData.morphStartSpeech;
     this.mode = 'morph';
@@ -54,6 +64,7 @@ export class LetterTrainerController {
     this.renderLegendPills();
     this.initSvgScene();
     this.bindEvents();
+    this.resetGuide();
   }
 
   setLetter(newLetterKey) {
@@ -64,6 +75,77 @@ export class LetterTrainerController {
     if (this.headingEl) this.headingEl.textContent = this.letterData.title;
     this.renderLegendPills();
     this.initSvgScene();
+    this.resetGuide();
+  }
+
+  /** A new letter always starts with the morph; the order is enforced until this form has been traced. */
+  resetGuide() {
+    const caseShort = this.caseKey === 'uppercase' ? 'upper' : 'lower';
+    const traced = (ProgressStore.get(this.letterKey)[caseShort] || 0) > 0;
+    this.traced = traced;
+    this.unlockedIdx = traced ? MODES.length - 1 : 0;
+    this.applyMode('morph');
+  }
+
+  /** Guided until this letter form has been traced at least once. */
+  get isGuided() { return !this.traced; }
+
+  isUnlocked(mode) { return MODES.indexOf(mode) <= this.unlockedIdx; }
+
+  /** Called when the morph or the strokes animation has been watched to the end. */
+  completeMode(mode) {
+    const idx = MODES.indexOf(mode);
+    if (idx === this.unlockedIdx && idx < MODES.length - 1) this.unlockedIdx = idx + 1;
+    if (mode === 'trace') { this.unlockedIdx = MODES.length - 1; this.traced = true; }
+    this.syncModeButtons();
+  }
+
+  setStageNextLabel(text) {
+    this.stageNextLabel = text;
+    this.syncModeButtons();
+  }
+
+  syncModeButtons() {
+    this.modeBtns.forEach((btn) => {
+      const locked = !this.isUnlocked(btn.dataset.mode);
+      btn.setAttribute('aria-pressed', String(btn.dataset.mode === this.mode));
+      btn.classList.toggle('locked', locked);
+      if (locked) btn.setAttribute('aria-disabled', 'true'); else btn.removeAttribute('aria-disabled');
+    });
+    if (!this.nextLabelEl) return;
+    const nextMode = MODES[MODES.indexOf(this.mode) + 1];
+    // While guided, "Next" leads through the modes in order; afterwards it goes to the next step
+    this.nextLabelEl.textContent = this.isGuided && nextMode ? `Далі: ${MODE_TITLES[nextMode]}` : this.stageNextLabel;
+  }
+
+  /** A mode button was pressed: locked modes explain what to do first instead of opening. */
+  requestMode(mode) {
+    if (!this.isUnlocked(mode)) {
+      const prev = MODES[this.unlockedIdx];
+      const msg = `Спочатку подивись «${MODE_TITLES[prev]}» до кінця, а тоді — «${MODE_TITLES[mode]}».`;
+      this.setHintContent(msg);
+      speechManager.speak(msg, null, true);
+      this.modeBtns.find((b) => b.dataset.mode === mode)?.classList.add('shake');
+      setTimeout(() => this.modeBtns.forEach((b) => b.classList.remove('shake')), 400);
+      return false;
+    }
+    this.setMode(mode);
+    return true;
+  }
+
+  /** "Next" button: the next mode while guided, otherwise the next step. */
+  goNext() {
+    const nextMode = MODES[MODES.indexOf(this.mode) + 1];
+    if (this.isGuided && nextMode) {
+      if (this.isUnlocked(nextMode)) this.setMode(nextMode);
+      else {
+        const msg = 'Додивись до кінця — тоді підемо далі.';
+        this.setHintContent(msg);
+        speechManager.speak(msg, null, true);
+      }
+      return;
+    }
+    if (typeof this.onNextStage === 'function') this.onNextStage();
   }
 
   renderLegendPills() {
@@ -140,9 +222,7 @@ export class LetterTrainerController {
     this.restartBtn.addEventListener('click', () => this.restart());
     if (this.demoBtn) this.demoBtn.addEventListener('click', () => { if (this.traceSession) this.traceSession.demo(); });
     if (this.nextStageBtn) {
-      this.nextStageBtn.addEventListener('click', () => {
-        if (typeof this.onNextStage === 'function') this.onNextStage();
-      });
+      this.nextStageBtn.addEventListener('click', () => this.goNext());
     }
     this.speedBtn.addEventListener('click', () => {
       const nextSlow = !this.isSlow;
@@ -169,14 +249,19 @@ export class LetterTrainerController {
 
   setMode(newMode) {
     speechManager.stop();
+    this.applyMode(newMode);
+    this.restart();
+  }
+
+  applyMode(newMode) {
     this.mode = newMode;
+    this.syncModeButtons();
     const tracing = this.mode === 'trace';
     this.legendEl.classList.toggle('visible', this.mode === 'strokes' || tracing);
     this.svg.closest('.canvas-wrapper').classList.toggle('tracing', tracing);
     this.playPauseBtn.hidden = tracing;
     this.speedBtn.hidden = tracing;
     if (this.demoBtn) this.demoBtn.hidden = !tracing;
-    this.restart();
   }
 
   togglePause() {
@@ -223,6 +308,7 @@ export class LetterTrainerController {
     this.elapsedMs = 0;
     this.isPaused = false;
     this.isFinished = false;
+    this.morphHintShown = false;
     this.lastFrameTime = performance.now();
     this.hintEl.classList.remove('success-banner');
     this.updatePlayPauseButton();
@@ -282,6 +368,7 @@ export class LetterTrainerController {
         this.hintEl.classList.add('success-banner');
         speechManager.speak(`Чудово! Ти написав ${name} писану букву!`, null, true);
         ProgressStore.setStars(this.letterKey, this.caseKey, stars);
+        this.completeMode('trace');
         if (typeof this.onProgress === 'function') this.onProgress();
         this.updatePlayPauseButton();
       }
@@ -364,13 +451,18 @@ export class LetterTrainerController {
       progress = 0;
     } else if (tMs < holdDuration + morphDuration) {
       progress = easeInOutCubic((tMs - holdDuration) / morphDuration);
-      this.setHintContent(
-        'Дивись, літера плавно нахиляється і стає писаною...',
-        'Дивись, літера плавно нахиляється і стає писаною.'
-      );
+      // set once per run, not on every frame, so a message shown meanwhile is not wiped out at once
+      if (!this.morphHintShown) {
+        this.morphHintShown = true;
+        this.setHintContent(
+          'Дивись, літера плавно нахиляється і стає писаною...',
+          'Дивись, літера плавно нахиляється і стає писаною.'
+        );
+      }
     } else {
       progress = 1;
       this.isFinished = true;
+      this.completeMode('morph');
       this.setHintContent(this.letterData.morphDoneHint, this.letterData.morphDoneSpeech);
       this.hintEl.classList.add('success-banner');
       this.updatePlayPauseButton();
@@ -421,6 +513,7 @@ export class LetterTrainerController {
       this.setHintContent(this.letterData.morphDoneHint, this.letterData.morphDoneSpeech);
       this.hintEl.classList.add('success-banner');
       this.isFinished = true;
+      this.completeMode('strokes');
       this.updatePlayPauseButton();
       return;
     }

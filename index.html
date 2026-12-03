@@ -78,7 +78,7 @@
           <span><b class="type-vowel">А</b> голосні</span>
           <span><b class="type-consonant">Б</b> приголосні</span>
           <span><b class="type-sign">Ь</b> знак</span>
-          <span><b class="legend-done">★</b> пройдено</span>
+          <span><b class="legend-count">2</b> скільки разів написано</span>
         </div>
       </section>
     </section>
@@ -352,6 +352,20 @@
         <span class="modal-actions-spacer"></span>
         <button type="button" class="ctrl-btn btn-secondary small" id="lesson-cancel">Скасувати</button>
         <button type="button" class="ctrl-btn btn-next small" id="lesson-save">Зберегти й почати</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- КІНЕЦЬ УРОКУ -->
+  <div class="modal-backdrop" id="lesson-done-modal" hidden>
+    <div class="modal-card lesson-done-card" role="dialog" aria-modal="true" aria-labelledby="lesson-done-title" aria-describedby="lesson-done-text">
+      <div class="lesson-done-emoji" aria-hidden="true">🎉</div>
+      <h2 class="modal-title" id="lesson-done-title">Урок пройдено!</h2>
+      <p class="lesson-done-text" id="lesson-done-text"></p>
+      <div class="lesson-done-actions">
+        <button type="button" class="ctrl-btn btn-next" id="btn-lesson-done-finish">🏁 Завершити урок</button>
+        <button type="button" class="ctrl-btn btn-secondary" id="btn-lesson-done-words">✍️ Ще раз слова</button>
+        <button type="button" class="ctrl-btn btn-secondary" id="btn-lesson-done-restart">🔁 Пройти урок спочатку</button>
       </div>
     </div>
   </div>
