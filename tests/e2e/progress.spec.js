@@ -63,3 +63,42 @@ test.describe('Progress counter', () => {
     await expect(page.locator('#progress-counter')).toBeFocused();
   });
 });
+
+test.describe('How many times a letter was practised', () => {
+  test('the chip badge has at most two digits; the exact number is in the hint', async ({ page }) => {
+    await seed(page, {
+      'А': { upper: 3, lower: 3, game: [], upperTimes: 1500, lowerTimes: 1234 },
+      'О': { upper: 3, lower: 3, game: [], upperTimes: 42, lowerTimes: 42 },
+    });
+    await page.goto('/');
+    const a = page.getByRole('link', { name: /^Літера А,/ });
+    await expect(a.locator('.chip-count')).toHaveText('99+');
+    // the thousands separator is a no-break space
+    await expect(a).toHaveAttribute('title', /^Написано 1\s234 рази$/);
+    await expect(page.getByRole('link', { name: /^Літера О,/ }).locator('.chip-count')).toHaveText('42');
+  });
+
+  test('the letter title opens exact counts for each form and the game', async ({ page }) => {
+    await seed(page, { 'А': { upper: 3, lower: 2, game: [0, 1], upperTimes: 1500, lowerTimes: 3 } });
+    await page.goto(letterUrl('А', 'upper'));
+    await page.getByRole('button', { name: /Скільки разів практикувалась/ }).click();
+
+    const sheet = page.getByRole('dialog', { name: 'Літера «А»' });
+    await expect(sheet).toBeVisible();
+    await expect(sheet).toContainText('Почато');
+    await expect(page.locator('#letter-info-upper')).toHaveText('1 500 разів');
+    await expect(page.locator('#letter-info-lower')).toHaveText('3 рази');
+    await expect(page.locator('#letter-info-game')).toHaveText('2 з 4 пар');
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+    await expect(page.locator('#btn-letter-info')).toBeFocused();
+  });
+
+  test('a letter never written says so, and a broken saved count is not shown', async ({ page }) => {
+    await seed(page, { 'Б': { upper: 3, lower: 0, game: [], upperTimes: 'lots', lowerTimes: -5 } });
+    await page.goto(letterUrl('Б', 'upper'));
+    await page.locator('#btn-letter-info').click();
+    await expect(page.locator('#letter-info-upper')).toHaveText('1 раз'); // traced, count unreadable → once
+    await expect(page.locator('#letter-info-lower')).toHaveText('ще не писали');
+  });
+});
