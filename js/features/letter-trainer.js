@@ -39,8 +39,8 @@ export class LetterTrainerController {
     this.modeBtns = [...document.querySelectorAll(`.mode-btn[data-stage="${stageId}"]`)];
     this.nextLabelEl = document.getElementById(`text-next-stage-${stageId}`);
     this.stageNextLabel = 'Далі';
-    // Guided order for a letter form not traced yet: first watch the morph, then the strokes, then trace.
-    // unlockedIdx is the last mode in MODES the child may open; once traced, every mode is open.
+    // Guided order every time a letter form is opened: first watch the morph, then the strokes, then trace.
+    // unlockedIdx is the last mode in MODES the child may open; once traced in this visit, every mode is open.
     this.unlockedIdx = MODES.length - 1;
     this.traced = true;
 
@@ -78,16 +78,17 @@ export class LetterTrainerController {
     this.resetGuide();
   }
 
-  /** A new letter always starts with the morph; the order is enforced until this form has been traced. */
+  /**
+   * Opening a letter form always starts with the morph, and the order is enforced until it is traced
+   * in this visit — also for a form traced on an earlier day, so capitals and small letters behave the same.
+   */
   resetGuide() {
-    const caseShort = this.caseKey === 'uppercase' ? 'upper' : 'lower';
-    const traced = (ProgressStore.get(this.letterKey)[caseShort] || 0) > 0;
-    this.traced = traced;
-    this.unlockedIdx = traced ? MODES.length - 1 : 0;
+    this.traced = false;
+    this.unlockedIdx = 0;
     this.applyMode('morph');
   }
 
-  /** Guided until this letter form has been traced at least once. */
+  /** Guided until this letter form has been traced in this visit. */
   get isGuided() { return !this.traced; }
 
   isUnlocked(mode) { return MODES.indexOf(mode) <= this.unlockedIdx; }

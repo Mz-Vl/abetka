@@ -49,21 +49,23 @@ test.describe('Guided order: morph → strokes → trace', () => {
   });
 
   test('the next letter starts again from the morph, even after tracing', async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('abetka-progress-v1', JSON.stringify({ 'А': { upper: 3, lower: 3, game: [] } })));
+    await page.clock.install();
     await page.goto(letterUrl('А'));
-    await modeBtn(page, 'trace').click();
-    await expect(modeBtn(page, 'trace')).toHaveAttribute('aria-pressed', 'true');
+    await watchAnimationsAndOpenTrace(page, 1);
+    await traceLetter(page, { stage: 1, letter: 'А', caseKey: 'uppercase' });
+    await expect(modeBtn(page, 'strokes')).not.toHaveAttribute('aria-disabled');
     await page.locator('#btn-next-letter').click();
     await expect(page.locator('#active-letter-badge')).not.toHaveText('Аа');
     await expect(modeBtn(page, 'morph')).toHaveAttribute('aria-pressed', 'true');
     await expect(modeBtn(page, 'trace')).toHaveAttribute('aria-disabled', 'true');
   });
 
-  test('a letter traced before is free: any mode, "Next" goes to the next step', async ({ page }) => {
+  test('a letter traced on an earlier visit is guided again, capital and small alike', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('abetka-progress-v1', JSON.stringify({ 'А': { upper: 3, lower: 0, game: [] } })));
     await page.goto(letterUrl('А'));
     await expect(modeBtn(page, 'morph')).toHaveAttribute('aria-pressed', 'true');
-    await expect(modeBtn(page, 'trace')).not.toHaveAttribute('aria-disabled');
-    await expect(page.locator('#text-next-stage-1')).toHaveText('Далі: маленька а');
+    await expect(modeBtn(page, 'strokes')).toHaveAttribute('aria-disabled', 'true');
+    await expect(modeBtn(page, 'trace')).toHaveAttribute('aria-disabled', 'true');
+    await expect(page.locator('#text-next-stage-1')).toHaveText('Далі: Штрихи');
   });
 });
