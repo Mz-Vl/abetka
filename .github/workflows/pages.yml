@@ -10,16 +10,17 @@ permissions:
   pages: write
   id-token: write
 
+# Never cancel a deployment that is already running: let it finish, queue the next one
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  deploy:
+  # Build and deploy are separate jobs (as in GitHub's official Pages template):
+  # deploy-pages looks the artifact up through the API, and right after an upload
+  # in the same job the artifact may not be listed yet ("No artifacts named github-pages").
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - name: Assemble site (app files only, no tests)
@@ -30,5 +31,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
