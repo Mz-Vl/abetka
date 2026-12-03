@@ -22,8 +22,8 @@
   --accent: #f59e0b;
   --accent-light: #fef3c7;
   --accent-text: #b45309;
-  --success: #16a34a;
-  --success-hover: #15803d;
+  --success: #15803d;
+  --success-hover: #166534;
   --success-bg: #dcfce7;
   --success-text: #166534;
   --error: #dc2626;
@@ -352,7 +352,7 @@ b.legend-done { color: var(--accent); border-color: var(--accent); background: v
 .form-card.speaking-card .form-card-speaker { background: var(--accent-light); border-color: var(--accent); animation: speakerPulse 1s infinite ease-in-out; }
 .form-card svg { width: 100%; height: 125px; }
 .form-label { font-size: 14px; font-weight: 700; text-align: center; }
-.form-sublabel { font-size: 12px; font-weight: 700; color: var(--primary); background: var(--primary-light); padding: 2px 8px; border-radius: 999px; }
+.form-sublabel { font-size: 12px; font-weight: 700; color: var(--primary-hover); background: var(--primary-light); padding: 2px 8px; border-radius: 999px; }
 
 .score-badge {
   background: var(--accent-light); color: var(--accent-text); border: 2px solid #fcd34d;
