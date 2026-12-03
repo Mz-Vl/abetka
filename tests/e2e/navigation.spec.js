@@ -16,18 +16,23 @@ test.describe('Navigation', () => {
     await expect(chips.last()).toHaveText('Я');
   });
 
-  test('walks through all 5 steps with the Next button', async ({ page }) => {
-    // a letter traced before: "Next" goes straight to the next step (no guided order)
-    await page.addInitScript(() => localStorage.setItem('abetka-progress-v1', JSON.stringify({ 'М': { upper: 3, lower: 3, game: [] } })));
+  test('walks through the steps with the stepper and the Next button', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('link', { name: /^Літера М,/ }).click();
+    await page.getByRole('link', { name: 'Літера М', exact: true }).click();
     await expect(page).toHaveURL(/#\/letter\/(М|%D0%9C)\/upper$/);
     await expect(page.locator('#active-letter-badge')).toHaveText('Мм');
     await expect(page.locator('#stepper .step[aria-current="step"]')).toHaveAttribute('data-step', 'upper');
 
+    // the letter steps are guided (morph → strokes → trace, see guided-order.spec.js): "Next" stays in the step
+    await expect(page.locator('#text-next-stage-1')).toHaveText('Далі: Штрихи');
+    await page.locator('#stepper .step[data-step="lower"]').click();
+    await expect(page).toHaveURL(/\/lower$/);
+    await expect(page.locator('#heading-stage-2')).toHaveText('Маленька літера «м»');
+    await page.locator('#stepper .step[data-step="forms"]').click();
+    await expect(page).toHaveURL(/\/forms$/);
+    await expect(page.locator('#heading-stage-3')).toHaveText('Усі 4 форми літери «Мм»');
+
     const flow = [
-      ['#btn-next-stage-1', 'lower', '#heading-stage-2', 'Маленька літера «м»'],
-      ['#btn-next-stage-2', 'forms', '#heading-stage-3', 'Усі 4 форми літери «Мм»'],
       ['#btn-next-forms', 'game', '#heading-game', 'Гра «Знайди пару»'],
       ['#btn-next-letter-game', 'words', '#heading-stage-4', /^Слово «/],
     ];
