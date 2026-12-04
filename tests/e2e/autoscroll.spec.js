@@ -77,4 +77,28 @@ test.describe('The active task scrolls into view', () => {
     await expectOnScreen(page, wordsModes);
     await expectOnScreen(page, wordsNext);
   });
+
+  for (const word of ['п’ятдесятий', 'Мармуровий']) {
+    test(`a long word (${word}) keeps the printed word, the canvas and "Next" on the screen`, async ({ page }) => {
+      await page.addInitScript((w) => {
+        localStorage.setItem('abetka-lessons-v1', JSON.stringify({
+          lessons: [{ id: 'l1', name: 'Довгі', letters: ['М'], words: [w] }], activeId: 'l1', customWords: [],
+        }));
+      }, word);
+      await page.goto(letterUrl('М', 'words'));
+      await expect(page.locator('#word-print')).toHaveText(word);
+
+      // the printed word fits its row: no clipping, nothing past the card edge
+      const fits = await page.locator('#word-print').evaluate((el) => {
+        const card = el.closest('.trainer-card').getBoundingClientRect();
+        const r = el.getBoundingClientRect();
+        return el.scrollWidth <= el.clientWidth + 1 && r.left >= card.left - 1 && r.right <= card.right + 1;
+      });
+      expect(fits).toBe(true);
+
+      await expectOnScreen(page, wordsModes);
+      await expectOnScreen(page, '#panel-stage-4 .canvas-wrapper');
+      await expectOnScreen(page, wordsNext);
+    });
+  }
 });

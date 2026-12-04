@@ -19,6 +19,7 @@ export class WordTrainer {
     this.headingEl = document.getElementById('heading-stage-4');
     this.printEl = document.getElementById('word-print');
     this.pickerEl = document.getElementById('word-picker');
+    this.watchWorkBar();
     this.hintEl = document.getElementById('hint-stage-4');
     this.hintTextEl = document.getElementById('hint-text-4');
     this.speakBtn = document.getElementById('btn-speak-4');
@@ -59,6 +60,22 @@ export class WordTrainer {
     this.hintTextEl.textContent = text;
     this.currentSpeech = speech || text;
     this.hintEl.classList.toggle('success-banner', success);
+  }
+
+  // On narrow screens a long printed word wraps to its own row under the mode buttons.
+  // Report that extra height to CSS so the canvas shrinks by the same amount and
+  // "Next" stays where it was instead of sliding below the fold.
+  watchWorkBar() {
+    const bar = this.printEl && this.printEl.closest('.word-work-bar');
+    const panel = bar && bar.closest('.stage-panel');
+    if (!bar || !panel || typeof ResizeObserver === 'undefined') return;
+    const seg = bar.querySelector('.segmented');
+    const update = () => {
+      const extra = seg ? Math.max(0, Math.round(bar.offsetHeight - seg.offsetHeight)) : 0;
+      panel.style.setProperty('--word-bar-extra', `${extra}px`);
+    };
+    new ResizeObserver(update).observe(bar);
+    update();
   }
 
   setLetter(letterKey, autoStart = true) {
