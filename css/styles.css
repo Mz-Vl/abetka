@@ -394,6 +394,15 @@ b.legend-count { color: #3a1f00; background: #ffb340; border-radius: 50%; font-s
   min-height: 260px; max-height: 380px; aspect-ratio: 9 / 8; margin: 0 auto; max-width: 520px;
 }
 .canvas-wrapper.tracing { max-width: 680px; max-height: 620px; box-shadow: inset 0 0 0 2px #9cc7ff; }
+/* Room below the task: when the page is scrolled to a task and a hint gets shorter while tracing, the page
+   must not shrink under the finger and move the canvas */
+#screen-letter::after { content: ''; display: block; height: 120px; }
+/* The canvas gives way to the screen height, so the modes, the canvas, the hint and "Next" fit on one screen.
+   --work-chrome is everything else on the screen: header, tab bar and the rest of the card. */
+.stage-panel { --work-chrome: 400px; }
+#panel-stage-4 { --work-chrome: 380px; }
+.canvas-wrapper { max-height: max(190px, min(380px, calc(100svh - var(--work-chrome)))); }
+.canvas-wrapper.tracing { max-height: max(190px, min(620px, calc(100svh - var(--work-chrome)))); }
 .calligraphy-svg { width: 100%; height: 100%; display: block; user-select: none; }
 .calligraphy-svg.is-tracing { cursor: crosshair; -webkit-user-select: none; -webkit-touch-callout: none; }
 .trace-start-dot { animation: pulseDot 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
@@ -504,12 +513,15 @@ b.legend-count { color: #3a1f00; background: #ffb340; border-radius: 50%; font-s
 .word-add-msg.ok { color: var(--success-text); }
 .word-source-note { font-size: 13px; font-weight: 600; color: var(--success-text); }
 .word-source-note:empty, .word-add-msg:empty { display: none; }
-.word-print { text-align: center; font-size: 36px; font-weight: 800; letter-spacing: 0.06em; color: #3a3a3c; }
+/* modes and the printed word in one row right above the canvas */
+.word-work-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.word-work-bar .word-print { flex: 1 1 auto; text-align: right; }
+.word-print { text-align: center; font-size: 36px; font-weight: 800; letter-spacing: 0.06em; color: #3a3a3c; line-height: 1.1; }
 .word-print .type-vowel { color: var(--vowel); }
 .word-print .type-consonant { color: var(--consonant); }
 .word-print .type-sign { color: var(--sign); }
 .word-print .apostrophe { color: var(--accent-text); }
-.word-canvas { max-width: 900px; aspect-ratio: auto; min-height: 0; max-height: none; }
+.word-canvas { max-width: 900px; aspect-ratio: auto; min-height: 0; max-height: max(190px, min(460px, calc(100svh - var(--work-chrome)))); }
 .join-legend { display: flex; justify-content: center; gap: 18px; font-size: 14px; font-weight: 600; color: var(--text-muted); }
 .join-legend i { display: inline-block; width: 26px; height: 6px; border-radius: 3px; vertical-align: middle; margin-right: 6px; }
 
@@ -614,13 +626,27 @@ b.legend-count { color: #3a1f00; background: #ffb340; border-radius: 50%; font-s
   .step-dot { width: 34px; height: 34px; font-size: 15px; }
   .step:not(:last-child)::after { top: 21px; left: calc(50% + 19px); right: calc(-50% + 19px); }
   .letter-chip-btn { width: 46px; height: 46px; font-size: 21px; border-radius: 14px; }
-  .hint-banner { font-size: 16px; }
+  .hint-banner { font-size: 16px; min-height: 56px; padding: 8px 12px 8px 8px; }
+  /* the canvas gives way to the screen height, so the modes, the canvas, the hint and "Next" fit on one screen;
+     --work-chrome is everything else on the screen: header, tab bar and the rest of the card */
+  .canvas-wrapper, .canvas-wrapper.tracing { min-height: 190px; }
+  .stage-panel { --work-chrome: 440px; }
+  #panel-stage-4 { --work-chrome: 400px; }
+  /* one row of controls: smaller round buttons and a compact "Next" */
+  .controls-bar { gap: 8px; flex-wrap: nowrap; }
+  .controls-bar .icon-btn.lg { width: 46px; height: 46px; font-size: 20px; flex: 0 0 auto; }
+  .controls-bar .btn-next { padding: 10px 12px; font-size: 16px; min-height: 50px; min-width: 0; }
+  .controls-bar .btn-next > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .icon-btn.lg { width: 54px; height: 54px; font-size: 23px; }
   .controls-bar .btn-next { flex: 1 1 auto; }
   .options-grid { gap: 8px; }
   .option-btn { min-height: 110px; }
   .option-btn svg { height: 92px; }
   .word-print { font-size: 30px; }
+  .word-work-bar .segmented { flex: 1 1 210px; }
+  .word-work-bar .segmented-btn { flex: 1; padding: 8px 4px; font-size: 14px; }
+  .word-work-bar .word-print { flex: 0 1 auto; font-size: 26px; }
+  .join-legend { font-size: 13px; gap: 14px; }
   .home-hero .btn-next { width: 100%; }
 }
 
@@ -636,7 +662,7 @@ b.legend-count { color: #3a1f00; background: #ffb340; border-radius: 50%; font-s
     grid-column: 1; grid-row: 1 / span 12; width: 100%; max-width: none; min-height: 0;
     max-height: calc(100vh - 300px); align-self: start;
   }
-  #panel-stage-4 .trainer-card > .word-print { grid-column: 1; grid-row: 1; }
+  #panel-stage-4 .trainer-card > .word-work-bar { grid-column: 1; grid-row: 1; }
   #panel-stage-4 .trainer-card > .canvas-wrapper { grid-row: 2 / span 11; }
   #panel-stage-4 .trainer-card > .join-legend { justify-content: flex-start; }
   #panel-stage-3 .trainer-card, #panel-stage-game .trainer-card { display: flex; }

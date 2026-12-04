@@ -251,6 +251,7 @@ export class LetterTrainerController {
   setMode(newMode) {
     speechManager.stop();
     this.applyMode(newMode);
+    if (typeof this.onModeChange === 'function') this.onModeChange(newMode);
     this.restart();
   }
 

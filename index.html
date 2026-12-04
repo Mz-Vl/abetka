@@ -136,7 +136,7 @@
             <button type="button" class="icon-btn speak-btn" id="btn-speak-1" aria-label="Послухати підказку" title="Послухати"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg></button>
             <span class="hint-banner-text" id="hint-text-1" aria-live="polite">Дивись, як друкована «А» перетворюється на писану!</span>
           </div>
-          <div class="controls-bar">
+          <div class="controls-bar" data-work-end>
             <button type="button" class="icon-btn lg" id="btn-play-pause-1" aria-label="Пауза" title="Пауза"><span id="icon-play-pause-1" aria-hidden="true">⏸</span></button>
             <button type="button" class="icon-btn lg" id="btn-restart-1" aria-label="Почати спочатку" title="Почати спочатку"><span aria-hidden="true">🔄</span></button>
             <button type="button" class="icon-btn lg" id="btn-speed-1" aria-label="Швидкість: звичайно" title="Швидкість: звичайно"><span id="icon-speed-1" aria-hidden="true">🐰</span></button>
@@ -168,7 +168,7 @@
             <button type="button" class="icon-btn speak-btn" id="btn-speak-2" aria-label="Послухати підказку" title="Послухати"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg></button>
             <span class="hint-banner-text" id="hint-text-2" aria-live="polite">Дивись, як маленька друкована «а» стає писаною!</span>
           </div>
-          <div class="controls-bar">
+          <div class="controls-bar" data-work-end>
             <button type="button" class="icon-btn lg" id="btn-play-pause-2" aria-label="Пауза" title="Пауза"><span id="icon-play-pause-2" aria-hidden="true">⏸</span></button>
             <button type="button" class="icon-btn lg" id="btn-restart-2" aria-label="Почати спочатку" title="Почати спочатку"><span aria-hidden="true">🔄</span></button>
             <button type="button" class="icon-btn lg" id="btn-speed-2" aria-label="Швидкість: звичайно" title="Швидкість: звичайно"><span id="icon-speed-2" aria-hidden="true">🐰</span></button>
@@ -190,7 +190,7 @@
             <span class="hint-banner-text" id="ref-active-desc" aria-live="polite">Натисни на картку, щоб почути розповідь про цю букву.</span>
           </div>
           <div class="forms-grid" id="reference-grid"></div>
-          <div class="controls-bar">
+          <div class="controls-bar" data-work-end>
             <span class="controls-spacer"></span>
             <button type="button" class="ctrl-btn btn-next" id="btn-next-forms">
               <span>Далі: гра</span><span class="nudge" aria-hidden="true">➡️</span>
@@ -215,7 +215,7 @@
           </div>
           <div class="options-grid" id="game-options-grid"></div>
           <div class="game-feedback hidden" id="game-feedback" role="status" aria-live="polite"></div>
-          <div class="controls-bar">
+          <div class="controls-bar" data-work-end>
             <button type="button" class="ctrl-btn btn-primary" id="btn-next-question" style="display: none;">
               <span>Наступне завдання</span><span aria-hidden="true">🔀</span>
             </button>
@@ -232,10 +232,6 @@
         <div class="trainer-card">
           <div class="trainer-top-bar">
             <h1 class="stage-heading" id="heading-stage-4">Слово «мама»</h1>
-            <div class="segmented" role="group" aria-label="Режим роботи зі словом">
-              <button type="button" class="segmented-btn mode-btn" data-stage="4" data-mode="watch" aria-pressed="true">👀 Дивись</button>
-              <button type="button" class="segmented-btn mode-btn" data-stage="4" data-mode="trace" aria-pressed="false">✍️ Обведи</button>
-            </div>
           </div>
           <div class="word-picker" id="word-picker" role="group" aria-label="Обери слово"></div>
           <details class="word-add" id="word-add">
@@ -247,7 +243,14 @@
           </details>
           <div class="word-add-msg" id="word-add-msg" role="status" aria-live="polite"></div>
           <div class="word-source-note" id="word-source-note"></div>
-          <div class="word-print" id="word-print" aria-label="Слово друкованими буквами">мама</div>
+          <!-- the work area: modes and the printed word right above the canvas, so they fit on one screen -->
+          <div class="word-work-bar" data-work-start>
+            <div class="segmented" role="group" aria-label="Режим роботи зі словом">
+              <button type="button" class="segmented-btn mode-btn" data-stage="4" data-mode="watch" aria-pressed="true">👀 Дивись</button>
+              <button type="button" class="segmented-btn mode-btn" data-stage="4" data-mode="trace" aria-pressed="false">✍️ Обведи</button>
+            </div>
+            <div class="word-print" id="word-print" aria-label="Слово друкованими буквами">мама</div>
+          </div>
           <div class="canvas-wrapper word-canvas">
             <svg id="svg-stage-4" class="calligraphy-svg" viewBox="0 0 360 320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Написання слова з’єднаними буквами"></svg>
           </div>
@@ -259,7 +262,7 @@
             <button type="button" class="icon-btn speak-btn" id="btn-speak-4" aria-label="Послухати підказку" title="Послухати"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg></button>
             <span class="hint-banner-text" id="hint-text-4" aria-live="polite">Дивись, як букви з’єднуються в слові.</span>
           </div>
-          <div class="controls-bar">
+          <div class="controls-bar" data-work-end>
             <button type="button" class="icon-btn lg" id="btn-restart-4" aria-label="Почати спочатку" title="Почати спочатку"><span aria-hidden="true">🔄</span></button>
             <button type="button" class="icon-btn lg" id="btn-demo-4" aria-label="Покажи, як писати" title="Покажи, як писати" hidden><span aria-hidden="true">👀</span></button>
             <button type="button" class="icon-btn lg" id="btn-join-toggle" aria-pressed="true" aria-label="Виділяти з’єднання кольором" title="Виділяти з’єднання кольором"><span aria-hidden="true">🎨</span></button>

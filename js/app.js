@@ -93,7 +93,7 @@ function render() {
     showStep(route.step, letterChanged || stepChanged);
     Settings.set({ lastLetter: app.letter, lastStep: app.step });
     document.title = `${STEP_TITLES[app.step]} — ${letterName(app.letter)} · Абетка`;
-    if (stepChanged) window.scrollTo({ top: 0 });
+    if (stepChanged || letterChanged) revealWork(route.step, { smooth: !isFirstRender });
   } else {
     app.screen = route.screen;
     stopAllExercises();
@@ -105,6 +105,38 @@ function render() {
   }
   // After switching screens move focus to the content start (keyboard and screen reader users)
   if (screenChanged && !isFirstRender) $('main').focus({ preventScroll: true });
+}
+
+/**
+ * Scrolls the active task into view, so a child does not have to scroll by hand: from the mode buttons
+ * (or the top of the card) down to the "Next" button. If the whole task fits on the screen with the
+ * page scrolled to the top, the page stays at the top (letter bar and steps stay visible).
+ * onlyIfHidden: leave the page as it is when the task is already fully visible (mode switches).
+ */
+const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+function revealWork(step = app.step, { smooth = true, onlyIfHidden = false } = {}) {
+  const panel = panelByStep[step];
+  if (!panel) return;
+  requestAnimationFrame(() => {
+    if (app.screen !== 'letter' || app.step !== step) return;
+    const start = panel.querySelector('[data-work-start]') || panel.querySelector('.trainer-card') || panel;
+    const end = panel.querySelector('[data-work-end]') || panel;
+    const headerH = document.querySelector('.app-bar')?.offsetHeight || 0;
+    const tabH = document.querySelector('.tab-bar')?.offsetHeight || 0;
+    const viewTop = headerH;
+    const viewBottom = window.innerHeight - tabH;
+    const startRect = start.getBoundingClientRect();
+    // in the two-column layout (landscape) the canvas can end lower than the buttons
+    const canvas = panel.querySelector('.canvas-wrapper');
+    const endBottom = Math.max(end.getBoundingClientRect().bottom, canvas ? canvas.getBoundingClientRect().bottom : 0);
+    if (onlyIfHidden && startRect.top >= viewTop && endBottom <= viewBottom) return;
+    const startY = startRect.top + window.scrollY;
+    const endY = endBottom + window.scrollY;
+    // fits from the top of the page → keep the page at the top; otherwise the task starts under the header
+    const top = endY + 12 <= viewBottom ? 0 : Math.max(0, startY - headerH - 10);
+    if (Math.abs(window.scrollY - top) < 2) return;
+    window.scrollTo({ top, behavior: smooth && !reducedMotion?.matches ? 'smooth' : 'auto' });
+  });
 }
 
 function stopAllExercises() {
@@ -187,10 +219,21 @@ wordTrainer.onNextStage = () => {
   }
   goLetter(neighbourLetter(1), 'upper');
 };
-wordTrainer.onWordChange = () => { $('btn-next-letter-words').classList.remove('ready'); updateNextLabels(); };
+wordTrainer.onWordChange = () => {
+  $('btn-next-letter-words').classList.remove('ready');
+  updateNextLabels();
+  // another word (picked, or "Next word" in a lesson): show where it is written
+  if (app.screen === 'letter' && app.step === 'words') revealWork('words');
+};
 // a watched or traced word makes the "next" button pulse, as on the letter steps
 wordTrainer.onWatched = () => $('btn-next-letter-words').classList.add('ready');
-wordTrainer.onModeChange = () => $('btn-next-letter-words').classList.remove('ready');
+wordTrainer.onModeChange = () => {
+  $('btn-next-letter-words').classList.remove('ready');
+  revealWork('words', { onlyIfHidden: true });
+};
+// switching to «Штрихи» or «Обведи» keeps the canvas and "Next" on the screen
+upperTrainer.onModeChange = () => revealWork('upper', { onlyIfHidden: true });
+lowerTrainer.onModeChange = () => revealWork('lower', { onlyIfHidden: true });
 wordTrainer.onFinished = () => $('btn-next-letter-words').classList.add('ready');
 $('btn-prev-letter').addEventListener('click', () => goLetter(neighbourLetter(-1), app.step, { replace: true }));
 $('btn-next-letter').addEventListener('click', () => goLetter(neighbourLetter(1), app.step, { replace: true }));
