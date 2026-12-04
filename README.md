@@ -19,6 +19,8 @@ The user interface is in Ukrainian.
 - **Letter steps (capital / small):** every time a letter form is opened it is shown in order:
   morph (printed → script) → strokes → trace; later modes are locked and "Next" leads through them.
   Once traced in this visit, every mode is open and "Next" goes to the next step.
+- **Scrolling:** a new step, letter or word scrolls its task into view (modes → canvas → "Next"); the canvas gives
+  way to the screen height, so the whole task fits on one screen on common phones.
 - **Words step:** each word is guided too: watch how it is written → «Обведи» (locked until the animation ends) →
   the next word or letter.
 - **Words:** about 20% of suggested words and syllables start with a capital letter (names are always
@@ -49,7 +51,7 @@ js/features/          exercises: letter trainer, tracing, forms & game, words, l
 js/ui/                router and DOM helpers
 js/utils/             small helpers (Ukrainian plural forms)
 tests/unit/           Vitest: geometry baseline, words and syllables, speech text, router, site build, CI config
-tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, counters, progress sheet, apostrophe, settings, accessibility (axe)
+tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, counters, progress sheet, auto-scroll, apostrophe, settings, accessibility (axe)
 tests/golden/         geometry baseline captured from the old single-file version
 ```
 

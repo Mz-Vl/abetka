@@ -79,9 +79,23 @@ test.describe('Exercises', () => {
   });
 
   test('words: tracing the word «ма» to the end', async ({ page }) => {
+    // opening «Обведи» may scroll the canvas into view: scroll instantly, so the stroke coordinates stay put
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(letterUrl('М', 'words'));
     await page.locator('#word-picker .word-chip', { hasText: /^ма$/ }).click();
     await page.locator('.mode-btn[data-stage="4"][data-mode="trace"]').click();
+    // wait until the canvas stops moving (scrolling, the tracing size) before reading its coordinates
+    await page.evaluate(() => new Promise((resolve) => {
+      let last = '', same = 0;
+      const tick = () => {
+        const r = document.getElementById('svg-stage-4').getBoundingClientRect();
+        const now = `${r.x},${r.y},${r.width},${r.height}`;
+        same = now === last ? same + 1 : 0;
+        last = now;
+        if (same >= 5) resolve(); else requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }));
     const strokes = await page.evaluate(async () => {
       const { buildWordItems, mergeContinuousStrokes } = await import('/js/geometry/joins.js');
       const el = document.getElementById('svg-stage-4');
