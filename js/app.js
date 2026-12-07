@@ -10,7 +10,7 @@ import { ComparisonAndGameController } from './features/game.js';
 import { createLessonEditor } from './features/lesson-editor.js';
 import { LetterTrainerController } from './features/letter-trainer.js';
 import { WordTrainer } from './features/word-trainer.js';
-import { LessonStore } from './state/lessons.js';
+import { LessonStore, reshuffleLessonWords } from './state/lessons.js';
 import { ProgressStore } from './state/progress.js';
 import { Settings, isStorageAvailable } from './state/settings.js';
 import { $, setPressed } from './ui/dom.js';
@@ -428,6 +428,7 @@ function startLesson(id) {
   const lesson = LessonStore.get(id);
   if (!lesson) return;
   LessonStore.setActive(id);
+  reshuffleLessonWords(lesson);
   onLessonChanged();
   goLetter(lesson.letters[0], 'upper');
 }
@@ -547,13 +548,18 @@ $('btn-lesson-done-finish').addEventListener('click', () => {
 });
 $('btn-lesson-done-words').addEventListener('click', () => {
   closeLessonDone();
-  const ws = wordTrainer.words || [];
-  if (ws.length) wordTrainer.setWord(ws[0], true);
+  // the same words once more, in a new order
+  reshuffleLessonWords(activeLesson());
+  wordTrainer.refreshWords(null, true);
+  updateNextLabels();
 });
 $('btn-lesson-done-restart').addEventListener('click', () => {
   closeLessonDone({ restoreFocus: false });
   const lesson = activeLesson();
-  if (lesson) goLetter(lesson.letters[0], 'upper');
+  if (!lesson) return;
+  reshuffleLessonWords(lesson);
+  wordTrainer.refreshWords(null, false);
+  goLetter(lesson.letters[0], 'upper');
 });
 doneModal.addEventListener('click', (e) => { if (e.target === doneModal) closeLessonDone(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLessonDone(); });
