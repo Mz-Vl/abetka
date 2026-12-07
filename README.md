@@ -31,6 +31,7 @@ The user interface is in Ukrainian.
   added for known stems only, since a soft р looks the same (буря, моряк, вірю). Words saved earlier are fixed on load. In the written word the letters around it are not joined, and the
   apostrophe is a separate short stroke at the top, traced after the letters (like the dots of «ї»).
 - **Lessons:** the last word of a lesson offers "Finish", "Words again" or "Restart the lesson" instead of starting over.
+- **Lesson word order:** each run of a lesson (start, "Words again", "Restart") mixes its words, so the list is not learned by heart; syllables still come before words, the previous first item does not open the next run, and a reload keeps the current order.
 - **Progress:** each letter chip shows how many times the letter was written in both forms (at most «99+»;
   the exact number is in the hint and in the letter's info sheet — tap the letter title on the letter screen,
   it shows each form and the game separately). The ring in the

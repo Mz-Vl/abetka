@@ -46,16 +46,26 @@ test.describe('End of a lesson', () => {
     await expect(page.locator('#home-lesson')).toBeHidden();
   });
 
-  test('"Words again" goes back to the first word; "Restart" to the first letter', async ({ page }) => {
+  test('"Words again" starts a new order from its first word; "Restart" goes to the first letter', async ({ page }) => {
     await page.clock.install();
     await withLesson(page, ['ма', 'ам', 'Мама']);
     await page.goto(letterUrl('М', 'words'));
+    const chips = page.locator('#word-picker .word-chip');
+    // lesson words are mixed, but syllables still come before words
+    await expect(chips.last()).toHaveText('Мама');
+    const firstBefore = await chips.first().textContent();
+    expect(['ма', 'ам']).toContain(firstBefore);
+
     await page.locator('#word-picker [data-word="Мама"]').click();
     await watchWordAndOpenTrace(page);
     await page.locator('#btn-next-letter-words').click();
     await page.locator('#btn-lesson-done-words').click();
     await expect(page.locator('#lesson-done-modal')).toBeHidden();
-    await expect(page.locator('#heading-stage-4')).toHaveText('Слово «ма»');
+    // a new run: the other syllable opens it, and the trainer starts there
+    const firstAfter = firstBefore === 'ма' ? 'ам' : 'ма';
+    await expect(chips.first()).toHaveText(firstAfter);
+    await expect(page.locator('#heading-stage-4')).toHaveText(`Слово «${firstAfter}»`);
+    await expect(page.locator('#btn-next-letter-words')).toContainText('Далі');
 
     await page.locator('#word-picker [data-word="Мама"]').click();
     await watchWordAndOpenTrace(page);
@@ -63,6 +73,34 @@ test.describe('End of a lesson', () => {
     await page.locator('#btn-lesson-done-restart').click();
     await expect(page).toHaveURL(/#\/letter\/%D0%90\/upper$/);
     await expect(page.locator('#lesson-banner')).toBeVisible();
+  });
+
+  test('a reload keeps the order of the current run', async ({ page }) => {
+    await withLesson(page, ['ма', 'ам', 'на', 'Мама', 'мана']);
+    await page.goto(letterUrl('М', 'words'));
+    const chips = page.locator('#word-picker .word-chip');
+    await expect(chips).toHaveCount(5);
+    const order = await chips.allTextContents();
+    expect(order.slice(0, 3).sort()).toEqual(['ам', 'ма', 'на']);
+    expect(order.slice(3).sort()).toEqual(['Мама', 'мана']);
+    await page.reload();
+    await expect(chips).toHaveText(order);
+  });
+
+  test('starting the lesson again opens it with another first syllable', async ({ page }) => {
+    await withLesson(page, ['ма', 'ам', 'Мама']);
+    const firstChip = page.locator('#word-picker .word-chip').first();
+    const startAndRead = async () => {
+      await page.goto('/#/lessons');
+      await page.getByRole('button', { name: 'Почати урок «Мама»' }).click();
+      await expect(page).toHaveURL(/\/upper$/);
+      await page.goto(letterUrl('М', 'words'));
+      return firstChip.textContent();
+    };
+    const first = await startAndRead();
+    const second = await startAndRead();
+    expect(['ма', 'ам']).toContain(first);
+    expect(second).not.toBe(first);
   });
 
   test('Escape closes the dialog and keeps the lesson', async ({ page }) => {

@@ -1,4 +1,4 @@
-import { addApostrophes } from '../data/apostrophe.js';
+import { APOSTROPHE, addApostrophes } from '../data/apostrophe.js';
 import { wordsForLetter } from '../data/words.js';
 
 /**
@@ -37,10 +37,68 @@ export const LessonStore = (() => {
 })();
 
 
-// Words for the exercise: lesson words → custom words with this letter → built-in words
+const isSyllable = (w) => w.replaceAll(APOSTROPHE, '').length <= 2;
+
+/**
+ * A new practice order for lesson words, so a child does not learn the list by heart.
+ * Syllables («ма», «ан») still come before words — easy first — but each group is shuffled.
+ * avoidFirst: the item that opened the previous run; it does not open this one when there is a choice.
+ */
+export function mixWords(list, { rnd = Math.random, avoidFirst = null } = {}) {
+  const shuffle = (arr) => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.min(i, Math.floor(rnd() * (i + 1)));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const syllables = shuffle(list.filter(isSyllable));
+  const words = shuffle(list.filter((w) => !isSyllable(w)));
+  const first = syllables.length ? syllables : words;
+  if (first.length > 1 && first[0] === avoidFirst) [first[0], first[1]] = [first[1], first[0]];
+  return syllables.concat(words);
+}
+
+/**
+ * The order of the active lesson's words for this run. It is kept for the browser tab
+ * (sessionStorage), so a reload or going back to a letter does not reshuffle mid-lesson;
+ * a new run (starting the lesson, "Words again", "Restart") calls reshuffleLessonWords.
+ */
+const ORDER_KEY = 'abetka-lesson-order-v1';
+let memoryOrder = null;
+const readOrder = () => {
+  try { return JSON.parse(sessionStorage.getItem(ORDER_KEY) || 'null') || memoryOrder; } catch (e) { return memoryOrder; }
+};
+const writeOrder = (o) => {
+  memoryOrder = o;
+  try { sessionStorage.setItem(ORDER_KEY, JSON.stringify(o)); } catch (e) { /* ignore */ }
+};
+const sameWords = (a, b) => Array.isArray(a) && a.length === b.length && a.every((w) => b.includes(w));
+
+export function lessonWordOrder(lesson, rnd = Math.random) {
+  const words = lesson.words || [];
+  const saved = readOrder();
+  if (saved && saved.id === lesson.id && sameWords(saved.order, words)) return saved.order.slice();
+  // first run, or the lesson's words were edited: a fresh order
+  const order = mixWords(words, { rnd, avoidFirst: saved && saved.id === lesson.id ? saved.order[0] : null });
+  writeOrder({ id: lesson.id, order });
+  return order.slice();
+}
+
+export function reshuffleLessonWords(lesson, rnd = Math.random) {
+  if (!lesson) return [];
+  const saved = readOrder();
+  const avoidFirst = saved && saved.id === lesson.id ? saved.order[0] : null;
+  const order = mixWords(lesson.words || [], { rnd, avoidFirst });
+  writeOrder({ id: lesson.id, order });
+  return order.slice();
+}
+
+// Words for the exercise: lesson words (in this run's order) → custom words with this letter → built-in words
 export function wordListFor(letterKey) {
   const lesson = LessonStore.active();
-  if (lesson && lesson.words && lesson.words.length) return lesson.words.slice();
+  if (lesson && lesson.words && lesson.words.length) return lessonWordOrder(lesson);
   const low = letterKey.toLowerCase();
   const own = LessonStore.customWords().filter(w => w.toLowerCase().includes(low));
   const ownLower = own.map(w => w.toLowerCase());
