@@ -18,6 +18,7 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
 | Number line | `#/math/line` | adding and subtracting within 10 by jumps of a frog: watch → try → a new example |
 | Examples | `#/math/examples` | examples within 10: pick the answer on a pad 0–10; «На промені» shows the example on the number line |
 | Comparing | `#/math/compare` | comparing two numbers within 10 with objects: pick «>», «<» or «=» |
+| Number bonds | `#/math/bonds` | number bonds within 10 («будиночок»): 7 is 5 and ? — pick the missing part |
 | Lessons | `#/lessons` | sets of letters and words, managed by a parent or teacher |
 | Settings | `#/settings` | sound, letter order, animation speed, progress reset |
 
@@ -58,6 +59,12 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   «=». A wrong sign is crossed out and the objects without a pair light up — there are more on that side; from the
   second mistake the hint adds that the sign opens towards the bigger number. The right sign goes into the slot and
   the whole sentence is said («Сім більше, ніж три.»). Counted in `abetka-math-v1` (`compare`) like the examples.
+- **Number bonds:** a «house» with the whole (2–10) on the roof and its two parts in the windows, one of them «?»;
+  asked aloud («Сім — це п’ять і скільки?»). Under it, as many circles as the whole in rows of five: the known part
+  filled in green, the missing part as empty orange circles to count. The child picks the missing part on a pad 0–10.
+  A wrong answer is crossed out and the hint says what it makes with the known part («3 і 2 — це лише 5, а треба
+  7»); from the second mistake the empty circles pulse and the hint asks to count them. Counted in
+  `abetka-math-v1` (`bonds`).
 - **Tracing:** touching the canvas stops an auto-scroll that is still running, and the page never auto-scrolls
   while a finger is on the canvas, so the canvas does not slide under the finger.
 - **Lessons:** the last word of a lesson offers "Finish", "Words again" or "Restart the lesson" instead of starting over.
@@ -73,16 +80,16 @@ index.html            markup of all screens
 css/styles.css        styles (tokens → components → screens → responsive)
 js/app.js             entry point: routing, steps, lessons, settings, swipes
 js/config/grid.js     handwriting grid (line positions and slant)
-js/data/              alphabet and pronunciation, shapes of all 33 letters, word bank, digits 0–9 and the squared grid, number-line examples, examples within 10 and the hints after a wrong answer, comparing numbers
+js/data/              alphabet and pronunciation, shapes of all 33 letters, word bank, digits 0–9 and the squared grid, number-line examples, examples within 10 and the hints after a wrong answer, comparing numbers, number bonds
 js/geometry/          splines and slant, copybook building blocks, joining letters in a word
 js/render/            SVG grid and paths
 js/audio/             speech (Web Speech API) and text preparation for speech
 js/state/             progress, maths progress, lessons, settings (localStorage)
-js/features/          exercises: letter trainer (letters and digits), tracing, forms & game, words, number line, examples, comparing, lesson editor
+js/features/          exercises: letter trainer (letters and digits), tracing, forms & game, words, number line, examples, comparing, number bonds, lesson editor
 js/ui/                router, header sections and DOM helpers
 js/utils/             small helpers (Ukrainian plural forms)
-tests/unit/           Vitest: geometry baseline, words and syllables, digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, comparing, speech text, router, site build, CI config
-tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing), settings, accessibility (axe)
+tests/unit/           Vitest: geometry baseline, words and syllables, digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, comparing, number bonds, speech text, router, site build, CI config
+tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds), settings, accessibility (axe)
 tests/golden/         geometry baseline captured from the old single-file version
 ```
 

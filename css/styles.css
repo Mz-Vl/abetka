@@ -224,7 +224,7 @@ body.audio-muted .form-card-speaker { opacity: 0.5; filter: grayscale(1); }
   display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(0, 122, 255, 0.3);
 }
 .app-bar[data-section="math"] .brand-badge { background: linear-gradient(160deg, #4cd964 0%, #28a745 50%, #1f7a35 100%); box-shadow: 0 3px 8px rgba(40, 167, 69, 0.3); }
-.app-bar[data-section="app"] .brand-badge { background: linear-gradient(160deg, #ff9f0a 0%, #ff5e3a 50%, #af52de 100%); box-shadow: 0 3px 8px rgba(175, 82, 222, 0.3); }
+.app-bar[data-section="app"] .brand-badge { background: linear-gradient(160deg, var(--accent) 0%, #ff5e3a 50%, #af52de 100%); box-shadow: 0 3px 8px rgba(175, 82, 222, 0.3); }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
 .brand-title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
 .brand-subtitle { font-size: 12px; color: var(--text-muted); font-weight: 600; }
@@ -636,6 +636,36 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .cmp-sign.right { color: #fff; background: #34c759; animation: popIn 0.4s var(--ease-spring); }
 .cmp-sign[aria-disabled='true']:not(.right):not(.wrong) { opacity: 0.45; cursor: default; }
 .cmp-sign.shake { animation: shakeWrong 0.4s ease; }
+/* 9f. MATHS: number bonds — the «house»: the whole on the roof, the parts in two windows; circles to count */
+.bond-house { width: min(240px, 80%); margin: 4px auto 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.bond-roof {
+  display: grid; place-items: end center; height: 78px; padding-bottom: 6px;
+  background: var(--math); color: #fff; clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.bond-whole { font-size: 38px; line-height: 1; }
+.bond-rooms { display: grid; grid-template-columns: 1fr 1fr; border: 3px solid var(--math); border-top: 0; border-radius: 0 0 14px 14px; overflow: hidden; }
+.bond-part { display: grid; place-items: center; height: 64px; font-size: 36px; color: var(--math); background: var(--math-bg); }
+.bond-part + .bond-part { border-left: 3px solid var(--math); }
+.bond-part.missing { color: var(--accent-text); background: var(--accent-light); }
+.bond-house.solved .bond-part { animation: popIn 0.4s var(--ease-spring); }
+/* ten-frame: rows of five, part a on the left, part b after it */
+.bond-dots { display: grid; grid-template-columns: repeat(5, 34px); justify-content: center; gap: 8px; margin: 0 auto 14px; padding: 10px; border-radius: 16px; background: #f7f9fc; width: max-content; }
+.bond-dot { width: 34px; height: 34px; border-radius: 50%; background: var(--math); transition: background 0.25s ease; }
+.bond-dot.missing { background: var(--accent); }
+.bond-dot.empty { background: transparent; box-shadow: inset 0 0 0 3px var(--accent); }
+.bond-dot.filled { animation: popIn 0.35s var(--ease-spring); }
+.bond-dots.nudge-on .bond-dot.empty { animation: bondPulse 1s ease-in-out 3; }
+@keyframes bondPulse { 50% { transform: scale(1.18); } }
+/* short phones (iPhone SE): a lower house and smaller circles, so the hint and «Далі» fit */
+@media (max-height: 700px) {
+  .bond-house { margin-bottom: 8px; }
+  .bond-roof { height: 56px; padding-bottom: 4px; }
+  .bond-whole { font-size: 30px; }
+  .bond-part { height: 48px; font-size: 30px; }
+  .bond-dots { grid-template-columns: repeat(5, 26px); gap: 6px; padding: 8px; margin-bottom: 10px; }
+  .bond-dot { width: 26px; height: 26px; }
+  .bond-pad .ex-answer { min-height: 44px; }
+}
 .line-back-example { flex: 0 0 auto; }
 /* opened for one example from «Приклади»: the way back replaces the title and the choice of examples */
 .line-back-example:not([hidden]) ~ .line-bar-title,
@@ -787,6 +817,9 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
   #panel-compare .trainer-card > .cmp-rows { grid-column: 1; grid-row: 1 / span 12; align-self: center; width: 100%; padding: 20px; gap: 14px; }
   #panel-compare .cmp-row { min-height: 52px; }
   #panel-compare .cmp-item { font-size: 40px; }
+  /* number bonds: the house and the circles on the left, the pad on the right */
+  #panel-bonds .trainer-card > .bond-house { grid-column: 1; grid-row: 1 / span 2; align-self: end; }
+  #panel-bonds .trainer-card > .bond-dots { grid-column: 1; grid-row: 3 / span 10; align-self: start; }
 }
 
 @media (prefers-reduced-motion: reduce) {
