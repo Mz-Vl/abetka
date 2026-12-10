@@ -560,7 +560,7 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
   font-size: 34px; font-weight: 800; letter-spacing: 0.04em; font-variant-numeric: tabular-nums;
 }
 .line-equation.solved { animation: popIn 0.4s var(--ease-spring); }
-.canvas-wrapper.line-canvas { aspect-ratio: 400 / 142; max-height: none; min-height: 0; background: #fbfdff; }
+.canvas-wrapper.line-canvas { aspect-ratio: 400 / 116; max-height: none; min-height: 0; background: #fbfdff; }
 .line-svg { width: 100%; height: 100%; display: block; }
 .line-svg .line-number.start .line-number-bg { fill: #dbeafe; }
 .line-svg .line-number.start text { fill: #0058b3; }
