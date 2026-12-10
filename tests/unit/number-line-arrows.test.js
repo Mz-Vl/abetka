@@ -31,3 +31,26 @@ describe('number line: arrowheads on the jump arcs', () => {
     expect(Math.abs(tip[1] - backY)).toBeLessThan(0.2);
   });
 });
+
+describe('number line: arcs do not pile up on the line', () => {
+  it('a drawn arc stops above the number it lands on and the next one starts above it, apart', async () => {
+    const { ARC_DRAWN, LINE_GEOM, drawnEnd } = await import('../../js/geometry/number-line.js');
+    const lineY = LINE_GEOM.y;
+    const [, endY] = arcPoint(2, 3, drawnEnd(1));
+    const [, startY] = arcPoint(3, 4, ARC_DRAWN.from);
+    // the arrow tip of the first jump hangs clearly above the line, not on it
+    expect(lineY - endY).toBeGreaterThan(8);
+    // the tip of one jump and the start of the next one are apart
+    const [endX] = arcPoint(2, 3, drawnEnd(1));
+    const [startX] = arcPoint(3, 4, ARC_DRAWN.from);
+    expect(Math.hypot(startX - endX, startY - endY)).toBeGreaterThan(5);
+    expect(startY).toBeLessThan(lineY);
+  });
+
+  it('nothing is drawn at the very start of a jump; the arc grows with the frog up to its end', async () => {
+    const { drawnEnd, ARC_DRAWN } = await import('../../js/geometry/number-line.js');
+    expect(drawnEnd(0)).toBeNull();
+    expect(drawnEnd(0.5)).toBe(0.5);
+    expect(drawnEnd(1)).toBe(ARC_DRAWN.to);
+  });
+});
