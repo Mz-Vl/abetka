@@ -39,7 +39,7 @@ The user interface is in Ukrainian.
   5: the stick and the belly, then the flag on top). The same guided order as for letters; dots next to the heading
   show the quantity (five, then the rest). Digit progress is kept apart from letters (`abetka-math-v1`).
 - **Number line:** a ray 0–10; the frog stands on the first number and jumps one step at a time — right to add,
-  left to subtract, each jump an arc labelled «+1» / «−1». «Дивись»: the frog jumps by itself, the jumps are counted
+  left to subtract, each jump an arc labelled «+1» / «−1» with an arrowhead that travels with the frog. «Дивись»: the frog jumps by itself, the jumps are counted
   aloud and the answer is said («Два плюс три — буде п’ять!»). «Спробуй» (open after watching): the child taps the
   number the frog jumps to; skipping a step or the wrong way gets a hint. Examples are random within 10 (b ≥ 1,
   never the same twice in a row); «+», «−» or both. Solved examples are counted on the maths screen.
@@ -66,7 +66,7 @@ js/state/             progress, maths progress, lessons, settings (localStorage)
 js/features/          exercises: letter trainer (letters and digits), tracing, forms & game, words, number line, lesson editor
 js/ui/                router and DOM helpers
 js/utils/             small helpers (Ukrainian plural forms)
-tests/unit/           Vitest: geometry baseline, words and syllables, digits (cell, stroke order), number-line examples, speech text, router, site build, CI config
+tests/unit/           Vitest: geometry baseline, words and syllables, digits (cell, stroke order), number-line examples and arrowheads, speech text, router, site build, CI config
 tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line), settings, accessibility (axe)
 tests/golden/         geometry baseline captured from the old single-file version
 ```

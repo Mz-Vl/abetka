@@ -60,6 +60,8 @@ test.describe('Maths: the number line', () => {
     const result = ex.a + ex.dir * ex.b;
     await expect(eq(page)).toHaveText(new RegExp(`= ${result}$`));
     await expect(page.locator('#svg-numline path[data-jump]')).toHaveCount(ex.b);
+    // every arc ends in an arrowhead that shows the direction of the jump
+    await expect(page.locator('#svg-numline polygon[data-head]')).toHaveCount(ex.b);
     await expect(page.locator(`#svg-numline text[data-label]`).first()).toHaveText(ex.dir > 0 ? '+1' : '−1');
     await expect(num(page, ex.a)).toHaveClass(/start/);
     await expect(num(page, result)).toHaveClass(/result/);

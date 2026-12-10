@@ -2,26 +2,18 @@ import { speechManager } from '../audio/speech.js';
 import { LINE_MAX, NUMBER_WORDS, OPS, exampleText, jumpsFor, jumpsText, makeExample, resultOf, resultSpeech, taskText } from '../data/numbers.js';
 import { createSvgElement, easeInOutCubic } from '../render/svg.js';
 import { MathProgress } from '../state/math-progress.js';
+import { LINE_GEOM, arcPoint, arrowHeadPoints, xOf } from '../geometry/number-line.js';
 
 /**
  * Number line («числовий промінь») 0–10: a frog stands on the first number and jumps one step at a time —
  * to the right to add, to the left to subtract. Guided order for every example, as elsewhere:
  * «Дивись» (the frog jumps by itself) → «Спробуй» (the child taps where the frog jumps) → the next example.
  */
-export const LINE_GEOM = { x0: 18, step: 35, y: 122, arc: 34 };
-export const xOf = (n) => LINE_GEOM.x0 + n * LINE_GEOM.step;
 const MODES = ['watch', 'try'];
+const FROG_LIFT = 15; // baseline of the 🐸 glyph above the point it stands on
 const MODE_TITLES = { watch: 'Дивись', try: 'Спробуй' };
 const COLORS = { '+': '#ea580c', '-': '#7c3aed' };
 const TIMING = { intro: 1600, jump: 650, pause: 320, tryJump: 420 };
-
-/** The arc of one jump, from number `from` to number `to`, as a quadratic curve above the line. */
-export function arcPoint(from, to, t) {
-  const x1 = xOf(from), x2 = xOf(to), y = LINE_GEOM.y - 4, cy = LINE_GEOM.y - 4 - LINE_GEOM.arc * 2;
-  const mx = (x1 + x2) / 2;
-  const u = 1 - t;
-  return [u * u * x1 + 2 * u * t * mx + t * t * x2, u * u * y + 2 * u * t * cy + t * t * y];
-}
 
 export class NumberLineTrainer {
   constructor({ kind = 'mix', rnd = Math.random } = {}) {
@@ -179,7 +171,8 @@ export class NumberLineTrainer {
     this.setTappable(false);
   }
 
-  placeFrog([x, y]) { this.frog.setAttribute('x', x.toFixed(1)); this.frog.setAttribute('y', (y - 4).toFixed(1)); }
+  /** The frog rides just above the tip of the arc, so the arrowhead under it stays visible and moves with it. */
+  placeFrog([x, y]) { this.frog.setAttribute('x', x.toFixed(1)); this.frog.setAttribute('y', (y - FROG_LIFT).toFixed(1)); }
 
   mark(n, cls) { this.numberEls[n]?.classList.add(cls); }
 
@@ -207,12 +200,24 @@ export class NumberLineTrainer {
       this.arcLayer.appendChild(path);
     }
     path.setAttribute('d', d);
+    this.drawArrowHead(from, to, progress, color);
     if (progress >= 1 && !this.arcLayer.querySelector(`[data-label="${from}-${to}"]`)) {
       const [mx, my] = arcPoint(from, to, 0.5);
       const label = createSvgElement('text', { 'data-label': `${from}-${to}`, x: mx.toFixed(1), y: (my - 7).toFixed(1), 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 800, fill: color });
       label.textContent = `${OPS[this.example.op].sign}1`;
       this.arcLayer.appendChild(label);
     }
+  }
+
+  /** A small arrowhead at the growing end of the arc: it travels with the frog and shows which way it jumps. */
+  drawArrowHead(from, to, progress, color) {
+    let head = this.arcLayer.querySelector(`[data-head="${from}-${to}"]`);
+    if (!head) {
+      head = createSvgElement('polygon', { 'data-head': `${from}-${to}`, class: 'line-arc-head', fill: color, stroke: color, 'stroke-width': 1.5, 'stroke-linejoin': 'round' });
+      this.arcLayer.appendChild(head);
+    }
+    head.setAttribute('points', arrowHeadPoints(from, to, progress));
+    head.style.visibility = progress > 0.08 ? 'visible' : 'hidden';
   }
 
   showResult() {
