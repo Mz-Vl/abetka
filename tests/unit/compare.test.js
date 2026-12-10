@@ -52,8 +52,7 @@ describe('compare: the tasks', () => {
 });
 
 describe('compare: what the child hears and reads', () => {
-  it('has the dative case for every number 0–10', () => {
-    expect(NUMBER_DATIVE).toHaveLength(11);
+  it('has the dative case for the numbers 0–10', () => {
     expect(NUMBER_DATIVE[3]).toBe('трьом');
     expect(NUMBER_DATIVE[10]).toBe('десятьом');
   });
@@ -101,5 +100,47 @@ describe('compare: progress', () => {
     expect(MathProgress.examples()).toEqual({ solved: 0, firstTry: 0, best: 0 });
     MathProgress.reset();
     expect(MathProgress.task('compare')).toEqual({ solved: 0, firstTry: 0, best: 0 });
+  });
+});
+
+describe('compare within 20', () => {
+  it('has the dative case for every number up to 20', () => {
+    expect(NUMBER_DATIVE).toHaveLength(21);
+    expect(compareSentence({ a: 13, b: 13 })).toBe('Тринадцять дорівнює тринадцятьом.');
+    expect(compareSentence({ a: 17, b: 9 })).toBe('Сімнадцять більше, ніж дев’ять.');
+  });
+
+  it('the bigger number is in the second ten; about a quarter equal; no repeats', () => {
+    const rnd = seeded(21);
+    let prev = null, equal = 0;
+    const N = 2000;
+    for (let i = 0; i < N; i++) {
+      const p = makeComparison(rnd, prev, 20);
+      expect(Math.min(p.a, p.b)).toBeGreaterThanOrEqual(0);
+      expect(Math.max(p.a, p.b)).toBeGreaterThan(10);
+      expect(Math.max(p.a, p.b)).toBeLessThanOrEqual(20);
+      expect(p.left).not.toBe(p.right);
+      if (prev) expect([p.a, p.b]).not.toEqual([prev.a, prev.b]);
+      if (p.a === p.b) equal += 1;
+      prev = p;
+    }
+    expect(equal / N).toBeGreaterThan(0.18);
+    expect(equal / N).toBeLessThan(0.33);
+    // a stuck random source still gives a pair in the second ten, and never the same twice
+    for (const v of [0, 0.3, 0.999]) {
+      const first = makeComparison(() => v, null, 20);
+      const second = makeComparison(() => v, first, 20);
+      expect(Math.max(first.a, first.b)).toBeGreaterThan(10);
+      expect([second.a, second.b]).not.toEqual([first.a, first.b]);
+      expect(Math.max(second.a, second.b)).toBeLessThanOrEqual(20);
+    }
+  });
+
+  it('both past ten: the last hint compares what comes after the ten', () => {
+    expect(compareHint({ a: 17, b: 13 }, '=', 2)).toBe('Ні. В обох числах є десяток — порівняй, що після нього: 7 і 3.');
+    expect(compareHint({ a: 17, b: 13 }, '<', 1)).toBe('Ні. Склади пари: зайві предмети там, де більше.');
+    // one of them is not past ten: the usual reminder of the sign
+    expect(compareHint({ a: 10, b: 13 }, '>', 2)).toBe('Ні. Склади пари: зайві предмети там, де більше. Знак відкривається до більшого числа.');
+    expect(compareHint({ a: 15, b: 15 }, '<', 2)).toBe('Ні. Кожен предмет має пару — їх порівну.');
   });
 });
