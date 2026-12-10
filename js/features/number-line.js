@@ -2,7 +2,7 @@ import { speechManager } from '../audio/speech.js';
 import { LINE_MAX, NUMBER_WORDS, OPS, exampleText, jumpsFor, jumpsText, makeExample, resultOf, resultSpeech, taskText } from '../data/numbers.js';
 import { createSvgElement, easeInOutCubic } from '../render/svg.js';
 import { MathProgress } from '../state/math-progress.js';
-import { ARC_DRAWN, FROG, LINE_GEOM, arcPoint, arcTangent, arrowHeadPoints, clipToFrog, drawnEnd, frogCentre, frogRestCentre, xOf } from '../geometry/number-line.js';
+import { ARC_DRAWN, FROG, LINE_GEOM, TOTAL_ARC, arcPoint, totalSpan, arcTangent, arrowHeadPoints, clipToFrog, drawnEnd, frogCentre, frogRestCentre, xOf } from '../geometry/number-line.js';
 
 /**
  * Number line («числовий промінь») 0–10: a frog stands on the first number and jumps one step at a time —
@@ -12,7 +12,7 @@ import { ARC_DRAWN, FROG, LINE_GEOM, arcPoint, arcTangent, arrowHeadPoints, clip
 const MODES = ['watch', 'try'];
 const MODE_TITLES = { watch: 'Дивись', try: 'Спробуй' };
 const COLORS = { '+': '#ea580c', '-': '#7c3aed' };
-const TIMING = { intro: 1600, jump: 650, pause: 320, tryJump: 420 };
+const TIMING = { intro: 1600, jump: 650, pause: 320, tryJump: 420, total: 700 };
 
 export class NumberLineTrainer {
   constructor({ kind = 'mix', rnd = Math.random } = {}) {
@@ -193,8 +193,10 @@ export class NumberLineTrainer {
   }
 
   /**
-   * Draws the arc of the jump the frog is making (progress 0..1, the frog at the end of it): its arrowhead
-   * stops just in front of the frog's head. The arc before it gets its full length back once the frog moves on.
+   * Draws the arc of the jump the frog is making (progress 0..1, the frog at the end of it): only this arc has
+   * an arrowhead, and it stops just in front of the frog's head. Once the frog moves on, the arc before it gets
+   * its full length back and loses its arrowhead: the small arcs only help to count the jumps, the one big arc
+   * drawn at the end shows the whole move («+5», «−2»).
    */
   drawArc(from, to, progress = 1) {
     const key = `${from}-${to}`;
@@ -205,43 +207,81 @@ export class NumberLineTrainer {
 
   /** One arc: from just above the start number to just above the landing one, or to the frog if it is given. */
   renderArc(from, to, progress, frog) {
-    const color = COLORS[this.example.op];
-    let end = drawnEnd(progress);
-    if (end !== null && frog) end = clipToFrog(from, to, end, frog);
-    const t0 = ARC_DRAWN.from;
-    const pts = end === null ? [] : Array.from({ length: 21 }, (_, i) => arcPoint(from, to, t0 + ((end - t0) * i) / 20));
+    const end = this.arcPath(`[data-jump="${from}-${to}"]`, { 'data-jump': `${from}-${to}`, class: 'line-step' }, from, to, progress, frog, LINE_GEOM.arc);
+    // the arrowhead rides with the frog on the jump it is making; finished jumps keep a plain arc
+    this.arrowHead(`[data-head="${from}-${to}"]`, { 'data-head': `${from}-${to}`, class: 'line-arc-head' }, from, to, frog ? end : null, {});
+  }
+
+  /** Draws (or updates) the path of an arc up to its drawn end; returns that end (null: nothing to draw yet). */
+  arcPath(selector, attrs, from, to, progress, frog, h, span = ARC_DRAWN) {
+    let end = drawnEnd(progress, span);
+    const t0 = span.from;
+    if (end !== null && frog) end = clipToFrog(from, to, end, frog, 0, h);
+    const pts = end === null ? [] : Array.from({ length: 25 }, (_, i) => arcPoint(from, to, t0 + ((end - t0) * i) / 24, h));
     if (pts.length) {
       // stop the line inside the arrowhead, so its round end does not blunt the tip
-      const [dx, dy] = arcTangent(from, to, end);
+      const [dx, dy] = arcTangent(from, to, end, h);
       const len = Math.hypot(dx, dy) || 1;
       const [tx, ty] = pts[pts.length - 1];
       pts[pts.length - 1] = [tx - (dx / len) * 6, ty - (dy / len) * 6];
     }
-    const d = pts.map(([x, y], i) => `${i ? 'L' : 'M'} ${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
-    let path = this.arcLayer.querySelector(`[data-jump="${from}-${to}"]`);
+    let path = this.arcLayer.querySelector(selector);
     if (!path) {
-      path = createSvgElement('path', { 'data-jump': `${from}-${to}`, fill: 'none', stroke: color, 'stroke-width': 3.5, 'stroke-linecap': 'round', 'stroke-dasharray': '1 0' });
+      path = createSvgElement('path', { ...attrs, fill: 'none', stroke: COLORS[this.example.op], 'stroke-linecap': 'round' });
       this.arcLayer.appendChild(path);
     }
-    path.setAttribute('d', d);
-    this.drawArrowHead(from, to, end, color);
-    if (progress >= 1 && !this.arcLayer.querySelector(`[data-label="${from}-${to}"]`)) {
-      const [mx, my] = arcPoint(from, to, 0.5);
-      const label = createSvgElement('text', { 'data-label': `${from}-${to}`, x: mx.toFixed(1), y: (my - 7).toFixed(1), 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 800, fill: color });
-      label.textContent = `${OPS[this.example.op].sign}1`;
-      this.arcLayer.appendChild(label);
-    }
+    path.setAttribute('d', pts.map(([x, y], i) => `${i ? 'L' : 'M'} ${x.toFixed(1)} ${y.toFixed(1)}`).join(' '));
+    return end;
   }
 
-  /** A small arrowhead at the growing end of the arc: it travels with the frog and shows which way it jumps. */
-  drawArrowHead(from, to, end, color) {
-    let head = this.arcLayer.querySelector(`[data-head="${from}-${to}"]`);
+  /** An arrowhead at the drawn end of an arc (hidden when end is null). */
+  arrowHead(selector, attrs, from, to, end, opts) {
+    let head = this.arcLayer.querySelector(selector);
     if (!head) {
-      head = createSvgElement('polygon', { 'data-head': `${from}-${to}`, class: 'line-arc-head', fill: color });
+      head = createSvgElement('polygon', { ...attrs, fill: COLORS[this.example.op] });
       this.arcLayer.appendChild(head);
     }
-    if (end !== null) head.setAttribute('points', arrowHeadPoints(from, to, end));
+    if (end !== null) head.setAttribute('points', arrowHeadPoints(from, to, end, opts));
     head.style.visibility = end === null ? 'hidden' : 'visible';
+    return head;
+  }
+
+  /**
+   * After the last jump: the small arcs fade and one big arc grows from the first number to the frog,
+   * with a big arrowhead at the frog's head and the whole move on top («+5», «−2»). Calls done() at the end.
+   */
+  drawTotal(done) {
+    const ex = this.example;
+    const r = resultOf(ex);
+    this.activeArc = null;
+    this.arcLayer.querySelectorAll('[data-head]').forEach((el) => { el.style.visibility = 'hidden'; });
+    this.arcLayer.classList.add('faded');
+    // one jump: the big arc says it all, the small one under it would only double it
+    this.arcLayer.classList.toggle('single', ex.b === 1);
+    const frog = frogRestCentre(r);
+    // the frog already stands on the answer: the big arc grows up to its head
+    const draw = (p) => {
+      const end = this.arcPath('[data-total]', { 'data-total': `${ex.a}-${r}`, class: 'line-total' }, ex.a, r, p, frog, TOTAL_ARC, totalSpan(ex.b));
+      this.arrowHead('[data-total-head]', { 'data-total-head': '', class: 'line-total-head' }, ex.a, r, end, { h: TOTAL_ARC, length: 14, width: 12 });
+    };
+    const finish = () => {
+      draw(1);
+      const [mx, my] = arcPoint(ex.a, r, 0.5, TOTAL_ARC);
+      const label = createSvgElement('text', { 'data-total-label': '', class: 'line-total-label', x: mx.toFixed(1), y: (my - 8).toFixed(1), 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 900, fill: COLORS[ex.op] });
+      label.textContent = `${OPS[ex.op].sign}${ex.b}`;
+      this.arcLayer.appendChild(label);
+      done();
+    };
+    let start = null;
+    const frame = (now) => {
+      if (start === null) start = now;
+      const p = Math.min(1, (now - start) / (TIMING.total * this.speed));
+      draw(easeInOutCubic(p));
+      if (p < 1) { this.rafId = requestAnimationFrame(frame); return; }
+      this.rafId = null;
+      finish();
+    };
+    this.rafId = requestAnimationFrame(frame);
   }
 
   showResult() {
@@ -310,6 +350,10 @@ export class NumberLineTrainer {
   }
 
   finishWatch() {
+    this.drawTotal(() => this.afterWatch());
+  }
+
+  afterWatch() {
     const ex = this.example;
     this.showResult();
     this.watched = true;
@@ -372,8 +416,12 @@ export class NumberLineTrainer {
   }
 
   finishTry() {
-    const ex = this.example;
     this.setTappable(false);
+    this.drawTotal(() => this.afterTry());
+  }
+
+  afterTry() {
+    const ex = this.example;
     this.showResult();
     this.solved = true;
     MathProgress.solveLine();
