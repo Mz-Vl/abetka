@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BOND_ANSWERS, BOND_MAX, BOND_MIN, bondHint, bondQuestion, bondSentence, bondSentenceDigits, bondText, knownOf,
+  BOND_ANSWERS, BOND_MAX, BOND_MIN, bondHint, bondHintSpeech, bondQuestion, bondSentence, bondSentenceDigits, bondText, knownOf,
   makeBond, missingOf,
 } from '../../js/data/bonds.js';
 import { MathProgress } from '../../js/state/math-progress.js';
@@ -85,5 +85,13 @@ describe('bonds: progress', () => {
     expect(MathProgress.task('compare')).toEqual({ solved: 0, firstTry: 0, best: 0 });
     MathProgress.reset();
     expect(MathProgress.task('bonds')).toEqual({ solved: 0, firstTry: 0, best: 0 });
+  });
+});
+
+describe('bonds: what is said after a wrong answer is short', () => {
+  it('too many or too few; from the second mistake — count the empty circles', () => {
+    expect(bondHintSpeech(bond(7, 4, 'a'), 9, 1)).toBe('Ні, забагато.');
+    expect(bondHintSpeech(bond(7, 4, 'a'), 2, 1)).toBe('Ні, замало.');
+    expect(bondHintSpeech(bond(7, 4, 'a'), 2, 2)).toBe('Ні, замало. Порахуй порожні кружечки.');
   });
 });

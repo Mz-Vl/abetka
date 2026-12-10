@@ -1,6 +1,6 @@
 import { speechManager } from '../audio/speech.js';
 import {
-  BOND_ANSWERS, bondHint, bondQuestion, bondSentence, bondSentenceDigits, knownOf, makeBond, missingOf,
+  BOND_ANSWERS, bondHint, bondHintSpeech, bondQuestion, bondSentence, bondSentenceDigits, knownOf, makeBond, missingOf,
 } from '../data/bonds.js';
 import { MathProgress } from '../state/math-progress.js';
 
@@ -124,16 +124,17 @@ export class BondsTrainer {
     // from the second mistake: the empty circles call to be counted
     if (this.mistakes >= 2) this.dotsEl.classList.add('nudge-on');
     const hint = bondHint(t, n, this.mistakes);
-    this.setHint(hint, hint);
-    speechManager.speak(hint, null, true);
+    const said = bondHintSpeech(t, n, this.mistakes);
+    this.setHint(hint, said);
+    speechManager.speak(said, null, true);
     this.syncStreak();
   }
 
   goNext() {
     if (!this.solved) {
       const text = 'Спершу знайди, скільки замість «?». Порахуй порожні кружечки.';
-      this.setHint(text, text);
-      speechManager.speak(text, null, true);
+      this.setHint(text, 'Спершу знайди число.');
+      speechManager.speak('Спершу знайди число.', null, true);
       return;
     }
     this.newTask();

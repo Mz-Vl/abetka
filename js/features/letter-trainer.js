@@ -25,7 +25,7 @@ export const LETTER_SOURCE = {
     ProgressStore.setStars(key, caseKey, stars);
     return {
       text: `Чудово! Ти написав ${name} писану «${caseKey === 'uppercase' ? key : key.toLowerCase()}» ${starsText(stars)}`,
-      speech: `Чудово! Ти написав ${name} писану букву!`,
+      speech: 'Чудово!',
     };
   },
 };
@@ -146,8 +146,9 @@ export class LetterTrainerController {
     if (!this.isUnlocked(mode)) {
       const prev = MODES[this.unlockedIdx];
       const msg = `Спочатку подивись «${MODE_TITLES[prev]}» до кінця, а тоді — «${MODE_TITLES[mode]}».`;
-      this.setHintContent(msg);
-      speechManager.speak(msg, null, true);
+      // said short: the child wants to tap on, the screen keeps the details
+      this.setHintContent(msg, 'Спершу додивись.');
+      speechManager.speak('Спершу додивись.', null, true);
       this.modeBtns.find((b) => b.dataset.mode === mode)?.classList.add('shake');
       setTimeout(() => this.modeBtns.forEach((b) => b.classList.remove('shake')), 400);
       return false;
@@ -163,8 +164,8 @@ export class LetterTrainerController {
       if (this.isUnlocked(nextMode)) this.setMode(nextMode);
       else {
         const msg = 'Додивись до кінця — тоді підемо далі.';
-        this.setHintContent(msg);
-        speechManager.speak(msg, null, true);
+        this.setHintContent(msg, 'Спершу додивись.');
+        speechManager.speak('Спершу додивись.', null, true);
       }
       return;
     }

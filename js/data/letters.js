@@ -117,9 +117,10 @@ UKRAINIAN_ALPHABET_ORDER.forEach(char => {
         description: isSoftSign
           ? 'Це великий друкований знак м’якшення. Його можна побачити в заголовках книжок.'
           : `Це велика друкована ${phon.spoken}. Такі букви ми бачимо в книжках та на екрані.`,
+        // said short when the card is tapped: just which form it is; the description stays on the card
         speechText: isSoftSign
-          ? 'Це великий друкований знак м’якшення. Його можна побачити в заголовках книжок.'
-          : `Це велика друкована ${phon.spoken}. Такі букви ми бачимо в книжках та на екрані.`,
+          ? 'Великий друкований знак м’якшення.'
+          : `Велика друкована ${phon.spoken}.`,
         paths: raw.upper.print.map(pts => pointsToPathD(pts))
       },
       {
@@ -131,9 +132,10 @@ UKRAINIAN_ALPHABET_ORDER.forEach(char => {
         description: isSoftSign
           ? 'Зі знака м’якшення слова не починаються, тому на письмі вживається рядкова форма.'
           : `Це велика писана ${phon.spoken}. Таку букву ми пишемо ручкою в зошиті на початку речення або в іменах.`,
+        // said short when the card is tapped: just which form it is; the description stays on the card
         speechText: isSoftSign
-          ? 'Зі знака м’якшення слова не починаються, тому на письмі вживається рядкова форма.'
-          : `Це велика писана ${phon.spoken}. Таку букву ми пишемо ручкою в зошиті на початку речення або в іменах.`,
+          ? 'Писаний знак м’якшення — лише маленький.'
+          : `Велика писана ${phon.spoken}.`,
         paths: raw.upper.script.map(st => pointsToPathD(st.pts))
       },
       {
@@ -145,9 +147,10 @@ UKRAINIAN_ALPHABET_ORDER.forEach(char => {
         description: isSoftSign
           ? 'Це маленький друкований знак м’якшення. Він живе в книжках і робить звук м’яким.'
           : `Це маленька друкована ${phon.spoken}. Вона теж живе в книжках, тільки менша за розміром.`,
+        // said short when the card is tapped: just which form it is; the description stays on the card
         speechText: isSoftSign
-          ? 'Це маленький друкований знак м’якшення. Він живе в книжках і робить звук м’яким.'
-          : `Це маленька друкована ${phon.spoken}. Вона теж живе в книжках, тільки менша за розміром.`,
+          ? 'Маленький друкований знак м’якшення.'
+          : `Маленька друкована ${phon.spoken}.`,
         paths: raw.lower.print.map(pts => pointsToPathD(pts))
       },
       {
@@ -159,9 +162,10 @@ UKRAINIAN_ALPHABET_ORDER.forEach(char => {
         description: isSoftSign
           ? 'Це маленький писаний знак м’якшення. Саме так ми пишемо його в шкільному зошиті.'
           : `Це маленька писана ${phon.spoken}. Саме так ми пишемо її ручкою в шкільному зошиті.`,
+        // said short when the card is tapped: just which form it is; the description stays on the card
         speechText: isSoftSign
-          ? 'Це маленький писаний знак м’якшення. Саме так ми пишемо його в шкільному зошиті.'
-          : `Це маленька писана ${phon.spoken}. Саме так ми пишемо її ручкою в шкільному зошиті.`,
+          ? 'Маленький писаний знак м’якшення.'
+          : `Маленька писана ${phon.spoken}.`,
         paths: raw.lower.script.map(st => pointsToPathD(st.pts))
       }
     ]

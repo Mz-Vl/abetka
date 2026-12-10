@@ -14,7 +14,7 @@ export const DIGIT_SOURCE = {
     MathProgress.traceDigit(key, stars);
     return {
       text: `Чудово! Ти написав цифру ${key} ${starsText(stars)}`,
-      speech: `Чудово! Ти написав цифру ${DIGIT_DATA[key].word}!`,
+      speech: 'Чудово!',
     };
   },
 };

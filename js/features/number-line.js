@@ -1,5 +1,5 @@
 import { speechManager } from '../audio/speech.js';
-import { LINE_MAX, LINE_SPAN, NUMBER_WORDS, OPS, RANGES, exampleMax, exampleText, jumpsFor, jumpsText, lineBase, makeExample, resultOf, resultSpeech, taskText } from '../data/numbers.js';
+import { LINE_MAX, LINE_SPAN, NUMBER_WORDS, OPS, RANGES, exampleMax, exampleText, jumpsFor, jumpsText, lineBase, makeExample, exampleWords, resultOf, resultSpeech, taskText } from '../data/numbers.js';
 import { createSvgElement, easeInOutCubic } from '../render/svg.js';
 import { MathProgress } from '../state/math-progress.js';
 import { ARC_DRAWN, FROG, LINE_GEOM, TOTAL_ARC, arcPoint, totalSpan, arcTangent, arrowHeadPoints, clipToFrog, drawnEnd, frogCentre, frogRestCentre, xOf } from '../geometry/number-line.js';
@@ -102,8 +102,8 @@ export class NumberLineTrainer {
     if (!MODES.includes(mode)) return;
     if (!this.isUnlocked(mode)) {
       const msg = `Спочатку подивись «${MODE_TITLES.watch}» до кінця, а тоді — «${MODE_TITLES[mode]}».`;
-      this.setHint(msg);
-      speechManager.speak(msg, null, true);
+      this.setHint(msg, 'Спершу додивись.');
+      speechManager.speak('Спершу додивись.', null, true);
       return;
     }
     this.setMode(mode);
@@ -120,11 +120,11 @@ export class NumberLineTrainer {
   goNext() {
     if (this.mode === 'watch' && !this.solved) {
       if (this.watched) this.setMode('try');
-      else this.say('Додивись до кінця — тоді спробуєш сам.');
+      else this.say('Додивись до кінця — тоді спробуєш сам.', 'Спершу додивись.');
       return;
     }
     if (this.mode === 'try' && !this.solved) {
-      this.say('Спершу допоможи жабці доскакати — тоді буде новий приклад.');
+      this.say('Спершу допоможи жабці доскакати — тоді буде новий приклад.', 'Спершу доскач до кінця.');
       return;
     }
     this.newExample(true);
@@ -149,9 +149,10 @@ export class NumberLineTrainer {
     this.hintEl.classList.toggle('success-banner', success);
   }
 
-  say(text) {
-    this.setHint(text);
-    speechManager.speak(text, null, true);
+  /** Shows text and says speech — a few words, the child wants to tap on (the screen keeps the details). */
+  say(text, speech = text) {
+    this.setHint(text, speech);
+    speechManager.speak(speech, null, true);
   }
 
   stopLoop() {
@@ -344,8 +345,9 @@ export class NumberLineTrainer {
   startWatch() {
     const ex = this.example;
     const text = taskText(ex);
-    this.setHint(text);
-    speechManager.speak(`${exampleText(ex).replace(' = ?', '').replace('−', 'мінус').replace('+', 'плюс')}. ${text}`, null, true);
+    // said: just the example; the jumps are counted aloud as the frog makes them
+    this.setHint(text, `${exampleWords(ex)}.`);
+    speechManager.speak(`${exampleWords(ex)}.`, null, true);
     const jumps = jumpsFor(ex);
     const per = (TIMING.jump + TIMING.pause) * this.speed;
     const intro = TIMING.intro * this.speed;
@@ -408,8 +410,9 @@ export class NumberLineTrainer {
     this.setTappable(true);
     const where = OPS[ex.op].dir > 0 ? 'вправо' : 'вліво';
     const text = `Натискай на число, куди стрибне жабка: ${jumpsText(ex.b)} ${where}.`;
-    this.setHint(text);
-    speechManager.speak(text, null, true);
+    const speech = `${jumpsText(ex.b).replace(/^./, (c) => c.toUpperCase())} ${where}.`;
+    this.setHint(text, speech);
+    speechManager.speak(speech, null, true);
   }
 
   tapNumber(n) {
@@ -420,10 +423,11 @@ export class NumberLineTrainer {
     if (n === this.pos) return;
     if (n !== target) {
       const where = dir > 0 ? 'вправо' : 'вліво';
-      const msg = (n - this.pos) * dir > 0
+      const ahead = (n - this.pos) * dir > 0;
+      const msg = ahead
         ? `Не поспішай: стрибай по одному кроку ${where}, на сусіднє число.`
         : `Жабка стрибає ${where}${dir > 0 ? ' — ми додаємо' : ' — ми віднімаємо'}.`;
-      this.say(msg);
+      this.say(msg, ahead ? 'По одному кроку.' : `Ні, ${where}.`);
       const el = this.numberEls[this.slot(n)];
       el?.classList.add('shake');
       setTimeout(() => el?.classList.remove('shake'), 400);

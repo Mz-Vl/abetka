@@ -24,7 +24,7 @@ test.describe('Words step: watch → trace → next', () => {
     await page.clock.runFor(800); // in the middle of the animation
     await page.locator('#btn-next-letter-words').click();
     await expect(page.locator('#hint-text-4')).toHaveText('Додивись до кінця — тоді підемо далі.');
-    await expect.poll(() => spoken(page)).toContain('Додивись до кінця');
+    await expect.poll(() => spoken(page)).toContain('Спершу додивись.');
     await expect(page.locator('#active-letter-badge')).toHaveText('Мм');
     await expect(page).toHaveURL(/\/words$/);
   });

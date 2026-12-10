@@ -70,6 +70,9 @@ test.describe('Maths: number bonds', () => {
 
     await answerBtn(page, 9).click();
     await expect(hint(page)).toHaveText('Ні, 3 і 9 — це вже 12, більше, ніж 7.');
+    // said short: the child wants to tap on, the screen keeps the whole hint
+    await expect.poll(() => spoken(page)).toContain('Ні, | забагато.');
+    expect(await spoken(page)).not.toContain('це вже');
     const crossed = page.getByRole('button', { name: 'Відповідь 9 — неправильна' });
     await expect(crossed).toHaveClass(/wrong/);
     await expect(crossed).toHaveAttribute('aria-disabled', 'true');

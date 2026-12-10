@@ -71,6 +71,9 @@ test.describe('Maths: comparing numbers', () => {
 
     await signBtn(page, 'Більше').click();
     await expect(hint(page)).toHaveText('Ні. Склади пари: зайві предмети там, де більше.');
+    // said short: the child wants to tap on, the screen keeps the whole hint
+    await expect.poll(() => spoken(page)).toContain('Ні. | Склади пари.');
+    expect(await spoken(page)).not.toContain('зайві');
     const crossed = page.getByRole('button', { name: 'Більше — неправильно' });
     await expect(crossed).toHaveClass(/wrong/);
     await expect(crossed).toHaveAttribute('aria-disabled', 'true');

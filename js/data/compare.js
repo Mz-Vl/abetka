@@ -73,6 +73,17 @@ export function compareSentenceDigits({ a, b }) {
  * First it asks to make pairs (the extra objects show where there are more);
  * from the second mistake on it also reminds which way the sign opens.
  */
+/** What is said after a wrong sign: a few words; the screen keeps the whole hint. */
+export function compareHintSpeech({ a, b }, picked, mistakes = 1) {
+  const right = signOf(a, b);
+  if (right === '=') return 'Ні. Їх порівну.';
+  if (mistakes >= 2) {
+    if (a > LINE_MAX && b > LINE_MAX) return `Ні. Порівняй ${NUMBER_WORDS[a - 10]} і ${NUMBER_WORDS[b - 10]}.`;
+    return 'Ні. Знак — до більшого числа.';
+  }
+  return picked === '=' ? 'Ні, числа різні. Склади пари.' : 'Ні. Склади пари.';
+}
+
 export function compareHint({ a, b }, picked, mistakes = 1) {
   const right = signOf(a, b);
   let text;

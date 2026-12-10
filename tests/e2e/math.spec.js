@@ -61,7 +61,7 @@ test.describe('Maths: digits', () => {
     await expect(page.locator('#text-next-stage-digit')).toHaveText('Далі: цифра 6');
     await traceDigit(page, '5');
     await expect(page.locator('#hint-text-digit')).toContainText('Чудово! Ти написав цифру 5');
-    await expect.poll(() => spoken(page)).toContain('Ти написав цифру п’ять');
+    await expect.poll(() => spoken(page)).toContain('Чудово!');
     await expect(next(page)).toHaveClass(/ready/);
     await next(page).click();
     await expect(page).toHaveURL(/#\/math\/6$/);

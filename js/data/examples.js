@@ -1,4 +1,4 @@
-import { LINE_MAX, NUMBER_WORDS, OPS, resultOf } from './numbers.js';
+import { LINE_MAX, NUMBER_WORDS, OPS, exampleWords, resultOf } from './numbers.js';
 
 /**
  * Examples within 10 or 20 («Приклади»): the child picks the answer on a pad 0–10 (or 0–20).
@@ -14,28 +14,24 @@ export function goesOverTen({ a, b, op }) {
 }
 
 /**
- * The way over ten, step by step, without the answer: «Доповни до 10: 8 + 2 = 10, потім додай ще 3.»
- * { text } for the screen (digits), { speech } in words. null when the example does not go over ten.
+ * The way over ten, step by step, without the answer, for the screen: «Доповни до 10: 8 + 2 = 10, потім додай ще 3.»
+ * null when the example does not go over ten. (Said short: «Доповни до десяти.»)
  */
 export function overTenTip(ex) {
   if (!goesOverTen(ex)) return null;
-  const w = NUMBER_WORDS;
   if (ex.op === '+') {
-    const k = 10 - ex.a, rest = ex.b - k;
-    return {
-      text: `Доповни до 10: ${ex.a} + ${k} = 10, потім додай ще ${rest}.`,
-      speech: `Доповни до десяти: ${w[ex.a]} плюс ${w[k]} — це десять, потім додай ще ${w[rest]}.`,
-    };
+    const k = 10 - ex.a;
+    return { text: `Доповни до 10: ${ex.a} + ${k} = 10, потім додай ще ${ex.b - k}.` };
   }
-  const k = ex.a - 10, rest = ex.b - k;
-  return {
-    text: `Спершу до 10: ${ex.a} − ${k} = 10, потім відніми ще ${rest}.`,
-    speech: `Спершу до десяти: ${w[ex.a]} мінус ${w[k]} — це десять, потім відніми ще ${w[rest]}.`,
-  };
+  const k = ex.a - 10;
+  return { text: `Спершу до 10: ${ex.a} − ${k} = 10, потім відніми ще ${ex.b - k}.` };
 }
 
-/** "Скільки буде три плюс чотири?" */
-export const questionSpeech = (ex) => `Скільки буде ${NUMBER_WORDS[ex.a]} ${OPS[ex.op].word} ${NUMBER_WORDS[ex.b]}?`;
+/**
+ * What is said is short — the child wants to tap on; the screen keeps the details.
+ * "Три плюс чотири?"
+ */
+export const questionSpeech = (ex) => `${exampleWords(ex)}?`;
 
 /** "Скільки буде 3 + 4? Натисни відповідь." */
 export const questionText = (ex) => `Скільки буде ${ex.a} ${OPS[ex.op].sign} ${ex.b}? Натисни відповідь.`;
@@ -67,13 +63,22 @@ export function wrongAnswerHint(ex, n, mistakes = 1) {
  */
 export function wrongAnswer(ex, n, mistakes = 1) {
   const tip = mistakes >= 2 ? overTenTip(ex) : null;
-  if (!tip) {
-    const text = wrongAnswerHint(ex, n, mistakes);
-    return { text, speech: text };
-  }
-  return { text: `Ні, не ${n}. ${tip.text}`, speech: `Ні, не ${n}. ${tip.speech}` };
+  const text = tip ? `Ні, не ${n}. ${tip.text}` : wrongAnswerHint(ex, n, mistakes);
+  return { text, speech: wrongAnswerSpeech(ex, n, mistakes) };
 }
 
-/** Praise after the right answer: "Правильно! Три плюс чотири — буде сім!" */
-export const rightAnswerSpeech = (ex) =>
-  `Правильно! ${NUMBER_WORDS[ex.a].replace(/^./, (c) => c.toUpperCase())} ${OPS[ex.op].word} ${NUMBER_WORDS[ex.b]} — буде ${NUMBER_WORDS[resultOf(ex)]}!`;
+/** What is said after a wrong answer: a few words — the slip, then from the second mistake where to look. */
+export function wrongAnswerSpeech(ex, n, mistakes = 1) {
+  const right = resultOf(ex);
+  const otherWay = ex.op === '+' ? ex.a - ex.b : ex.a + ex.b;
+  let why;
+  if (n === otherWay && n !== right) why = ex.op === '+' ? 'Ні. Тут плюс.' : 'Ні. Тут мінус.';
+  else if (Math.abs(n - right) === 1) why = 'Майже!';
+  else if (ex.op === '+' ? n <= ex.a : n >= ex.a) why = ex.op === '+' ? 'Ні. Має бути більше.' : 'Ні. Має бути менше.';
+  else why = 'Ні, спробуй ще.';
+  if (mistakes < 2) return why;
+  return `${why} ${overTenTip(ex) ? 'Доповни до десяти.' : 'Подивись на промені.'}`;
+}
+
+/** Praise after the right answer, short: "Правильно! Сім!" */
+export const rightAnswerSpeech = (ex) => `Правильно! ${NUMBER_WORDS[resultOf(ex)].replace(/^./, (c) => c.toUpperCase())}!`;

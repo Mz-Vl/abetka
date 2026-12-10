@@ -32,7 +32,7 @@ test.describe('Maths: examples within 20', () => {
     await expect(range(page, 'ex', 20)).toHaveAttribute('aria-pressed', 'true');
     await expect(eq(page)).toHaveText('8 + 5 = ?');
     await expect(pad(page)).toHaveText(upTo(20));
-    await expect.poll(() => spoken(page)).toContain('вісім плюс п’ять');
+    await expect.poll(() => spoken(page)).toContain('Вісім плюс п’ять?');
 
     // the number line follows the same setting, and back
     await page.goto('/#/math/line');
@@ -56,7 +56,7 @@ test.describe('Maths: examples within 20', () => {
     await expect(hint(page)).toHaveText('Ні, не 12. Майже! Перелічи ще раз.');
     await answerBtn(page, 3).click();
     await expect(hint(page)).toHaveText('Ні, не 3. Доповни до 10: 8 + 2 = 10, потім додай ще 3.');
-    await expect.poll(() => spoken(page)).toContain('вісім плюс два');
+    await expect.poll(() => spoken(page)).toContain('Доповни до десяти.');
 
     await page.getByRole('button', { name: 'Покажи на промені' }).click();
     await expect(page.locator('#line-equation')).toHaveText('8 + 5 = ?');

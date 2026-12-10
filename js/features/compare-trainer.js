@@ -1,6 +1,6 @@
 import { speechManager } from '../audio/speech.js';
 import { LINE_MAX, RANGES } from '../data/numbers.js';
-import { SIGNS, compareHint, compareQuestion, compareSentence, compareSentenceDigits, makeComparison, signOf } from '../data/compare.js';
+import { SIGNS, compareHint, compareHintSpeech, compareQuestion, compareSentence, compareSentenceDigits, makeComparison, signOf } from '../data/compare.js';
 import { MathProgress } from '../state/math-progress.js';
 
 const capLabel = (sign) => SIGNS[sign].label.charAt(0).toUpperCase() + SIGNS[sign].label.slice(1);
@@ -148,16 +148,17 @@ export class CompareTrainer {
     btn.addEventListener('animationend', () => btn.classList.remove('shake'), { once: true });
     this.showPairs();
     const hint = compareHint(this.task, sign, this.mistakes);
-    this.setHint(hint, hint);
-    speechManager.speak(hint, null, true);
+    const said = compareHintSpeech(this.task, sign, this.mistakes);
+    this.setHint(hint, said);
+    speechManager.speak(said, null, true);
     this.syncStreak();
   }
 
   goNext() {
     if (!this.solved) {
       const text = 'Спершу постав знак. Склади пари з предметів — і побачиш, де більше.';
-      this.setHint(text, text);
-      speechManager.speak(text, null, true);
+      this.setHint(text, 'Спершу постав знак.');
+      speechManager.speak('Спершу постав знак.', null, true);
       return;
     }
     this.newTask();
