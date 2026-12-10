@@ -1,0 +1,155 @@
+import { speechManager } from '../audio/speech.js';
+import { ANSWERS, questionSpeech, questionText, rightAnswerSpeech, wrongAnswerHint } from '../data/examples.js';
+import { OPS, exampleText, makeExample, resultOf } from '../data/numbers.js';
+import { MathProgress } from '../state/math-progress.js';
+
+/**
+ * Examples within 10 («Приклади»): the child picks the answer on a pad 0–10.
+ * A wrong answer is crossed out with a hint that names the slip; «Покажи на промені» opens the number line
+ * with this very example, and the example waits here until it is solved.
+ */
+export class ExamplesTrainer {
+  constructor({ kind = 'mix', rnd = Math.random } = {}) {
+    this.eqEl = document.getElementById('ex-equation');
+    this.padEl = document.getElementById('ex-pad');
+    this.hintEl = document.getElementById('hint-examples');
+    this.hintTextEl = document.getElementById('hint-text-examples');
+    this.speakBtn = document.getElementById('btn-speak-examples');
+    this.lineBtn = document.getElementById('btn-ex-line');
+    this.nextBtn = document.getElementById('btn-next-examples');
+    this.streakEl = document.getElementById('ex-streak');
+    this.kindBtns = [...document.querySelectorAll('[data-ex-kind]')];
+    this.kind = kind;
+    this.rnd = rnd;
+    this.run = 0; // examples in a row without a mistake (this visit)
+    this.example = null;
+    this.speechText = '';
+    /** Called with the example when the child asks to see it on the number line. */
+    this.onShowOnLine = null;
+    this.onSolved = null;
+
+    this.padButtons = ANSWERS.map((n) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ex-answer';
+      b.textContent = String(n);
+      b.dataset.answer = String(n);
+      b.setAttribute('aria-label', `Відповідь ${n}`);
+      b.addEventListener('click', () => this.answer(n));
+      this.padEl.appendChild(b);
+      return b;
+    });
+    this.kindBtns.forEach((b) => b.addEventListener('click', () => this.setKind(b.dataset.exKind)));
+    this.nextBtn.addEventListener('click', () => this.goNext());
+    this.lineBtn.addEventListener('click', () => {
+      if (typeof this.onShowOnLine === 'function') this.onShowOnLine({ ...this.example });
+    });
+    this.speakBtn.addEventListener('click', () => speechManager.speak(this.speechText, this.speakBtn));
+    this.syncKindButtons();
+    this.newExample();
+  }
+
+  setKind(kind) {
+    if (!['+', '-', 'mix'].includes(kind) || kind === this.kind) return;
+    this.kind = kind;
+    this.syncKindButtons();
+    this.newExample();
+    this.ask();
+  }
+
+  syncKindButtons() {
+    this.kindBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.exKind === this.kind)));
+  }
+
+  newExample() {
+    this.example = makeExample(this.kind, this.rnd, this.example);
+    this.solved = false;
+    this.mistakes = 0;
+    this.render();
+  }
+
+  render() {
+    const ex = this.example;
+    this.eqEl.textContent = exampleText(ex, this.solved);
+    this.eqEl.setAttribute('aria-label', `${ex.a} ${OPS[ex.op].word} ${ex.b} дорівнює ${this.solved ? resultOf(ex) : 'скільки?'}`);
+    this.eqEl.classList.toggle('solved', this.solved);
+    this.padButtons.forEach((b) => {
+      b.classList.remove('wrong', 'right', 'shake');
+      b.removeAttribute('aria-disabled');
+      b.setAttribute('aria-label', `Відповідь ${b.dataset.answer}`);
+    });
+    this.lineBtn.classList.remove('nudge-on');
+    this.setHint(questionText(ex), questionSpeech(ex));
+    this.syncNext();
+    this.syncStreak();
+  }
+
+  /** Says the question (on entering the screen and for every new example). */
+  ask() {
+    if (!this.solved) speechManager.speak(questionSpeech(this.example), null, true);
+  }
+
+  answer(n) {
+    if (this.solved) return;
+    const ex = this.example;
+    const btn = this.padButtons[n];
+    if (btn.classList.contains('wrong')) return;
+    if (n === resultOf(ex)) {
+      this.solved = true;
+      if (this.mistakes === 0) this.run += 1; else this.run = 0;
+      MathProgress.solveExample(this.mistakes === 0, this.run);
+      this.eqEl.textContent = exampleText(ex, true);
+      this.eqEl.setAttribute('aria-label', `${ex.a} ${OPS[ex.op].word} ${ex.b} дорівнює ${n}`);
+      this.eqEl.classList.add('solved');
+      btn.classList.add('right');
+      this.padButtons.forEach((b) => { if (b !== btn) b.setAttribute('aria-disabled', 'true'); });
+      this.lineBtn.classList.remove('nudge-on');
+      const speech = rightAnswerSpeech(ex);
+      this.setHint(`Правильно! ${exampleText(ex, true)} ⭐`, speech, true);
+      speechManager.speak(speech, null, true);
+      this.syncNext();
+      this.syncStreak();
+      if (typeof this.onSolved === 'function') this.onSolved();
+      return;
+    }
+    this.mistakes += 1;
+    this.run = 0;
+    btn.classList.add('wrong', 'shake');
+    btn.setAttribute('aria-disabled', 'true');
+    btn.setAttribute('aria-label', `Відповідь ${n} — неправильна`);
+    btn.addEventListener('animationend', () => btn.classList.remove('shake'), { once: true });
+    // after a wrong answer the number line is the way to find it
+    this.lineBtn.classList.add('nudge-on');
+    const hint = wrongAnswerHint(ex, n, this.mistakes);
+    this.setHint(hint, hint);
+    speechManager.speak(hint, null, true);
+    this.syncStreak();
+  }
+
+  goNext() {
+    if (!this.solved) {
+      const text = 'Спершу розв’яжи приклад. Не знаєш — натисни «На промені».';
+      this.setHint(text, text);
+      speechManager.speak(text, null, true);
+      this.lineBtn.classList.add('nudge-on');
+      return;
+    }
+    this.newExample();
+    this.ask();
+  }
+
+  syncNext() {
+    this.nextBtn.classList.toggle('ready', this.solved);
+  }
+
+  syncStreak() {
+    this.streakEl.hidden = this.run < 2;
+    this.streakEl.textContent = `Поспіль без помилок: ${this.run} ⭐`;
+  }
+
+  setHint(text, speech = text, success = false) {
+    this.hintTextEl.textContent = text;
+    this.speechText = speech;
+    this.hintEl.classList.toggle('success-banner', success);
+  }
+}

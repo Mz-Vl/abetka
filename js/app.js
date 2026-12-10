@@ -12,6 +12,7 @@ import { createLessonEditor } from './features/lesson-editor.js';
 import { DIGIT_SOURCE } from './features/digit-source.js';
 import { LetterTrainerController } from './features/letter-trainer.js';
 import { NumberLineTrainer } from './features/number-line.js';
+import { ExamplesTrainer } from './features/examples-trainer.js';
 import { WordTrainer } from './features/word-trainer.js';
 import { LessonStore, reshuffleLessonWords } from './state/lessons.js';
 import { MathProgress } from './state/math-progress.js';
@@ -27,7 +28,7 @@ const isKnownLetter = (ch) => Boolean(ALPHABET_DATA[ch]);
 const letterName = (ch) => (ch === 'Ь' ? 'знак «Ь»' : `літера «${ch}»`);
 
 // ---------- State ----------
-const app = { screen: null, letter: 'А', step: 'upper', digit: '1' };
+const app = { screen: null, letter: 'А', step: 'upper', digit: '1', lineFromExample: false };
 
 // ---------- Exercises ----------
 const upperTrainer = new LetterTrainerController(1, app.letter, 'uppercase');
@@ -36,6 +37,7 @@ const formsAndGame = new ComparisonAndGameController(app.letter);
 const wordTrainer = new WordTrainer(app.letter);
 const digitTrainer = new LetterTrainerController('digit', app.digit, 'digit', DIGIT_SOURCE);
 const lineTrainer = new NumberLineTrainer();
+const examplesTrainer = new ExamplesTrainer();
 const animatedByStep = { upper: upperTrainer, lower: lowerTrainer, words: wordTrainer };
 const panelByStep = {
   upper: $('panel-stage-1'), lower: $('panel-stage-2'), forms: $('panel-stage-3'), game: $('panel-stage-game'), words: $('panel-stage-4'),
@@ -96,7 +98,7 @@ function render() {
   document.querySelectorAll('[data-nav]').forEach((el) => {
     // The "Letters" tab stays highlighted while a letter is open, "Maths" while a digit is open
     const current = el.dataset.nav === route.screen || (el.dataset.nav === 'home' && route.screen === 'letter')
-      || (el.dataset.nav === 'math' && (route.screen === 'digit' || route.screen === 'numline'));
+      || (el.dataset.nav === 'math' && ['digit', 'numline', 'examples'].includes(route.screen));
     if (current) el.setAttribute('aria-current', 'page');
     else el.removeAttribute('aria-current');
   });
@@ -113,8 +115,19 @@ function render() {
     Settings.set({ lastLetter: app.letter, lastStep: app.step });
     document.title = pageTitle('letter', `${STEP_TITLES[app.step]} — ${letterName(app.letter)}`);
     if (stepChanged || letterChanged) revealWork(route.step, { smooth: !isFirstRender });
+  } else if (route.screen === 'examples') {
+    app.screen = 'examples';
+    app.lineFromExample = false;
+    document.title = pageTitle('examples', 'Приклади');
+    if (screenChanged) {
+      stopAllExercises();
+      examplesTrainer.ask();
+      revealWork('examples', { smooth: !isFirstRender });
+    }
   } else if (route.screen === 'numline') {
     app.screen = 'numline';
+    // opened from «Приклади» with that example: a way back to it
+    $('btn-line-back-example').hidden = !app.lineFromExample;
     document.title = pageTitle('numline', 'Числовий промінь');
     if (screenChanged) {
       stopAllExercises();
@@ -130,6 +143,7 @@ function render() {
     if (digitChanged || screenChanged) revealWork('digit', { smooth: !isFirstRender });
   } else {
     app.screen = route.screen;
+    app.lineFromExample = false;
     stopAllExercises();
     if (route.screen === 'home') renderHome();
     if (route.screen === 'lessons') renderLessonList();
@@ -154,7 +168,7 @@ function render() {
 const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 function revealWork(step = app.step, { smooth = true, onlyIfHidden = false } = {}) {
   // the maths screens have one task each: the digit or the number line
-  const single = { digit: 'panel-stage-digit', numline: 'panel-numline' }[step];
+  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', examples: 'panel-examples' }[step];
   const panel = single ? $(single) : panelByStep[step];
   if (!panel) return;
   requestAnimationFrame(() => {
@@ -424,8 +438,20 @@ function renderMath() {
   DIGIT_ORDER.forEach((d) => row.appendChild(digitChip(d)));
   const solved = MathProgress.lineSolved();
   $('line-solved-count').hidden = !solved;
-  $('line-solved-count').textContent = `Розв’язано прикладів: ${solved.toLocaleString('uk-UA')} ⭐`;
+  $('line-solved-count').textContent = `Розв’язано на промені: ${solved.toLocaleString('uk-UA')} ⭐`;
+  const ex = MathProgress.examples();
+  $('examples-solved-count').hidden = !ex.solved;
+  $('examples-solved-count').textContent = `Розв’язано прикладів: ${ex.solved.toLocaleString('uk-UA')} ⭐`
+    + (ex.best >= 2 ? ` · найбільше поспіль: ${ex.best.toLocaleString('uk-UA')}` : '');
 }
+
+// ---------- Maths: examples ----------
+/** «Покажи на промені»: the number line opens with this example; «← До прикладу» brings the child back. */
+examplesTrainer.onShowOnLine = (ex) => {
+  lineTrainer.showExample(ex);
+  app.lineFromExample = true;
+  navigate('#/math/line');
+};
 
 // ---------- Maths: number line ----------
 lineTrainer.onModeChange = () => revealWork('numline', { onlyIfHidden: true });

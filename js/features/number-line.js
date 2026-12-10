@@ -67,6 +67,15 @@ export class NumberLineTrainer {
     if (autoStart) this.restart(); else this.drawStatic();
   }
 
+  /** Shows a given example (from «Приклади»), starting with «Дивись»; the screen restarts it on entry. */
+  showExample(ex) {
+    this.example = { a: ex.a, b: ex.b, op: ex.op };
+    this.watched = false;
+    this.solved = false;
+    this.mode = 'watch';
+    this.syncButtons();
+  }
+
   isUnlocked(mode) { return mode === 'watch' || this.watched || this.solved; }
 
   requestMode(mode) {

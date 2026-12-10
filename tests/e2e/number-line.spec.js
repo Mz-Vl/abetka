@@ -103,7 +103,7 @@ test.describe('Maths: the number line', () => {
     await expect(next(page)).toHaveClass(/ready/);
 
     await page.goto('/#/math');
-    await expect(page.locator('#line-solved-count')).toHaveText('Розв’язано прикладів: 1 ⭐');
+    await expect(page.locator('#line-solved-count')).toHaveText('Розв’язано на промені: 1 ⭐');
   });
 
   test('«Спробуй»: a jump too far or the wrong way gets a hint and the frog stays', async ({ page }) => {

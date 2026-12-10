@@ -584,6 +584,31 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .line-svg .line-total-label { paint-order: stroke; stroke: #fbfdff; stroke-width: 4px; stroke-linejoin: round; animation: popIn 0.35s var(--ease-spring) both; transform-box: fill-box; transform-origin: center; }
 @keyframes popIn { 0% { transform: scale(0.85); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
 
+/* 9d. MATHS: examples — the answer pad 0–10 */
+.ex-equation { font-size: 40px; padding: 8px 28px; }
+.ex-streak { font-size: 14px; font-weight: 700; color: var(--accent-text); background: #fff4e0; padding: 4px 10px; border-radius: 999px; }
+.ex-pad { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.ex-answer {
+  min-height: 52px; border: 0; border-radius: 14px; font: inherit; font-size: 24px; font-weight: 800; cursor: pointer;
+  color: var(--math); background: var(--math-bg); font-variant-numeric: tabular-nums; position: relative;
+  transition: transform 0.15s var(--ease-spring), background 0.2s ease;
+}
+.ex-answer:hover { transform: translateY(-2px); }
+.ex-answer:active { transform: scale(0.92); }
+.ex-answer:focus-visible { outline: 3px solid var(--primary-bright); outline-offset: 2px; }
+.ex-answer.wrong { color: #8e8e93; background: #f2f2f7; cursor: default; }
+/* crossed out: this answer has been tried */
+.ex-answer.wrong::after { content: ''; position: absolute; left: 22%; right: 22%; top: 50%; height: 3px; border-radius: 2px; background: #ff3b30; transform: rotate(-35deg); }
+.ex-answer.right { color: #fff; background: #34c759; animation: popIn 0.4s var(--ease-spring); }
+.ex-answer[aria-disabled='true']:not(.right):not(.wrong) { opacity: 0.45; cursor: default; }
+.ex-answer.shake { animation: shakeWrong 0.4s ease; }
+/* after a wrong answer: the number line is the way to find it */
+.ex-line-btn.nudge-on { box-shadow: 0 0 0 3px #34c759; animation: attentionShake 0.45s ease; }
+.line-back-example { flex: 0 0 auto; }
+/* opened for one example from «Приклади»: the way back replaces the title and the choice of examples */
+.line-back-example:not([hidden]) ~ .line-bar-title,
+.line-back-example:not([hidden]) ~ .line-kind { display: none; }
+
 /* 10. LESSONS & SETTINGS — inset grouped lists */
 .lesson-list { display: flex; flex-direction: column; gap: 10px; }
 .lesson-item { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 12px; padding: 14px 16px; }
