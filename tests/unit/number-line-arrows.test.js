@@ -54,3 +54,27 @@ describe('number line: arcs do not pile up on the line', () => {
     expect(drawnEnd(1)).toBe(ARC_DRAWN.to);
   });
 });
+
+describe('number line: the arc of the frog\'s jump ends in front of its head', () => {
+  it('the arrow tip stops just outside the frog, wherever the frog is', async () => {
+    const { FROG, clipToFrog, drawnEnd, frogCentre, frogRestCentre } = await import('../../js/geometry/number-line.js');
+    const outside = ([x, y], [cx, cy]) => ((x - cx) / FROG.halfW) ** 2 + ((y - cy) / FROG.halfH) ** 2 >= 1;
+    for (const [from, to] of [[2, 3], [7, 6]]) {
+      // landed: the frog stands on the number
+      const end = clipToFrog(from, to, drawnEnd(1), frogRestCentre(to));
+      expect(end).not.toBeNull();
+      expect(end).toBeLessThan(drawnEnd(1));
+      expect(outside(arcPoint(from, to, end), frogRestCentre(to))).toBe(true);
+      // in the air: the arrow follows right behind the frog
+      const mid = clipToFrog(from, to, drawnEnd(0.7), frogCentre(from, to, 0.7));
+      expect(outside(arcPoint(from, to, mid), frogCentre(from, to, 0.7))).toBe(true);
+    }
+  });
+
+  it('the standing frog has its feet on the line, not above it', async () => {
+    const { FROG, LINE_GEOM, frogRestCentre } = await import('../../js/geometry/number-line.js');
+    const [, cy] = frogRestCentre(5);
+    const feet = cy + FROG.halfH;
+    expect(Math.abs(feet - LINE_GEOM.y)).toBeLessThan(3);
+  });
+});

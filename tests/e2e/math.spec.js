@@ -24,7 +24,7 @@ test.describe('Maths: digits', () => {
     await expect(page.getByRole('heading', { name: 'Математика' })).toBeVisible();
     await expect(page.locator('[data-nav="math"]')).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('#digit-chips .digit-chip')).toHaveText(['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']);
-    await expect(page).toHaveTitle('Математика · Абетка');
+    await expect(page).toHaveTitle('Математика · Першачок');
     // the header counter counts letters, so it is not shown in maths
     await expect(page.locator('#progress-counter')).toBeHidden();
 
@@ -32,7 +32,7 @@ test.describe('Maths: digits', () => {
     await expect(page).toHaveURL(/#\/math\/3$/);
     await expect(page.locator('#heading-stage-digit')).toHaveText('Цифра 3');
     await expect(page.locator('[data-nav="math"]')).toHaveAttribute('aria-current', 'page');
-    await expect(page).toHaveTitle('Цифра 3 · Математика · Абетка');
+    await expect(page).toHaveTitle('Цифра 3 · Математика · Першачок');
   });
 
   test('a digit shows its word and as many dots as it means', async ({ page }) => {

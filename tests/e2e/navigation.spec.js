@@ -117,3 +117,40 @@ test.describe('Tab bar', () => {
     await expect(page.locator('[data-grid]')).toHaveCount(0);
   });
 });
+
+test.describe('App shell: section name and the tab bar', () => {
+  test('the header names the section: «Абетка», «Математика» or the app name', async ({ page }) => {
+    await page.goto('/');
+    const title = page.locator('#brand-title');
+    await expect(title).toHaveText('Абетка');
+    await page.locator('[data-nav="math"]').click();
+    await expect(title).toHaveText('Математика');
+    await expect(page.locator('#brand-badge')).toHaveText('12');
+    await page.getByRole('link', { name: 'Цифра 3, три' }).click();
+    await expect(title).toHaveText('Математика');
+    await page.locator('[data-nav="lessons"]').click();
+    await expect(title).toHaveText('Абетка');
+    await page.locator('[data-nav="settings"]').click();
+    await expect(title).toHaveText('Першачок');
+    await expect(page).toHaveTitle('Налаштування · Першачок');
+    // the letter counter belongs to «Абетка» only
+    await expect(page.locator('#progress-counter')).toBeHidden();
+  });
+
+  for (const width of [320, 375, 390]) {
+    test(`all tabs fit in one row at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 700 });
+      await page.goto('/');
+      const tabs = page.locator('.tab-bar [data-nav]');
+      await expect(tabs).toHaveCount(4);
+      const boxes = await tabs.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+      for (const box of boxes) expect(box.top).toBe(boxes[0].top);
+      // every label is shown in full, not cut with an ellipsis
+      const cut = await tabs.evaluateAll((els) => els.filter((el) => {
+        const span = el.querySelector('span');
+        return span.scrollWidth > span.clientWidth;
+      }).length);
+      expect(cut).toBe(0);
+    });
+  }
+});

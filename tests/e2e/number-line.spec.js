@@ -39,7 +39,8 @@ test.describe('Maths: the number line', () => {
     await expect(page).toHaveURL(/#\/math\/line$/);
     await expect(page.getByRole('heading', { name: 'Числовий промінь' })).toBeVisible();
     await expect(page.locator('[data-nav="math"]')).toHaveAttribute('aria-current', 'page');
-    await expect(page).toHaveTitle('Числовий промінь · Математика · Абетка');
+    await expect(page).toHaveTitle('Числовий промінь · Математика · Першачок');
+    await expect(page.locator('#brand-title')).toHaveText('Математика');
     await expect(page.locator('#svg-numline .line-number')).toHaveCount(11);
     // the ray ends in an arrowhead to the right of 10 and stays inside the picture
     const arrow = await page.locator('#svg-numline .line-arrow').boundingBox();
