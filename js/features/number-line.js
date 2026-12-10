@@ -1,5 +1,5 @@
 import { speechManager } from '../audio/speech.js';
-import { LINE_MAX, LINE_SPAN, NUMBER_WORDS, OPS, RANGES, exampleText, jumpsFor, jumpsText, lineBase, makeExample, resultOf, resultSpeech, taskText } from '../data/numbers.js';
+import { LINE_MAX, LINE_SPAN, NUMBER_WORDS, OPS, RANGES, exampleMax, exampleText, jumpsFor, jumpsText, lineBase, makeExample, resultOf, resultSpeech, taskText } from '../data/numbers.js';
 import { createSvgElement, easeInOutCubic } from '../render/svg.js';
 import { MathProgress } from '../state/math-progress.js';
 import { ARC_DRAWN, FROG, LINE_GEOM, TOTAL_ARC, arcPoint, totalSpan, arcTangent, arrowHeadPoints, clipToFrog, drawnEnd, frogCentre, frogRestCentre, xOf } from '../geometry/number-line.js';
@@ -42,7 +42,7 @@ export class NumberLineTrainer {
 
     this.modeBtns.forEach((b) => b.addEventListener('click', () => this.requestMode(b.dataset.mode)));
     this.kindBtns.forEach((b) => b.addEventListener('click', () => this.setKind(b.dataset.lineKind)));
-    this.rangeBtns.forEach((b) => b.addEventListener('click', () => this.setRange(Number(b.dataset.lineRange))));
+    this.rangeBtns.forEach((b) => b.addEventListener('click', () => this.setRange(Number(b.dataset.lineRange), true)));
     this.restartBtn.addEventListener('click', () => this.restart());
     this.nextBtn.addEventListener('click', () => this.goNext());
     this.speakBtn.addEventListener('click', () => speechManager.speak(this.speechText, this.speakBtn));
@@ -60,13 +60,13 @@ export class NumberLineTrainer {
     this.newExample(true);
   }
 
-  /** Within 10 or within 20: a new example in the new range. */
-  setRange(max) {
+  /** Within 10 or within 20: a new example in the new range (byChild: picked here — it starts at once). */
+  setRange(max, byChild = false) {
     if (!RANGES.includes(max) || max === this.max) return;
     this.max = max;
     this.syncKindButtons();
-    if (typeof this.onRangeChange === 'function') this.onRangeChange(max);
-    this.newExample(true);
+    if (byChild && typeof this.onRangeChange === 'function') this.onRangeChange(max);
+    this.newExample(byChild);
   }
 
   syncKindButtons() {
@@ -179,7 +179,7 @@ export class NumberLineTrainer {
       const n = this.base + i;
       const x = xOf(i);
       // 10 stands out within 20: going over ten is the hard part
-      const num = createSvgElement('g', { class: `line-number${n === 10 && this.max > LINE_MAX ? ' ten' : ''}`, 'data-n': String(n) });
+      const num = createSvgElement('g', { class: `line-number${n === 10 && exampleMax(ex) > LINE_MAX ? ' ten' : ''}`, 'data-n': String(n) });
       num.appendChild(createSvgElement('rect', { x: x - LINE_GEOM.step / 2, y: y - 64, width: LINE_GEOM.step, height: 110, fill: 'transparent' }));
       num.appendChild(createSvgElement('line', { x1: x, y1: y - 9, x2: x, y2: y + 9, stroke: '#3a3a3c', 'stroke-width': 2.5 }));
       num.appendChild(createSvgElement('circle', { class: 'line-number-bg', cx: x, cy: y + 31, r: 15, fill: 'transparent' }));

@@ -598,6 +598,10 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .ex-equation { font-size: 40px; padding: 8px 28px; }
 .ex-streak { font-size: 14px; font-weight: 700; color: var(--accent-text); background: #fff4e0; padding: 4px 10px; border-radius: 999px; }
 .ex-pad { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+/* within 20: 0–20 in three rows of seven */
+.ex-pad.wide { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.ex-pad.wide .ex-answer { min-height: 46px; font-size: 21px; }
+@media (max-height: 700px) { .ex-pad.wide .ex-answer { min-height: 42px; } }
 .ex-answer {
   min-height: 52px; border: 0; border-radius: 14px; font: inherit; font-size: 24px; font-weight: 800; cursor: pointer;
   color: var(--math); background: var(--math-bg); font-variant-numeric: tabular-nums; position: relative;
@@ -795,6 +799,8 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
   .controls-bar .btn-next > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .icon-btn.lg { width: 54px; height: 54px; font-size: 23px; }
   .controls-bar .btn-next { flex: 1 1 auto; }
+  /* «🐸 На промені» in one line, so «Далі» next to it is not cut to «Д…» */
+  .controls-bar .ex-line-btn { flex: 0 0 auto; padding: 10px 12px; font-size: 16px; min-height: 50px; white-space: nowrap; }
   .options-grid { gap: 8px; }
   .option-btn { min-height: 110px; }
   .option-btn svg { height: 92px; }

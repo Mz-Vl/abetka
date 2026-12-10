@@ -39,8 +39,15 @@ const formsAndGame = new ComparisonAndGameController(app.letter);
 const wordTrainer = new WordTrainer(app.letter);
 const digitTrainer = new LetterTrainerController('digit', app.digit, 'digit', DIGIT_SOURCE);
 const lineTrainer = new NumberLineTrainer({ max: Settings.get('mathMax') });
-lineTrainer.onRangeChange = (max) => Settings.set({ mathMax: max });
-const examplesTrainer = new ExamplesTrainer();
+lineTrainer.onRangeChange = (max) => {
+  Settings.set({ mathMax: max });
+  revealWork('numline', { onlyIfHidden: true });
+};
+const examplesTrainer = new ExamplesTrainer({ max: Settings.get('mathMax') });
+examplesTrainer.onRangeChange = (max) => {
+  Settings.set({ mathMax: max });
+  revealWork('examples', { onlyIfHidden: true }); // the pad 0–20 is taller: keep «Далі» on the screen
+};
 const compareTrainer = new CompareTrainer();
 const bondsTrainer = new BondsTrainer();
 const animatedByStep = { upper: upperTrainer, lower: lowerTrainer, words: wordTrainer };
@@ -126,6 +133,8 @@ function render() {
     document.title = pageTitle('examples', 'Приклади');
     if (screenChanged) {
       stopAllExercises();
+      // «10 / 20» is one setting for the number line and the examples
+      examplesTrainer.setRange(Settings.get('mathMax'));
       examplesTrainer.ask();
       revealWork('examples', { smooth: !isFirstRender });
     }
@@ -152,6 +161,7 @@ function render() {
     document.title = pageTitle('numline', 'Числовий промінь');
     if (screenChanged) {
       stopAllExercises();
+      if (!app.lineFromExample) lineTrainer.setRange(Settings.get('mathMax'));
       lineTrainer.restart();
       revealWork('numline', { smooth: !isFirstRender });
     }

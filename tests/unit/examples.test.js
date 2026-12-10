@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ANSWERS, questionSpeech, questionText, rightAnswerSpeech, wrongAnswerHint } from '../../js/data/examples.js';
+import { ANSWERS, answersFor, goesOverTen, overTenTip, questionSpeech, questionText, rightAnswerSpeech, wrongAnswer, wrongAnswerHint } from '../../js/data/examples.js';
 import { makeExample, resultOf } from '../../js/data/numbers.js';
 import { MathProgress } from '../../js/state/math-progress.js';
 
@@ -62,5 +62,51 @@ describe('maths progress: examples', () => {
     expect(MathProgress.examples()).toEqual({ solved: 3, firstTry: 2, best: 2 });
     MathProgress.reset();
     expect(MathProgress.examples()).toEqual({ solved: 0, firstTry: 0, best: 0 });
+  });
+});
+
+describe('examples within 20', () => {
+  const ex = (a, op, b) => ({ a, op, b });
+
+  it('the pad within 20 has 0–20, and every example within 20 has its answer on it', () => {
+    expect(answersFor(20)).toHaveLength(21);
+    expect(answersFor(10)).toEqual(ANSWERS);
+    let seed = 3;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 500; i++) expect(answersFor(20)).toContain(resultOf(makeExample('mix', rnd, null, 20)));
+  });
+
+  it('knows which examples go over ten', () => {
+    expect(goesOverTen(ex(8, '+', 5))).toBe(true);
+    expect(goesOverTen(ex(13, '-', 6))).toBe(true);
+    expect(goesOverTen(ex(10, '+', 5))).toBe(false); // from ten: nothing to make up
+    expect(goesOverTen(ex(12, '+', 5))).toBe(false);
+    expect(goesOverTen(ex(15, '-', 5))).toBe(false); // lands on ten
+    expect(goesOverTen(ex(3, '+', 4))).toBe(false);
+  });
+
+  it('shows the way over ten without giving the answer', () => {
+    expect(overTenTip(ex(8, '+', 5))).toEqual({
+      text: 'Доповни до 10: 8 + 2 = 10, потім додай ще 3.',
+      speech: 'Доповни до десяти: вісім плюс два — це десять, потім додай ще три.',
+    });
+    expect(overTenTip(ex(13, '-', 6))).toEqual({
+      text: 'Спершу до 10: 13 − 3 = 10, потім відніми ще 3.',
+      speech: 'Спершу до десяти: тринадцять мінус три — це десять, потім відніми ще три.',
+    });
+    expect(overTenTip(ex(12, '+', 5))).toBeNull();
+  });
+
+  it('the way over ten replaces the hint from the second mistake', () => {
+    const first = wrongAnswer(ex(8, '+', 5), 12, 1);
+    expect(first.text).toBe(wrongAnswerHint(ex(8, '+', 5), 12, 1));
+    expect(first.text).toBe('Ні, не 12. Майже! Перелічи ще раз.');
+    expect(first.speech).toBe(first.text);
+    expect(wrongAnswer(ex(8, '+', 5), 3, 2)).toEqual({
+      text: 'Ні, не 3. Доповни до 10: 8 + 2 = 10, потім додай ще 3.',
+      speech: 'Ні, не 3. Доповни до десяти: вісім плюс два — це десять, потім додай ще три.',
+    });
+    // not over ten: the usual hint with the number line
+    expect(wrongAnswer(ex(12, '+', 5), 3, 2).text).toContain('Натисни «На промені»');
   });
 });
