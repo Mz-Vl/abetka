@@ -223,6 +223,8 @@ body.audio-muted .form-card-speaker { opacity: 0.5; filter: grayscale(1); }
   background: linear-gradient(160deg, #5ac8fa 0%, #007aff 55%, #5856d6 100%); color: #fff; font-size: 19px; font-weight: 800;
   display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(0, 122, 255, 0.3);
 }
+.app-bar[data-section="math"] .brand-badge { background: linear-gradient(160deg, #4cd964 0%, #28a745 50%, #1f7a35 100%); box-shadow: 0 3px 8px rgba(40, 167, 69, 0.3); }
+.app-bar[data-section="app"] .brand-badge { background: linear-gradient(160deg, #ff9f0a 0%, #ff5e3a 50%, #af52de 100%); box-shadow: 0 3px 8px rgba(175, 82, 222, 0.3); }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
 .brand-title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
 .brand-subtitle { font-size: 12px; color: var(--text-muted); font-weight: 600; }
@@ -263,13 +265,16 @@ body.audio-muted .form-card-speaker { opacity: 0.5; filter: grayscale(1); }
   border-top: 0.5px solid var(--separator);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
-.tab-bar-inner { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); height: var(--tab-bar-h); }
+/* one row whatever the number of tabs: each new tab adds a column, never a second row */
+.tab-bar-inner { max-width: 640px; margin: 0 auto; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: var(--tab-bar-h); }
 .tab {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   color: #6c6c70; font-size: 11px; font-weight: 600; letter-spacing: 0.01em;
   transition: color 0.2s ease, transform 0.2s var(--ease-spring);
 }
 .tab svg { width: 26px; height: 26px; }
+.tab > span { max-width: 100%; padding: 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 350px) { .tab { font-size: 10px; letter-spacing: 0; } }
 .tab:active { transform: scale(0.92); }
 .tab[aria-current="page"] { color: var(--primary-text); }
 .tab[aria-current="page"] svg [fill-opacity] { fill-opacity: 1; }
