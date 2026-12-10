@@ -13,6 +13,7 @@ import { DIGIT_SOURCE } from './features/digit-source.js';
 import { LetterTrainerController } from './features/letter-trainer.js';
 import { NumberLineTrainer } from './features/number-line.js';
 import { ExamplesTrainer } from './features/examples-trainer.js';
+import { CompareTrainer } from './features/compare-trainer.js';
 import { WordTrainer } from './features/word-trainer.js';
 import { LessonStore, reshuffleLessonWords } from './state/lessons.js';
 import { MathProgress } from './state/math-progress.js';
@@ -38,6 +39,7 @@ const wordTrainer = new WordTrainer(app.letter);
 const digitTrainer = new LetterTrainerController('digit', app.digit, 'digit', DIGIT_SOURCE);
 const lineTrainer = new NumberLineTrainer();
 const examplesTrainer = new ExamplesTrainer();
+const compareTrainer = new CompareTrainer();
 const animatedByStep = { upper: upperTrainer, lower: lowerTrainer, words: wordTrainer };
 const panelByStep = {
   upper: $('panel-stage-1'), lower: $('panel-stage-2'), forms: $('panel-stage-3'), game: $('panel-stage-game'), words: $('panel-stage-4'),
@@ -98,7 +100,7 @@ function render() {
   document.querySelectorAll('[data-nav]').forEach((el) => {
     // The "Letters" tab stays highlighted while a letter is open, "Maths" while a digit is open
     const current = el.dataset.nav === route.screen || (el.dataset.nav === 'home' && route.screen === 'letter')
-      || (el.dataset.nav === 'math' && ['digit', 'numline', 'examples'].includes(route.screen));
+      || (el.dataset.nav === 'math' && ['digit', 'numline', 'examples', 'compare'].includes(route.screen));
     if (current) el.setAttribute('aria-current', 'page');
     else el.removeAttribute('aria-current');
   });
@@ -123,6 +125,14 @@ function render() {
       stopAllExercises();
       examplesTrainer.ask();
       revealWork('examples', { smooth: !isFirstRender });
+    }
+  } else if (route.screen === 'compare') {
+    app.screen = 'compare';
+    document.title = pageTitle('compare', 'Порівняння');
+    if (screenChanged) {
+      stopAllExercises();
+      compareTrainer.ask();
+      revealWork('compare', { smooth: !isFirstRender });
     }
   } else if (route.screen === 'numline') {
     app.screen = 'numline';
@@ -168,7 +178,7 @@ function render() {
 const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 function revealWork(step = app.step, { smooth = true, onlyIfHidden = false } = {}) {
   // the maths screens have one task each: the digit or the number line
-  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', examples: 'panel-examples' }[step];
+  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', examples: 'panel-examples', compare: 'panel-compare' }[step];
   const panel = single ? $(single) : panelByStep[step];
   if (!panel) return;
   requestAnimationFrame(() => {
@@ -443,6 +453,10 @@ function renderMath() {
   $('examples-solved-count').hidden = !ex.solved;
   $('examples-solved-count').textContent = `Розв’язано прикладів: ${ex.solved.toLocaleString('uk-UA')} ⭐`
     + (ex.best >= 2 ? ` · найбільше поспіль: ${ex.best.toLocaleString('uk-UA')}` : '');
+  const cmp = MathProgress.task('compare');
+  $('compare-solved-count').hidden = !cmp.solved;
+  $('compare-solved-count').textContent = `Порівняно пар: ${cmp.solved.toLocaleString('uk-UA')} ⭐`
+    + (cmp.best >= 2 ? ` · найбільше поспіль: ${cmp.best.toLocaleString('uk-UA')}` : '');
 }
 
 // ---------- Maths: examples ----------

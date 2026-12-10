@@ -4,7 +4,7 @@ import { APP_NAME, SECTIONS, pageTitle, sectionOf } from '../../js/ui/sections.j
 describe('sections in the header', () => {
   it('letter screens belong to «Абетка», maths screens to «Математика»', () => {
     for (const screen of ['home', 'letter', 'lessons']) expect(sectionOf(screen)).toBe('letters');
-    for (const screen of ['math', 'digit', 'numline', 'examples']) expect(sectionOf(screen)).toBe('math');
+    for (const screen of ['math', 'digit', 'numline', 'examples', 'compare']) expect(sectionOf(screen)).toBe('math');
     expect(SECTIONS[sectionOf('math')].title).toBe('Математика');
   });
 

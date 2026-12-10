@@ -12,7 +12,7 @@ export const SECTIONS = {
 
 const SCREEN_SECTION = {
   home: 'letters', letter: 'letters', lessons: 'letters',
-  math: 'math', digit: 'math', numline: 'math', examples: 'math',
+  math: 'math', digit: 'math', numline: 'math', examples: 'math', compare: 'math',
 };
 
 /** Section key for a router screen: 'letters', 'math' or 'app'. */

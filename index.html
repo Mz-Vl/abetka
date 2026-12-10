@@ -284,7 +284,7 @@
       <div class="card home-hero">
         <div>
           <h1 class="screen-title" id="math-title">Математика</h1>
-          <p class="screen-lead">Пиши цифри в клітинці, стрибай із жабкою по числовому променю й розв’язуй приклади в межах 10.</p>
+          <p class="screen-lead">Пиши цифри в клітинці, стрибай із жабкою по числовому променю, розв’язуй приклади й порівнюй числа в межах 10.</p>
         </div>
       </div>
       <section class="card" aria-labelledby="digits-title">
@@ -313,6 +313,14 @@
         </div>
         <p class="line-card-text">Додавай і віднімай у межах 10 — обери відповідь. Важко? Жабка покаже на промені.</p>
         <p class="line-card-count" id="examples-solved-count" hidden></p>
+      </section>
+      <section class="card line-card compare-card" aria-labelledby="compare-card-title">
+        <div class="card-head">
+          <h2 class="card-title" id="compare-card-title">Порівняння</h2>
+          <a class="ctrl-btn btn-next small" id="btn-open-compare" href="#/math/compare">⚖️ Порівнювати</a>
+        </div>
+        <p class="line-card-text">Де більше, де менше? Постав знак <b>&gt;</b>, <b>&lt;</b> або <b>=</b> — предмети підкажуть.</p>
+        <p class="line-card-count" id="compare-solved-count" hidden></p>
       </section>
     </section>
 
@@ -347,6 +355,49 @@
             <span class="controls-spacer"></span>
             <button type="button" class="ctrl-btn btn-next" id="btn-next-examples">
               <span id="text-next-examples">Далі</span><span class="nudge" aria-hidden="true">➡️</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ========== ПОРІВНЯННЯ ========== -->
+    <section class="screen" id="screen-compare" data-screen="compare" hidden aria-label="Порівняння чисел">
+      <div class="letter-bar">
+        <a class="icon-btn" href="#/math" aria-label="До математики" title="До математики">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+        </a>
+        <span class="line-bar-title">Порівняння</span>
+      </div>
+
+      <section class="stage-panel active" id="panel-compare" aria-labelledby="heading-compare">
+        <div class="trainer-card">
+          <div class="trainer-top-bar" data-work-start>
+            <h1 class="stage-heading" id="heading-compare">Порівняй числа</h1>
+            <span class="ex-streak" id="cmp-streak" hidden></span>
+          </div>
+          <div class="cmp-task" id="cmp-task" role="status">
+            <span class="cmp-num" id="cmp-a">0</span>
+            <span class="cmp-slot" id="cmp-slot" aria-hidden="true">?</span>
+            <span class="cmp-num" id="cmp-b">0</span>
+          </div>
+          <div class="cmp-rows" id="cmp-rows" role="img" aria-label="">
+            <div class="cmp-row" id="cmp-row-a"></div>
+            <div class="cmp-row" id="cmp-row-b"></div>
+          </div>
+          <div class="cmp-signs" id="cmp-signs" role="group" aria-label="Знак">
+            <button type="button" class="cmp-sign" data-sign="&gt;" aria-label="Більше">&gt;</button>
+            <button type="button" class="cmp-sign" data-sign="&lt;" aria-label="Менше">&lt;</button>
+            <button type="button" class="cmp-sign" data-sign="=" aria-label="Дорівнює">=</button>
+          </div>
+          <div class="hint-banner" id="hint-compare">
+            <button type="button" class="icon-btn speak-btn" id="btn-speak-compare" aria-label="Послухати підказку" title="Послухати"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg></button>
+            <span class="hint-banner-text" id="hint-text-compare" aria-live="polite"></span>
+          </div>
+          <div class="controls-bar" data-work-end>
+            <span class="controls-spacer"></span>
+            <button type="button" class="ctrl-btn btn-next" id="btn-next-compare">
+              <span>Далі</span><span class="nudge" aria-hidden="true">➡️</span>
             </button>
           </div>
         </div>
