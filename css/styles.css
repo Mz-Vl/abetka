@@ -560,7 +560,7 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
   font-size: 34px; font-weight: 800; letter-spacing: 0.04em; font-variant-numeric: tabular-nums;
 }
 .line-equation.solved { animation: popIn 0.4s var(--ease-spring); }
-.canvas-wrapper.line-canvas { aspect-ratio: 400 / 116; max-height: none; min-height: 0; background: #fbfdff; }
+.canvas-wrapper.line-canvas { aspect-ratio: 400 / 124; max-height: none; min-height: 0; background: #fbfdff; }
 .line-svg { width: 100%; height: 100%; display: block; }
 .line-svg .line-number.start .line-number-bg { fill: #dbeafe; }
 .line-svg .line-number.start text { fill: #0058b3; }
@@ -572,6 +572,12 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .line-svg .line-number:focus-visible .line-number-bg { stroke: var(--primary-bright); stroke-width: 3; }
 .line-svg .line-number.shake { animation: shakeWrong 0.4s ease; transform-box: fill-box; transform-origin: center; }
 .line-frog, .line-svg .line-arcs { pointer-events: none; }
+/* small arcs count the jumps; after the last one they fade and one big arc shows the whole move */
+.line-svg .line-step { stroke-width: 3; transition: opacity 0.4s ease; }
+.line-svg .line-arcs.faded .line-step { opacity: 0.3; }
+.line-svg .line-arcs.faded.single .line-step { opacity: 0; }
+.line-svg .line-total { stroke-width: 4.5; }
+.line-svg .line-total-label { paint-order: stroke; stroke: #fbfdff; stroke-width: 4px; stroke-linejoin: round; animation: popIn 0.35s var(--ease-spring) both; transform-box: fill-box; transform-origin: center; }
 @keyframes popIn { 0% { transform: scale(0.85); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
 
 /* 10. LESSONS & SETTINGS — inset grouped lists */

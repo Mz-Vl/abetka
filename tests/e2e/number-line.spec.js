@@ -51,7 +51,7 @@ test.describe('Maths: the number line', () => {
     await expect(eq(page)).toHaveText(/^\d+ [+−] \d+ = \?$/);
   });
 
-  test('«Дивись»: the frog makes one arc per jump and the answer appears', async ({ page }) => {
+  test('«Дивись»: a small arc per jump, then one big arc with the whole move and the answer', async ({ page }) => {
     await page.clock.install();
     await page.goto(LINE);
     const ex = await readExample(page);
@@ -60,10 +60,15 @@ test.describe('Maths: the number line', () => {
     await page.clock.runFor(30000);
     const result = ex.a + ex.dir * ex.b;
     await expect(eq(page)).toHaveText(new RegExp(`= ${result}$`));
+    // one small arc per jump to count them; after the last jump they fade, without arrowheads or «+1»
     await expect(page.locator('#svg-numline path[data-jump]')).toHaveCount(ex.b);
-    // every arc ends in an arrowhead that shows the direction of the jump
-    await expect(page.locator('#svg-numline polygon[data-head]')).toHaveCount(ex.b);
-    await expect(page.locator(`#svg-numline text[data-label]`).first()).toHaveText(ex.dir > 0 ? '+1' : '−1');
+    await expect(page.locator('#svg-numline .line-arcs')).toHaveClass(/faded/);
+    await expect(page.locator('#svg-numline polygon[data-head]:visible')).toHaveCount(0);
+    await expect(page.locator('#svg-numline text[data-label]')).toHaveCount(0);
+    // one big arc from the first number to the frog shows the whole move: «+3», «−2»
+    await expect(page.locator('#svg-numline path[data-total]')).toHaveAttribute('data-total', `${ex.a}-${result}`);
+    await expect(page.locator('#svg-numline polygon[data-total-head]')).toBeVisible();
+    await expect(page.locator('#svg-numline text[data-total-label]')).toHaveText(`${ex.dir > 0 ? '+' : '−'}${ex.b}`);
     await expect(num(page, ex.a)).toHaveClass(/start/);
     await expect(num(page, result)).toHaveClass(/result/);
     await expect(page.locator('#hint-numline')).toHaveClass(/success-banner/);
@@ -93,6 +98,7 @@ test.describe('Maths: the number line', () => {
     const result = ex.a + ex.dir * ex.b;
     await expect(eq(page)).toHaveText(new RegExp(`= ${result}$`));
     await expect(page.locator('#hint-text-numline')).toContainText('Молодець!');
+    await expect(page.locator('#svg-numline text[data-total-label]')).toHaveText(`${ex.dir > 0 ? '+' : '−'}${ex.b}`);
     await expect(page.locator('#text-next-numline')).toHaveText('Новий приклад');
     await expect(next(page)).toHaveClass(/ready/);
 
@@ -119,6 +125,8 @@ test.describe('Maths: the number line', () => {
     await page.keyboard.press('Enter');
     await page.clock.runFor(1500);
     await expect(page.locator('#svg-numline path[data-jump]')).toHaveCount(1);
+    // only the jump the frog has just made carries an arrowhead (it points at the frog)
+    await expect(page.locator('#svg-numline polygon[data-head]:visible')).toHaveCount(1);
   });
 
   test('"Новий приклад" gives another example and starts with watching again', async ({ page }) => {
