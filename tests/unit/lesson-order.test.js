@@ -70,3 +70,23 @@ describe('lessonWordOrder: one order per lesson run', () => {
     expect(out.slice().sort()).toEqual(edited.words.slice().sort());
   });
 });
+
+describe('lesson name made from its letters', () => {
+  it('follows the letters while it is the automatic one', async () => {
+    const { autoLessonName, followLessonName } = await import('../../js/state/lessons.js');
+    expect(autoLessonName(['А', 'Е'])).toBe('Літери А, Е');
+    expect(autoLessonName([])).toBe('');
+    // the lesson from the bug report: Т added after the name was made
+    const letters = ['А', 'Е', 'И', 'І', 'Н', 'О', 'С', 'У', 'Ю', 'Я'];
+    const withT = ['А', 'Е', 'И', 'І', 'Н', 'О', 'С', 'Т', 'У', 'Ю', 'Я'];
+    expect(followLessonName(autoLessonName(letters), letters, withT)).toBe('Літери А, Е, И, І, Н, О, С, Т, У, Ю, Я');
+    // an empty name starts following too, removing every letter empties it again
+    expect(followLessonName('', [], ['М'])).toBe('Літери М');
+    expect(followLessonName('Літери М', ['М'], [])).toBe('');
+  });
+
+  it('keeps a name the teacher typed', async () => {
+    const { followLessonName } = await import('../../js/state/lessons.js');
+    expect(followLessonName('Мама і тато', ['М', 'А'], ['М', 'А', 'Т'])).toBe('Мама і тато');
+  });
+});

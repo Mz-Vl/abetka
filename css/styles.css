@@ -306,6 +306,10 @@ body.audio-muted .form-card-speaker { opacity: 0.5; filter: grayscale(1); }
 b.type-vowel { color: var(--vowel); background: var(--vowel-bg); }
 b.type-consonant { color: var(--consonant); background: var(--consonant-bg); }
 b.type-sign { color: var(--sign); background: var(--sign-bg); }
+b.legend-letter { position: relative; color: var(--text-muted); background: var(--sign-bg); }
+b.legend-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
+b.legend-started::after { content: ''; position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border-radius: 50%; background: #ffc46b; box-shadow: 0 0 0 2px #fff; }
+.lesson-legend .type-legend { border-top: 0; padding-top: 0; }
 b.legend-count { color: #3a1f00; background: #ffb340; border-radius: 50%; font-size: 13px; }
 
 .lesson-card { background: linear-gradient(135deg, #e9f8ee, #f4fbf6); }

@@ -1,6 +1,18 @@
 import { APOSTROPHE, addApostrophes } from '../data/apostrophe.js';
 import { wordsForLetter } from '../data/words.js';
 
+/** The name a lesson gets when nobody types one: «Літери А, Е, Т». */
+export const autoLessonName = (letters) => (letters.length ? `Літери ${letters.join(', ')}` : '');
+
+/**
+ * The name field after the letters change: a name that was made from the letters (or left empty) follows them,
+ * a name the teacher typed stays as it is.
+ */
+export function followLessonName(currentName, oldLetters, newLetters) {
+  const name = currentName.trim();
+  return !name || name === autoLessonName(oldLetters) ? autoLessonName(newLetters) : currentName;
+}
+
 /**
  * Lessons and custom words (stored in this browser)
  */
