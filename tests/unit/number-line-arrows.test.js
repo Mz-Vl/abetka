@@ -78,3 +78,34 @@ describe('number line: the arc of the frog\'s jump ends in front of its head', (
     expect(Math.abs(feet - LINE_GEOM.y)).toBeLessThan(3);
   });
 });
+
+describe('number line: the big arc of the whole move', () => {
+  it('goes over the small arcs of the single jumps', async () => {
+    const { TOTAL_ARC } = await import('../../js/geometry/number-line.js');
+    const [, smallTop] = arcPoint(3, 4, 0.5);
+    const [, bigTop] = arcPoint(3, 4, 0.5, TOTAL_ARC);
+    expect(bigTop).toBeLessThan(smallTop - 10);
+  });
+
+  it('its arrowhead touches the frog standing on the answer, for + and −', async () => {
+    const { TOTAL_ARC, FROG, clipToFrog, drawnEnd, frogRestCentre, totalSpan } = await import('../../js/geometry/number-line.js');
+    for (const [from, to] of [[3, 6], [9, 1], [0, 10], [4, 5]]) {
+      const frog = frogRestCentre(to);
+      const end = clipToFrog(from, to, drawnEnd(1, totalSpan(Math.abs(to - from))), frog, 0, TOTAL_ARC);
+      const [x, y] = arcPoint(from, to, end, TOTAL_ARC);
+      const d = ((x - frog[0]) / FROG.halfW) ** 2 + ((y - frog[1]) / FROG.halfH) ** 2;
+      expect(d).toBeGreaterThanOrEqual(1);
+      expect(d).toBeLessThan(1.5); // right at the frog, not somewhere before it
+    }
+  });
+});
+
+describe('number line: the big arc starts at its number', () => {
+  it('starts right above its first number however long it is', async () => {
+    const { TOTAL_ARC, totalSpan } = await import('../../js/geometry/number-line.js');
+    for (const [from, to] of [[3, 6], [9, 1], [0, 10]]) {
+      const [x] = arcPoint(from, to, totalSpan(Math.abs(to - from)).from, TOTAL_ARC);
+      expect(Math.abs(x - arcPoint(from, to, 0)[0])).toBeLessThan(7);
+    }
+  });
+});

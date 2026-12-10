@@ -40,7 +40,8 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   5: the stick and the belly, then the flag on top). The same guided order as for letters; dots next to the heading
   show the quantity (five, then the rest). Digit progress is kept apart from letters (`abetka-math-v1`).
 - **Number line:** a ray 0–10; the frog stands on the first number and jumps one step at a time — right to add,
-  left to subtract, each jump an arc labelled «+1» / «−1» with an arrowhead that travels with the frog. «Дивись»: the frog jumps by itself, the jumps are counted
+  left to subtract, each jump a small arc whose arrowhead travels with the frog. After the last jump the small arcs
+  fade and one big arc from the first number to the frog shows the whole move («+3», «−2»). «Дивись»: the frog jumps by itself, the jumps are counted
   aloud and the answer is said («Два плюс три — буде п’ять!»). «Спробуй» (open after watching): the child taps the
   number the frog jumps to; skipping a step or the wrong way gets a hint. Examples are random within 10 (b ≥ 1,
   never the same twice in a row); «+», «−» or both. Solved examples are counted on the maths screen.
