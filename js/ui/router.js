@@ -2,6 +2,8 @@
  * App routes (hash-based — works on GitHub Pages with no server config):
  *   #/                       — home, letter picker
  *   #/letter/<letter>/<step> — letter screen; step: upper | lower | forms | game | words
+ *   #/math                   — maths: digits (and later the number line and examples)
+ *   #/math/<digit>           — one digit: how to write it (0–9)
  *   #/lessons                — lessons
  *   #/settings               — settings
  */
@@ -14,6 +16,10 @@ export function parseHash(hash, isKnownLetter = () => true) {
   const parts = path.split('/').filter(Boolean);
   if (parts[0] === 'lessons') return { screen: 'lessons' };
   if (parts[0] === 'settings') return { screen: 'settings' };
+  if (parts[0] === 'math') {
+    if (parts[1] !== undefined) return /^\d$/.test(parts[1]) ? { screen: 'digit', digit: parts[1] } : { screen: 'math' };
+    return { screen: 'math' };
+  }
   if (parts[0] === 'letter' && parts[1]) {
     const letter = parts[1].toUpperCase();
     if (!isKnownLetter(letter)) return { screen: 'home' };
@@ -25,6 +31,10 @@ export function parseHash(hash, isKnownLetter = () => true) {
 
 export function letterHref(letter, step = 'upper') {
   return `#/letter/${encodeURIComponent(letter)}/${step}`;
+}
+
+export function digitHref(digit) {
+  return `#/math/${digit}`;
 }
 
 export function screenHref(screen) {

@@ -107,14 +107,15 @@ export function resamplePoly(poly, count) {
 }
 
 // spec: array of points [x, y] and 'C' (corner) markers. Returns STROKE_SAMPLES screen points.
-export function buildStroke(spec, slant, yMid, kind = 'lower') {
+// mapPoint: design → screen coordinates; letters use toScreen, digits pass their own (square cells).
+export function buildStroke(spec, slant, yMid, kind = 'lower', mapPoint = (p) => toScreen(p, slant, yMid, kind)) {
   const segments = [[]];
   spec.forEach(item => {
     if (item === 'C') {
       const cur = segments[segments.length - 1];
       segments.push([cur[cur.length - 1]]);
     } else {
-      segments[segments.length - 1].push(toScreen(item, slant, yMid, kind));
+      segments[segments.length - 1].push(mapPoint(item));
     }
   });
   const dense = segments.filter(s => s.length > 0).map(densifySegment);

@@ -275,6 +275,77 @@
       </section>
     </section>
 
+
+    <!-- ========== МАТЕМАТИКА: ЦИФРИ ========== -->
+    <section class="screen" id="screen-math" data-screen="math" hidden aria-labelledby="math-title">
+      <div class="card home-hero">
+        <div>
+          <h1 class="screen-title" id="math-title">Математика</h1>
+          <p class="screen-lead">Подивись, як пишеться цифра в клітинці, і обведи її пальцем.</p>
+        </div>
+      </div>
+      <section class="card" aria-labelledby="digits-title">
+        <div class="card-head">
+          <h2 class="card-title" id="digits-title">Цифри</h2>
+        </div>
+        <div class="letter-chips-row digit-chips-row" id="digit-chips"></div>
+        <div class="type-legend" aria-label="Позначення">
+          <span><b class="legend-digit">3</b> ще не писали</span>
+          <span><b class="legend-digit legend-digit-done">3</b> уже писали</span>
+          <span><b class="legend-count">2</b> скільки разів написано</span>
+        </div>
+      </section>
+    </section>
+
+    <!-- ========== ЕКРАН ЦИФРИ ========== -->
+    <section class="screen" id="screen-digit" data-screen="digit" hidden aria-label="Як писати цифру">
+      <div class="letter-bar">
+        <a class="icon-btn" href="#/math" aria-label="Усі цифри" title="Усі цифри">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+        </a>
+        <button type="button" class="icon-btn" id="btn-prev-digit" aria-label="Попередня цифра" title="Попередня цифра"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+        <div class="letter-title digit-title">
+          <span class="big-letter digit-badge" id="active-digit-badge">1</span>
+          <span class="letter-type-pill digit-word" id="digit-word-pill">один</span>
+        </div>
+        <button type="button" class="icon-btn" id="btn-next-digit" aria-label="Наступна цифра" title="Наступна цифра"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+      </div>
+
+      <section class="stage-panel active" id="panel-stage-digit" aria-labelledby="heading-stage-digit">
+        <div class="trainer-card">
+          <div class="trainer-top-bar" data-work-start>
+            <div class="digit-heading-row">
+              <h1 class="stage-heading" id="heading-stage-digit">Цифра 1</h1>
+              <div class="digit-count" id="digit-count"></div>
+            </div>
+            <div class="segmented" role="group" aria-label="Як показати цифру">
+              <button type="button" class="segmented-btn mode-btn" data-stage="digit" data-mode="morph" aria-pressed="true">✨ Перетворення</button>
+              <button type="button" class="segmented-btn mode-btn" data-stage="digit" data-mode="strokes" aria-pressed="false">✏️ Штрихи</button>
+              <button type="button" class="segmented-btn mode-btn" data-stage="digit" data-mode="trace" aria-pressed="false">✍️ Обведи</button>
+            </div>
+          </div>
+          <div class="canvas-wrapper">
+            <svg id="svg-stage-digit" class="calligraphy-svg" viewBox="0 0 360 320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Анімація написання цифри"></svg>
+          </div>
+          <div class="strokes-legend" id="legend-stage-digit"></div>
+          <div class="hint-banner" id="hint-stage-digit">
+            <button type="button" class="icon-btn speak-btn" id="btn-speak-digit" aria-label="Послухати підказку" title="Послухати"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg></button>
+            <span class="hint-banner-text" id="hint-text-digit" aria-live="polite"></span>
+          </div>
+          <div class="controls-bar" data-work-end>
+            <button type="button" class="icon-btn lg" id="btn-play-pause-digit" aria-label="Пауза" title="Пауза"><span id="icon-play-pause-digit" aria-hidden="true">⏸</span></button>
+            <button type="button" class="icon-btn lg" id="btn-restart-digit" aria-label="Почати спочатку" title="Почати спочатку"><span aria-hidden="true">🔄</span></button>
+            <button type="button" class="icon-btn lg" id="btn-speed-digit" aria-label="Швидкість: звичайно" title="Швидкість: звичайно"><span id="icon-speed-digit" aria-hidden="true">🐰</span></button>
+            <button type="button" class="icon-btn lg" id="btn-demo-digit" aria-label="Покажи, як писати" title="Покажи, як писати" hidden><span aria-hidden="true">👀</span></button>
+            <span class="controls-spacer"></span>
+            <button type="button" class="ctrl-btn btn-next" id="btn-next-stage-digit">
+              <span id="text-next-stage-digit">Далі</span><span class="nudge" aria-hidden="true">➡️</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </section>
+
     <!-- ========== УРОКИ (для дорослого) ========== -->
     <section class="screen" id="screen-lessons" data-screen="lessons" hidden aria-labelledby="lessons-title">
       <div class="card">
@@ -333,6 +404,7 @@
   <nav class="tab-bar" aria-label="Розділи">
     <div class="tab-bar-inner">
       <a class="tab" href="#/" data-nav="home"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2" fill="currentColor" fill-opacity="0.15"></rect><rect x="13.5" y="3" width="7.5" height="7.5" rx="2" fill="currentColor" fill-opacity="0.15"></rect><rect x="3" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor" fill-opacity="0.15"></rect><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor" fill-opacity="0.15"></rect></svg><span>Літери</span></a>
+      <a class="tab" href="#/math" data-nav="math"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"></rect><path d="M7 9h4M9 7v4M13 9h4M7.5 14.5l3 3M10.5 14.5l-3 3M13 15h4M13 17.5h4"></path></svg><span>Математика</span></a>
       <a class="tab" href="#/lessons" data-nav="lessons"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z" fill="currentColor" fill-opacity="0.15"></path><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"></path></svg><span>Уроки</span></a>
       <a class="tab" href="#/settings" data-nav="settings"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg><span>Налаштування</span></a>
     </div>
