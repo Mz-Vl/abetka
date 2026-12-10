@@ -619,7 +619,7 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 /* fixed cells from the left: the pairs stand one under another */
 .cmp-row { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; min-height: 34px; align-items: center; }
 .cmp-item { display: grid; place-items: center; font-size: clamp(18px, 6vw, 28px); line-height: 1.2; border-radius: 8px; transition: background 0.25s ease; }
-.cmp-empty { grid-column: 1 / -1; color: #8e8e93; font-size: 15px; font-weight: 600; }
+.cmp-empty { grid-column: 1 / -1; color: #636366; font-size: 15px; font-weight: 600; }
 /* no pair: there are more on this side */
 .cmp-rows.pairs .cmp-item.extra { background: #ffe9b8; box-shadow: inset 0 0 0 2px #ffb800; animation: popIn 0.35s var(--ease-spring); }
 .cmp-signs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
