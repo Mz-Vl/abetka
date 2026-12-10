@@ -40,7 +40,7 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   apostrophe is a separate short stroke at the top, traced after the letters (like the dots of «ї»).
 - **Speech is short:** a child wants to tap on, not to listen to the end. What is said on its own is just the main
   thing — the question («Три плюс чотири?»), «Правильно!» with the answer, or «Ні» with the slip in two to four words
-  («Ні. Тут плюс.», «Ні, забагато.», «Спершу додивись.»); the screen keeps the whole hint, and every new tap cuts off
+  («Ні. Тут плюс.», «Ні, забагато.», «Спершу додивись.»); the screen keeps the whole hint, and a new phrase (after the next tap) cuts off
   what is being said. The 🔊 button repeats the short version.
 - **Digits (maths):** a digit is written in one cell of a squared notebook — the full cell high, about half a cell
   wide, with the same slant as letters; the strokes follow first-grade copybooks (4: the corner, then the long stick;
