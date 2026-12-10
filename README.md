@@ -15,7 +15,7 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
 | Letter | `#/letter/А/<step>` | 5 steps: `upper` → `lower` → `forms` → `game` → `words` |
 | Maths | `#/math` | digits 0–9 in the school order (1 … 9, 0) with how many times each was written |
 | Digit | `#/math/<0–9>` | how to write the digit: morph → strokes → trace, then the next digit |
-| Number line | `#/math/line` | adding and subtracting within 10 by jumps of a frog: watch → try → a new example |
+| Number line | `#/math/line` | adding and subtracting within 10 or 20 by jumps of a frog: watch → try → a new example |
 | Examples | `#/math/examples` | examples within 10: pick the answer on a pad 0–10; «На промені» shows the example on the number line |
 | Comparing | `#/math/compare` | comparing two numbers within 10 with objects: pick «>», «<» or «=» |
 | Number bonds | `#/math/bonds` | number bonds within 10 («будиночок»): 7 is 5 and ? — pick the missing part |
@@ -48,6 +48,10 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   aloud and the answer is said («Два плюс три — буде п’ять!»). «Спробуй» (open after watching): the child taps the
   number the frog jumps to; skipping a step or the wrong way gets a hint. Examples are random within 10 (b ≥ 1,
   never the same twice in a row); «+», «−» or both. Solved examples are counted on the maths screen.
+  «10 / 20» picks the range (kept in the settings, `mathMax`). Within 20 the examples are in the second ten (the sum,
+  or the first number when subtracting, is 11–20; at most 10 jumps), so going over ten (8 + 5, 13 − 6) comes up
+  often. The line still shows 11 numbers — the stretch the example sits in the middle of (8 + 5 → 6–16), with the
+  line running on to the left edge — so the numbers stay big enough to tap; 10 is drawn in green.
 - **Examples:** a random example within 10 («+», «−» or both) is shown and asked aloud («Скільки буде три плюс
   чотири?»); the child picks the answer on a pad 0–10. A wrong answer is crossed out and the hint names the slip:
   the other operation («Тут мінус — віднімаємо»), a miss by one («Майже! Перелічи ще раз»), or the wrong side of the

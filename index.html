@@ -507,7 +507,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
         </a>
         <a class="ctrl-btn btn-secondary small line-back-example" id="btn-line-back-example" href="#/math/examples" hidden>← До прикладу</a>
-        <span class="line-bar-title">Приклади</span>
+        <div class="segmented small line-kind line-range" role="group" aria-label="У межах якого числа">
+          <button type="button" class="segmented-btn" data-line-range="10" aria-pressed="true" aria-label="У межах 10">10</button>
+          <button type="button" class="segmented-btn" data-line-range="20" aria-pressed="false" aria-label="У межах 20">20</button>
+        </div>
         <div class="segmented small line-kind" role="group" aria-label="Які приклади">
           <button type="button" class="segmented-btn" data-line-kind="+" aria-pressed="false" aria-label="Лише додавання">+</button>
           <button type="button" class="segmented-btn" data-line-kind="-" aria-pressed="false" aria-label="Лише віднімання">−</button>

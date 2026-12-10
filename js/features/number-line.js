@@ -1,12 +1,14 @@
 import { speechManager } from '../audio/speech.js';
-import { LINE_MAX, NUMBER_WORDS, OPS, exampleText, jumpsFor, jumpsText, makeExample, resultOf, resultSpeech, taskText } from '../data/numbers.js';
+import { LINE_MAX, LINE_SPAN, NUMBER_WORDS, OPS, RANGES, exampleText, jumpsFor, jumpsText, lineBase, makeExample, resultOf, resultSpeech, taskText } from '../data/numbers.js';
 import { createSvgElement, easeInOutCubic } from '../render/svg.js';
 import { MathProgress } from '../state/math-progress.js';
 import { ARC_DRAWN, FROG, LINE_GEOM, TOTAL_ARC, arcPoint, totalSpan, arcTangent, arrowHeadPoints, clipToFrog, drawnEnd, frogCentre, frogRestCentre, xOf } from '../geometry/number-line.js';
 
 /**
- * Number line («числовий промінь») 0–10: a frog stands on the first number and jumps one step at a time —
- * to the right to add, to the left to subtract. Guided order for every example, as elsewhere:
+ * Number line («числовий промінь») within 10 or 20: a frog stands on the first number and jumps one step at a time —
+ * to the right to add, to the left to subtract. It always shows 11 numbers: 0–10, or within 20 the stretch
+ * the example fits in (8 + 5 → 6–16), so the numbers stay big enough to tap. The picture is drawn in slots 0–10
+ * (the geometry), the numbers are slot + base. Guided order for every example, as elsewhere:
  * «Дивись» (the frog jumps by itself) → «Спробуй» (the child taps where the frog jumps) → the next example.
  */
 const MODES = ['watch', 'try'];
@@ -15,7 +17,7 @@ const COLORS = { '+': '#ea580c', '-': '#7c3aed' };
 const TIMING = { intro: 1600, jump: 650, pause: 320, tryJump: 420, total: 700 };
 
 export class NumberLineTrainer {
-  constructor({ kind = 'mix', rnd = Math.random } = {}) {
+  constructor({ kind = 'mix', max = LINE_MAX, rnd = Math.random } = {}) {
     this.svg = document.getElementById('svg-numline');
     this.eqEl = document.getElementById('line-equation');
     this.hintEl = document.getElementById('hint-numline');
@@ -26,7 +28,11 @@ export class NumberLineTrainer {
     this.nextLabelEl = document.getElementById('text-next-numline');
     this.modeBtns = [...document.querySelectorAll('.line-mode-btn')];
     this.kindBtns = [...document.querySelectorAll('[data-line-kind]')];
+    this.rangeBtns = [...document.querySelectorAll('[data-line-range]')];
     this.kind = kind;
+    this.max = RANGES.includes(max) ? max : LINE_MAX;
+    this.base = 0;
+    this.onRangeChange = null;
     this.rnd = rnd;
     this.slow = false;
     this.rafId = null;
@@ -36,6 +42,7 @@ export class NumberLineTrainer {
 
     this.modeBtns.forEach((b) => b.addEventListener('click', () => this.requestMode(b.dataset.mode)));
     this.kindBtns.forEach((b) => b.addEventListener('click', () => this.setKind(b.dataset.lineKind)));
+    this.rangeBtns.forEach((b) => b.addEventListener('click', () => this.setRange(Number(b.dataset.lineRange))));
     this.restartBtn.addEventListener('click', () => this.restart());
     this.nextBtn.addEventListener('click', () => this.goNext());
     this.speakBtn.addEventListener('click', () => speechManager.speak(this.speechText, this.speakBtn));
@@ -53,13 +60,26 @@ export class NumberLineTrainer {
     this.newExample(true);
   }
 
+  /** Within 10 or within 20: a new example in the new range. */
+  setRange(max) {
+    if (!RANGES.includes(max) || max === this.max) return;
+    this.max = max;
+    this.syncKindButtons();
+    if (typeof this.onRangeChange === 'function') this.onRangeChange(max);
+    this.newExample(true);
+  }
+
   syncKindButtons() {
     this.kindBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lineKind === this.kind)));
+    this.rangeBtns.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.lineRange) === this.max)));
   }
+
+  /** Slot on the picture (0–10) of number n. */
+  slot(n) { return n - this.base; }
 
   /** A new example always starts with «Дивись»; «Спробуй» opens once the jumps have been watched. */
   newExample(autoStart = true) {
-    this.example = makeExample(this.kind, this.rnd, this.example || null);
+    this.example = makeExample(this.kind, this.rnd, this.example || null, this.max);
     this.watched = false;
     this.solved = false;
     this.mode = 'watch';
@@ -141,20 +161,25 @@ export class NumberLineTrainer {
   // ---------- Drawing ----------
   drawStatic() {
     const ex = this.example;
+    this.base = lineBase(ex);
     this.svg.innerHTML = '';
     const { y } = LINE_GEOM;
     const g = createSvgElement('g', { class: 'line-axis' });
     // a ray: starts at 0 and goes on to the right
-    const end = xOf(LINE_MAX) + 30; // tip of the arrow: a big arrowhead shows which way the numbers grow
-    g.appendChild(createSvgElement('line', { x1: xOf(0) - 8, y1: y, x2: end - 12, y2: y, stroke: '#3a3a3c', 'stroke-width': 3, 'stroke-linecap': 'round' }));
+    const end = xOf(LINE_SPAN) + 30; // tip of the arrow: a big arrowhead shows which way the numbers grow
+    // a stretch of the line (not from 0): the line runs on past the first number, to the edge — it goes on to 0
+    const start = this.base > 0 ? 0 : xOf(0) - 8;
+    g.appendChild(createSvgElement('line', { 'data-from': String(this.base), x1: start, y1: y, x2: end - 12, y2: y, stroke: '#3a3a3c', 'stroke-width': 3, 'stroke-linecap': this.base > 0 ? 'butt' : 'round' }));
     g.appendChild(createSvgElement('polygon', { class: 'line-arrow', points: `${end},${y} ${end - 18},${y - 10} ${end - 18},${y + 10}`, fill: '#3a3a3c', 'stroke-linejoin': 'round' }));
     this.svg.appendChild(g);
     this.arcLayer = createSvgElement('g', { class: 'line-arcs' });
     this.svg.appendChild(this.arcLayer);
     this.numberEls = [];
-    for (let n = 0; n <= LINE_MAX; n++) {
-      const x = xOf(n);
-      const num = createSvgElement('g', { class: 'line-number', 'data-n': String(n) });
+    for (let i = 0; i <= LINE_SPAN; i++) {
+      const n = this.base + i;
+      const x = xOf(i);
+      // 10 stands out within 20: going over ten is the hard part
+      const num = createSvgElement('g', { class: `line-number${n === 10 && this.max > LINE_MAX ? ' ten' : ''}`, 'data-n': String(n) });
       num.appendChild(createSvgElement('rect', { x: x - LINE_GEOM.step / 2, y: y - 64, width: LINE_GEOM.step, height: 110, fill: 'transparent' }));
       num.appendChild(createSvgElement('line', { x1: x, y1: y - 9, x2: x, y2: y + 9, stroke: '#3a3a3c', 'stroke-width': 2.5 }));
       num.appendChild(createSvgElement('circle', { class: 'line-number-bg', cx: x, cy: y + 31, r: 15, fill: 'transparent' }));
@@ -173,10 +198,11 @@ export class NumberLineTrainer {
     this.frog.textContent = '🐸';
     this.svg.appendChild(this.frog);
     this.activeArc = null;
-    this.placeFrog(frogRestCentre(ex.a));
+    this.placeFrog(frogRestCentre(this.slot(ex.a)));
     this.eqEl.textContent = exampleText(ex);
     this.eqEl.setAttribute('aria-label', `${ex.a} ${OPS[ex.op].word} ${ex.b} дорівнює ?`);
-    this.svg.setAttribute('aria-label', `Числовий промінь від 0 до ${LINE_MAX}. Жабка на числі ${ex.a}.`);
+    const shown = this.base > 0 ? `Числовий промінь, числа від ${this.base} до ${this.base + LINE_SPAN}` : `Числовий промінь від 0 до ${LINE_SPAN}`;
+    this.svg.setAttribute('aria-label', `${shown}. Жабка на числі ${ex.a}.`);
     this.setTappable(false);
   }
 
@@ -186,14 +212,14 @@ export class NumberLineTrainer {
     this.frog.setAttribute('y', (cy + FROG.baselineBelowCentre).toFixed(1));
   }
 
-  mark(n, cls) { this.numberEls[n]?.classList.add(cls); }
+  mark(n, cls) { this.numberEls[this.slot(n)]?.classList.add(cls); }
 
   setTappable(on) {
-    this.numberEls.forEach((el, n) => {
+    this.numberEls.forEach((el, i) => {
       if (on) {
         el.setAttribute('role', 'button');
         el.setAttribute('tabindex', '0');
-        el.setAttribute('aria-label', `Число ${n}`);
+        el.setAttribute('aria-label', `Число ${this.base + i}`);
       } else {
         ['role', 'tabindex', 'aria-label'].forEach((a) => el.removeAttribute(a));
       }
@@ -211,7 +237,7 @@ export class NumberLineTrainer {
     const key = `${from}-${to}`;
     if (this.activeArc && this.activeArc.key !== key) this.renderArc(this.activeArc.from, this.activeArc.to, 1, null);
     this.activeArc = { key, from, to };
-    this.renderArc(from, to, progress, frogCentre(from, to, progress));
+    this.renderArc(from, to, progress, frogCentre(this.slot(from), this.slot(to), progress));
   }
 
   /** One arc: from just above the start number to just above the landing one, or to the frog if it is given. */
@@ -222,7 +248,8 @@ export class NumberLineTrainer {
   }
 
   /** Draws (or updates) the path of an arc up to its drawn end; returns that end (null: nothing to draw yet). */
-  arcPath(selector, attrs, from, to, progress, frog, h, span = ARC_DRAWN) {
+  arcPath(selector, attrs, fromN, toN, progress, frog, h, span = ARC_DRAWN) {
+    const from = this.slot(fromN), to = this.slot(toN);
     let end = drawnEnd(progress, span);
     const t0 = span.from;
     if (end !== null && frog) end = clipToFrog(from, to, end, frog, 0, h);
@@ -244,7 +271,8 @@ export class NumberLineTrainer {
   }
 
   /** An arrowhead at the drawn end of an arc (hidden when end is null). */
-  arrowHead(selector, attrs, from, to, end, opts) {
+  arrowHead(selector, attrs, fromN, toN, end, opts) {
+    const from = this.slot(fromN), to = this.slot(toN);
     let head = this.arcLayer.querySelector(selector);
     if (!head) {
       head = createSvgElement('polygon', { ...attrs, fill: COLORS[this.example.op] });
@@ -267,7 +295,7 @@ export class NumberLineTrainer {
     this.arcLayer.classList.add('faded');
     // one jump: the big arc says it all, the small one under it would only double it
     this.arcLayer.classList.toggle('single', ex.b === 1);
-    const frog = frogRestCentre(r);
+    const frog = frogRestCentre(this.slot(r));
     // the frog already stands on the answer: the big arc grows up to its head
     const draw = (p) => {
       const end = this.arcPath('[data-total]', { 'data-total': `${ex.a}-${r}`, class: 'line-total' }, ex.a, r, p, frog, TOTAL_ARC, totalSpan(ex.b));
@@ -275,7 +303,7 @@ export class NumberLineTrainer {
     };
     const finish = () => {
       draw(1);
-      const [mx, my] = arcPoint(ex.a, r, 0.5, TOTAL_ARC);
+      const [mx, my] = arcPoint(this.slot(ex.a), this.slot(r), 0.5, TOTAL_ARC);
       const label = createSvgElement('text', { 'data-total-label': '', class: 'line-total-label', x: mx.toFixed(1), y: (my - 8).toFixed(1), 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 900, fill: COLORS[ex.op] });
       label.textContent = `${OPS[ex.op].sign}${ex.b}`;
       this.arcLayer.appendChild(label);
@@ -336,7 +364,7 @@ export class NumberLineTrainer {
         const p = Math.min(1, (t - i * per) / (TIMING.jump * this.speed));
         const e = easeInOutCubic(p);
         this.drawArc(from, jumps[i], e);
-        this.placeFrog(frogCentre(from, jumps[i], e));
+        this.placeFrog(frogCentre(this.slot(from), this.slot(jumps[i]), e));
         if (p >= 1 && counted === i) { this.landJump(i); counted = i + 1; }
       }
       if (counted >= jumps.length) {
@@ -354,7 +382,7 @@ export class NumberLineTrainer {
     const jumps = jumpsFor(ex);
     const from = k === 0 ? ex.a : jumps[k - 1];
     this.drawArc(from, jumps[k], 1);
-    this.placeFrog(frogRestCentre(jumps[k]));
+    this.placeFrog(frogRestCentre(this.slot(jumps[k])));
     speechManager.speak(NUMBER_WORDS[k + 1], null, true);
   }
 
@@ -396,8 +424,9 @@ export class NumberLineTrainer {
         ? `Не поспішай: стрибай по одному кроку ${where}, на сусіднє число.`
         : `Жабка стрибає ${where}${dir > 0 ? ' — ми додаємо' : ' — ми віднімаємо'}.`;
       this.say(msg);
-      this.numberEls[n]?.classList.add('shake');
-      setTimeout(() => this.numberEls[n]?.classList.remove('shake'), 400);
+      const el = this.numberEls[this.slot(n)];
+      el?.classList.add('shake');
+      setTimeout(() => el?.classList.remove('shake'), 400);
       return;
     }
     const from = this.pos;
@@ -411,7 +440,7 @@ export class NumberLineTrainer {
       const p = Math.min(1, (now - start) / (TIMING.tryJump * this.speed));
       const e = easeInOutCubic(p);
       this.drawArc(from, target, e);
-      this.placeFrog(frogCentre(from, target, e));
+      this.placeFrog(frogCentre(this.slot(from), this.slot(target), e));
       if (p < 1) { this.rafId = requestAnimationFrame(frame); return; }
       this.rafId = null;
       this.drawArc(from, target, 1);

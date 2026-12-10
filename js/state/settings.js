@@ -3,7 +3,7 @@
  * The old "abetka-grid" key is removed on load: the app now has a single grid style.
  */
 const KEY = 'abetka-settings-v1';
-const DEFAULTS = { grouping: 'nush', sound: true, slow: false, lastLetter: null, lastStep: 'upper' };
+const DEFAULTS = { grouping: 'nush', sound: true, slow: false, lastLetter: null, lastStep: 'upper', mathMax: 10 };
 
 try { localStorage.removeItem('abetka-grid'); } catch { /* storage unavailable */ }
 
