@@ -17,6 +17,7 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
 | Digit | `#/math/<0–9>` | how to write the digit: morph → strokes → trace, then the next digit |
 | Number line | `#/math/line` | adding and subtracting within 10 by jumps of a frog: watch → try → a new example |
 | Examples | `#/math/examples` | examples within 10: pick the answer on a pad 0–10; «На промені» shows the example on the number line |
+| Comparing | `#/math/compare` | comparing two numbers within 10 with objects: pick «>», «<» or «=» |
 | Lessons | `#/lessons` | sets of letters and words, managed by a parent or teacher |
 | Settings | `#/settings` | sound, letter order, animation speed, progress reset |
 
@@ -52,6 +53,11 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   first number. After a mistake «🐸 На промені» lights up: it opens the number line with this very example, and
   «← До прикладу» brings the child back to it. Solved examples, the ones without a mistake and the longest run
   without mistakes are kept in `abetka-math-v1` (`examples`); the maths screen shows them.
+- **Comparing:** two numbers 0–10 (about one task in four is equal) with a row of objects under each, lined up from
+  the left so the pairs stand one under another; asked aloud («Порівняй: сім і три.»). The child picks «>», «<» or
+  «=». A wrong sign is crossed out and the objects without a pair light up — there are more on that side; from the
+  second mistake the hint adds that the sign opens towards the bigger number. The right sign goes into the slot and
+  the whole sentence is said («Сім більше, ніж три.»). Counted in `abetka-math-v1` (`compare`) like the examples.
 - **Tracing:** touching the canvas stops an auto-scroll that is still running, and the page never auto-scrolls
   while a finger is on the canvas, so the canvas does not slide under the finger.
 - **Lessons:** the last word of a lesson offers "Finish", "Words again" or "Restart the lesson" instead of starting over.
@@ -67,16 +73,16 @@ index.html            markup of all screens
 css/styles.css        styles (tokens → components → screens → responsive)
 js/app.js             entry point: routing, steps, lessons, settings, swipes
 js/config/grid.js     handwriting grid (line positions and slant)
-js/data/              alphabet and pronunciation, shapes of all 33 letters, word bank, digits 0–9 and the squared grid, number-line examples, examples within 10 and the hints after a wrong answer
+js/data/              alphabet and pronunciation, shapes of all 33 letters, word bank, digits 0–9 and the squared grid, number-line examples, examples within 10 and the hints after a wrong answer, comparing numbers
 js/geometry/          splines and slant, copybook building blocks, joining letters in a word
 js/render/            SVG grid and paths
 js/audio/             speech (Web Speech API) and text preparation for speech
 js/state/             progress, maths progress, lessons, settings (localStorage)
-js/features/          exercises: letter trainer (letters and digits), tracing, forms & game, words, number line, examples, lesson editor
+js/features/          exercises: letter trainer (letters and digits), tracing, forms & game, words, number line, examples, comparing, lesson editor
 js/ui/                router, header sections and DOM helpers
 js/utils/             small helpers (Ukrainian plural forms)
-tests/unit/           Vitest: geometry baseline, words and syllables, digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, speech text, router, site build, CI config
-tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples), settings, accessibility (axe)
+tests/unit/           Vitest: geometry baseline, words and syllables, digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, comparing, speech text, router, site build, CI config
+tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing), settings, accessibility (axe)
 tests/golden/         geometry baseline captured from the old single-file version
 ```
 

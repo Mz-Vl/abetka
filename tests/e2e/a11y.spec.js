@@ -14,6 +14,7 @@ const pages = [
   ['digit screen', '/#/math/7'],
   ['number line', '/#/math/line'],
   ['examples', '/#/math/examples'],
+  ['compare', '/#/math/compare'],
   ['lessons', '/#/lessons'],
   ['settings', '/#/settings'],
 ];

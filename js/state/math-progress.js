@@ -1,20 +1,24 @@
 /**
  * Maths progress (stored in this browser, apart from the letters):
  * { digits: { "3": { stars: 3, times: 2 } }, line: 5 } — best stars and how many times each digit was traced,
- * how many number-line examples the child solved («Спробуй»), and the examples («Приклади»):
- * { solved, firstTry, best } — solved, solved without a mistake, the longest run without mistakes.
+ * how many number-line examples the child solved («Спробуй»), and the tasks with an answer to pick —
+ * examples («Приклади») and comparisons («Порівняння»): { solved, firstTry, best } — solved,
+ * solved without a mistake, the longest run without mistakes.
  */
+const TASKS = ['examples', 'compare'];
+const freshTask = () => ({ solved: 0, firstTry: 0, best: 0 });
 export const MathProgress = (() => {
   const KEY = 'abetka-math-v1';
-  const fresh = () => ({ digits: {}, line: 0, examples: { solved: 0, firstTry: 0, best: 0 } });
+  const fresh = () => ({ digits: {}, line: 0, ...Object.fromEntries(TASKS.map((t) => [t, freshTask()])) });
   let data = fresh();
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
     if (saved && typeof saved.digits === 'object' && saved.digits) data.digits = saved.digits;
     if (saved && Number.isSafeInteger(saved.line) && saved.line >= 0) data.line = saved.line;
-    if (saved && saved.examples && typeof saved.examples === 'object') {
-      for (const k of ['solved', 'firstTry', 'best']) {
-        if (Number.isSafeInteger(saved.examples[k]) && saved.examples[k] >= 0) data.examples[k] = saved.examples[k];
+    for (const t of TASKS) {
+      if (!saved || !saved[t] || typeof saved[t] !== 'object') continue;
+      for (const k of Object.keys(freshTask())) {
+        if (Number.isSafeInteger(saved[t][k]) && saved[t][k] >= 0) data[t][k] = saved[t][k];
       }
     }
   } catch (e) { /* ignore */ }
@@ -35,15 +39,20 @@ export const MathProgress = (() => {
     isTraced: (d) => api.digit(d).times > 0,
     solveLine() { data.line += 1; save(); },
     lineSolved: () => data.line,
-    /** An example solved; firstTry — without a wrong answer; run — how many in a row without mistakes now. */
-    solveExample(firstTry, run = 0) {
-      const e = data.examples;
+    /**
+     * A task solved ('examples' or 'compare'); firstTry — without a wrong answer;
+     * run — how many in a row without mistakes now.
+     */
+    solveTask(task, firstTry, run = 0) {
+      const e = data[task];
       e.solved += 1;
       if (firstTry) e.firstTry += 1;
       e.best = Math.max(e.best, run);
       save();
     },
-    examples: () => ({ ...data.examples }),
+    task: (task) => ({ ...data[task] }),
+    solveExample: (firstTry, run) => api.solveTask('examples', firstTry, run),
+    examples: () => api.task('examples'),
     reset() { data = fresh(); save(); },
   };
   return api;
