@@ -18,10 +18,13 @@ const pages = [
   ['bonds', '/#/math/bonds'],
   ['lessons', '/#/lessons'],
   ['settings', '/#/settings'],
+  // random tasks: pin the rare states so they are checked on every run, not only when they happen to come up
+  ['compare with zero («нічого»)', '/#/math/compare', 0],
 ];
 
-for (const [name, url] of pages) {
+for (const [name, url, random] of pages) {
   test(`a11y: ${name} has no serious violations`, async ({ page }) => {
+    if (random !== undefined) await page.addInitScript((v) => { Math.random = () => v; }, random);
     await page.goto(url);
     await page.waitForTimeout(300);
     const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
