@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  LINE_MAX, NUMBER_WORDS, exampleText, jumpsFor, jumpsText, makeExample, resultOf, resultSpeech, taskText,
+  LINE_MAX, LINE_SPAN, NUMBER_WORDS, exampleMax, exampleText, lineBase, jumpsFor, jumpsText, makeExample, resultOf, resultSpeech, taskText,
 } from '../../js/data/numbers.js';
 import { MathProgress } from '../../js/state/math-progress.js';
 
@@ -65,7 +65,7 @@ describe('number line: jumps and words', () => {
   });
 
   it('says the number of jumps in the right form', () => {
-    expect(NUMBER_WORDS).toHaveLength(LINE_MAX + 1);
+    expect(NUMBER_WORDS.length).toBeGreaterThan(LINE_MAX);
     expect([1, 2, 4, 5, 10].map(jumpsText)).toEqual(['один стрибок', 'два стрибки', 'чотири стрибки', 'п’ять стрибків', 'десять стрибків']);
   });
 
@@ -86,5 +86,66 @@ describe('maths progress: number line', () => {
     expect(MathProgress.lineSolved()).toBe(2);
     MathProgress.reset();
     expect(MathProgress.lineSolved()).toBe(0);
+  });
+});
+
+describe('number line within 20', () => {
+  it('names every number up to 20', () => {
+    expect(NUMBER_WORDS).toHaveLength(21);
+    expect(NUMBER_WORDS[11]).toBe('одинадцять');
+    expect(NUMBER_WORDS[15]).toBe('п’ятнадцять');
+    expect(NUMBER_WORDS[20]).toBe('двадцять');
+    expect(resultSpeech({ a: 8, b: 5, op: '+' })).toBe('Вісім плюс п’ять — буде тринадцять!');
+  });
+
+  it('examples are in the second ten, at most 10 jumps, and often go over ten', () => {
+    for (const kind of ['+', '-', 'mix']) {
+      const rnd = seeded(kind.charCodeAt(0));
+      let prev = null, overTen = 0;
+      const N = 2000;
+      for (let i = 0; i < N; i++) {
+        const ex = makeExample(kind, rnd, prev, 20);
+        const r = resultOf(ex);
+        if (kind !== 'mix') expect(ex.op).toBe(kind);
+        expect(ex.b).toBeGreaterThanOrEqual(1);
+        expect(ex.b).toBeLessThanOrEqual(LINE_SPAN);
+        expect(Math.min(ex.a, r)).toBeGreaterThanOrEqual(0);
+        expect(exampleMax(ex)).toBeGreaterThan(10);
+        expect(exampleMax(ex)).toBeLessThanOrEqual(20);
+        if (prev) expect(ex).not.toEqual(prev);
+        if (Math.min(ex.a, r) < 10 && exampleMax(ex) > 10) overTen += 1;
+        prev = ex;
+      }
+      expect(overTen / N).toBeGreaterThan(0.25);
+    }
+  });
+
+  it('never repeats an example, even with a stuck random source', () => {
+    for (const v of [0, 0.5, 0.999]) {
+      for (const kind of ['+', '-']) {
+        const prev = makeExample(kind, () => v, null, 20);
+        const ex = makeExample(kind, () => v, prev, 20);
+        expect(ex).not.toEqual(prev);
+        expect(exampleMax(ex)).toBeLessThanOrEqual(20);
+        expect(Math.min(ex.a, resultOf(ex))).toBeGreaterThanOrEqual(0);
+      }
+    }
+  });
+
+  it('the stretch of the line holds the whole example, centred, within 0–20', () => {
+    expect(lineBase({ a: 3, b: 4, op: '+' })).toBe(0);
+    expect(lineBase({ a: 10, b: 10, op: '-' })).toBe(0);
+    expect(lineBase({ a: 8, b: 5, op: '+' })).toBe(6); // 6–16
+    expect(lineBase({ a: 20, b: 1, op: '-' })).toBe(10); // never past 20
+    expect(lineBase({ a: 15, b: 10, op: '-' })).toBe(5);
+    const rnd = seeded(9);
+    for (let i = 0; i < 2000; i++) {
+      const ex = makeExample('mix', rnd, null, 20);
+      const base = lineBase(ex);
+      expect(base).toBeGreaterThanOrEqual(0);
+      expect(base + LINE_SPAN).toBeLessThanOrEqual(20);
+      expect(Math.min(ex.a, resultOf(ex))).toBeGreaterThanOrEqual(base);
+      expect(exampleMax(ex)).toBeLessThanOrEqual(base + LINE_SPAN);
+    }
   });
 });
