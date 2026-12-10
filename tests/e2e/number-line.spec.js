@@ -88,7 +88,7 @@ test.describe('Maths: the number line', () => {
     await watchAndOpenTry(page);
     await expect(eq(page)).toHaveText(/= \?$/);
     // the numbers are buttons now (keyboard and screen readers too)
-    await expect(page.getByRole('button', { name: `Число ${ex.a + ex.dir}` })).toBeVisible();
+    await expect(page.getByRole('button', { name: `Число ${ex.a + ex.dir}`, exact: true })).toBeVisible();
     await jumpTo(page, ex);
     const result = ex.a + ex.dir * ex.b;
     await expect(eq(page)).toHaveText(new RegExp(`= ${result}$`));
