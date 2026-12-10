@@ -96,10 +96,18 @@ describe('digits: stroke order as in the copybook', () => {
     expect(flag.at(-1)[0]).toBeGreaterThan(flag[0][0]);
   });
 
-  it('7: the line along the top goes first, then down', () => {
+  it('7: a long line along the top goes first, then a stick with the writing slant', () => {
     const [s] = strokesOf('7');
     expect(s[0][1]).toBeLessThan(top + 3);
     expect(s.at(-1)[1]).toBeGreaterThan(bottom - 3);
+    const topLine = s.filter((p) => p[1] < top + 1);
+    expect(Math.max(...topLine.map((p) => p[0])) - s[0][0]).toBeGreaterThan(0.55 * CELL_PX);
+    // the stick leans no more than the sticks of 1 and 4 (+ a little), not like a fallen line
+    const lean = (pts) => (pts[0][0] - pts.at(-1)[0]) / (pts.at(-1)[1] - pts[0][1]);
+    const corner = s.reduce((best, p) => (p[0] > best[0] ? p : best), s[0]);
+    const stick7 = [corner, s.at(-1)];
+    const stick4 = strokesOf('4')[1];
+    expect(lean(stick7)).toBeLessThan(lean([stick4[0], stick4.at(-1)]) + 0.1);
   });
 
   it('0 and 8 are closed: they end where they began', () => {
