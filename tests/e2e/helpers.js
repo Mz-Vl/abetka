@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test';
 
 export const letterUrl = (letter, step = 'upper') => `/#/letter/${encodeURIComponent(letter)}/${step}`;
+export const digitUrl = (digit) => `/#/math/${digit}`;
 
 /** Stubs speech synthesis: everything the voice would say is collected in window.__spoken. */
 export async function stubSpeech(page) {
@@ -27,19 +28,35 @@ export const spoken = (page) => page.evaluate(() => window.__spoken.join(' | '))
  * Stroke points come from the data module and are converted from SVG to screen coordinates.
  */
 export async function traceLetter(page, { stage, letter, caseKey }) {
+  await traceShape(page, stage, { module: '/js/data/letters.js', table: 'ALPHABET_DATA', path: [letter, caseKey] });
+}
+
+/** Traces the digit on the digit screen, the same way as traceLetter. */
+export async function traceDigit(page, digit) {
+  await traceShape(page, 'digit', { module: '/js/data/digits.js', table: 'DIGIT_DATA', path: [digit] });
+}
+
+async function traceShape(page, stage, source) {
   const svg = page.locator(`#svg-stage-${stage}`);
   await expect(svg).toHaveClass(/is-tracing/);
-  const strokes = await page.evaluate(async ({ stage, letter, caseKey }) => {
-    const { ALPHABET_DATA } = await import('/js/data/letters.js');
+  // the page scrolls to the task after a mode switch: wait until the canvas stands still
+  await page.waitForFunction((id) => {
+    const top = Math.round(document.getElementById(id).getBoundingClientRect().top);
+    window.__traceTops = (window.__traceTops || []).concat(top).slice(-5);
+    return window.__traceTops.length === 5 && window.__traceTops.every((t) => t === top);
+  }, `svg-stage-${stage}`, { polling: 'raf' });
+  const strokes = await page.evaluate(async ({ stage, source }) => {
+    const mod = await import(source.module);
+    const data = source.path.reduce((o, k) => o[k], mod[source.table]);
     const el = document.getElementById(`svg-stage-${stage}`);
     const ctm = el.getScreenCTM();
-    return ALPHABET_DATA[letter][caseKey].activeScriptStrokes.map((st) => st.points.map(([x, y]) => {
+    return data.activeScriptStrokes.map((st) => st.points.map(([x, y]) => {
       const p = el.createSVGPoint();
       p.x = x; p.y = y;
       const s = p.matrixTransform(ctm);
       return [s.x, s.y];
     }));
-  }, { stage, letter, caseKey });
+  }, { stage, source });
   for (const pts of strokes) {
     await page.mouse.move(pts[0][0], pts[0][1]);
     await page.mouse.down();

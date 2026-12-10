@@ -10,6 +10,8 @@ const pages = [
   ['forms step', letterUrl('А', 'forms')],
   ['game step', letterUrl('А', 'game')],
   ['words step', letterUrl('А', 'words')],
+  ['maths', '/#/math'],
+  ['digit screen', '/#/math/7'],
   ['lessons', '/#/lessons'],
   ['settings', '/#/settings'],
 ];

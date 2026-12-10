@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { letterHref, parseHash, screenHref, STEPS } from '../../js/ui/router.js';
+import { digitHref, letterHref, parseHash, screenHref, STEPS } from '../../js/ui/router.js';
 
 const known = (ch) => 'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ'.includes(ch);
 
@@ -10,6 +10,12 @@ describe('router', () => {
     ['#/', { screen: 'home' }],
     ['#/lessons', { screen: 'lessons' }],
     ['#/settings', { screen: 'settings' }],
+    ['#/math', { screen: 'math' }],
+    ['#/math/', { screen: 'math' }],
+    ['#/math/0', { screen: 'digit', digit: '0' }],
+    ['#/math/7', { screen: 'digit', digit: '7' }],
+    ['#/math/12', { screen: 'math' }],
+    ['#/math/x', { screen: 'math' }],
     ['#grid=notebook', { screen: 'home' }],
     ['#/щось-невідоме', { screen: 'home' }],
   ])('%s → %o', (hash, expected) => {
@@ -36,5 +42,8 @@ describe('router', () => {
   it('screen links', () => {
     expect(screenHref('home')).toBe('#/');
     expect(screenHref('lessons')).toBe('#/lessons');
+    expect(screenHref('math')).toBe('#/math');
+    expect(digitHref('3')).toBe('#/math/3');
+    expect(parseHash(digitHref('3'), known)).toEqual({ screen: 'digit', digit: '3' });
   });
 });

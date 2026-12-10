@@ -4,31 +4,35 @@
  */
 import { speechManager } from './audio/speech.js';
 import { LETTER_TYPE_LABEL, NUSH_LETTER_GROUPS, UKRAINIAN_ALPHABET_ORDER, letterType } from './data/alphabet.js';
+import { DIGIT_DATA, DIGIT_ORDER } from './data/digits.js';
 import { ALPHABET_DATA } from './data/letters.js';
 import { suggestWordsFor } from './data/words.js';
 import { ComparisonAndGameController } from './features/game.js';
 import { createLessonEditor } from './features/lesson-editor.js';
+import { DIGIT_SOURCE } from './features/digit-source.js';
 import { LetterTrainerController } from './features/letter-trainer.js';
 import { WordTrainer } from './features/word-trainer.js';
 import { LessonStore, reshuffleLessonWords } from './state/lessons.js';
+import { MathProgress } from './state/math-progress.js';
 import { ProgressStore } from './state/progress.js';
 import { Settings, isStorageAvailable } from './state/settings.js';
 import { $, setPressed } from './ui/dom.js';
 import { pluralUk } from './utils/plural.js';
-import { STEPS, letterHref, navigate, parseHash, screenHref } from './ui/router.js';
+import { STEPS, digitHref, letterHref, navigate, parseHash, screenHref } from './ui/router.js';
 
 const STEP_TITLES = { upper: 'Велика', lower: 'Маленька', forms: 'Порівняй', game: 'Гра', words: 'Слова' };
 const isKnownLetter = (ch) => Boolean(ALPHABET_DATA[ch]);
 const letterName = (ch) => (ch === 'Ь' ? 'знак «Ь»' : `літера «${ch}»`);
 
 // ---------- State ----------
-const app = { screen: null, letter: 'А', step: 'upper' };
+const app = { screen: null, letter: 'А', step: 'upper', digit: '1' };
 
 // ---------- Exercises ----------
 const upperTrainer = new LetterTrainerController(1, app.letter, 'uppercase');
 const lowerTrainer = new LetterTrainerController(2, app.letter, 'lowercase');
 const formsAndGame = new ComparisonAndGameController(app.letter);
 const wordTrainer = new WordTrainer(app.letter);
+const digitTrainer = new LetterTrainerController('digit', app.digit, 'digit', DIGIT_SOURCE);
 const animatedByStep = { upper: upperTrainer, lower: lowerTrainer, words: wordTrainer };
 const panelByStep = {
   upper: $('panel-stage-1'), lower: $('panel-stage-2'), forms: $('panel-stage-3'), game: $('panel-stage-game'), words: $('panel-stage-4'),
@@ -37,12 +41,11 @@ const panelByStep = {
 // Apply previously saved settings
 speechManager.onToggle = (enabled) => { Settings.set({ sound: enabled }); syncSettingsUI(); };
 if (!Settings.get('sound')) speechManager.setEnabled(false);
-[upperTrainer, lowerTrainer].forEach((t) => t.setSlowMode(Settings.get('slow')));
-upperTrainer.onSpeedChange = (slow) => applySpeed(slow);
-lowerTrainer.onSpeedChange = (slow) => applySpeed(slow);
+const speedTrainers = [upperTrainer, lowerTrainer, digitTrainer];
+speedTrainers.forEach((t) => { t.setSlowMode(Settings.get('slow')); t.onSpeedChange = (slow) => applySpeed(slow); });
 function applySpeed(slow) {
   Settings.set({ slow });
-  [upperTrainer, lowerTrainer].forEach((t) => t.setSlowMode(slow));
+  speedTrainers.forEach((t) => t.setSlowMode(slow));
   syncSettingsUI();
 }
 
@@ -78,12 +81,14 @@ function render() {
 
   document.querySelectorAll('.screen').forEach((el) => { el.hidden = el.dataset.screen !== route.screen; });
   document.querySelectorAll('[data-nav]').forEach((el) => {
-    // The "Letters" tab stays highlighted while a letter is open
-    const current = el.dataset.nav === route.screen || (el.dataset.nav === 'home' && route.screen === 'letter');
+    // The "Letters" tab stays highlighted while a letter is open, "Maths" while a digit is open
+    const current = el.dataset.nav === route.screen || (el.dataset.nav === 'home' && route.screen === 'letter')
+      || (el.dataset.nav === 'math' && route.screen === 'digit');
     if (current) el.setAttribute('aria-current', 'page');
     else el.removeAttribute('aria-current');
   });
 
+  if (route.screen !== 'digit') digitTrainer.stopLoop();
   if (route.screen === 'letter') {
     const letterChanged = route.letter !== app.letter;
     const stepChanged = route.step !== app.step || screenChanged;
@@ -94,15 +99,27 @@ function render() {
     Settings.set({ lastLetter: app.letter, lastStep: app.step });
     document.title = `${STEP_TITLES[app.step]} — ${letterName(app.letter)} · Абетка`;
     if (stepChanged || letterChanged) revealWork(route.step, { smooth: !isFirstRender });
+  } else if (route.screen === 'digit') {
+    const digitChanged = route.digit !== app.digit;
+    stopAllExercises();
+    app.screen = 'digit';
+    if (digitChanged || screenChanged) applyDigit(route.digit);
+    document.title = `Цифра ${app.digit} · Математика · Абетка`;
+    if (digitChanged || screenChanged) revealWork('digit', { smooth: !isFirstRender });
   } else {
     app.screen = route.screen;
     stopAllExercises();
     if (route.screen === 'home') renderHome();
     if (route.screen === 'lessons') renderLessonList();
     if (route.screen === 'settings') syncSettingsUI();
-    document.title = { home: 'Українська абетка — 1 клас НУШ', lessons: 'Уроки · Абетка', settings: 'Налаштування · Абетка' }[route.screen];
+    if (route.screen === 'math') renderMath();
+    document.title = {
+      home: 'Українська абетка — 1 клас НУШ', math: 'Математика · Абетка', lessons: 'Уроки · Абетка', settings: 'Налаштування · Абетка',
+    }[route.screen];
     if (screenChanged) window.scrollTo({ top: 0 });
   }
+  // the counter in the header counts letters: it is not shown in maths
+  $('progress-counter').hidden = app.screen === 'math' || app.screen === 'digit';
   // After switching screens move focus to the content start (keyboard and screen reader users)
   if (screenChanged && !isFirstRender) $('main').focus({ preventScroll: true });
 }
@@ -115,10 +132,13 @@ function render() {
  */
 const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 function revealWork(step = app.step, { smooth = true, onlyIfHidden = false } = {}) {
-  const panel = panelByStep[step];
+  const isDigit = step === 'digit';
+  const panel = isDigit ? $('panel-stage-digit') : panelByStep[step];
   if (!panel) return;
   requestAnimationFrame(() => {
-    if (app.screen !== 'letter' || app.step !== step) return;
+    if (isDigit ? app.screen !== 'digit' : (app.screen !== 'letter' || app.step !== step)) return;
+    // never scroll the page while a finger is writing on the canvas
+    if (document.querySelector('.pen-down')) return;
     const start = panel.querySelector('[data-work-start]') || panel.querySelector('.trainer-card') || panel;
     const end = panel.querySelector('[data-work-end]') || panel;
     const headerH = document.querySelector('.app-bar')?.offsetHeight || 0;
@@ -142,6 +162,7 @@ function revealWork(step = app.step, { smooth = true, onlyIfHidden = false } = {
 function stopAllExercises() {
   speechManager.stop();
   Object.values(animatedByStep).forEach((t) => t.stopLoop());
+  digitTrainer.stopLoop();
 }
 
 function showStep(step, restart) {
@@ -242,7 +263,7 @@ $('btn-next-letter').addEventListener('click', () => goLetter(neighbourLetter(1)
 document.querySelectorAll('.mode-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
     const stage = btn.dataset.stage;
-    const letterTrainer = { 1: upperTrainer, 2: lowerTrainer }[stage];
+    const letterTrainer = { 1: upperTrainer, 2: lowerTrainer, digit: digitTrainer }[stage];
     // letter steps keep the guided order (morph → strokes → trace) and update the buttons themselves
     if (letterTrainer) { letterTrainer.requestMode(btn.dataset.mode); return; }
     // the words step: «Обведи» opens after watching the word (WordTrainer.requestMode)
@@ -348,6 +369,76 @@ document.querySelectorAll('[data-grouping]').forEach((btn) => {
     updateNextLabels();
   });
 });
+
+// ---------- Maths: digits ----------
+function neighbourDigit(step) {
+  const idx = DIGIT_ORDER.indexOf(app.digit);
+  return DIGIT_ORDER[(idx + step + DIGIT_ORDER.length) % DIGIT_ORDER.length];
+}
+const goDigit = (d, { replace = false } = {}) => navigate(digitHref(d), { replace });
+
+function digitChip(d) {
+  const a = document.createElement('a');
+  const times = MathProgress.times(d);
+  a.href = digitHref(d);
+  a.className = 'letter-chip-btn digit-chip' + (times ? ' progress-done' : '');
+  a.textContent = d;
+  if (times >= 1) {
+    const count = document.createElement('span');
+    count.className = 'chip-count';
+    count.setAttribute('aria-hidden', 'true');
+    count.textContent = times > 99 ? '99+' : String(times);
+    a.appendChild(count);
+    a.title = `Написано ${timesLabel(times)}`;
+  }
+  a.setAttribute('aria-label', `Цифра ${d}, ${DIGIT_DATA[d].word}${times ? `, написано ${timesLabel(times)}` : ''}`);
+  return a;
+}
+
+function renderMath() {
+  const row = $('digit-chips');
+  row.innerHTML = '';
+  DIGIT_ORDER.forEach((d) => row.appendChild(digitChip(d)));
+}
+
+/** As many dots as the digit means (five, then the rest), so the digit is tied to a quantity. */
+function renderDigitCount(d) {
+  const box = $('digit-count');
+  box.innerHTML = '';
+  const n = Number(d);
+  box.setAttribute('role', 'img');
+  box.setAttribute('aria-label', n === 0 ? 'Нуль: жодного кружечка' : `${DIGIT_DATA[d].word}: ${n} ${pluralUk(n, ['кружечок', 'кружечки', 'кружечків'])}`);
+  if (n === 0) {
+    const empty = document.createElement('span');
+    empty.className = 'count-empty';
+    empty.textContent = 'жодного';
+    box.appendChild(empty);
+    return;
+  }
+  for (let i = 0; i < n; i++) {
+    const dot = document.createElement('span');
+    dot.className = 'count-dot' + (i === 5 ? ' gap' : '');
+    box.appendChild(dot);
+  }
+}
+
+function applyDigit(d) {
+  app.digit = d;
+  speechManager.stop();
+  digitTrainer.setLetter(d);
+  $('heading-stage-digit').textContent = `Цифра ${d}`;
+  $('active-digit-badge').textContent = d;
+  $('digit-word-pill').textContent = DIGIT_DATA[d].word;
+  renderDigitCount(d);
+  digitTrainer.setStageNextLabel(`Далі: цифра ${neighbourDigit(1)}`);
+  digitTrainer.restart();
+}
+
+digitTrainer.onNextStage = () => goDigit(neighbourDigit(1));
+digitTrainer.onModeChange = () => revealWork('digit', { onlyIfHidden: true });
+digitTrainer.onProgress = () => { if (app.screen === 'math') renderMath(); };
+$('btn-prev-digit').addEventListener('click', () => goDigit(neighbourDigit(-1), { replace: true }));
+$('btn-next-digit').addEventListener('click', () => goDigit(neighbourDigit(1), { replace: true }));
 
 // ---------- Lessons ----------
 function renderLessonStrip() {
@@ -617,6 +708,7 @@ document.querySelectorAll('[data-speed]').forEach((btn) => {
 $('btn-reset-progress').addEventListener('click', () => {
   if (!window.confirm('Скинути всі зірочки й прогрес?')) return;
   ProgressStore.reset();
+  MathProgress.reset();
   refreshProgress();
   showToast('Прогрес скинуто');
 });
@@ -639,6 +731,16 @@ function animatePanel(step) {
   panel.classList.add(step > 0 ? 'swipe-left' : 'swipe-right');
 }
 function swipeStep(step) {
+  if (app.screen === 'digit') {
+    const next = neighbourDigit(step);
+    goDigit(next, { replace: true });
+    showToast(`Цифра ${next}`);
+    const panel = $('panel-stage-digit');
+    panel.classList.remove('swipe-left', 'swipe-right');
+    void panel.offsetWidth;
+    panel.classList.add(step > 0 ? 'swipe-left' : 'swipe-right');
+    return;
+  }
   if (app.screen !== 'letter') return;
   if (app.step === 'words') {
     const w = wordTrainer.stepWord(step);
@@ -651,13 +753,12 @@ function swipeStep(step) {
   animatePanel(step);
 }
 let swipeStart = null;
-const letterScreen = $('screen-letter');
-letterScreen.addEventListener('touchstart', (e) => {
+[$('screen-letter'), $('screen-digit')].forEach((screenEl) => screenEl.addEventListener('touchstart', (e) => {
   const t = e.target;
   if (e.touches.length !== 1 || !t.closest('.stage-panel') || t.closest('.is-tracing, input, textarea, .word-picker, .options-grid')) { swipeStart = null; return; }
   swipeStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, time: Date.now() };
-}, { passive: true });
-letterScreen.addEventListener('touchend', (e) => {
+}, { passive: true }));
+[$('screen-letter'), $('screen-digit')].forEach((screenEl) => screenEl.addEventListener('touchend', (e) => {
   if (!swipeStart) return;
   const t = e.changedTouches[0];
   const dx = t.clientX - swipeStart.x;
@@ -665,7 +766,7 @@ letterScreen.addEventListener('touchend', (e) => {
   const dt = Date.now() - swipeStart.time;
   swipeStart = null;
   if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.8 && dt < 700) swipeStep(dx < 0 ? 1 : -1);
-}, { passive: true });
+}, { passive: true }));
 document.addEventListener('keydown', (e) => {
   if (lessonEditor.isOpen() || e.target.closest('input, select, textarea') || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key === 'ArrowRight') swipeStep(1);

@@ -2,7 +2,7 @@
 
 A web app for first graders (Ukrainian NUSH curriculum, Hrybchuk & Tkachuk): see how a printed letter
 turns into a handwritten one, trace it with a finger or stylus, play "Find the pair" and practise joined
-letters in words. Runs in the browser with no build step and no runtime dependencies; published on GitHub Pages.
+letters in words. The «Математика» section teaches writing digits 0–9 the same way, in a squared notebook. Runs in the browser with no build step and no runtime dependencies; published on GitHub Pages.
 The user interface is in Ukrainian.
 
 ## How it is organized
@@ -11,6 +11,8 @@ The user interface is in Ukrainian.
 |---|---|---|
 | Home | `#/` | letter picker, progress, "Continue", current lesson |
 | Letter | `#/letter/А/<step>` | 5 steps: `upper` → `lower` → `forms` → `game` → `words` |
+| Maths | `#/math` | digits 0–9 in the school order (1 … 9, 0) with how many times each was written |
+| Digit | `#/math/<0–9>` | how to write the digit: morph → strokes → trace, then the next digit |
 | Lessons | `#/lessons` | sets of letters and words, managed by a parent or teacher |
 | Settings | `#/settings` | sound, letter order, animation speed, progress reset |
 
@@ -30,6 +32,12 @@ The user interface is in Ukrainian.
   (мята → м’ята, звязок → зв’язок, зїв → з’їв, піря → пір’я; see `js/data/apostrophe.js`); after «р» it is
   added for known stems only, since a soft р looks the same (буря, моряк, вірю). Words saved earlier are fixed on load. In the written word the letters around it are not joined, and the
   apostrophe is a separate short stroke at the top, traced after the letters (like the dots of «ї»).
+- **Digits (maths):** a digit is written in one cell of a squared notebook — the full cell high, about half a cell
+  wide, with the same slant as letters; the strokes follow first-grade copybooks (4: the corner, then the long stick;
+  5: the stick and the belly, then the flag on top). The same guided order as for letters; dots next to the heading
+  show the quantity (five, then the rest). Digit progress is kept apart from letters (`abetka-math-v1`).
+- **Tracing:** touching the canvas stops an auto-scroll that is still running, and the page never auto-scrolls
+  while a finger is on the canvas, so the canvas does not slide under the finger.
 - **Lessons:** the last word of a lesson offers "Finish", "Words again" or "Restart the lesson" instead of starting over.
 - **Lesson word order:** each run of a lesson (start, "Words again", "Restart") mixes its words, so the list is not learned by heart; syllables still come before words, the previous first item does not open the next run, and a reload keeps the current order.
 - **Progress:** each letter chip shows how many times the letter was written in both forms (at most «99+»;
@@ -43,16 +51,16 @@ index.html            markup of all screens
 css/styles.css        styles (tokens → components → screens → responsive)
 js/app.js             entry point: routing, steps, lessons, settings, swipes
 js/config/grid.js     handwriting grid (line positions and slant)
-js/data/              alphabet and pronunciation, shapes of all 33 letters, word bank
+js/data/              alphabet and pronunciation, shapes of all 33 letters, word bank, digits 0–9 and the squared grid
 js/geometry/          splines and slant, copybook building blocks, joining letters in a word
 js/render/            SVG grid and paths
 js/audio/             speech (Web Speech API) and text preparation for speech
-js/state/             progress, lessons, settings (localStorage)
-js/features/          exercises: letter trainer, tracing, forms & game, words, lesson editor
+js/state/             progress, maths progress, lessons, settings (localStorage)
+js/features/          exercises: letter trainer (letters and digits), tracing, forms & game, words, lesson editor
 js/ui/                router and DOM helpers
 js/utils/             small helpers (Ukrainian plural forms)
-tests/unit/           Vitest: geometry baseline, words and syllables, speech text, router, site build, CI config
-tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, counters, progress sheet, auto-scroll, apostrophe, settings, accessibility (axe)
+tests/unit/           Vitest: geometry baseline, words and syllables, digits (cell, stroke order), speech text, router, site build, CI config
+tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, counters, progress sheet, auto-scroll, apostrophe, maths (digits), settings, accessibility (axe)
 tests/golden/         geometry baseline captured from the old single-file version
 ```
 

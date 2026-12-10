@@ -8,17 +8,39 @@ import { ProgressStore } from '../state/progress.js';
 import { setButtonLabel } from '../ui/dom.js';
 
 const MODES = ['morph', 'strokes', 'trace'];
+
+/**
+ * Where a trainer takes its shapes from and what a finished trace means. Letters are the default;
+ * digits (js/data/digits.js) pass their own source with a squared-notebook grid.
+ */
+export const LETTER_SOURCE = {
+  has: (key) => Boolean(ALPHABET_DATA[key]),
+  data: (key, caseKey) => ALPHABET_DATA[key][caseKey],
+  renderGrid: (svg, x0, width) => renderCalligraphyGrid(svg, false, x0, width),
+  // the trace zoom always keeps the working row (mid and base lines) on the screen
+  traceRows: [GRID_CONFIG.midLineY, GRID_CONFIG.baseLineY],
+  traceHint: 'Обведи писану літеру пальцем або стилусом. Почни від червоної крапки і веди за стрілкою!',
+  onTraced(key, caseKey, stars) {
+    const name = caseKey === 'uppercase' ? 'велику' : 'маленьку';
+    ProgressStore.setStars(key, caseKey, stars);
+    return {
+      text: `Чудово! Ти написав ${name} писану «${caseKey === 'uppercase' ? key : key.toLowerCase()}» ${starsText(stars)}`,
+      speech: `Чудово! Ти написав ${name} писану букву!`,
+    };
+  },
+};
 const MODE_TITLES = { morph: 'Перетворення', strokes: 'Штрихи', trace: 'Обведи' };
 
 /**
  * Letter trainer animation (uppercase and lowercase steps): morph, strokes, tracing
  */
 export class LetterTrainerController {
-  constructor(stageId, letterKey, caseKey) {
+  constructor(stageId, letterKey, caseKey, source = LETTER_SOURCE) {
     this.stageId = stageId;
+    this.source = source;
     this.letterKey = letterKey;
     this.caseKey = caseKey;
-    this.letterData = ALPHABET_DATA[letterKey][caseKey];
+    this.letterData = source.data(letterKey, caseKey);
 
     this.svg = document.getElementById(`svg-stage-${stageId}`);
     this.headingEl = document.getElementById(`heading-stage-${stageId}`);
@@ -68,9 +90,9 @@ export class LetterTrainerController {
   }
 
   setLetter(newLetterKey) {
-    if (!ALPHABET_DATA[newLetterKey]) return;
+    if (!this.source.has(newLetterKey)) return;
     this.letterKey = newLetterKey;
-    this.letterData = ALPHABET_DATA[newLetterKey][this.caseKey];
+    this.letterData = this.source.data(newLetterKey, this.caseKey);
     if (this.traceSession) { this.traceSession.destroy(); this.traceSession = null; }
     if (this.headingEl) this.headingEl.textContent = this.letterData.title;
     this.renderLegendPills();
@@ -164,7 +186,7 @@ export class LetterTrainerController {
   initSvgScene() {
     this.svg.innerHTML = '';
     this.svg.setAttribute('viewBox', '0 0 360 320');
-    renderCalligraphyGrid(this.svg, false);
+    this.source.renderGrid(this.svg, 0, 360, 0, 320);
 
     this.guideGroup = createSvgElement('g', { opacity: '0' });
     this.guidePaths = this.letterData.activeScriptStrokes.map(stroke => {
@@ -331,7 +353,8 @@ export class LetterTrainerController {
     // Zoom in on the letter so it is comfortable to trace with a finger on a phone
     const allPts = scriptStrokes.flatMap(st => st.points);
     const minX = Math.min(...allPts.map(p => p[0])), maxX = Math.max(...allPts.map(p => p[0]));
-    const minY = Math.min(...allPts.map(p => p[1]), GRID_CONFIG.midLineY), maxY = Math.max(...allPts.map(p => p[1]), GRID_CONFIG.baseLineY);
+    const minY = Math.min(...allPts.map(p => p[1]), ...this.source.traceRows);
+    const maxY = Math.max(...allPts.map(p => p[1]), ...this.source.traceRows);
     const aspect = 360 / 320;
     let vh = Math.max(maxY - minY + 70, 190);
     let vw = Math.max(maxX - minX + 70, vh * aspect);
@@ -339,16 +362,13 @@ export class LetterTrainerController {
     vw = vh * aspect;
     const vx = (minX + maxX) / 2 - vw / 2, vy = (minY + maxY) / 2 - vh / 2;
     this.svg.setAttribute('viewBox', `${vx.toFixed(1)} ${vy.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`);
-    renderCalligraphyGrid(this.svg, false, vx - 20, vw + 40);
+    this.source.renderGrid(this.svg, vx - 20, vw + 40, vy - 20, vh + 40);
     const strokes = scriptStrokes.map(st => {
       const isDot = st.points.every(p => Math.abs(p[0] - st.points[0][0]) < 0.5 && Math.abs(p[1] - st.points[0][1]) < 0.5);
       return { pts: st.points, parts: [{ pts: st.points, kind: isDot ? 'dot' : 'letter' }] };
     });
     this.updateLegendPills(0);
-    this.setHintContent(
-      'Обведи писану літеру пальцем або стилусом. Почни від червоної крапки і веди за стрілкою!',
-      'Обведи писану літеру пальцем або стилусом. Почни від червоної крапки і веди за стрілкою!'
-    );
+    this.setHintContent(this.source.traceHint);
     this.traceSession = new TracingSession(this.svg, strokes, {
       onStrokeStart: (i) => {
         this.updateLegendPills(i);
@@ -364,12 +384,10 @@ export class LetterTrainerController {
       onFinish: (stars) => {
         this.updateLegendPills(strokes.length);
         this.isFinished = true;
-        const name = this.caseKey === 'uppercase' ? 'велику' : 'маленьку';
-        const text = `Чудово! Ти написав ${name} писану «${this.caseKey === 'uppercase' ? this.letterKey : this.letterKey.toLowerCase()}» ${starsText(stars)}`;
-        this.setHintContent(text, `Чудово! Ти написав ${name} писану букву!`);
+        const { text, speech } = this.source.onTraced(this.letterKey, this.caseKey, stars);
+        this.setHintContent(text, speech);
         this.hintEl.classList.add('success-banner');
-        speechManager.speak(`Чудово! Ти написав ${name} писану букву!`, null, true);
-        ProgressStore.setStars(this.letterKey, this.caseKey, stars);
+        speechManager.speak(speech, null, true);
         this.completeMode('trace');
         if (typeof this.onProgress === 'function') this.onProgress();
         this.updatePlayPauseButton();

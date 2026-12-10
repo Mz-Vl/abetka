@@ -111,6 +111,9 @@ export class TracingSession {
     if (this.penSeen && evt.pointerType === 'touch') return; // palm resting on the screen while writing with a stylus
     this.stopDemo();
     evt.preventDefault();
+    // the page may still be scrolling smoothly to the task: stop it, so the canvas does not slide under the finger
+    if (typeof window !== 'undefined' && window.scrollTo) window.scrollTo({ top: window.scrollY, behavior: 'instant' });
+    this.svg.classList.add('pen-down');
     this.activePointer = evt.pointerId;
     this.pointerType = evt.pointerType || 'mouse';
     try { this.svg.setPointerCapture(evt.pointerId); } catch (e) { /* ignore */ }
@@ -149,6 +152,7 @@ export class TracingSession {
   onUp(evt) {
     if (evt.pointerId !== this.activePointer) return;
     this.activePointer = null;
+    this.svg.classList.remove('pen-down');
     try { this.svg.releasePointerCapture(evt.pointerId); } catch (e) { /* ignore */ }
     this.evaluate();
   }
@@ -315,7 +319,7 @@ export class TracingSession {
     this.svg.removeEventListener('pointerup', this.onUp);
     this.svg.removeEventListener('pointercancel', this.onUp);
     this.svg.style.touchAction = this.prevTouchAction || '';
-    this.svg.classList.remove('is-tracing');
+    this.svg.classList.remove('is-tracing', 'pen-down');
     if (this.layer.parentNode) this.layer.parentNode.removeChild(this.layer);
   }
 }
