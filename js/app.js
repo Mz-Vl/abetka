@@ -11,6 +11,7 @@ import { ComparisonAndGameController } from './features/game.js';
 import { createLessonEditor } from './features/lesson-editor.js';
 import { DIGIT_SOURCE } from './features/digit-source.js';
 import { LetterTrainerController } from './features/letter-trainer.js';
+import { NumberLineTrainer } from './features/number-line.js';
 import { WordTrainer } from './features/word-trainer.js';
 import { LessonStore, reshuffleLessonWords } from './state/lessons.js';
 import { MathProgress } from './state/math-progress.js';
@@ -33,6 +34,7 @@ const lowerTrainer = new LetterTrainerController(2, app.letter, 'lowercase');
 const formsAndGame = new ComparisonAndGameController(app.letter);
 const wordTrainer = new WordTrainer(app.letter);
 const digitTrainer = new LetterTrainerController('digit', app.digit, 'digit', DIGIT_SOURCE);
+const lineTrainer = new NumberLineTrainer();
 const animatedByStep = { upper: upperTrainer, lower: lowerTrainer, words: wordTrainer };
 const panelByStep = {
   upper: $('panel-stage-1'), lower: $('panel-stage-2'), forms: $('panel-stage-3'), game: $('panel-stage-game'), words: $('panel-stage-4'),
@@ -43,9 +45,11 @@ speechManager.onToggle = (enabled) => { Settings.set({ sound: enabled }); syncSe
 if (!Settings.get('sound')) speechManager.setEnabled(false);
 const speedTrainers = [upperTrainer, lowerTrainer, digitTrainer];
 speedTrainers.forEach((t) => { t.setSlowMode(Settings.get('slow')); t.onSpeedChange = (slow) => applySpeed(slow); });
+lineTrainer.setSlowMode(Settings.get('slow'));
 function applySpeed(slow) {
   Settings.set({ slow });
   speedTrainers.forEach((t) => t.setSlowMode(slow));
+  lineTrainer.setSlowMode(slow);
   syncSettingsUI();
 }
 
@@ -83,12 +87,13 @@ function render() {
   document.querySelectorAll('[data-nav]').forEach((el) => {
     // The "Letters" tab stays highlighted while a letter is open, "Maths" while a digit is open
     const current = el.dataset.nav === route.screen || (el.dataset.nav === 'home' && route.screen === 'letter')
-      || (el.dataset.nav === 'math' && route.screen === 'digit');
+      || (el.dataset.nav === 'math' && (route.screen === 'digit' || route.screen === 'numline'));
     if (current) el.setAttribute('aria-current', 'page');
     else el.removeAttribute('aria-current');
   });
 
   if (route.screen !== 'digit') digitTrainer.stopLoop();
+  if (route.screen !== 'numline') lineTrainer.stopLoop();
   if (route.screen === 'letter') {
     const letterChanged = route.letter !== app.letter;
     const stepChanged = route.step !== app.step || screenChanged;
@@ -99,9 +104,17 @@ function render() {
     Settings.set({ lastLetter: app.letter, lastStep: app.step });
     document.title = `${STEP_TITLES[app.step]} — ${letterName(app.letter)} · Абетка`;
     if (stepChanged || letterChanged) revealWork(route.step, { smooth: !isFirstRender });
+  } else if (route.screen === 'numline') {
+    app.screen = 'numline';
+    document.title = 'Числовий промінь · Математика · Абетка';
+    if (screenChanged) {
+      stopAllExercises();
+      lineTrainer.restart();
+      revealWork('numline', { smooth: !isFirstRender });
+    }
   } else if (route.screen === 'digit') {
     const digitChanged = route.digit !== app.digit;
-    stopAllExercises();
+    if (digitChanged || screenChanged) stopAllExercises();
     app.screen = 'digit';
     if (digitChanged || screenChanged) applyDigit(route.digit);
     document.title = `Цифра ${app.digit} · Математика · Абетка`;
@@ -119,7 +132,7 @@ function render() {
     if (screenChanged) window.scrollTo({ top: 0 });
   }
   // the counter in the header counts letters: it is not shown in maths
-  $('progress-counter').hidden = app.screen === 'math' || app.screen === 'digit';
+  $('progress-counter').hidden = ['math', 'digit', 'numline'].includes(app.screen);
   // After switching screens move focus to the content start (keyboard and screen reader users)
   if (screenChanged && !isFirstRender) $('main').focus({ preventScroll: true });
 }
@@ -132,11 +145,12 @@ function render() {
  */
 const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 function revealWork(step = app.step, { smooth = true, onlyIfHidden = false } = {}) {
-  const isDigit = step === 'digit';
-  const panel = isDigit ? $('panel-stage-digit') : panelByStep[step];
+  // the maths screens have one task each: the digit or the number line
+  const single = { digit: 'panel-stage-digit', numline: 'panel-numline' }[step];
+  const panel = single ? $(single) : panelByStep[step];
   if (!panel) return;
   requestAnimationFrame(() => {
-    if (isDigit ? app.screen !== 'digit' : (app.screen !== 'letter' || app.step !== step)) return;
+    if (single ? app.screen !== step : (app.screen !== 'letter' || app.step !== step)) return;
     // never scroll the page while a finger is writing on the canvas
     if (document.querySelector('.pen-down')) return;
     const start = panel.querySelector('[data-work-start]') || panel.querySelector('.trainer-card') || panel;
@@ -163,6 +177,7 @@ function stopAllExercises() {
   speechManager.stop();
   Object.values(animatedByStep).forEach((t) => t.stopLoop());
   digitTrainer.stopLoop();
+  lineTrainer.stopLoop();
 }
 
 function showStep(step, restart) {
@@ -399,7 +414,13 @@ function renderMath() {
   const row = $('digit-chips');
   row.innerHTML = '';
   DIGIT_ORDER.forEach((d) => row.appendChild(digitChip(d)));
+  const solved = MathProgress.lineSolved();
+  $('line-solved-count').hidden = !solved;
+  $('line-solved-count').textContent = `Розв’язано прикладів: ${solved.toLocaleString('uk-UA')} ⭐`;
 }
+
+// ---------- Maths: number line ----------
+lineTrainer.onModeChange = () => revealWork('numline', { onlyIfHidden: true });
 
 /** As many dots as the digit means (five, then the rest), so the digit is tied to a quantity. */
 function renderDigitCount(d) {

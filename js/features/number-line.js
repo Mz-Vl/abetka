@@ -1,0 +1,377 @@
+import { speechManager } from '../audio/speech.js';
+import { LINE_MAX, NUMBER_WORDS, OPS, exampleText, jumpsFor, jumpsText, makeExample, resultOf, resultSpeech, taskText } from '../data/numbers.js';
+import { createSvgElement, easeInOutCubic } from '../render/svg.js';
+import { MathProgress } from '../state/math-progress.js';
+import { ARC_DRAWN, LINE_GEOM, arcPoint, arcTangent, arrowHeadPoints, drawnEnd, xOf } from '../geometry/number-line.js';
+
+/**
+ * Number line («числовий промінь») 0–10: a frog stands on the first number and jumps one step at a time —
+ * to the right to add, to the left to subtract. Guided order for every example, as elsewhere:
+ * «Дивись» (the frog jumps by itself) → «Спробуй» (the child taps where the frog jumps) → the next example.
+ */
+const MODES = ['watch', 'try'];
+const FROG_LIFT = 15; // baseline of the 🐸 glyph above the point it stands on
+const FROG_REST = 18; // the frog waits just above the number, so the arrowhead of its last jump shows under it
+/** The frog's path in a jump: the arc, raised to the height it stands at, so it neither dips nor twitches. */
+const frogAt = (from, to, t) => { const [x, y] = arcPoint(from, to, t); return [x, y - (FROG_REST - 4)]; };
+const MODE_TITLES = { watch: 'Дивись', try: 'Спробуй' };
+const COLORS = { '+': '#ea580c', '-': '#7c3aed' };
+const TIMING = { intro: 1600, jump: 650, pause: 320, tryJump: 420 };
+
+export class NumberLineTrainer {
+  constructor({ kind = 'mix', rnd = Math.random } = {}) {
+    this.svg = document.getElementById('svg-numline');
+    this.eqEl = document.getElementById('line-equation');
+    this.hintEl = document.getElementById('hint-numline');
+    this.hintTextEl = document.getElementById('hint-text-numline');
+    this.speakBtn = document.getElementById('btn-speak-numline');
+    this.restartBtn = document.getElementById('btn-restart-numline');
+    this.nextBtn = document.getElementById('btn-next-numline');
+    this.nextLabelEl = document.getElementById('text-next-numline');
+    this.modeBtns = [...document.querySelectorAll('.line-mode-btn')];
+    this.kindBtns = [...document.querySelectorAll('[data-line-kind]')];
+    this.kind = kind;
+    this.rnd = rnd;
+    this.slow = false;
+    this.rafId = null;
+    this.onSolved = null;
+    this.onModeChange = null;
+    this.speechText = '';
+
+    this.modeBtns.forEach((b) => b.addEventListener('click', () => this.requestMode(b.dataset.mode)));
+    this.kindBtns.forEach((b) => b.addEventListener('click', () => this.setKind(b.dataset.lineKind)));
+    this.restartBtn.addEventListener('click', () => this.restart());
+    this.nextBtn.addEventListener('click', () => this.goNext());
+    this.speakBtn.addEventListener('click', () => speechManager.speak(this.speechText, this.speakBtn));
+    this.syncKindButtons();
+    this.newExample(false);
+  }
+
+  setSlowMode(slow) { this.slow = Boolean(slow); }
+  get speed() { return this.slow ? 1.8 : 1; }
+
+  setKind(kind) {
+    if (!['+', '-', 'mix'].includes(kind) || kind === this.kind) return;
+    this.kind = kind;
+    this.syncKindButtons();
+    this.newExample(true);
+  }
+
+  syncKindButtons() {
+    this.kindBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lineKind === this.kind)));
+  }
+
+  /** A new example always starts with «Дивись»; «Спробуй» opens once the jumps have been watched. */
+  newExample(autoStart = true) {
+    this.example = makeExample(this.kind, this.rnd, this.example || null);
+    this.watched = false;
+    this.solved = false;
+    this.mode = 'watch';
+    this.syncButtons();
+    if (autoStart) this.restart(); else this.drawStatic();
+  }
+
+  isUnlocked(mode) { return mode === 'watch' || this.watched || this.solved; }
+
+  requestMode(mode) {
+    if (!MODES.includes(mode)) return;
+    if (!this.isUnlocked(mode)) {
+      const msg = `Спочатку подивись «${MODE_TITLES.watch}» до кінця, а тоді — «${MODE_TITLES[mode]}».`;
+      this.setHint(msg);
+      speechManager.speak(msg, null, true);
+      return;
+    }
+    this.setMode(mode);
+  }
+
+  setMode(mode) {
+    this.mode = mode;
+    this.syncButtons();
+    if (typeof this.onModeChange === 'function') this.onModeChange(mode);
+    this.restart();
+  }
+
+  /** "Next": watch → try → the next example. */
+  goNext() {
+    if (this.mode === 'watch' && !this.solved) {
+      if (this.watched) this.setMode('try');
+      else this.say('Додивись до кінця — тоді спробуєш сам.');
+      return;
+    }
+    if (this.mode === 'try' && !this.solved) {
+      this.say('Спершу допоможи жабці доскакати — тоді буде новий приклад.');
+      return;
+    }
+    this.newExample(true);
+    if (typeof this.onModeChange === 'function') this.onModeChange('watch');
+  }
+
+  syncButtons() {
+    this.modeBtns.forEach((b) => {
+      const locked = !this.isUnlocked(b.dataset.mode);
+      b.setAttribute('aria-pressed', String(b.dataset.mode === this.mode));
+      b.classList.toggle('locked', locked);
+      if (locked) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+    });
+    const toTry = this.mode === 'watch' && !this.solved;
+    this.nextLabelEl.textContent = toTry ? `Далі: ${MODE_TITLES.try}` : 'Новий приклад';
+    this.nextBtn.classList.toggle('ready', (toTry && this.watched) || this.solved);
+  }
+
+  setHint(text, speech = text, success = false) {
+    this.hintTextEl.textContent = text;
+    this.speechText = speech;
+    this.hintEl.classList.toggle('success-banner', success);
+  }
+
+  say(text) {
+    this.setHint(text);
+    speechManager.speak(text, null, true);
+  }
+
+  stopLoop() {
+    if (this.rafId !== null) { cancelAnimationFrame(this.rafId); this.rafId = null; }
+  }
+
+  // ---------- Drawing ----------
+  drawStatic() {
+    const ex = this.example;
+    this.svg.innerHTML = '';
+    const { y } = LINE_GEOM;
+    const g = createSvgElement('g', { class: 'line-axis' });
+    // a ray: starts at 0 and goes on to the right
+    const end = xOf(LINE_MAX) + 30; // tip of the arrow: a big arrowhead shows which way the numbers grow
+    g.appendChild(createSvgElement('line', { x1: xOf(0) - 8, y1: y, x2: end - 12, y2: y, stroke: '#3a3a3c', 'stroke-width': 3, 'stroke-linecap': 'round' }));
+    g.appendChild(createSvgElement('polygon', { class: 'line-arrow', points: `${end},${y} ${end - 18},${y - 10} ${end - 18},${y + 10}`, fill: '#3a3a3c', 'stroke-linejoin': 'round' }));
+    this.svg.appendChild(g);
+    this.arcLayer = createSvgElement('g', { class: 'line-arcs' });
+    this.svg.appendChild(this.arcLayer);
+    this.numberEls = [];
+    for (let n = 0; n <= LINE_MAX; n++) {
+      const x = xOf(n);
+      const num = createSvgElement('g', { class: 'line-number', 'data-n': String(n) });
+      num.appendChild(createSvgElement('rect', { x: x - LINE_GEOM.step / 2, y: y - 64, width: LINE_GEOM.step, height: 110, fill: 'transparent' }));
+      num.appendChild(createSvgElement('line', { x1: x, y1: y - 9, x2: x, y2: y + 9, stroke: '#3a3a3c', 'stroke-width': 2.5 }));
+      num.appendChild(createSvgElement('circle', { class: 'line-number-bg', cx: x, cy: y + 31, r: 15, fill: 'transparent' }));
+      const label = createSvgElement('text', { x, y: y + 38, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 800, fill: '#1c1c1e' });
+      label.textContent = String(n);
+      num.appendChild(label);
+      num.addEventListener('click', () => this.tapNumber(n));
+      num.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.tapNumber(n); }
+      });
+      this.svg.appendChild(num);
+      this.numberEls.push(num);
+    }
+    this.mark(ex.a, 'start');
+    this.frog = createSvgElement('text', { class: 'line-frog', 'text-anchor': 'middle', 'font-size': 30, 'aria-hidden': 'true' });
+    this.frog.textContent = '🐸';
+    this.svg.appendChild(this.frog);
+    // arcs, arrowheads and «+1» go over the frog, so the frog never hides where it jumped
+    this.svg.appendChild(this.arcLayer);
+    this.placeFrog([xOf(ex.a), y - FROG_REST]);
+    this.eqEl.textContent = exampleText(ex);
+    this.eqEl.setAttribute('aria-label', `${ex.a} ${OPS[ex.op].word} ${ex.b} дорівнює ?`);
+    this.svg.setAttribute('aria-label', `Числовий промінь від 0 до ${LINE_MAX}. Жабка на числі ${ex.a}.`);
+    this.setTappable(false);
+  }
+
+  /** The frog rides just above the tip of the arc, so the arrowhead under it stays visible and moves with it. */
+  placeFrog([x, y]) { this.frog.setAttribute('x', x.toFixed(1)); this.frog.setAttribute('y', (y - FROG_LIFT).toFixed(1)); }
+
+  mark(n, cls) { this.numberEls[n]?.classList.add(cls); }
+
+  setTappable(on) {
+    this.numberEls.forEach((el, n) => {
+      if (on) {
+        el.setAttribute('role', 'button');
+        el.setAttribute('tabindex', '0');
+        el.setAttribute('aria-label', `Число ${n}`);
+      } else {
+        ['role', 'tabindex', 'aria-label'].forEach((a) => el.removeAttribute(a));
+      }
+    });
+    this.svg.classList.toggle('line-tappable', on);
+  }
+
+  /** Draws the arc of a jump; progress 0..1 shows it growing. */
+  drawArc(from, to, progress = 1) {
+    const color = COLORS[this.example.op];
+    // the frog follows the whole arc; the line is drawn from just above the start to just above the landing
+    const end = drawnEnd(progress);
+    const t0 = ARC_DRAWN.from;
+    const pts = end === null ? [] : Array.from({ length: 21 }, (_, i) => arcPoint(from, to, t0 + ((end - t0) * i) / 20));
+    if (pts.length) {
+      // stop the line inside the arrowhead, so its round end does not blunt the tip
+      const [dx, dy] = arcTangent(from, to, end);
+      const len = Math.hypot(dx, dy) || 1;
+      const [tx, ty] = pts[pts.length - 1];
+      pts[pts.length - 1] = [tx - (dx / len) * 6, ty - (dy / len) * 6];
+    }
+    const d = pts.map(([x, y], i) => `${i ? 'L' : 'M'} ${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+    let path = this.arcLayer.querySelector(`[data-jump="${from}-${to}"]`);
+    if (!path) {
+      path = createSvgElement('path', { 'data-jump': `${from}-${to}`, fill: 'none', stroke: color, 'stroke-width': 3.5, 'stroke-linecap': 'round', 'stroke-dasharray': '1 0' });
+      this.arcLayer.appendChild(path);
+    }
+    path.setAttribute('d', d);
+    this.drawArrowHead(from, to, progress, color);
+    if (progress >= 1 && !this.arcLayer.querySelector(`[data-label="${from}-${to}"]`)) {
+      const [mx, my] = arcPoint(from, to, 0.5);
+      const label = createSvgElement('text', { 'data-label': `${from}-${to}`, x: mx.toFixed(1), y: (my - 7).toFixed(1), 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 800, fill: color });
+      label.textContent = `${OPS[this.example.op].sign}1`;
+      this.arcLayer.appendChild(label);
+    }
+  }
+
+  /** A small arrowhead at the growing end of the arc: it travels with the frog and shows which way it jumps. */
+  drawArrowHead(from, to, progress, color) {
+    let head = this.arcLayer.querySelector(`[data-head="${from}-${to}"]`);
+    if (!head) {
+      head = createSvgElement('polygon', { 'data-head': `${from}-${to}`, class: 'line-arc-head', fill: color });
+      this.arcLayer.appendChild(head);
+    }
+    const end = drawnEnd(progress);
+    if (end !== null) head.setAttribute('points', arrowHeadPoints(from, to, end));
+    head.style.visibility = end === null ? 'hidden' : 'visible';
+  }
+
+  showResult() {
+    const ex = this.example;
+    const r = resultOf(ex);
+    this.mark(r, 'result');
+    this.eqEl.textContent = exampleText(ex, true);
+    this.eqEl.setAttribute('aria-label', `${ex.a} ${OPS[ex.op].word} ${ex.b} дорівнює ${r}`);
+    this.eqEl.classList.add('solved');
+  }
+
+  // ---------- Modes ----------
+  restart() {
+    this.stopLoop();
+    speechManager.stop();
+    this.drawStatic();
+    this.eqEl.classList.remove('solved');
+    this.hintEl.classList.remove('success-banner');
+    this.syncButtons();
+    if (this.mode === 'watch') this.startWatch(); else this.startTry();
+  }
+
+  startWatch() {
+    const ex = this.example;
+    const text = taskText(ex);
+    this.setHint(text);
+    speechManager.speak(`${exampleText(ex).replace(' = ?', '').replace('−', 'мінус').replace('+', 'плюс')}. ${text}`, null, true);
+    const jumps = jumpsFor(ex);
+    const per = (TIMING.jump + TIMING.pause) * this.speed;
+    const intro = TIMING.intro * this.speed;
+    let elapsed = 0, last = null, counted = 0;
+    const frame = (now) => {
+      if (last === null) last = now;
+      elapsed += now - last;
+      last = now;
+      const t = elapsed - intro;
+      const i = t < 0 ? -1 : Math.floor(t / per);
+      // finished jumps: arcs and the frog on the landing number
+      for (let k = counted; k < Math.min(i, jumps.length); k++) this.landJump(k);
+      counted = Math.max(counted, Math.min(i, jumps.length));
+      if (i >= 0 && i < jumps.length) {
+        const from = i === 0 ? ex.a : jumps[i - 1];
+        const p = Math.min(1, (t - i * per) / (TIMING.jump * this.speed));
+        const e = easeInOutCubic(p);
+        this.drawArc(from, jumps[i], e);
+        this.placeFrog(frogAt(from, jumps[i], e));
+        if (p >= 1 && counted === i) { this.landJump(i); counted = i + 1; }
+      }
+      if (counted >= jumps.length) {
+        this.rafId = null;
+        this.finishWatch();
+        return;
+      }
+      this.rafId = requestAnimationFrame(frame);
+    };
+    this.rafId = requestAnimationFrame(frame);
+  }
+
+  landJump(k) {
+    const ex = this.example;
+    const jumps = jumpsFor(ex);
+    const from = k === 0 ? ex.a : jumps[k - 1];
+    this.drawArc(from, jumps[k], 1);
+    this.placeFrog([xOf(jumps[k]), LINE_GEOM.y - FROG_REST]);
+    speechManager.speak(NUMBER_WORDS[k + 1], null, true);
+  }
+
+  finishWatch() {
+    const ex = this.example;
+    this.showResult();
+    this.watched = true;
+    const text = `${exampleText(ex, true)}. ${jumpsText(ex.b).replace(/^./, (c) => c.toUpperCase())} ${OPS[ex.op].dir > 0 ? 'вправо' : 'вліво'} — і жабка на числі ${resultOf(ex)}.`;
+    this.setHint(text, resultSpeech(ex), true);
+    setTimeout(() => speechManager.speak(resultSpeech(ex), null, true), 350);
+    this.syncButtons();
+    if (typeof this.onWatched === 'function') this.onWatched();
+  }
+
+  startTry() {
+    const ex = this.example;
+    this.pos = ex.a;
+    this.left = ex.b;
+    this.setTappable(true);
+    const where = OPS[ex.op].dir > 0 ? 'вправо' : 'вліво';
+    const text = `Натискай на число, куди стрибне жабка: ${jumpsText(ex.b)} ${where}.`;
+    this.setHint(text);
+    speechManager.speak(text, null, true);
+  }
+
+  tapNumber(n) {
+    if (this.mode !== 'try' || this.left <= 0 || this.rafId !== null) return;
+    const ex = this.example;
+    const dir = OPS[ex.op].dir;
+    const target = this.pos + dir;
+    if (n === this.pos) return;
+    if (n !== target) {
+      const where = dir > 0 ? 'вправо' : 'вліво';
+      const msg = (n - this.pos) * dir > 0
+        ? `Не поспішай: стрибай по одному кроку ${where}, на сусіднє число.`
+        : `Жабка стрибає ${where}${dir > 0 ? ' — ми додаємо' : ' — ми віднімаємо'}.`;
+      this.say(msg);
+      this.numberEls[n]?.classList.add('shake');
+      setTimeout(() => this.numberEls[n]?.classList.remove('shake'), 400);
+      return;
+    }
+    const from = this.pos;
+    this.pos = target;
+    this.left -= 1;
+    const jumpNo = ex.b - this.left;
+    speechManager.speak(NUMBER_WORDS[jumpNo], null, true);
+    let start = null;
+    const frame = (now) => {
+      if (start === null) start = now;
+      const p = Math.min(1, (now - start) / (TIMING.tryJump * this.speed));
+      const e = easeInOutCubic(p);
+      this.drawArc(from, target, e);
+      this.placeFrog(frogAt(from, target, e));
+      if (p < 1) { this.rafId = requestAnimationFrame(frame); return; }
+      this.rafId = null;
+      this.drawArc(from, target, 1);
+      if (this.left > 0) {
+        this.setHint(`Так! Ще ${jumpsText(this.left)}.`);
+      } else {
+        this.finishTry();
+      }
+    };
+    this.rafId = requestAnimationFrame(frame);
+  }
+
+  finishTry() {
+    const ex = this.example;
+    this.setTappable(false);
+    this.showResult();
+    this.solved = true;
+    MathProgress.solveLine();
+    this.setHint(`Молодець! ${exampleText(ex, true)} ⭐`, `Молодець! ${resultSpeech(ex)}`, true);
+    speechManager.speak(`Молодець! ${resultSpeech(ex)}`, null, true);
+    this.syncButtons();
+    if (typeof this.onSolved === 'function') this.onSolved();
+  }
+}

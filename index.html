@@ -295,6 +295,14 @@
           <span><b class="legend-count">2</b> скільки разів написано</span>
         </div>
       </section>
+      <section class="card line-card" aria-labelledby="line-card-title">
+        <div class="card-head">
+          <h2 class="card-title" id="line-card-title">Числовий промінь</h2>
+          <a class="ctrl-btn btn-next small" id="btn-open-line" href="#/math/line">🐸 Стрибати</a>
+        </div>
+        <p class="line-card-text">Жабка стрибає по числах: <b>+</b> — вправо, <b>−</b> — вліво. Так легко додавати й віднімати в межах 10.</p>
+        <p class="line-card-count" id="line-solved-count" hidden></p>
+      </section>
     </section>
 
     <!-- ========== ЕКРАН ЦИФРИ ========== -->
@@ -340,6 +348,49 @@
             <span class="controls-spacer"></span>
             <button type="button" class="ctrl-btn btn-next" id="btn-next-stage-digit">
               <span id="text-next-stage-digit">Далі</span><span class="nudge" aria-hidden="true">➡️</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+
+    <!-- ========== ЧИСЛОВИЙ ПРОМІНЬ ========== -->
+    <section class="screen" id="screen-numline" data-screen="numline" hidden aria-label="Числовий промінь">
+      <div class="letter-bar">
+        <a class="icon-btn" href="#/math" aria-label="До математики" title="До математики">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+        </a>
+        <span class="line-bar-title">Приклади</span>
+        <div class="segmented small line-kind" role="group" aria-label="Які приклади">
+          <button type="button" class="segmented-btn" data-line-kind="+" aria-pressed="false" aria-label="Лише додавання">+</button>
+          <button type="button" class="segmented-btn" data-line-kind="-" aria-pressed="false" aria-label="Лише віднімання">−</button>
+          <button type="button" class="segmented-btn" data-line-kind="mix" aria-pressed="true" aria-label="Додавання й віднімання">±</button>
+        </div>
+      </div>
+
+      <section class="stage-panel active" id="panel-numline" aria-labelledby="heading-numline">
+        <div class="trainer-card">
+          <div class="trainer-top-bar" data-work-start>
+            <h1 class="stage-heading" id="heading-numline">Числовий промінь</h1>
+            <div class="segmented" role="group" aria-label="Як працювати з прикладом">
+              <button type="button" class="segmented-btn line-mode-btn" data-mode="watch" aria-pressed="true">👀 Дивись</button>
+              <button type="button" class="segmented-btn line-mode-btn" data-mode="try" aria-pressed="false">🐸 Спробуй</button>
+            </div>
+          </div>
+          <div class="line-equation" id="line-equation" role="status">0 + 1 = ?</div>
+          <div class="canvas-wrapper line-canvas">
+            <svg id="svg-numline" class="line-svg" viewBox="0 28 400 142" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Числовий промінь"></svg>
+          </div>
+          <div class="hint-banner" id="hint-numline">
+            <button type="button" class="icon-btn speak-btn" id="btn-speak-numline" aria-label="Послухати підказку" title="Послухати"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg></button>
+            <span class="hint-banner-text" id="hint-text-numline" aria-live="polite"></span>
+          </div>
+          <div class="controls-bar" data-work-end>
+            <button type="button" class="icon-btn lg" id="btn-restart-numline" aria-label="Почати спочатку" title="Почати спочатку"><span aria-hidden="true">🔄</span></button>
+            <span class="controls-spacer"></span>
+            <button type="button" class="ctrl-btn btn-next" id="btn-next-numline">
+              <span id="text-next-numline">Далі</span><span class="nudge" aria-hidden="true">➡️</span>
             </button>
           </div>
         </div>
