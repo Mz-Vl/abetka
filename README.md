@@ -16,7 +16,7 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
 | Maths | `#/math` | digits 0–9 in the school order (1 … 9, 0) with how many times each was written |
 | Digit | `#/math/<0–9>` | how to write the digit: morph → strokes → trace, then the next digit |
 | Number line | `#/math/line` | adding and subtracting within 10 or 20 by jumps of a frog: watch → try → a new example |
-| Examples | `#/math/examples` | examples within 10: pick the answer on a pad 0–10; «На промені» shows the example on the number line |
+| Examples | `#/math/examples` | examples within 10 or 20: pick the answer on a pad 0–10 (0–20); «На промені» shows the example on the number line |
 | Comparing | `#/math/compare` | comparing two numbers within 10 with objects: pick «>», «<» or «=» |
 | Number bonds | `#/math/bonds` | number bonds within 10 («будиночок»): 7 is 5 and ? — pick the missing part |
 | Lessons | `#/lessons` | sets of letters and words, managed by a parent or teacher |
@@ -48,7 +48,7 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   aloud and the answer is said («Два плюс три — буде п’ять!»). «Спробуй» (open after watching): the child taps the
   number the frog jumps to; skipping a step or the wrong way gets a hint. Examples are random within 10 (b ≥ 1,
   never the same twice in a row); «+», «−» or both. Solved examples are counted on the maths screen.
-  «10 / 20» picks the range (kept in the settings, `mathMax`). Within 20 the examples are in the second ten (the sum,
+  «10 / 20» picks the range (kept in the settings, `mathMax`, shared with «Приклади»). Within 20 the examples are in the second ten (the sum,
   or the first number when subtracting, is 11–20; at most 10 jumps), so going over ten (8 + 5, 13 − 6) comes up
   often. The line still shows 11 numbers — the stretch the example sits in the middle of (8 + 5 → 6–16), with the
   line running on to the left edge — so the numbers stay big enough to tap; 10 is drawn in green.
@@ -58,6 +58,9 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   first number. After a mistake «🐸 На промені» lights up: it opens the number line with this very example, and
   «← До прикладу» brings the child back to it. Solved examples, the ones without a mistake and the longest run
   without mistakes are kept in `abetka-math-v1` (`examples`); the maths screen shows them.
+  «10 / 20» is the same setting as on the number line (`mathMax`): within 20 the examples are those of the number line
+  and the pad is 0–20. For an example that goes over ten (8 + 5, 13 − 6) the second mistake shows the way through
+  ten instead of the usual hint, without the answer: «Доповни до 10: 8 + 2 = 10, потім додай ще 3.»
 - **Comparing:** two numbers 0–10 (about one task in four is equal) with a row of objects under each, lined up from
   the left so the pairs stand one under another; asked aloud («Порівняй: сім і три.»). The child picks «>», «<» or
   «=». A wrong sign is crossed out and the objects without a pair light up — there are more on that side; from the

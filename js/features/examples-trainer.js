@@ -1,6 +1,6 @@
 import { speechManager } from '../audio/speech.js';
-import { ANSWERS, questionSpeech, questionText, rightAnswerSpeech, wrongAnswerHint } from '../data/examples.js';
-import { OPS, exampleText, makeExample, resultOf } from '../data/numbers.js';
+import { answersFor, questionSpeech, questionText, rightAnswerSpeech, wrongAnswer } from '../data/examples.js';
+import { LINE_MAX, OPS, RANGES, exampleText, makeExample, resultOf } from '../data/numbers.js';
 import { MathProgress } from '../state/math-progress.js';
 
 /**
@@ -9,7 +9,7 @@ import { MathProgress } from '../state/math-progress.js';
  * with this very example, and the example waits here until it is solved.
  */
 export class ExamplesTrainer {
-  constructor({ kind = 'mix', rnd = Math.random } = {}) {
+  constructor({ kind = 'mix', max = LINE_MAX, rnd = Math.random } = {}) {
     this.eqEl = document.getElementById('ex-equation');
     this.padEl = document.getElementById('ex-pad');
     this.hintEl = document.getElementById('hint-examples');
@@ -19,7 +19,10 @@ export class ExamplesTrainer {
     this.nextBtn = document.getElementById('btn-next-examples');
     this.streakEl = document.getElementById('ex-streak');
     this.kindBtns = [...document.querySelectorAll('[data-ex-kind]')];
+    this.rangeBtns = [...document.querySelectorAll('[data-ex-range]')];
     this.kind = kind;
+    this.max = RANGES.includes(max) ? max : LINE_MAX;
+    this.onRangeChange = null;
     this.rnd = rnd;
     this.run = 0; // examples in a row without a mistake (this visit)
     this.example = null;
@@ -28,7 +31,8 @@ export class ExamplesTrainer {
     this.onShowOnLine = null;
     this.onSolved = null;
 
-    this.padButtons = ANSWERS.map((n) => {
+    // every answer up to 20; within 10 the pad shows 0–10 only
+    this.padButtons = answersFor(RANGES[RANGES.length - 1]).map((n) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'ex-answer';
@@ -40,6 +44,7 @@ export class ExamplesTrainer {
       return b;
     });
     this.kindBtns.forEach((b) => b.addEventListener('click', () => this.setKind(b.dataset.exKind)));
+    this.rangeBtns.forEach((b) => b.addEventListener('click', () => this.setRange(Number(b.dataset.exRange), true)));
     this.nextBtn.addEventListener('click', () => this.goNext());
     this.lineBtn.addEventListener('click', () => {
       if (typeof this.onShowOnLine === 'function') this.onShowOnLine({ ...this.example });
@@ -57,12 +62,25 @@ export class ExamplesTrainer {
     this.ask();
   }
 
+  /** Within 10 or 20 (byChild: picked on this screen — a new example is asked aloud). */
+  setRange(max, byChild = false) {
+    if (!RANGES.includes(max) || max === this.max) return;
+    this.max = max;
+    this.syncKindButtons();
+    if (byChild && typeof this.onRangeChange === 'function') this.onRangeChange(max);
+    this.newExample();
+    if (byChild) this.ask();
+  }
+
   syncKindButtons() {
     this.kindBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.exKind === this.kind)));
+    this.rangeBtns.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.exRange) === this.max)));
+    this.padButtons?.forEach((b) => { b.hidden = Number(b.dataset.answer) > this.max; });
+    this.padEl.classList.toggle('wide', this.max > LINE_MAX);
   }
 
   newExample() {
-    this.example = makeExample(this.kind, this.rnd, this.example);
+    this.example = makeExample(this.kind, this.rnd, this.example, this.max);
     this.solved = false;
     this.mistakes = 0;
     this.render();
@@ -120,9 +138,9 @@ export class ExamplesTrainer {
     btn.addEventListener('animationend', () => btn.classList.remove('shake'), { once: true });
     // after a wrong answer the number line is the way to find it
     this.lineBtn.classList.add('nudge-on');
-    const hint = wrongAnswerHint(ex, n, this.mistakes);
-    this.setHint(hint, hint);
-    speechManager.speak(hint, null, true);
+    const hint = wrongAnswer(ex, n, this.mistakes);
+    this.setHint(hint.text, hint.speech);
+    speechManager.speak(hint.speech, null, true);
     this.syncStreak();
   }
 
