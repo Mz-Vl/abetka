@@ -284,7 +284,7 @@
       <div class="card home-hero">
         <div>
           <h1 class="screen-title" id="math-title">Математика</h1>
-          <p class="screen-lead">Пиши цифри в клітинці, стрибай із жабкою по числовому променю, розв’язуй приклади й порівнюй числа в межах 10.</p>
+          <p class="screen-lead">Пиши цифри в клітинці, стрибай із жабкою по числовому променю, розв’язуй приклади, порівнюй числа й складай їх у межах 10.</p>
         </div>
       </div>
       <section class="card" aria-labelledby="digits-title">
@@ -321,6 +321,14 @@
         </div>
         <p class="line-card-text">Де більше, де менше? Постав знак <b>&gt;</b>, <b>&lt;</b> або <b>=</b> — предмети підкажуть.</p>
         <p class="line-card-count" id="compare-solved-count" hidden></p>
+      </section>
+      <section class="card line-card bonds-card" aria-labelledby="bonds-card-title">
+        <div class="card-head">
+          <h2 class="card-title" id="bonds-card-title">Склад числа</h2>
+          <a class="ctrl-btn btn-next small" id="btn-open-bonds" href="#/math/bonds">🏠 Складати</a>
+        </div>
+        <p class="line-card-text">З чого складається число? 7 — це 5 і 2. Кружечки в будиночку підкажуть.</p>
+        <p class="line-card-count" id="bonds-solved-count" hidden></p>
       </section>
     </section>
 
@@ -397,6 +405,44 @@
           <div class="controls-bar" data-work-end>
             <span class="controls-spacer"></span>
             <button type="button" class="ctrl-btn btn-next" id="btn-next-compare">
+              <span>Далі</span><span class="nudge" aria-hidden="true">➡️</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ========== СКЛАД ЧИСЛА ========== -->
+    <section class="screen" id="screen-bonds" data-screen="bonds" hidden aria-label="Склад числа">
+      <div class="letter-bar">
+        <a class="icon-btn" href="#/math" aria-label="До математики" title="До математики">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+        </a>
+        <span class="line-bar-title">Склад числа</span>
+      </div>
+
+      <section class="stage-panel active" id="panel-bonds" aria-labelledby="heading-bonds">
+        <div class="trainer-card">
+          <div class="trainer-top-bar" data-work-start>
+            <h1 class="stage-heading" id="heading-bonds">З чого складається число?</h1>
+            <span class="ex-streak" id="bond-streak" hidden></span>
+          </div>
+          <div class="bond-house" id="bond-house" role="status">
+            <div class="bond-roof"><span class="bond-whole" id="bond-whole">0</span></div>
+            <div class="bond-rooms">
+              <span class="bond-part" id="bond-a">0</span>
+              <span class="bond-part" id="bond-b">0</span>
+            </div>
+          </div>
+          <div class="bond-dots" id="bond-dots" role="img" aria-label=""></div>
+          <div class="ex-pad bond-pad" id="bond-pad" role="group" aria-label="Відповідь"></div>
+          <div class="hint-banner" id="hint-bonds">
+            <button type="button" class="icon-btn speak-btn" id="btn-speak-bonds" aria-label="Послухати підказку" title="Послухати"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg></button>
+            <span class="hint-banner-text" id="hint-text-bonds" aria-live="polite"></span>
+          </div>
+          <div class="controls-bar" data-work-end>
+            <span class="controls-spacer"></span>
+            <button type="button" class="ctrl-btn btn-next" id="btn-next-bonds">
               <span>Далі</span><span class="nudge" aria-hidden="true">➡️</span>
             </button>
           </div>

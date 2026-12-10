@@ -15,6 +15,7 @@ const pages = [
   ['number line', '/#/math/line'],
   ['examples', '/#/math/examples'],
   ['compare', '/#/math/compare'],
+  ['bonds', '/#/math/bonds'],
   ['lessons', '/#/lessons'],
   ['settings', '/#/settings'],
 ];

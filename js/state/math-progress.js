@@ -2,10 +2,10 @@
  * Maths progress (stored in this browser, apart from the letters):
  * { digits: { "3": { stars: 3, times: 2 } }, line: 5 } — best stars and how many times each digit was traced,
  * how many number-line examples the child solved («Спробуй»), and the tasks with an answer to pick —
- * examples («Приклади») and comparisons («Порівняння»): { solved, firstTry, best } — solved,
+ * examples («Приклади»), comparisons («Порівняння») and number bonds («Склад числа»): { solved, firstTry, best } — solved,
  * solved without a mistake, the longest run without mistakes.
  */
-const TASKS = ['examples', 'compare'];
+const TASKS = ['examples', 'compare', 'bonds'];
 const freshTask = () => ({ solved: 0, firstTry: 0, best: 0 });
 export const MathProgress = (() => {
   const KEY = 'abetka-math-v1';
@@ -40,7 +40,7 @@ export const MathProgress = (() => {
     solveLine() { data.line += 1; save(); },
     lineSolved: () => data.line,
     /**
-     * A task solved ('examples' or 'compare'); firstTry — without a wrong answer;
+     * A task solved ('examples', 'compare' or 'bonds'); firstTry — without a wrong answer;
      * run — how many in a row without mistakes now.
      */
     solveTask(task, firstTry, run = 0) {

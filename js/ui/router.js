@@ -7,6 +7,7 @@
  *   #/math/line              — the number line: adding and subtracting within 10 by jumps
  *   #/math/examples          — examples within 10: pick the answer
  *   #/math/compare           — comparing numbers within 10: >, <, =
+ *   #/math/bonds             — number bonds within 10: 7 is 5 and 2
  *   #/lessons                — lessons
  *   #/settings               — settings
  */
@@ -23,6 +24,7 @@ export function parseHash(hash, isKnownLetter = () => true) {
     if (parts[1] === 'line') return { screen: 'numline' };
     if (parts[1] === 'examples') return { screen: 'examples' };
     if (parts[1] === 'compare') return { screen: 'compare' };
+    if (parts[1] === 'bonds') return { screen: 'bonds' };
     if (parts[1] !== undefined) return /^\d$/.test(parts[1]) ? { screen: 'digit', digit: parts[1] } : { screen: 'math' };
     return { screen: 'math' };
   }
