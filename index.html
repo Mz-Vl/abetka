@@ -284,7 +284,7 @@
       <div class="card home-hero">
         <div>
           <h1 class="screen-title" id="math-title">Математика</h1>
-          <p class="screen-lead">Подивись, як пишеться цифра в клітинці, і обведи її пальцем.</p>
+          <p class="screen-lead">Пиши цифри в клітинці, стрибай із жабкою по числовому променю й розв’язуй приклади в межах 10.</p>
         </div>
       </div>
       <section class="card" aria-labelledby="digits-title">
@@ -305,6 +305,51 @@
         </div>
         <p class="line-card-text">Жабка стрибає по числах: <b>+</b> — вправо, <b>−</b> — вліво. Так легко додавати й віднімати в межах 10.</p>
         <p class="line-card-count" id="line-solved-count" hidden></p>
+      </section>
+      <section class="card line-card examples-card" aria-labelledby="examples-card-title">
+        <div class="card-head">
+          <h2 class="card-title" id="examples-card-title">Приклади</h2>
+          <a class="ctrl-btn btn-next small" id="btn-open-examples" href="#/math/examples">🧮 Розв’язувати</a>
+        </div>
+        <p class="line-card-text">Додавай і віднімай у межах 10 — обери відповідь. Важко? Жабка покаже на промені.</p>
+        <p class="line-card-count" id="examples-solved-count" hidden></p>
+      </section>
+    </section>
+
+    <!-- ========== ПРИКЛАДИ ========== -->
+    <section class="screen" id="screen-examples" data-screen="examples" hidden aria-label="Приклади">
+      <div class="letter-bar">
+        <a class="icon-btn" href="#/math" aria-label="До математики" title="До математики">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+        </a>
+        <span class="line-bar-title">Приклади</span>
+        <div class="segmented small line-kind" role="group" aria-label="Які приклади">
+          <button type="button" class="segmented-btn" data-ex-kind="+" aria-pressed="false" aria-label="Лише додавання">+</button>
+          <button type="button" class="segmented-btn" data-ex-kind="-" aria-pressed="false" aria-label="Лише віднімання">−</button>
+          <button type="button" class="segmented-btn" data-ex-kind="mix" aria-pressed="true" aria-label="Додавання й віднімання">±</button>
+        </div>
+      </div>
+
+      <section class="stage-panel active" id="panel-examples" aria-labelledby="heading-examples">
+        <div class="trainer-card">
+          <div class="trainer-top-bar" data-work-start>
+            <h1 class="stage-heading" id="heading-examples">Розв’яжи приклад</h1>
+            <span class="ex-streak" id="ex-streak" hidden></span>
+          </div>
+          <div class="line-equation ex-equation" id="ex-equation" role="status">0 + 1 = ?</div>
+          <div class="ex-pad" id="ex-pad" role="group" aria-label="Відповідь"></div>
+          <div class="hint-banner" id="hint-examples">
+            <button type="button" class="icon-btn speak-btn" id="btn-speak-examples" aria-label="Послухати підказку" title="Послухати"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg></button>
+            <span class="hint-banner-text" id="hint-text-examples" aria-live="polite"></span>
+          </div>
+          <div class="controls-bar" data-work-end>
+            <button type="button" class="ctrl-btn btn-secondary ex-line-btn" id="btn-ex-line" aria-label="Покажи на промені">🐸 На промені</button>
+            <span class="controls-spacer"></span>
+            <button type="button" class="ctrl-btn btn-next" id="btn-next-examples">
+              <span id="text-next-examples">Далі</span><span class="nudge" aria-hidden="true">➡️</span>
+            </button>
+          </div>
+        </div>
       </section>
     </section>
 
@@ -364,6 +409,7 @@
         <a class="icon-btn" href="#/math" aria-label="До математики" title="До математики">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
         </a>
+        <a class="ctrl-btn btn-secondary small line-back-example" id="btn-line-back-example" href="#/math/examples" hidden>← До прикладу</a>
         <span class="line-bar-title">Приклади</span>
         <div class="segmented small line-kind" role="group" aria-label="Які приклади">
           <button type="button" class="segmented-btn" data-line-kind="+" aria-pressed="false" aria-label="Лише додавання">+</button>

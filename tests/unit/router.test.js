@@ -17,6 +17,7 @@ describe('router', () => {
     ['#/math/12', { screen: 'math' }],
     ['#/math/x', { screen: 'math' }],
     ['#/math/line', { screen: 'numline' }],
+    ['#/math/examples', { screen: 'examples' }],
     ['#grid=notebook', { screen: 'home' }],
     ['#/щось-невідоме', { screen: 'home' }],
   ])('%s → %o', (hash, expected) => {

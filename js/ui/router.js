@@ -5,6 +5,7 @@
  *   #/math                   — maths: digits (and later the number line and examples)
  *   #/math/<digit>           — one digit: how to write it (0–9)
  *   #/math/line              — the number line: adding and subtracting within 10 by jumps
+ *   #/math/examples          — examples within 10: pick the answer
  *   #/lessons                — lessons
  *   #/settings               — settings
  */
@@ -19,6 +20,7 @@ export function parseHash(hash, isKnownLetter = () => true) {
   if (parts[0] === 'settings') return { screen: 'settings' };
   if (parts[0] === 'math') {
     if (parts[1] === 'line') return { screen: 'numline' };
+    if (parts[1] === 'examples') return { screen: 'examples' };
     if (parts[1] !== undefined) return /^\d$/.test(parts[1]) ? { screen: 'digit', digit: parts[1] } : { screen: 'math' };
     return { screen: 'math' };
   }
