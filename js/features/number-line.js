@@ -160,7 +160,7 @@ export class NumberLineTrainer {
       this.numberEls.push(num);
     }
     this.mark(ex.a, 'start');
-    this.frog = createSvgElement('text', { class: 'line-frog', 'text-anchor': 'middle', 'font-size': 30, 'aria-hidden': 'true' });
+    this.frog = createSvgElement('text', { class: 'line-frog', 'text-anchor': 'middle', 'font-size': FROG.fontSize, 'aria-hidden': 'true' });
     this.frog.textContent = '🐸';
     this.svg.appendChild(this.frog);
     this.activeArc = null;

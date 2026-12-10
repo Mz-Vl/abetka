@@ -45,11 +45,18 @@ export function arrowHeadPoints(from, to, t, { length = 11, width = 9 } = {}) {
 }
 
 /**
- * The 🐸 glyph (font-size 30) around its text anchor: visible from -23.3 to +5.4 vertically and ±16.5
+ * The 🐸 glyph (font-size 30) around its text anchor (scaled below): visible from -23.3 to +5.4 vertically and ±16.5
  * horizontally (measured from a rendering). Its centre rides FROG_UP above the arc, so at the end of a jump
  * it stands on the number with its feet on the line.
  */
-export const FROG = { halfW: 16.5, halfH: 14.3, baselineBelowCentre: 8.9, up: 11.3 };
+const FROG_SCALE = 0.8; // 🐸 at font-size 24: small enough for the last arc to turn down before it reaches the frog
+export const FROG = {
+  fontSize: 30 * FROG_SCALE,
+  halfW: 16.5 * FROG_SCALE,
+  halfH: 14.3 * FROG_SCALE,
+  baselineBelowCentre: 8.9 * FROG_SCALE,
+  up: LINE_GEOM.y - 4 - (LINE_GEOM.y - 1 - 14.3 * FROG_SCALE), // centre above the arc end, feet on the line
+};
 
 /** Centre of the frog at t of its jump from `from` to `to`. */
 export function frogCentre(from, to, t) {
@@ -64,7 +71,7 @@ export const frogRestCentre = (n) => frogCentre(n, n, 0);
  * Pulls the end of a drawn arc back to just outside the frog, so the arrowhead points at the frog's head
  * instead of hiding under it. Returns null if the frog still covers the whole drawn part.
  */
-export function clipToFrog(from, to, end, [cx, cy], gap = 2) {
+export function clipToFrog(from, to, end, [cx, cy], gap = 0) {
   const rx = FROG.halfW + gap, ry = FROG.halfH + gap;
   const inside = (t) => {
     const [x, y] = arcPoint(from, to, t);
