@@ -3,7 +3,7 @@
  */
 import { UKRAINIAN_ALPHABET_ORDER, letterType } from '../data/alphabet.js';
 import { normalizeTrainingWord, parseWordList, suggestWordsFor } from '../data/words.js';
-import { LessonStore } from '../state/lessons.js';
+import { LessonStore, autoLessonName, followLessonName } from '../state/lessons.js';
 import { $ } from '../ui/dom.js';
 
 const byAlphabet = (a, b) => UKRAINIAN_ALPHABET_ORDER.indexOf(a) - UKRAINIAN_ALPHABET_ORDER.indexOf(b);
@@ -31,7 +31,10 @@ export function createLessonEditor({ onSaved, onDeleted }) {
       b.textContent = ch;
       b.setAttribute('aria-pressed', String(picked));
       b.addEventListener('click', () => {
+        const before = draft.letters;
         draft.letters = picked ? draft.letters.filter((x) => x !== ch) : draft.letters.concat(ch).sort(byAlphabet);
+        // an automatic name («Літери А, Е») follows the letters; a typed one is kept
+        nameInput.value = followLessonName(nameInput.value, before, draft.letters);
         renderDraft();
         lettersBox.querySelectorAll('button')[UKRAINIAN_ALPHABET_ORDER.indexOf(ch)]?.focus();
       });
@@ -115,7 +118,7 @@ export function createLessonEditor({ onSaved, onDeleted }) {
   $('lesson-save').addEventListener('click', () => {
     if (wordInput.value.trim()) addDraftWords();
     if (!draft.letters.length) { msg.textContent = 'Обери хоча б одну літеру.'; return; }
-    const name = nameInput.value.trim() || `Літери ${draft.letters.join(', ')}`;
+    const name = nameInput.value.trim() || autoLessonName(draft.letters);
     const id = draft.id;
     const wasActive = LessonStore.active()?.id === id;
     LessonStore.upsert({ id, name, letters: draft.letters, words: draft.words });

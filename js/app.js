@@ -489,6 +489,7 @@ function renderLessonList() {
   const list = $('lesson-list');
   list.innerHTML = '';
   const lessons = LessonStore.all();
+  $('lesson-legend').hidden = !lessons.length;
   if (!lessons.length) {
     const empty = document.createElement('div');
     empty.className = 'card lesson-empty';

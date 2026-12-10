@@ -34,6 +34,47 @@ test.describe('Lessons', () => {
     await expect(page.locator('.lesson-item')).toHaveCount(1);
   });
 
+  test('the automatic lesson name follows its letters; a typed name stays', async ({ page }) => {
+    await page.goto('/#/lessons');
+    await page.locator('#btn-lesson-new').click();
+    const dialog = page.getByRole('dialog', { name: 'Новий урок' });
+    const name = dialog.locator('#lesson-name');
+    const letter = (ch) => dialog.locator('#lesson-letters button', { hasText: new RegExp(`^${ch}$`) });
+    await letter('Е').click();
+    await letter('А').click();
+    await expect(name).toHaveValue('Літери А, Е');
+    await dialog.locator('#lesson-save').click();
+
+    // add a letter later: the name gets it too (the lesson in the bug report had no «Т» in its name)
+    await page.goto('/#/lessons');
+    await page.getByRole('button', { name: 'Редагувати' }).first().click();
+    const edit = page.getByRole('dialog', { name: 'Редагувати урок' });
+    await edit.locator('#lesson-letters button', { hasText: /^Т$/ }).click();
+    await expect(edit.locator('#lesson-name')).toHaveValue('Літери А, Е, Т');
+    // once the teacher types a name, letters no longer change it
+    await edit.locator('#lesson-name').fill('Мої літери');
+    await edit.locator('#lesson-letters button', { hasText: /^М$/ }).click();
+    await expect(edit.locator('#lesson-name')).toHaveValue('Мої літери');
+    await edit.locator('#lesson-save').click();
+    await page.goto('/#/lessons');
+    await expect(page.locator('.lesson-item-name').first()).toHaveText(/^Мої літери/);
+  });
+
+  test('the lessons screen explains the marks on the letters', async ({ page }) => {
+    await page.goto('/#/lessons');
+    // no lessons — nothing to explain
+    await expect(page.locator('#lesson-legend')).toBeHidden();
+    await page.locator('#btn-lesson-new').click();
+    await page.locator('#lesson-letters button', { hasText: /^А$/ }).click();
+    await page.locator('#lesson-save').click();
+    await page.goto('/#/lessons');
+    const legend = page.locator('#lesson-legend');
+    await expect(legend).toBeVisible();
+    await expect(legend).toContainText('почато');
+    await expect(legend).toContainText('пройдено: обидві форми й гра');
+    await expect(legend).toContainText('скільки разів написано');
+  });
+
   test('a lesson without letters is not saved', async ({ page }) => {
     await page.goto('/#/lessons');
     await page.locator('#btn-lesson-new').click();
