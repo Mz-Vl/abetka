@@ -12,6 +12,7 @@ const pages = [
   ['words step', letterUrl('А', 'words')],
   ['maths', '/#/math'],
   ['digit screen', '/#/math/7'],
+  ['number line', '/#/math/line'],
   ['lessons', '/#/lessons'],
   ['settings', '/#/settings'],
 ];
