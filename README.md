@@ -1,10 +1,11 @@
-# Abetka — Ukrainian alphabet
+# Abetka (Першачок) — Ukrainian alphabet and maths for first graders
 
 A web app for first graders (Ukrainian NUSH curriculum, Hrybchuk & Tkachuk): see how a printed letter
 turns into a handwritten one, trace it with a finger or stylus, play "Find the pair" and practise joined
 letters in words. The «Математика» section teaches writing digits 0–9 the same way, in a squared notebook, and adding and
 subtracting within 10 on a number line («числовий промінь»). Runs in the browser with no build step and no runtime dependencies; published on GitHub Pages.
-The user interface is in Ukrainian.
+The user interface is in Ukrainian. The app is called «Першачок»; the header shows the section the child is in —
+«Абетка» (letters and lessons, with the letter counter) or «Математика» — and the app name elsewhere (settings).
 
 ## How it is organized
 
@@ -64,7 +65,7 @@ js/render/            SVG grid and paths
 js/audio/             speech (Web Speech API) and text preparation for speech
 js/state/             progress, maths progress, lessons, settings (localStorage)
 js/features/          exercises: letter trainer (letters and digits), tracing, forms & game, words, number line, lesson editor
-js/ui/                router and DOM helpers
+js/ui/                router, header sections and DOM helpers
 js/utils/             small helpers (Ukrainian plural forms)
 tests/unit/           Vitest: geometry baseline, words and syllables, digits (cell, stroke order), number-line examples and arrowheads, speech text, router, site build, CI config
 tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line), settings, accessibility (axe)

@@ -20,6 +20,7 @@ import { Settings, isStorageAvailable } from './state/settings.js';
 import { $, setPressed } from './ui/dom.js';
 import { pluralUk } from './utils/plural.js';
 import { STEPS, digitHref, letterHref, navigate, parseHash, screenHref } from './ui/router.js';
+import { SECTIONS, sectionOf, pageTitle } from './ui/sections.js';
 
 const STEP_TITLES = { upper: 'Велика', lower: 'Маленька', forms: 'Порівняй', game: 'Гра', words: 'Слова' };
 const isKnownLetter = (ch) => Boolean(ALPHABET_DATA[ch]);
@@ -78,6 +79,14 @@ const isLastLessonWord = () => {
 const goStep = (step) => navigate(letterHref(app.letter, step));
 const goLetter = (ch, step = app.step, { replace = false } = {}) => navigate(letterHref(ch, step), { replace });
 
+/** The header names the section the child is in: «Абетка», «Математика» or the app name. */
+function showSection(key) {
+  const section = SECTIONS[key];
+  $('brand-title').textContent = section.title;
+  $('brand-badge').textContent = section.badge;
+  $('app-header').dataset.section = key;
+}
+
 function render() {
   const route = parseHash(location.hash, isKnownLetter);
   const isFirstRender = app.screen === null;
@@ -102,11 +111,11 @@ function render() {
     app.step = route.step;
     showStep(route.step, letterChanged || stepChanged);
     Settings.set({ lastLetter: app.letter, lastStep: app.step });
-    document.title = `${STEP_TITLES[app.step]} — ${letterName(app.letter)} · Абетка`;
+    document.title = pageTitle('letter', `${STEP_TITLES[app.step]} — ${letterName(app.letter)}`);
     if (stepChanged || letterChanged) revealWork(route.step, { smooth: !isFirstRender });
   } else if (route.screen === 'numline') {
     app.screen = 'numline';
-    document.title = 'Числовий промінь · Математика · Абетка';
+    document.title = pageTitle('numline', 'Числовий промінь');
     if (screenChanged) {
       stopAllExercises();
       lineTrainer.restart();
@@ -117,7 +126,7 @@ function render() {
     if (digitChanged || screenChanged) stopAllExercises();
     app.screen = 'digit';
     if (digitChanged || screenChanged) applyDigit(route.digit);
-    document.title = `Цифра ${app.digit} · Математика · Абетка`;
+    document.title = pageTitle('digit', `Цифра ${app.digit}`);
     if (digitChanged || screenChanged) revealWork('digit', { smooth: !isFirstRender });
   } else {
     app.screen = route.screen;
@@ -126,13 +135,12 @@ function render() {
     if (route.screen === 'lessons') renderLessonList();
     if (route.screen === 'settings') syncSettingsUI();
     if (route.screen === 'math') renderMath();
-    document.title = {
-      home: 'Українська абетка — 1 клас НУШ', math: 'Математика · Абетка', lessons: 'Уроки · Абетка', settings: 'Налаштування · Абетка',
-    }[route.screen];
+    document.title = pageTitle(route.screen, { home: 'Літери', lessons: 'Уроки', settings: 'Налаштування' }[route.screen]);
     if (screenChanged) window.scrollTo({ top: 0 });
   }
-  // the counter in the header counts letters: it is not shown in maths
-  $('progress-counter').hidden = ['math', 'digit', 'numline'].includes(app.screen);
+  showSection(sectionOf(app.screen));
+  // the counter in the header counts letters: it is shown only in «Абетка»
+  $('progress-counter').hidden = sectionOf(app.screen) !== 'letters';
   // After switching screens move focus to the content start (keyboard and screen reader users)
   if (screenChanged && !isFirstRender) $('main').focus({ preventScroll: true });
 }
