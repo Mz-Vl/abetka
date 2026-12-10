@@ -4,6 +4,7 @@
  *   #/letter/<letter>/<step> — letter screen; step: upper | lower | forms | game | words
  *   #/math                   — maths: digits (and later the number line and examples)
  *   #/math/<digit>           — one digit: how to write it (0–9)
+ *   #/math/line              — the number line: adding and subtracting within 10 by jumps
  *   #/lessons                — lessons
  *   #/settings               — settings
  */
@@ -17,6 +18,7 @@ export function parseHash(hash, isKnownLetter = () => true) {
   if (parts[0] === 'lessons') return { screen: 'lessons' };
   if (parts[0] === 'settings') return { screen: 'settings' };
   if (parts[0] === 'math') {
+    if (parts[1] === 'line') return { screen: 'numline' };
     if (parts[1] !== undefined) return /^\d$/.test(parts[1]) ? { screen: 'digit', digit: parts[1] } : { screen: 'math' };
     return { screen: 'math' };
   }
