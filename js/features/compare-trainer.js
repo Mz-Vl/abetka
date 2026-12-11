@@ -1,4 +1,5 @@
 import { speechManager } from '../audio/speech.js';
+import { LINE_MAX, RANGES } from '../data/numbers.js';
 import { SIGNS, compareHint, compareQuestion, compareSentence, compareSentenceDigits, makeComparison, signOf } from '../data/compare.js';
 import { MathProgress } from '../state/math-progress.js';
 
@@ -10,7 +11,7 @@ const capLabel = (sign) => SIGNS[sign].label.charAt(0).toUpperCase() + SIGNS[sig
  * the objects without a pair light up: there are more on that side.
  */
 export class CompareTrainer {
-  constructor({ rnd = Math.random } = {}) {
+  constructor({ max = LINE_MAX, rnd = Math.random } = {}) {
     this.taskEl = document.getElementById('cmp-task');
     this.aEl = document.getElementById('cmp-a');
     this.bEl = document.getElementById('cmp-b');
@@ -24,6 +25,9 @@ export class CompareTrainer {
     this.speakBtn = document.getElementById('btn-speak-compare');
     this.nextBtn = document.getElementById('btn-next-compare');
     this.streakEl = document.getElementById('cmp-streak');
+    this.rangeBtns = [...document.querySelectorAll('[data-cmp-range]')];
+    this.max = RANGES.includes(max) ? max : LINE_MAX;
+    this.onRangeChange = null;
     this.rnd = rnd;
     this.run = 0;
     this.task = null;
@@ -33,11 +37,27 @@ export class CompareTrainer {
     this.signBtns.forEach((b) => b.addEventListener('click', () => this.answer(b.dataset.sign)));
     this.nextBtn.addEventListener('click', () => this.goNext());
     this.speakBtn.addEventListener('click', () => speechManager.speak(this.speechText, this.speakBtn));
+    this.rangeBtns.forEach((b) => b.addEventListener('click', () => this.setRange(Number(b.dataset.cmpRange), true)));
+    this.syncRange();
     this.newTask();
   }
 
+  /** Within 10 or 20 — one setting for all the maths (byChild: picked on this screen — a new task is asked aloud). */
+  setRange(max, byChild = false) {
+    if (!RANGES.includes(max) || max === this.max) return;
+    this.max = max;
+    this.syncRange();
+    if (byChild && typeof this.onRangeChange === 'function') this.onRangeChange(max);
+    this.newTask();
+    if (byChild) this.ask();
+  }
+
+  syncRange() {
+    this.rangeBtns.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.cmpRange) === this.max)));
+  }
+
   newTask() {
-    this.task = makeComparison(this.rnd, this.task);
+    this.task = makeComparison(this.rnd, this.task, this.max);
     this.solved = false;
     this.mistakes = 0;
     this.render();

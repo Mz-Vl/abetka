@@ -11,7 +11,11 @@ export const SIGNS = {
 };
 
 /** «дорівнює трьом»: numbers in the dative case. */
-export const NUMBER_DATIVE = ['нулю', 'одному', 'двом', 'трьом', 'чотирьом', 'п’ятьом', 'шістьом', 'сімом', 'вісьмом', 'дев’ятьом', 'десятьом'];
+export const NUMBER_DATIVE = [
+  'нулю', 'одному', 'двом', 'трьом', 'чотирьом', 'п’ятьом', 'шістьом', 'сімом', 'вісьмом', 'дев’ятьом', 'десятьом',
+  'одинадцятьом', 'дванадцятьом', 'тринадцятьом', 'чотирнадцятьом', 'п’ятнадцятьом', 'шістнадцятьом', 'сімнадцятьом',
+  'вісімнадцятьом', 'дев’ятнадцятьом', 'двадцятьом',
+];
 
 /** Objects for the rows: two different ones per task, so the pairs are easy to see. */
 export const OBJECTS = ['🍎', '🍐', '🐟', '⭐', '🌸', '🐞', '🍓', '🎈', '🐥', '🍄'];
@@ -21,22 +25,26 @@ export const signOf = (a, b) => (a > b ? '>' : a < b ? '<' : '=');
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
- * A random pair within 0–10: about one in four is equal, the others differ.
- * Never the same pair twice in a row; two different objects for the rows.
+ * A random pair within 0–10 (or 0–20: then at least one number is past ten): about one in four is equal,
+ * the others differ. Never the same pair twice in a row; two different objects for the rows.
  */
-export function makeComparison(rnd = Math.random, prev = null) {
+export function makeComparison(rnd = Math.random, prev = null, max = LINE_MAX) {
   const pick = (lo, hi) => lo + Math.floor(rnd() * (hi - lo + 1));
+  const low = max > LINE_MAX ? LINE_MAX + 1 : 0; // within 20: the bigger number is in the second ten
   let a, b;
-  for (let tries = 0; tries < 20; tries++) {
-    a = pick(0, LINE_MAX);
-    if (rnd() < 0.25) b = a;
-    else {
-      b = pick(0, LINE_MAX - 1);
+  for (let tries = 0; tries < 40; tries++) {
+    if (rnd() < 0.25) {
+      a = pick(low, max);
+      b = a;
+    } else {
+      a = pick(0, max);
+      b = pick(0, max - 1);
       if (b >= a) b += 1; // any number but a
     }
-    if (!prev || prev.a !== a || prev.b !== b) break;
+    if (Math.max(a, b) >= low && (!prev || prev.a !== a || prev.b !== b)) break;
   }
-  if (prev && prev.a === a && prev.b === b) b = b === LINE_MAX ? b - 1 : b + 1; // tiny chance left: a neighbour of b
+  if (Math.max(a, b) < low) a = low; // tiny chance left: lift it into the second ten
+  if (prev && prev.a === a && prev.b === b) b = b === max ? b - 1 : b + 1; // tiny chance left: a neighbour of b
   const i = pick(0, OBJECTS.length - 1);
   const j = (i + 1 + pick(0, OBJECTS.length - 2)) % OBJECTS.length;
   return { a, b, left: OBJECTS[i], right: OBJECTS[j] };
@@ -75,6 +83,10 @@ export function compareHint({ a, b }, picked, mistakes = 1) {
   } else {
     text = 'Ні. Склади пари: зайві предмети там, де більше.';
   }
-  if (mistakes >= 2 && right !== '=') text += ' Знак відкривається до більшого числа.';
+  if (mistakes >= 2 && right !== '=') {
+    // both past ten: the tens are equal, so what comes after them decides — said instead of the pairs, to stay short
+    if (a > LINE_MAX && b > LINE_MAX) return `Ні. В обох числах є десяток — порівняй, що після нього: ${a - 10} і ${b - 10}.`;
+    text += ' Знак відкривається до більшого числа.';
+  }
   return text;
 }

@@ -48,7 +48,11 @@ examplesTrainer.onRangeChange = (max) => {
   Settings.set({ mathMax: max });
   revealWork('examples', { onlyIfHidden: true }); // the pad 0–20 is taller: keep «Далі» on the screen
 };
-const compareTrainer = new CompareTrainer();
+const compareTrainer = new CompareTrainer({ max: Settings.get('mathMax') });
+compareTrainer.onRangeChange = (max) => {
+  Settings.set({ mathMax: max });
+  revealWork('compare', { onlyIfHidden: true });
+};
 const bondsTrainer = new BondsTrainer();
 const animatedByStep = { upper: upperTrainer, lower: lowerTrainer, words: wordTrainer };
 const panelByStep = {
@@ -143,6 +147,7 @@ function render() {
     document.title = pageTitle('compare', 'Порівняння');
     if (screenChanged) {
       stopAllExercises();
+      compareTrainer.setRange(Settings.get('mathMax'));
       compareTrainer.ask();
       revealWork('compare', { smooth: !isFirstRender });
     }

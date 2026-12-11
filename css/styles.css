@@ -633,6 +633,8 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 /* fixed cells from the left: the pairs stand one under another */
 .cmp-row { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; min-height: 34px; align-items: center; }
 .cmp-item { display: grid; place-items: center; font-size: clamp(18px, 6vw, 28px); line-height: 1.2; border-radius: 8px; transition: background 0.25s ease; }
+/* the two rows apart: within 20 each can take two lines (a ten, then the rest) */
+.cmp-row + .cmp-row { border-top: 2px dashed #d1d1d6; padding-top: 6px; }
 .cmp-empty { grid-column: 1 / -1; color: #636366; font-size: 15px; font-weight: 600; }
 /* no pair: there are more on this side */
 .cmp-rows.pairs .cmp-item.extra { background: #ffe9b8; box-shadow: inset 0 0 0 2px #ffb800; animation: popIn 0.35s var(--ease-spring); }
@@ -650,6 +652,16 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .cmp-sign.right { color: #fff; background: #34c759; animation: popIn 0.4s var(--ease-spring); }
 .cmp-sign[aria-disabled='true']:not(.right):not(.wrong) { opacity: 0.45; cursor: default; }
 .cmp-sign.shake { animation: shakeWrong 0.4s ease; }
+/* short phones (iPhone SE): smaller numbers, objects and signs, so within 20 the numbers, the rows, the hint and «Далі» fit */
+@media (max-height: 700px) {
+  .cmp-task { font-size: 38px; gap: 14px; margin: 0 auto 6px; }
+  .cmp-slot { width: 50px; height: 50px; font-size: 32px; }
+  .cmp-rows { padding: 8px; gap: 4px; margin-bottom: 10px; }
+  .cmp-row { min-height: 26px; }
+  .cmp-item { font-size: 19px; line-height: 1.1; }
+  .cmp-sign { min-height: 46px; font-size: 30px; }
+  .cmp-signs { margin-bottom: 10px; }
+}
 /* 9f. MATHS: number bonds — the «house»: the whole on the roof, the parts in two windows; circles to count */
 .bond-house { width: min(240px, 80%); margin: 4px auto 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .bond-roof {

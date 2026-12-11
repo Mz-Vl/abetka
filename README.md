@@ -17,7 +17,7 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
 | Digit | `#/math/<0–9>` | how to write the digit: morph → strokes → trace, then the next digit |
 | Number line | `#/math/line` | adding and subtracting within 10 or 20 by jumps of a frog: watch → try → a new example |
 | Examples | `#/math/examples` | examples within 10 or 20: pick the answer on a pad 0–10 (0–20); «На промені» shows the example on the number line |
-| Comparing | `#/math/compare` | comparing two numbers within 10 with objects: pick «>», «<» or «=» |
+| Comparing | `#/math/compare` | comparing two numbers within 10 or 20 with objects: pick «>», «<» or «=» |
 | Number bonds | `#/math/bonds` | number bonds within 10 («будиночок»): 7 is 5 and ? — pick the missing part |
 | Lessons | `#/lessons` | sets of letters and words, managed by a parent or teacher |
 | Settings | `#/settings` | sound, letter order, animation speed, progress reset |
@@ -66,6 +66,9 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   «=». A wrong sign is crossed out and the objects without a pair light up — there are more on that side; from the
   second mistake the hint adds that the sign opens towards the bigger number. The right sign goes into the slot and
   the whole sentence is said («Сім більше, ніж три.»). Counted in `abetka-math-v1` (`compare`) like the examples.
+  «10 / 20» is the same setting as on the number line and in «Приклади». Within 20 the bigger number is in the second
+  ten; the objects go ten to a line, so the first line of each row is a ten and the pairs still stand one under
+  another. When both numbers are past ten, the last hint says to compare what comes after the ten («17 і 13 → 7 і 3»).
 - **Number bonds:** a «house» with the whole (2–10) on the roof and its two parts in the windows, one of them «?»;
   asked aloud («Сім — це п’ять і скільки?»). Under it, as many circles as the whole in rows of five: the known part
   filled in green, the missing part as empty orange circles to count. The child picks the missing part on a pad 0–10.
