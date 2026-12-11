@@ -212,8 +212,8 @@ export class WordTrainer {
   requestMode(mode) {
     if (!this.isUnlocked(mode)) {
       const msg = 'Спочатку подивись, як пишеться слово, до кінця, а тоді — «Обведи».';
-      this.setHint(msg);
-      speechManager.speak(msg, null, true);
+      this.setHint(msg, 'Спершу додивись.');
+      speechManager.speak('Спершу додивись.', null, true);
       this.modeBtns.find((b) => b.dataset.mode === mode)?.classList.add('shake');
       setTimeout(() => this.modeBtns.forEach((b) => b.classList.remove('shake')), 400);
       return false;
@@ -228,8 +228,8 @@ export class WordTrainer {
       if (this.watched) this.setMode('trace');
       else {
         const msg = 'Додивись до кінця — тоді підемо далі.';
-        this.setHint(msg);
-        speechManager.speak(msg, null, true);
+        this.setHint(msg, 'Спершу додивись.');
+        speechManager.speak('Спершу додивись.', null, true);
       }
       return;
     }
@@ -351,8 +351,8 @@ export class WordTrainer {
       onPartial: (msg) => this.setHint(msg),
       onFinish: (stars) => {
         const text = `Чудово! Ти написав слово «${this.word}»! ${starsText(stars)}`;
-        this.setHint(text, `Чудово! Ти написав слово ${this.word}!`, true);
-        speechManager.speak(`Чудово! Ти написав слово ${this.word}!`, null, true);
+        this.setHint(text, `Чудово! ${this.word}!`, true);
+        speechManager.speak(`Чудово! ${this.word}!`, null, true);
         this.traced = true;
         this.syncModeButtons();
         if (typeof this.onFinished === 'function') this.onFinished();

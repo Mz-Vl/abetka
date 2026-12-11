@@ -83,9 +83,11 @@ export function jumpsFor(ex) {
 export const exampleText = (ex, withResult = false) =>
   `${ex.a} ${OPS[ex.op].sign} ${ex.b} = ${withResult ? resultOf(ex) : '?'}`;
 
-/** "Два плюс три — буде п’ять." */
-export const resultSpeech = (ex) =>
-  `${capitalize(NUMBER_WORDS[ex.a])} ${OPS[ex.op].word} ${NUMBER_WORDS[ex.b]} — буде ${NUMBER_WORDS[resultOf(ex)]}!`;
+/** The example in words: "Два плюс три". */
+export const exampleWords = (ex) => `${capitalize(NUMBER_WORDS[ex.a])} ${OPS[ex.op].word} ${NUMBER_WORDS[ex.b]}`;
+
+/** Said short — the child wants to tap on: "Два плюс три — п’ять!" */
+export const resultSpeech = (ex) => `${exampleWords(ex)} — ${NUMBER_WORDS[resultOf(ex)]}!`;
 
 /** What the frog does: "Жабка стоїть на числі 2 і робить три стрибки вправо." */
 export function taskText(ex) {

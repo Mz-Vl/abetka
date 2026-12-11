@@ -28,7 +28,7 @@ test.describe('Maths: examples', () => {
     await expect(page).toHaveTitle('Приклади · Математика · Першачок');
     const ex = await readExample(page);
     await expect(hint(page)).toHaveText(`Скільки буде ${ex.a} ${ex.dir > 0 ? '+' : '−'} ${ex.b}? Натисни відповідь.`);
-    await expect.poll(() => spoken(page)).toContain('Скільки буде ');
+    await expect.poll(() => spoken(page)).toMatch(/(плюс|мінус) [^|]+\?/);
     // the pad has every answer 0–10
     await expect(page.locator('#ex-pad .ex-answer:visible')).toHaveText(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
   });

@@ -73,7 +73,7 @@ test.describe('Maths: the number line', () => {
     await expect(num(page, result)).toHaveClass(/result/);
     await expect(page.locator('#hint-numline')).toHaveClass(/success-banner/);
     // the frog's jumps are counted aloud, then the answer is said
-    await expect.poll(() => spoken(page)).toMatch(/один.*буде [^|]+!$/);
+    await expect.poll(() => spoken(page)).toMatch(/один.*— \| [^|]+!$/);
     await expect(modeBtn(page, 'try')).not.toHaveAttribute('aria-disabled', 'true');
   });
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ANSWERS, answersFor, goesOverTen, overTenTip, questionSpeech, questionText, rightAnswerSpeech, wrongAnswer, wrongAnswerHint } from '../../js/data/examples.js';
+import { ANSWERS, answersFor, goesOverTen, overTenTip, questionSpeech, questionText, rightAnswerSpeech, wrongAnswer, wrongAnswerHint, wrongAnswerSpeech } from '../../js/data/examples.js';
 import { makeExample, resultOf } from '../../js/data/numbers.js';
 import { MathProgress } from '../../js/state/math-progress.js';
 
@@ -16,13 +16,14 @@ describe('examples: the answer pad covers every answer', () => {
 
 describe('examples: what the child hears and reads', () => {
   it('asks the question in words and in digits', () => {
-    expect(questionSpeech(ex(3, '+', 4))).toBe('Скільки буде три плюс чотири?');
-    expect(questionSpeech(ex(9, '-', 8))).toBe('Скільки буде дев’ять мінус вісім?');
+    // said short — the child wants to tap on; the screen asks in full
+    expect(questionSpeech(ex(3, '+', 4))).toBe('Три плюс чотири?');
+    expect(questionSpeech(ex(9, '-', 8))).toBe('Дев’ять мінус вісім?');
     expect(questionText(ex(9, '-', 8))).toBe('Скільки буде 9 − 8? Натисни відповідь.');
   });
 
   it('praises the right answer with the whole example', () => {
-    expect(rightAnswerSpeech(ex(3, '+', 4))).toBe('Правильно! Три плюс чотири — буде сім!');
+    expect(rightAnswerSpeech(ex(3, '+', 4))).toBe('Правильно! Сім!');
   });
 });
 
@@ -86,14 +87,8 @@ describe('examples within 20', () => {
   });
 
   it('shows the way over ten without giving the answer', () => {
-    expect(overTenTip(ex(8, '+', 5))).toEqual({
-      text: 'Доповни до 10: 8 + 2 = 10, потім додай ще 3.',
-      speech: 'Доповни до десяти: вісім плюс два — це десять, потім додай ще три.',
-    });
-    expect(overTenTip(ex(13, '-', 6))).toEqual({
-      text: 'Спершу до 10: 13 − 3 = 10, потім відніми ще 3.',
-      speech: 'Спершу до десяти: тринадцять мінус три — це десять, потім відніми ще три.',
-    });
+    expect(overTenTip(ex(8, '+', 5))).toEqual({ text: 'Доповни до 10: 8 + 2 = 10, потім додай ще 3.' });
+    expect(overTenTip(ex(13, '-', 6))).toEqual({ text: 'Спершу до 10: 13 − 3 = 10, потім відніми ще 3.' });
     expect(overTenTip(ex(12, '+', 5))).toBeNull();
   });
 
@@ -101,12 +96,39 @@ describe('examples within 20', () => {
     const first = wrongAnswer(ex(8, '+', 5), 12, 1);
     expect(first.text).toBe(wrongAnswerHint(ex(8, '+', 5), 12, 1));
     expect(first.text).toBe('Ні, не 12. Майже! Перелічи ще раз.');
-    expect(first.speech).toBe(first.text);
+    expect(first.speech).toBe('Майже!');
     expect(wrongAnswer(ex(8, '+', 5), 3, 2)).toEqual({
       text: 'Ні, не 3. Доповни до 10: 8 + 2 = 10, потім додай ще 3.',
-      speech: 'Ні, не 3. Доповни до десяти: вісім плюс два — це десять, потім додай ще три.',
+      speech: 'Ні. Тут плюс. Доповни до десяти.', // 3 is 8 − 5: subtracted instead
     });
     // not over ten: the usual hint with the number line
     expect(wrongAnswer(ex(12, '+', 5), 3, 2).text).toContain('Натисни «На промені»');
+  });
+});
+
+describe('what is said is short: the child wants to tap on', () => {
+  const ex = (a, op, b) => ({ a, op, b });
+  const words = (s) => s.split(/\s+/).filter(Boolean).length;
+
+  it('after a wrong answer: the slip in a few words, then where to look', () => {
+    expect(wrongAnswerSpeech(ex(3, '+', 3), 0, 1)).toBe('Ні. Тут плюс.');
+    expect(wrongAnswerSpeech(ex(7, '-', 4), 11, 1)).toBe('Ні. Тут мінус.');
+    expect(wrongAnswerSpeech(ex(3, '+', 3), 5, 1)).toBe('Майже!');
+    expect(wrongAnswerSpeech(ex(3, '+', 3), 2, 1)).toBe('Ні. Має бути більше.');
+    expect(wrongAnswerSpeech(ex(9, '-', 3), 10, 1)).toBe('Ні. Має бути менше.');
+    expect(wrongAnswerSpeech(ex(3, '+', 3), 9, 1)).toBe('Ні, спробуй ще.');
+    expect(wrongAnswerSpeech(ex(3, '+', 3), 5, 2)).toBe('Майже! Подивись на промені.');
+    expect(wrongAnswerSpeech(ex(13, '-', 6), 9, 2)).toBe('Ні, спробуй ще. Доповни до десяти.');
+  });
+
+  it('nothing said in the maths is longer than eight words', () => {
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 300; i++) {
+      const e = makeExample('mix', rnd, null, i % 2 ? 20 : 10);
+      expect(words(questionSpeech(e))).toBeLessThanOrEqual(8);
+      expect(words(rightAnswerSpeech(e))).toBeLessThanOrEqual(8);
+      for (const n of answersFor(20)) for (const m of [1, 2]) expect(words(wrongAnswer(e, n, m).speech)).toBeLessThanOrEqual(8);
+    }
   });
 });

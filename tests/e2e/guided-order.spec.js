@@ -25,7 +25,7 @@ test.describe('Guided order: morph → strokes → trace', () => {
     await page.clock.runFor(1500); // in the middle of the morph
     await page.locator('#btn-next-stage-1').click();
     await expect(page.locator('#hint-text-1')).toHaveText('Додивись до кінця — тоді підемо далі.');
-    await expect.poll(() => spoken(page)).toContain('Додивись до кінця');
+    await expect.poll(() => spoken(page)).toContain('Спершу додивись.');
     await expect(modeBtn(page, 'morph')).toHaveAttribute('aria-pressed', 'true');
     await expect(page).toHaveURL(/\/upper$/);
   });

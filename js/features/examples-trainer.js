@@ -147,8 +147,8 @@ export class ExamplesTrainer {
   goNext() {
     if (!this.solved) {
       const text = 'Спершу розв’яжи приклад. Не знаєш — натисни «На промені».';
-      this.setHint(text, text);
-      speechManager.speak(text, null, true);
+      this.setHint(text, 'Спершу розв’яжи.');
+      speechManager.speak('Спершу розв’яжи.', null, true);
       this.lineBtn.classList.add('nudge-on');
       return;
     }

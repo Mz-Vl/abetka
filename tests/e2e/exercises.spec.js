@@ -120,7 +120,7 @@ test.describe('Speech', () => {
     // On Android speech starts after a short delay, so wait with expect.poll
     await page.goto(letterUrl('А', 'forms'));
     await page.locator('#reference-grid .form-card').first().click();
-    await expect.poll(() => spoken(page)).toContain('Це велика друкована буква А.');
+    await expect.poll(() => spoken(page)).toContain('Велика друкована буква А.');
 
     await page.goto(letterUrl('А', 'upper'));
     await expect(page.locator('#hint-stage-1')).toHaveClass(/success-banner/, { timeout: 8000 });

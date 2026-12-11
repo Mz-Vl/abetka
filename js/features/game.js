@@ -231,14 +231,14 @@ export class ComparisonAndGameController {
       this.feedbackEl.textContent = '🌟 Молодець! Це правильна пара!';
       this.feedbackEl.className = 'game-feedback is-correct';
       this.nextBtn.style.display = 'inline-flex';
-      speechManager.speak('Молодець! Це правильна пара!', null, true);
+      speechManager.speak('Молодець!', null, true);
 
       this.optionsGridEl.querySelectorAll('.option-btn').forEach(b => { b.disabled = true; });
     } else {
       btnEl.classList.add('wrong');
       this.feedbackEl.textContent = '💡 Спробуй ще раз! Зверни увагу на форму та нахил літери.';
       this.feedbackEl.className = 'game-feedback is-wrong';
-      speechManager.speak('Спробуй ще раз! Зверни увагу на форму та нахил літери.', null, true);
+      speechManager.speak('Ні, спробуй ще.', null, true);
       setTimeout(() => btnEl.classList.remove('wrong'), 600);
     }
   }

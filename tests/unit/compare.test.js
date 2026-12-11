@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  NUMBER_DATIVE, OBJECTS, SIGNS, compareHint, compareQuestion, compareSentence, compareSentenceDigits, compareText,
+  NUMBER_DATIVE, OBJECTS, SIGNS, compareHint, compareHintSpeech, compareQuestion, compareSentence, compareSentenceDigits, compareText,
   makeComparison, signOf,
 } from '../../js/data/compare.js';
 import { MathProgress } from '../../js/state/math-progress.js';
@@ -142,5 +142,15 @@ describe('compare within 20', () => {
     // one of them is not past ten: the usual reminder of the sign
     expect(compareHint({ a: 10, b: 13 }, '>', 2)).toBe('Ні. Склади пари: зайві предмети там, де більше. Знак відкривається до більшого числа.');
     expect(compareHint({ a: 15, b: 15 }, '<', 2)).toBe('Ні. Кожен предмет має пару — їх порівну.');
+  });
+});
+
+describe('compare: what is said after a wrong sign is short', () => {
+  it('a few words; the screen keeps the whole hint', () => {
+    expect(compareHintSpeech({ a: 7, b: 3 }, '<', 1)).toBe('Ні. Склади пари.');
+    expect(compareHintSpeech({ a: 7, b: 3 }, '=', 1)).toBe('Ні, числа різні. Склади пари.');
+    expect(compareHintSpeech({ a: 4, b: 4 }, '>', 1)).toBe('Ні. Їх порівну.');
+    expect(compareHintSpeech({ a: 3, b: 4 }, '=', 2)).toBe('Ні. Знак — до більшого числа.');
+    expect(compareHintSpeech({ a: 17, b: 13 }, '=', 2)).toBe('Ні. Порівняй сім і три.');
   });
 });

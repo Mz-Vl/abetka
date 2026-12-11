@@ -55,6 +55,12 @@ export const bondSentenceDigits = (t) => `${bondText(t, true)}.`;
  * The hint after a wrong answer (mistakes: wrong answers so far, this one included): what the picked number
  * would make together with the known part; from the second mistake on — count the empty circles.
  */
+/** What is said after a wrong answer: too many or too few; from the second mistake — count the empty circles. */
+export function bondHintSpeech(t, picked, mistakes = 1) {
+  const said = knownOf(t) + picked > t.n ? 'Ні, забагато.' : 'Ні, замало.';
+  return mistakes >= 2 ? `${said} Порахуй порожні кружечки.` : said;
+}
+
 export function bondHint(t, picked, mistakes = 1) {
   const k = knownOf(t);
   const sum = k + picked;

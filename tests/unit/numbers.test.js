@@ -72,8 +72,8 @@ describe('number line: jumps and words', () => {
   it('explains the task and says the answer in words', () => {
     expect(taskText({ a: 2, b: 3, op: '+' })).toBe('Жабка стоїть на числі 2. Додаємо 3 — це три стрибки вправо.');
     expect(taskText({ a: 6, b: 1, op: '-' })).toBe('Жабка стоїть на числі 6. Віднімаємо 1 — це один стрибок вліво.');
-    expect(resultSpeech({ a: 2, b: 3, op: '+' })).toBe('Два плюс три — буде п’ять!');
-    expect(resultSpeech({ a: 9, b: 9, op: '-' })).toBe('Дев’ять мінус дев’ять — буде нуль!');
+    expect(resultSpeech({ a: 2, b: 3, op: '+' })).toBe('Два плюс три — п’ять!');
+    expect(resultSpeech({ a: 9, b: 9, op: '-' })).toBe('Дев’ять мінус дев’ять — нуль!');
   });
 });
 
@@ -95,7 +95,7 @@ describe('number line within 20', () => {
     expect(NUMBER_WORDS[11]).toBe('одинадцять');
     expect(NUMBER_WORDS[15]).toBe('п’ятнадцять');
     expect(NUMBER_WORDS[20]).toBe('двадцять');
-    expect(resultSpeech({ a: 8, b: 5, op: '+' })).toBe('Вісім плюс п’ять — буде тринадцять!');
+    expect(resultSpeech({ a: 8, b: 5, op: '+' })).toBe('Вісім плюс п’ять — тринадцять!');
   });
 
   it('examples are in the second ten, at most 10 jumps, and often go over ten', () => {
