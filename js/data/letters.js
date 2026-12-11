@@ -66,6 +66,9 @@ UKRAINIAN_ALPHABET_ORDER.forEach(char => {
 
   const upperDisplayChar = char;
   const lowerDisplayChar = char.toLowerCase();
+  // on the screen the letter itself («Ж»); the voice says its name («буква Же») — a letter and a sound are not the same
+  const upperShown = `буква «${upperDisplayChar}»`;
+  const lowerShown = `буква «${lowerDisplayChar}»`;
 
   ALPHABET_DATA[char] = {
     letter: char,
@@ -81,7 +84,7 @@ UKRAINIAN_ALPHABET_ORDER.forEach(char => {
         : `Це велика друкована ${phon.spoken}. Дивись, як вона перетворюється на писану!`,
       morphDoneHint: isSoftSign
         ? 'Це знак м’якшення «ь» (з нього слова не починаються)'
-        : `Це та сама ${phon.spoken}`,
+        : `Це та сама ${upperShown}`,
       morphDoneSpeech: isSoftSign
         ? 'Це знак м’якшення! З нього слова не починаються, тому в зошиті ми пишемо рядкову форму.'
         : `Це та сама ${phon.spoken}! Друкована і писана — це одна й та сама буква. Вона ${LETTER_TYPE_LABEL[letterType(char)]}.`,
@@ -99,7 +102,7 @@ UKRAINIAN_ALPHABET_ORDER.forEach(char => {
         : `Це маленька друкована ${phon.spoken}. Дивись, як вона перетворюється на писану!`,
       morphDoneHint: isSoftSign
         ? 'Це теж знак м’якшення «ь»'
-        : `Це теж ${phon.spoken}, тільки маленька`,
+        : `Це теж ${lowerShown}, тільки маленька`,
       morphDoneSpeech: isSoftSign
         ? 'Це теж знак м’якшення! Він пом’якшує попередній приголосний звук.'
         : `Це теж ${phon.spoken}, тільки маленька!`,
@@ -116,7 +119,7 @@ UKRAINIAN_ALPHABET_ORDER.forEach(char => {
         badge: 'Друкована',
         description: isSoftSign
           ? 'Це великий друкований знак м’якшення. Його можна побачити в заголовках книжок.'
-          : `Це велика друкована ${phon.spoken}. Такі букви ми бачимо в книжках та на екрані.`,
+          : `Це велика друкована ${upperShown}. Такі букви ми бачимо в книжках та на екрані.`,
         // said short when the card is tapped: just which form it is; the description stays on the card
         speechText: isSoftSign
           ? 'Великий друкований знак м’якшення.'
@@ -131,7 +134,7 @@ UKRAINIAN_ALPHABET_ORDER.forEach(char => {
         badge: 'Писана',
         description: isSoftSign
           ? 'Зі знака м’якшення слова не починаються, тому на письмі вживається рядкова форма.'
-          : `Це велика писана ${phon.spoken}. Таку букву ми пишемо ручкою в зошиті на початку речення або в іменах.`,
+          : `Це велика писана ${upperShown}. Таку букву ми пишемо ручкою в зошиті на початку речення або в іменах.`,
         // said short when the card is tapped: just which form it is; the description stays on the card
         speechText: isSoftSign
           ? 'Писаний знак м’якшення — лише маленький.'
@@ -146,7 +149,7 @@ UKRAINIAN_ALPHABET_ORDER.forEach(char => {
         badge: 'Друкована',
         description: isSoftSign
           ? 'Це маленький друкований знак м’якшення. Він живе в книжках і робить звук м’яким.'
-          : `Це маленька друкована ${phon.spoken}. Вона теж живе в книжках, тільки менша за розміром.`,
+          : `Це маленька друкована ${lowerShown}. Вона теж живе в книжках, тільки менша за розміром.`,
         // said short when the card is tapped: just which form it is; the description stays on the card
         speechText: isSoftSign
           ? 'Маленький друкований знак м’якшення.'
@@ -161,7 +164,7 @@ UKRAINIAN_ALPHABET_ORDER.forEach(char => {
         badge: 'Писана',
         description: isSoftSign
           ? 'Це маленький писаний знак м’якшення. Саме так ми пишемо його в шкільному зошиті.'
-          : `Це маленька писана ${phon.spoken}. Саме так ми пишемо її ручкою в шкільному зошиті.`,
+          : `Це маленька писана ${lowerShown}. Саме так ми пишемо її ручкою в шкільному зошиті.`,
         // said short when the card is tapped: just which form it is; the description stays on the card
         speechText: isSoftSign
           ? 'Маленький писаний знак м’якшення.'

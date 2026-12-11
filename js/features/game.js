@@ -1,5 +1,5 @@
 import { speechManager } from '../audio/speech.js';
-import { SIMILAR_LETTERS_MAP, spokenCase } from '../data/alphabet.js';
+import { SIMILAR_LETTERS_MAP, shownCase, spokenCase } from '../data/alphabet.js';
 import { ALPHABET_DATA } from '../data/letters.js';
 import { createSvgElement, renderCalligraphyGrid } from '../render/svg.js';
 import { ProgressStore } from '../state/progress.js';
@@ -49,9 +49,9 @@ export class ComparisonAndGameController {
     const headingSpan = document.getElementById('ref-section-heading');
     if (headingSpan) headingSpan.textContent = this.data.letter === 'Ь' ? 'Усі 4 форми знака «Ь»' : `Усі 4 форми літери «${this.data.letter}${this.data.lowerLetter}»`;
 
-    const intro = `Натисни на будь-яку картку з динаміком, щоб почути розповідь про ${spokenCase(phon, 'acc')}.`;
-    this.refDesc.textContent = intro;
-    this.currentRefSpeech = intro;
+    const intro = (name) => `Натисни на будь-яку картку з динаміком, щоб почути розповідь про ${name}.`;
+    this.refDesc.textContent = intro(shownCase(this.data.letter, 'acc'));
+    this.currentRefSpeech = intro(spokenCase(phon, 'acc'));
     this.currentTaskIndex = 0;
 
     this.rebuildTasks();
