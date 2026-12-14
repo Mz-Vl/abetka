@@ -10,6 +10,7 @@ describe('router', () => {
     ['#/', { screen: 'home' }],
     ['#/lessons', { screen: 'lessons' }],
     ['#/settings', { screen: 'settings' }],
+    ['#/voice-check', { screen: 'voicecheck' }],
     ['#/math', { screen: 'math' }],
     ['#/math/', { screen: 'math' }],
     ['#/math/0', { screen: 'digit', digit: '0' }],

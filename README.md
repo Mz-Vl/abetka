@@ -21,6 +21,7 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
 | Number bonds | `#/math/bonds` | number bonds within 10 («будиночок»): 7 is 5 and ? — pick the missing part |
 | Lessons | `#/lessons` | sets of letters and words, managed by a parent or teacher |
 | Settings | `#/settings` | sound, letter order, animation speed, progress reset |
+| Voice check | `#/voice-check` | temporary, not in the menu: a parent listens how the device voice says single sounds, stretched syllables and slow words before the reading trainer is built |
 
 ### Learning flow
 
