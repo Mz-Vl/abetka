@@ -22,6 +22,8 @@ import { LadderTrainer } from './features/ladder-trainer.js';
 import { SyllableWordTrainer } from './features/syllable-word-trainer.js';
 import { PictureTrainer } from './features/picture-trainer.js';
 import { ladderLetters, pictureLetters, readingLetters, syllableWordLetters } from './data/reading.js';
+import { ownPools, ownText, parseOwnSyllables, parseOwnWords } from './data/own-reading.js';
+import { OwnReading } from './state/own-reading.js';
 import { ReadingProgress } from './state/reading-progress.js';
 import { LessonStore, reshuffleLessonWords } from './state/lessons.js';
 import { MathProgress } from './state/math-progress.js';
@@ -447,23 +449,37 @@ function letterChip(ch, { href = letterHref(ch, 'upper'), small = false, active 
 const learnedLetters = () => UKRAINIAN_ALPHABET_ORDER.filter((ch) => ProgressStore.status(ch) !== 'none');
 
 function applyReadingLetters() {
-  const mode = Settings.get('readingLetters') === 'all' ? 'all' : 'learned';
+  const mode = ['all', 'own'].includes(Settings.get('readingLetters')) ? Settings.get('readingLetters') : 'learned';
   setPressed(document.querySelectorAll('[data-reading-letters]'), (b) => b.dataset.readingLetters === mode);
   const all = { letters: UKRAINIAN_ALPHABET_ORDER, fallback: false };
   const learned = learnedLetters();
+  const own = ownPools(OwnReading.get());
   // each exercise falls back to its own starter letters; only the open one makes its round (the reading «bag»
-  // counts a word as shown when its round is made)
+  // counts a word as shown when its round is made). own — what it takes from the parent's lists, and what it is
   const pairs = {
-    reading: [blendTrainer, 'blend-note', () => (mode === 'all' ? all : readingLetters(learned))],
-    ladder: [ladderTrainer, 'ladder-note', () => (mode === 'all' ? all : ladderLetters(learned))],
-    sylwords: [syllableWordTrainer, 'sw-note', () => (mode === 'all' ? all : syllableWordLetters(learned))],
-    pictures: [pictureTrainer, 'pic-note', () => (mode === 'all' ? all : pictureLetters(learned))],
+    reading: [blendTrainer, 'blend-note', readingLetters, own.syllables, 'складів'],
+    ladder: [ladderTrainer, 'ladder-note', ladderLetters, own.ladder, 'слів'],
+    sylwords: [syllableWordTrainer, 'sw-note', syllableWordLetters, own.sylwords, 'слів із двох складів і більше'],
+    pictures: [pictureTrainer, 'pic-note', pictureLetters, own.pictures, 'слів із картинкою'],
   };
-  [pairs[app.screen]].filter(Boolean).forEach(([trainer, noteId, lettersOf]) => {
-    const { letters, fallback } = lettersOf();
+  [pairs[app.screen]].filter(Boolean).forEach(([trainer, noteId, lettersOf, ownList, ownWhat]) => {
     const note = $(noteId);
-    note.hidden = !fallback;
-    if (fallback) note.textContent = `Вивчених літер поки замало, тому читаємо з ${letters.join(', ')}.`;
+    if (mode === 'own' && ownList.length) {
+      note.hidden = true;
+      trainer.setLetters({ own: true, ...own });
+      return;
+    }
+    const { letters, fallback } = mode === 'all' ? all : lettersOf(learned);
+    note.hidden = !fallback && mode !== 'own';
+    note.textContent = fallback ? `Вивчених літер поки замало, тому читаємо з ${letters.join(', ')}.` : '';
+    if (mode === 'own') {
+      // nothing of the parent's for this exercise yet: read from the learned letters, and say where to add them
+      const link = document.createElement('a');
+      link.href = '#/settings';
+      link.textContent = 'Налаштуваннях';
+      note.textContent = `Своїх ${ownWhat} для цієї вправи ще немає — додайте їх у `;
+      note.append(link, `. Поки читаємо з ${fallback ? letters.join(', ') : 'вивчених літер'}.`);
+    }
     trainer.setLetters(letters);
   });
 }
@@ -893,7 +909,36 @@ function syncSettingsUI() {
   setPressed(document.querySelectorAll('[data-sound]'), (b) => (b.dataset.sound === 'on') === speechManager.isEnabled);
   setPressed(document.querySelectorAll('[data-grouping]'), (b) => b.dataset.grouping === Settings.get('grouping'));
   setPressed(document.querySelectorAll('[data-speed]'), (b) => (b.dataset.speed === 'slow') === Boolean(Settings.get('slow')));
+  const text = ownText(OwnReading.get());
+  $('own-syllables').value = text.syllables;
+  $('own-words').value = text.words;
+  $('own-status').hidden = true;
 }
+
+// the parent's own syllables and words: saved what is right, and told what was not taken and why
+$('btn-own-save').addEventListener('click', () => {
+  const { syllables, errors: e1 } = parseOwnSyllables($('own-syllables').value);
+  const { words, errors: e2 } = parseOwnWords($('own-words').value);
+  OwnReading.set({ syllables, words });
+  const status = $('own-status');
+  status.innerHTML = '';
+  const ok = document.createElement('p');
+  ok.className = 'own-ok';
+  ok.textContent = `Збережено: ${syllables.length} ${pluralUk(syllables.length, ['склад', 'склади', 'складів'])} і ${words.length} ${pluralUk(words.length, ['слово', 'слова', 'слів'])}. У вправах читання оберіть «Мої».`;
+  status.append(ok);
+  const errors = [...e1, ...e2];
+  if (errors.length) {
+    const list = document.createElement('ul');
+    list.setAttribute('aria-label', 'Не додано');
+    errors.forEach(({ entry, reason }) => {
+      const li = document.createElement('li');
+      li.textContent = `«${entry}» — ${reason}`;
+      list.append(li);
+    });
+    status.append(list);
+  }
+  status.hidden = false;
+});
 document.querySelectorAll('[data-sound]').forEach((btn) => {
   btn.addEventListener('click', () => {
     const on = btn.dataset.sound === 'on';

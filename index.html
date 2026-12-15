@@ -599,6 +599,7 @@
         <div class="segmented small reading-letters" role="group" aria-label="З яких літер читати">
           <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені</button>
           <button type="button" class="segmented-btn" data-reading-letters="all" aria-pressed="false">Усі</button>
+          <button type="button" class="segmented-btn" data-reading-letters="own" aria-pressed="false">Мої</button>
         </div>
       </div>
 
@@ -647,6 +648,7 @@
         <div class="segmented small reading-letters" role="group" aria-label="З яких літер читати">
           <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені</button>
           <button type="button" class="segmented-btn" data-reading-letters="all" aria-pressed="false">Усі</button>
+          <button type="button" class="segmented-btn" data-reading-letters="own" aria-pressed="false">Мої</button>
         </div>
       </div>
 
@@ -687,6 +689,7 @@
         <div class="segmented small reading-letters" role="group" aria-label="З яких літер читати">
           <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені</button>
           <button type="button" class="segmented-btn" data-reading-letters="all" aria-pressed="false">Усі</button>
+          <button type="button" class="segmented-btn" data-reading-letters="own" aria-pressed="false">Мої</button>
         </div>
       </div>
 
@@ -732,6 +735,7 @@
         <div class="segmented small reading-letters" role="group" aria-label="З яких літер читати">
           <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені</button>
           <button type="button" class="segmented-btn" data-reading-letters="all" aria-pressed="false">Усі</button>
+          <button type="button" class="segmented-btn" data-reading-letters="own" aria-pressed="false">Мої</button>
         </div>
       </div>
 
@@ -796,6 +800,18 @@
             <button type="button" class="segmented-btn" data-speed="normal" aria-pressed="true">🐰 Звичайно</button>
             <button type="button" class="segmented-btn" data-speed="slow" aria-pressed="false">🐢 Повільно</button>
           </div>
+        </div>
+
+        <div class="setting-row own-reading">
+          <div class="setting-text"><div class="setting-name">Мої склади і слова</div><div class="setting-hint">Для читання: у вправах оберіть «Мої». Склади — через кому («ла, ло, ал, лак»), слова — кожне з нового рядка, можна з картинкою-емодзі («лампа 💡»).</div></div>
+          <label class="own-field" for="own-syllables"><span class="own-label">Склади</span>
+            <textarea id="own-syllables" rows="2" placeholder="ла, ло, лу, ал, лак" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+          </label>
+          <label class="own-field" for="own-words"><span class="own-label">Слова</span>
+            <textarea id="own-words" rows="4" placeholder="лампа 💡&#10;лото&#10;малина" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+          </label>
+          <button type="button" class="ctrl-btn btn-primary small" id="btn-own-save">Зберегти</button>
+          <div class="own-status" id="own-status" role="status" hidden></div>
         </div>
 
         <div class="setting-row danger-zone">

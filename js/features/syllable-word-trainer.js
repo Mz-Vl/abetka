@@ -59,11 +59,12 @@ export class SyllableWordTrainer {
 
   get syllables() { return wordSyllables(this.item.word); }
 
-  /** Letters to read with; a new round starts when they change. */
+  /** Letters to read with, or the parent's own lists ({ own: true, … }); a new round starts when they change. */
   setLetters(list) {
-    const key = [...list].join();
-    if (key === this.letters.join() && this.round.length) return;
-    this.letters = [...list];
+    const key = JSON.stringify(list);
+    if (key === this.lettersKey && this.round.length) return;
+    this.lettersKey = key;
+    this.letters = Array.isArray(list) ? [...list] : list;
     this.newRound();
   }
 

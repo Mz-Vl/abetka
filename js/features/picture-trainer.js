@@ -1,6 +1,8 @@
 import { speechManager } from '../audio/speech.js';
 import { VOWEL_LETTERS } from '../data/alphabet.js';
-import { PICTURE_TASK, PICTURE_TASK_SPEECH, makePictureRound, pictureChoices, wordSyllables } from '../data/reading.js';
+import {
+  LADDER_WORDS, PICTURE_TASK, PICTURE_TASK_SPEECH, isOwnSource, makePictureRound, pictureChoices, wordSyllables,
+} from '../data/reading.js';
 import { ReadingProgress } from '../state/reading-progress.js';
 import { ReadingBag } from '../state/reading-bag.js';
 
@@ -42,11 +44,12 @@ export class PictureTrainer {
 
   get item() { return this.round[this.index]; }
 
-  /** Letters to read with; a new round starts when they change. */
+  /** Letters to read with, or the parent's own lists ({ own: true, … }); a new round starts when they change. */
   setLetters(list) {
-    const key = [...list].join();
-    if (key === this.letters.join() && this.round.length) return;
-    this.letters = [...list];
+    const key = JSON.stringify(list);
+    if (key === this.lettersKey && this.round.length) return;
+    this.lettersKey = key;
+    this.letters = Array.isArray(list) ? [...list] : list;
     this.newRound();
   }
 
@@ -61,7 +64,9 @@ export class PictureTrainer {
     this.done = false;
     this.showWord(false);
     this.optionsEl.innerHTML = '';
-    pictureChoices(this.item, this.rnd).forEach((choice, i) => {
+    // own words: their pictures go with the built-in ones
+    const pool = isOwnSource(this.letters) ? [...this.letters.pictures, ...LADDER_WORDS] : LADDER_WORDS;
+    pictureChoices(this.item, this.rnd, pool).forEach((choice, i) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'pic-option';

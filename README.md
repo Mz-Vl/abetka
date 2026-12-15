@@ -109,6 +109,15 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   is read at once and checked with «🔊 Перевір себе»; its picture appears. Words come from the learned letters (or NUSH
   stages 1–2 while they make fewer than 3 words); a round is 3 words, fewer syllables first. A double consonant is
   split between the syllables («го‿дин‿ник»).
+- **Reading — own syllables and words («Мої»):** in the settings a parent types their own syllables («ла, ло, ал,
+  лак») and words, one per line, with an emoji picture if they like («лампа 💡»). Each entry is checked
+  (`js/data/own-reading.js`): syllables are 2–3 letters with one vowel, made only of the letters the slide can stretch
+  (no я, ю, є, ї, й, ь or apostrophe yet); words are one Ukrainian word of 2–12 letters, and a picture must be an emoji.
+  What is not taken is listed with the reason. The lists are stored in `abetka-reading-own-v1` (at most 100 of each)
+  and checked again on load. «Вивчені / Усі / Мої» in the reading exercises: with «Мої» each exercise takes its share
+  — «Склади» the syllables (open, then closed, then of three letters), the ladder all the words, «По складах» those
+  of two syllables or more, «Картинки» those with a picture (the other two pictures come from the own and built-in
+  words). An exercise with nothing of its own reads the learned letters and links to the settings.
 - **Reading — words and variety:** about 160 words with pictures (`LADDER_WORDS`; the ladder takes those of up to
   6 letters). Every exercise draws from a «bag» (`js/data/bag.js`, stored in `abetka-reading-seen-v1`): all its words
   or syllables come out once before any comes back, also across visits, and what was just shown never opens the next
