@@ -104,7 +104,13 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   the next syllable, a sonorant before a noisy consonant stays behind («сум‿ка»), other clusters go on («ка‿чка»). The
   child reads the marked syllable aloud and taps it to hear it; the syllables go in order. Then the whole word appears,
   is read at once and checked with «🔊 Перевір себе»; its picture appears. Words come from the learned letters (or NUSH
-  stages 1–2 while they make fewer than 3 words); a round is 3 words, fewer syllables first.
+  stages 1–2 while they make fewer than 3 words); a round is 3 words, fewer syllables first. A double consonant is
+  split between the syllables («го‿дин‿ник»).
+- **Reading — words and variety:** about 160 words with pictures (`LADDER_WORDS`; the ladder takes those of up to
+  6 letters). Every exercise draws from a «bag» (`js/data/bag.js`, stored in `abetka-reading-seen-v1`): all its words
+  or syllables come out once before any comes back, also across visits, and what was just shown never opens the next
+  pass. With the bag, a syllable round takes short consonants too (long ones still first). Only the open exercise makes
+  a round, so only what the child sees counts as shown.
 - **Lessons:** the last word of a lesson offers "Finish", "Words again" or "Restart the lesson" instead of starting over.
 - **Lesson word order:** each run of a lesson (start, "Words again", "Restart") mixes its words, so the list is not learned by heart; syllables still come before words, the previous first item does not open the next run, and a reload keeps the current order.
 - **Progress:** each letter chip shows how many times the letter was written in both forms (at most «99+»;

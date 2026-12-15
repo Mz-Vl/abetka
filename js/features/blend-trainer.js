@@ -4,6 +4,7 @@ import {
   BLEND_TASK_SPEECH, MIN_SLIDE_MS, ROUND_SIZE, blendTask, consonantShare, letterFill, makeBlendRound, stretchOf,
 } from '../data/reading.js';
 import { ReadingProgress } from '../state/reading-progress.js';
+import { ReadingBag } from '../state/reading-bag.js';
 
 /** A finger may not jump ahead of the slider more than this part of the path. */
 const MAX_JUMP = 0.25;
@@ -37,6 +38,7 @@ export class BlendTrainer {
     this.speakBtn = document.getElementById('btn-speak-reading');
     this.nextBtn = document.getElementById('btn-next-reading');
     this.rnd = rnd;
+    this.pick = ReadingBag.picker('blend', (it) => it.text, rnd); // all of them come out before any comes back
     this.now = now;
     this.letters = [];
     this.round = [];
@@ -72,7 +74,7 @@ export class BlendTrainer {
 
   newRound() {
     const last = this.round[this.round.length - 1];
-    this.round = makeBlendRound(this.letters, this.rnd, last && last.text);
+    this.round = makeBlendRound(this.letters, this.rnd, last && last.text, this.pick);
     // load the sounds of the whole round now: they are ready when the child gets to them
     this.sound.prepare(this.round.flatMap((s) => [{ ch: s.consonant, long: s.long }, { ch: s.vowel, long: true }]));
     this.index = 0;

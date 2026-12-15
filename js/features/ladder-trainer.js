@@ -2,6 +2,7 @@ import { speechManager } from '../audio/speech.js';
 import { VOWEL_LETTERS } from '../data/alphabet.js';
 import { LADDER_TASK, LADDER_TASK_SPEECH, ladderSteps, makeLadderRound } from '../data/reading.js';
 import { ReadingProgress } from '../state/reading-progress.js';
+import { ReadingBag } from '../state/reading-bag.js';
 
 /**
  * Reading, stage 2 — the word ladder: «м → ма → мам → мама». The rungs appear one by one, each with one
@@ -18,6 +19,7 @@ export class LadderTrainer {
     this.speakBtn = document.getElementById('btn-speak-ladder');
     this.nextBtn = document.getElementById('btn-next-ladder');
     this.rnd = rnd;
+    this.pick = ReadingBag.picker('ladder', (it) => it.word, rnd); // all of them come out before any comes back
     this.letters = [];
     this.round = [];
     this.index = 0;
@@ -44,7 +46,7 @@ export class LadderTrainer {
 
   newRound() {
     const last = this.round[this.round.length - 1];
-    this.round = makeLadderRound(this.letters, this.rnd, last && last.word);
+    this.round = makeLadderRound(this.letters, this.rnd, last && last.word, this.pick);
     this.index = 0;
     this.newWord();
   }

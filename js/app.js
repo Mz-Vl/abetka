@@ -451,14 +451,16 @@ function applyReadingLetters() {
   setPressed(document.querySelectorAll('[data-reading-letters]'), (b) => b.dataset.readingLetters === mode);
   const all = { letters: UKRAINIAN_ALPHABET_ORDER, fallback: false };
   const learned = learnedLetters();
-  // the syllables and the ladder each fall back to their own starter letters
-  const pairs = [
-    [blendTrainer, 'blend-note', mode === 'all' ? all : readingLetters(learned)],
-    [ladderTrainer, 'ladder-note', mode === 'all' ? all : ladderLetters(learned)],
-    [syllableWordTrainer, 'sw-note', mode === 'all' ? all : syllableWordLetters(learned)],
-    [pictureTrainer, 'pic-note', mode === 'all' ? all : pictureLetters(learned)],
-  ];
-  pairs.forEach(([trainer, noteId, { letters, fallback }]) => {
+  // each exercise falls back to its own starter letters; only the open one makes its round (the reading «bag»
+  // counts a word as shown when its round is made)
+  const pairs = {
+    reading: [blendTrainer, 'blend-note', () => (mode === 'all' ? all : readingLetters(learned))],
+    ladder: [ladderTrainer, 'ladder-note', () => (mode === 'all' ? all : ladderLetters(learned))],
+    sylwords: [syllableWordTrainer, 'sw-note', () => (mode === 'all' ? all : syllableWordLetters(learned))],
+    pictures: [pictureTrainer, 'pic-note', () => (mode === 'all' ? all : pictureLetters(learned))],
+  };
+  [pairs[app.screen]].filter(Boolean).forEach(([trainer, noteId, lettersOf]) => {
+    const { letters, fallback } = lettersOf();
     const note = $(noteId);
     note.hidden = !fallback;
     if (fallback) note.textContent = `Вивчених літер поки замало, тому читаємо з ${letters.join(', ')}.`;

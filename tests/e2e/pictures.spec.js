@@ -161,6 +161,26 @@ test.describe('reading: find the picture', () => {
     })).toBe(true);
   });
 
+  test('words do not come back until all have been shown, also after the page is opened again', async ({ page }) => {
+    const seen = () => page.evaluate(() => JSON.parse(localStorage.getItem('abetka-reading-seen-v1') || '{}').pictures || []);
+    await page.goto('/#/reading/pictures');
+    const first = await seen();
+    expect(first).toHaveLength(5);
+    expect(first).toContain(await shownWord(page));
+    // only what is shown counts: the other reading exercises have not made a round
+    expect(Object.keys(await page.evaluate(() => JSON.parse(localStorage.getItem('abetka-reading-seen-v1'))))).toEqual(['pictures']);
+    // opened again later: a new round, of other words
+    await page.reload();
+    await expect(page.locator('#pic-count')).toHaveText('1 / 5');
+    const both = await seen();
+    expect(both).toHaveLength(10);
+    expect(new Set(both).size).toBe(10);
+    expect(both.slice(0, 5)).toEqual(first);
+    const word = await shownWord(page);
+    expect(both.slice(5)).toContain(word);
+    expect(first).not.toContain(word);
+  });
+
   test('«Усі» is shared with the other reading exercises', async ({ page }) => {
     await page.goto('/#/reading/pictures');
     await page.getByRole('button', { name: 'Усі' }).click();

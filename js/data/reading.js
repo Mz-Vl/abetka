@@ -50,10 +50,13 @@ export function readingLetters(learned) {
  * One round: ROUND_SIZE syllables in a random order, no syllable twice and, when there are
  * enough, no consonant twice in a row. Syllables with a long consonant come before the short ones.
  * avoidFirst — the last syllable of the previous round does not open the next one.
+ * pick — (syllables, n, avoid) → n of them: which syllables make the round when there are more than a round
+ * (the reading «bag»: all of them come out before any comes back). Without it, those with a long consonant.
  */
-export function makeBlendRound(letters, rnd = Math.random, avoidFirst = null) {
-  const all = blendSyllables(letters);
+export function makeBlendRound(letters, rnd = Math.random, avoidFirst = null, pick = null) {
+  let all = blendSyllables(letters);
   if (!all.length) return [];
+  if (pick && all.length > ROUND_SIZE) all = pick(all, ROUND_SIZE, avoidFirst);
   const shuffle = (list) => {
     const a = list.slice();
     for (let i = a.length - 1; i > 0; i--) {
@@ -123,8 +126,9 @@ export const MIN_SLIDE_MS = 700;
 // ---------------------------------------------------------------------------
 
 /**
- * Words for the ladder, each with a picture shown when the whole word is read.
- * Plain letters only (no ь, apostrophe or я/ю/є/ї): every rung must be easy to say.
+ * Words with a picture for all the reading exercises (the ladder takes those up to LADDER_MAX_LETTERS letters).
+ * Plain letters only (no ь, apostrophe or я/ю/є/ї): every rung must be easy to say. Each picture is its own,
+ * and is one a child knows; pictures that can be taken for one another are in PICTURE_CLASHES.
  */
 export const LADDER_WORDS = [
   { word: 'мама', picture: '👩' }, { word: 'тато', picture: '👨' }, { word: 'сом', picture: '🐟' },
@@ -146,6 +150,43 @@ export const LADDER_WORDS = [
   { word: 'ворона', picture: '🐦' }, { word: 'морква', picture: '🥕' }, { word: 'літак', picture: '✈️' },
   { word: 'папуга', picture: '🦜' }, { word: 'панда', picture: '🐼' }, { word: 'мавпа', picture: '🐒' },
   { word: 'сонце', picture: '☀️' }, { word: 'квітка', picture: '🌸' }, { word: 'ножиці', picture: '✂️' },
+  { word: 'коза', picture: '🐐' }, { word: 'білка', picture: '🐿️' }, { word: 'зебра', picture: '🦓' },
+  { word: 'жираф', picture: '🦒' }, { word: 'тигр', picture: '🐯' }, { word: 'кенгуру', picture: '🦘' },
+  { word: 'крокодил', picture: '🐊' }, { word: 'черепаха', picture: '🐢' }, { word: 'равлик', picture: '🐌' },
+  { word: 'бджола', picture: '🐝' }, { word: 'метелик', picture: '🦋' }, { word: 'мураха', picture: '🐜' },
+  { word: 'павук', picture: '🕷️' }, { word: 'курка', picture: '🐔' }, { word: 'пінгвін', picture: '🐧' },
+  { word: 'носоріг', picture: '🦏' }, { word: 'бегемот', picture: '🦛' }, { word: 'коала', picture: '🐨' },
+  { word: 'кролик', picture: '🐇' }, { word: 'акула', picture: '🦈' }, { word: 'краб', picture: '🦀' },
+  { word: 'фламінго', picture: '🦩' }, { word: 'індик', picture: '🦃' }, { word: 'голуб', picture: '🕊️' },
+  { word: 'орел', picture: '🦅' }, { word: 'кажан', picture: '🦇' }, { word: 'горила', picture: '🦍' },
+  { word: 'динозавр', picture: '🦕' }, { word: 'дракон', picture: '🐉' }, { word: 'баран', picture: '🐏' },
+  { word: 'суп', picture: '🍲' }, { word: 'сир', picture: '🧀' }, { word: 'хліб', picture: '🍞' },
+  { word: 'кекс', picture: '🧁' }, { word: 'груша', picture: '🍐' }, { word: 'помідор', picture: '🍅' },
+  { word: 'огірок', picture: '🥒' }, { word: 'часник', picture: '🧄' }, { word: 'гриб', picture: '🍄' },
+  { word: 'горіх', picture: '🌰' }, { word: 'мед', picture: '🍯' }, { word: 'морозиво', picture: '🍦' },
+  { word: 'цукерка', picture: '🍬' }, { word: 'піца', picture: '🍕' }, { word: 'бублик', picture: '🥯' },
+  { word: 'млинці', picture: '🥞' }, { word: 'ананас', picture: '🍍' }, { word: 'кокос', picture: '🥥' },
+  { word: 'виноград', picture: '🍇' }, { word: 'ківі', picture: '🥝' }, { word: 'кукурудза', picture: '🌽' },
+  { word: 'капуста', picture: '🥬' }, { word: 'сосиска', picture: '🌭' }, { word: 'бутерброд', picture: '🥪' },
+  { word: 'салат', picture: '🥗' }, { word: 'сік', picture: '🧃' },
+  { word: 'лампа', picture: '💡' }, { word: 'книга', picture: '📚' }, { word: 'ручка', picture: '🖊️' },
+  { word: 'годинник', picture: '⏰' }, { word: 'телефон', picture: '📱' }, { word: 'гітара', picture: '🎸' },
+  { word: 'барабан', picture: '🥁' }, { word: 'труба', picture: '🎺' }, { word: 'скрипка', picture: '🎻' },
+  { word: 'дзвоник', picture: '🔔' }, { word: 'кепка', picture: '🧢' }, { word: 'шарф', picture: '🧣' },
+  { word: 'куртка', picture: '🧥' }, { word: 'черевик', picture: '👞' }, { word: 'чобіт', picture: '👢' },
+  { word: 'корона', picture: '👑' }, { word: 'кошик', picture: '🧺' }, { word: 'ліжко', picture: '🛏️' },
+  { word: 'двері', picture: '🚪' }, { word: 'свічка', picture: '🕯️' }, { word: 'подарунок', picture: '🎁' },
+  { word: 'сніговик', picture: '⛄' }, { word: 'кубик', picture: '🎲' }, { word: 'робот', picture: '🤖' },
+  { word: 'ведмедик', picture: '🧸' }, { word: 'сокира', picture: '🪓' }, { word: 'молоток', picture: '🔨' },
+  { word: 'бант', picture: '🎀' }, { word: 'компас', picture: '🧭' }, { word: 'магніт', picture: '🧲' },
+  { word: 'ліхтар', picture: '🔦' }, { word: 'пензлик', picture: '🖌️' }, { word: 'шкарпетки', picture: '🧦' },
+  { word: 'рукавиці', picture: '🧤' }, { word: 'автобус', picture: '🚌' }, { word: 'трактор', picture: '🚜' },
+  { word: 'човен', picture: '🛶' }, { word: 'велосипед', picture: '🚲' }, { word: 'мотоцикл', picture: '🏍️' },
+  { word: 'гелікоптер', picture: '🚁' }, { word: 'самокат', picture: '🛴' }, { word: 'хмара', picture: '☁️' },
+  { word: 'дощ', picture: '🌧️' }, { word: 'веселка', picture: '🌈' }, { word: 'кактус', picture: '🌵' },
+  { word: 'вулкан', picture: '🌋' }, { word: 'острів', picture: '🏝️' }, { word: 'листок', picture: '🍁' },
+  { word: 'око', picture: '👁️' }, { word: 'вухо', picture: '👂' }, { word: 'мозок', picture: '🧠' },
+  { word: 'серце', picture: '❤️' },
 ];
 
 /** How many words make one round of the ladder. */
@@ -163,11 +204,19 @@ export function ladderSteps(word) {
   return chars.map((_, i) => chars.slice(0, i + 1).join(''));
 }
 
-/** Ladder words made only of the given letters (any case), shortest first. */
-export function ladderWords(letters) {
+/** The longest word for the ladder: a longer one makes too tall a ladder (it is still read by syllables). */
+export const LADDER_MAX_LETTERS = 6;
+
+/** Words with a picture made only of the given letters (any case), shortest first. */
+export function readableWords(letters) {
   const set = new Set([...letters].map((ch) => ch.toLowerCase()));
   return LADDER_WORDS.filter((w) => [...w.word].every((ch) => set.has(ch)))
     .sort((a, b) => [...a.word].length - [...b.word].length);
+}
+
+/** Ladder words made only of the given letters (any case), up to LADDER_MAX_LETTERS letters, shortest first. */
+export function ladderWords(letters) {
+  return readableWords(letters).filter((w) => [...w.word].length <= LADDER_MAX_LETTERS);
 }
 
 /**
@@ -181,16 +230,25 @@ export function ladderLetters(learned) {
 }
 
 /**
+ * n different items picked at random; avoid — the key (word or syllable text) of one not to pick when there are
+ * enough others. The rounds take a picker like this one, or the reading «bag» (js/state/reading-bag.js).
+ */
+export function randomPick(rnd = Math.random) {
+  return (items, n, avoid = null) => {
+    const keyOf = (it) => it.word ?? it.text;
+    const pool = items.length > n ? items.filter((it) => keyOf(it) !== avoid) : items.slice();
+    const picked = [];
+    while (picked.length < n && pool.length) picked.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+    return picked;
+  };
+}
+
+/**
  * One round: LADDER_ROUND_SIZE different words picked at random, shorter words first.
  * avoidFirst — the last word of the previous round is not picked again when there are other words.
  */
-export function makeLadderRound(letters, rnd = Math.random, avoidFirst = null) {
-  const all = ladderWords(letters);
-  let pool = all.length > LADDER_ROUND_SIZE ? all.filter((w) => w.word !== avoidFirst) : all.slice();
-  const picked = [];
-  while (picked.length < LADDER_ROUND_SIZE && pool.length) {
-    picked.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
-  }
+export function makeLadderRound(letters, rnd = Math.random, avoidFirst = null, pick = randomPick(rnd)) {
+  const picked = pick(ladderWords(letters), LADDER_ROUND_SIZE, avoidFirst);
   return picked.sort((a, b) => [...a.word].length - [...b.word].length);
 }
 
@@ -210,7 +268,8 @@ export const SONORANTS = ['в', 'й', 'л', 'м', 'н', 'р'];
 /**
  * Splits a word into syllables the way a first grader reads it: one vowel in each syllable; a single consonant
  * between vowels starts the next syllable («со‿ва»); of two or more, a sonorant before a noisy consonant
- * stays behind («сум‿ка», «кав‿ка»), otherwise they all start the next syllable («ка‿чка», «ра‿кета»).
+ * stays behind («сум‿ка», «кав‿ка»), a double consonant is split («го‿дин‿ник»), otherwise they all start the
+ * next syllable («ка‿чка», «ра‿кета»).
  */
 export function wordSyllables(word) {
   const chars = [...word];
@@ -225,7 +284,8 @@ export function wordSyllables(word) {
     else {
       const first = chars[from].toLowerCase();
       const second = chars[from + 1].toLowerCase();
-      cuts.push(SONORANTS.includes(first) && !SONORANTS.includes(second) ? from + 1 : from);
+      // a double consonant is split between the syllables («го‿дин‿ник»)
+      cuts.push(first === second || (SONORANTS.includes(first) && !SONORANTS.includes(second)) ? from + 1 : from);
     }
   }
   const out = [];
@@ -253,11 +313,9 @@ export function syllableWordLetters(learned) {
 }
 
 /** One round: LADDER_ROUND_SIZE different words, fewer syllables first; the last word of the round before is left out. */
-export function makeSyllableRound(letters, rnd = Math.random, avoid = null) {
+export function makeSyllableRound(letters, rnd = Math.random, avoid = null, pick = randomPick(rnd)) {
   const all = syllableWords(letters);
-  const pool = all.length > LADDER_ROUND_SIZE ? all.filter((w) => w.word !== avoid) : all.slice();
-  const picked = [];
-  while (picked.length < LADDER_ROUND_SIZE && pool.length) picked.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+  const picked = pick(all, LADDER_ROUND_SIZE, avoid);
   const order = new Map(all.map((w, i) => [w.word, i]));
   return picked.sort((a, b) => order.get(a.word) - order.get(b.word));
 }
@@ -276,8 +334,11 @@ export const PICTURE_ROUND_SIZE = 5;
 
 /** Words whose pictures can be taken for one another: never shown together («пес» 🐶 and «собака» 🐕). */
 export const PICTURE_CLASHES = [
-  ['пес', 'собака', 'вовк'], ['ліс', 'дерево'], ['хата', 'дім'], ['риба', 'сом', 'кит'], ['мак', 'квітка'],
-  ['ворона', 'папуга', 'сова'], ['ніс', 'рот'],
+  ['пес', 'собака', 'вовк'], ['ліс', 'дерево'], ['хата', 'дім'], ['риба', 'сом', 'кит', 'акула'], ['мак', 'квітка'],
+  ['ворона', 'папуга', 'сова', 'голуб', 'орел'], ['ніс', 'рот'], ['кіт', 'тигр', 'лев'], ['курка', 'індик', 'качка'],
+  ['дракон', 'динозавр', 'крокодил'], ['мавпа', 'горила'], ['баран', 'коза'], ['рак', 'краб'],
+  ['суп', 'каша', 'салат'], ['молоко', 'сік'], ['торт', 'кекс'], ['хмара', 'дощ', 'вода'], ['зима', 'сніговик'],
+  ['гора', 'вулкан'], ['черевик', 'чобіт'], ['лампа', 'ліхтар', 'свічка'],
 ];
 
 /** Letters for this stage: the same as for the ladder (its words and its fallback). */
@@ -336,11 +397,8 @@ export function pictureChoices(target, rnd = Math.random) {
 }
 
 /** One round: PICTURE_ROUND_SIZE different words of the given letters, shorter first; avoid — the last word before. */
-export function makePictureRound(letters, rnd = Math.random, avoid = null) {
-  const all = ladderWords(letters);
-  const pool = all.length > PICTURE_ROUND_SIZE ? all.filter((w) => w.word !== avoid) : all.slice();
-  const picked = [];
-  while (picked.length < PICTURE_ROUND_SIZE && pool.length) picked.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+export function makePictureRound(letters, rnd = Math.random, avoid = null, pick = randomPick(rnd)) {
+  const picked = pick(readableWords(letters), PICTURE_ROUND_SIZE, avoid);
   return picked.sort((a, b) => [...a.word].length - [...b.word].length);
 }
 
