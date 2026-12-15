@@ -1,0 +1,118 @@
+import { describe, expect, it } from 'vitest';
+import { OWN_MAX, ownEntries, ownPools, ownText, parseOwnSyllables, parseOwnWords } from '../../js/data/own-reading.js';
+import {
+  LADDER_WORDS, ROUND_SIZE, isOwnSource, makeBlendRound, makeLadderRound, makePictureRound, makeSyllableRound, pictureChoices,
+} from '../../js/data/reading.js';
+
+/** A seeded random: the same sequence every run. */
+const seeded = (seed) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
+describe('own syllables', () => {
+  it('are split by commas, semicolons, spaces and lines, lowercased, each kept once', () => {
+    expect(parseOwnSyllables('ла, ЛО;лу\nал  лак, ла').syllables).toEqual(['ла', 'ло', 'лу', 'ал', 'лак']);
+    expect(parseOwnSyllables('').syllables).toEqual([]);
+    expect(ownEntries(' , ;\n')).toEqual([]);
+  });
+
+  it('only those the slide can read, each refusal with its reason', () => {
+    const { syllables, errors } = parseOwnSyllables('ма, ля, мй, mа, мма, а, мамам, кіт, ам');
+    expect(syllables).toEqual(['ма', 'кіт', 'ам']);
+    expect(errors).toEqual([
+      { entry: 'ля', reason: 'літер я, ю, є, ї, й, ь і апострофа в складах ще немає' },
+      { entry: 'мй', reason: 'літер я, ю, є, ї, й, ь і апострофа в складах ще немає' },
+      { entry: 'mа', reason: 'лише українські літери' },
+      { entry: 'мма', reason: 'у складі з трьох літер голосна посередині' },
+      { entry: 'а', reason: 'склад — це 2 або 3 літери' },
+      { entry: 'мамам', reason: 'у складі має бути одна голосна' },
+    ]);
+  });
+
+  it(`at most ${OWN_MAX}`, () => {
+    const all = ['м', 'н', 'л', 'с'].flatMap((c) => ['а', 'о', 'у', 'и', 'і', 'е'].flatMap((v) => [c + v, v + c, c + v + c]));
+    const text = [...all, ...['т', 'к', 'п', 'д'].flatMap((c) => ['а', 'о', 'у', 'и', 'і', 'е'].flatMap((v) => [c + v, v + c]))].join(',');
+    const { syllables, errors } = parseOwnSyllables(text);
+    expect(syllables).toHaveLength(OWN_MAX);
+    expect(errors.at(-1).reason).toBe(`не більше ${OWN_MAX} складів`);
+  });
+});
+
+describe('own words', () => {
+  it('one per line or comma, with an emoji picture if you like; apostrophes made one', () => {
+    const { words, errors } = parseOwnWords('Лампа 💡\nлото, м\'яч ⚽\nсонечко 🐞\nлото 🎲');
+    expect(words).toEqual([
+      { word: 'лампа', picture: '💡' }, { word: 'лото', picture: '' }, { word: 'м’яч', picture: '⚽' }, { word: 'сонечко', picture: '🐞' },
+    ]);
+    expect(errors).toEqual([]);
+  });
+
+  it('refuses what is not a Ukrainian word or not an emoji, and says why', () => {
+    const { words, errors } = parseOwnWords('кіт cat\ncat\nбрр\nдуже-довге\nкіт 1\nсуперпуперслово\nо');
+    expect(words).toEqual([]);
+    expect(errors.map((e) => e.reason)).toEqual([
+      'після слова — лише картинка-емодзі', 'лише українські літери, одне слово', 'у слові немає голосної',
+      'лише українські літери, одне слово', 'після слова — лише картинка-емодзі', 'слово від 2 до 12 літер',
+      'слово від 2 до 12 літер',
+    ]);
+    expect(errors[0].entry).toBe('кіт cat');
+  });
+
+  it('each exercise takes what it can read: the ladder all, by syllables two or more, pictures with a picture', () => {
+    const own = { syllables: ['ла', 'ал'], words: parseOwnWords('лампа 💡\nлото\nкіт 🐱').words };
+    const pools = ownPools(own);
+    expect(pools.syllables.map((s) => s.kind)).toEqual(['open', 'closed']);
+    expect(pools.ladder.map((w) => w.word)).toEqual(['лампа', 'лото', 'кіт']);
+    expect(pools.sylwords.map((w) => w.word)).toEqual(['лампа', 'лото']);
+    expect(pools.pictures.map((w) => w.word)).toEqual(['лампа', 'кіт']);
+    expect(ownText(own)).toEqual({ syllables: 'ла, ал', words: 'лампа 💡\nлото\nкіт 🐱' });
+  });
+});
+
+describe('rounds from own lists («Мої»)', () => {
+  const own = {
+    own: true,
+    ...ownPools({ syllables: ['ла', 'лак', 'ал'], words: parseOwnWords('лампа 💡\nлото\nкіт 🐱\nмалина 🍇').words }),
+  };
+
+  it('is told apart from letters', () => {
+    expect(isOwnSource(own)).toBe(true);
+    expect(isOwnSource(['м', 'а'])).toBe(false);
+    expect(isOwnSource(null)).toBe(false);
+  });
+
+  it('syllables: a full round from a few, never one twice in a row, open ones before closed ones in each pass', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const round = makeBlendRound(own, seeded(seed));
+      expect(round).toHaveLength(ROUND_SIZE);
+      for (const s of round) expect(['ла', 'лак', 'ал']).toContain(s.text);
+      for (let i = 1; i < round.length; i++) expect(round[i].text).not.toBe(round[i - 1].text);
+      // the first pass: open, closed, then three letters
+      expect(round.slice(0, 3).map((s) => s.kind)).toEqual(['open', 'closed', 'cvc']);
+    }
+    expect(makeBlendRound({ own: true, syllables: ownPools({ syllables: ['ма'] }).syllables }, seeded(1)).map((s) => s.text))
+      .toEqual(Array(ROUND_SIZE).fill('ма'));
+  });
+
+  it('words: only the own ones, each exercise its own share', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const ladder = makeLadderRound(own, seeded(seed));
+      expect(ladder).toHaveLength(3);
+      for (const w of ladder) expect(own.ladder).toContain(w);
+      const sw = makeSyllableRound(own, seeded(seed)).map((w) => w.word);
+      for (const w of sw) expect(['лампа', 'лото', 'малина']).toContain(w);
+      const pics = makePictureRound(own, seeded(seed)).map((w) => w.word);
+      expect(pics.sort()).toEqual(['кіт', 'лампа', 'малина']);
+    }
+  });
+
+  it('an own word with a picture gets two others, from the own words and the built-in ones', () => {
+    const target = own.pictures.find((w) => w.word === 'малина');
+    for (let seed = 1; seed <= 20; seed++) {
+      const options = pictureChoices(target, seeded(seed), [...own.pictures, ...LADDER_WORDS]);
+      expect(options).toHaveLength(3);
+      expect(options).toContain(target);
+      expect(new Set(options.map((o) => o.picture)).size).toBe(3);
+      // the same picture as the built-in «виноград» 🍇: never together
+      expect(options.map((o) => o.word)).not.toContain('виноград');
+    }
+  });
+});

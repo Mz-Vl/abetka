@@ -715,6 +715,17 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .setting-text { flex: 1 1 240px; }
 .setting-name { font-size: 17px; font-weight: 600; }
 .setting-hint { font-size: 13px; color: var(--text-muted); font-weight: 500; margin-top: 2px; }
+.own-field { flex: 1 1 100%; display: flex; flex-direction: column; gap: 4px; }
+.own-label { font-size: 14px; font-weight: 700; color: var(--text-muted); }
+.own-field textarea {
+  width: 100%; box-sizing: border-box; min-height: 52px; padding: 10px 12px; border: 1.5px solid var(--separator); border-radius: 12px;
+  background: var(--fill); color: var(--text-main); font: inherit; font-size: 18px; line-height: 1.4; resize: vertical;
+}
+.own-field textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+.own-status { flex: 1 1 100%; font-size: 14px; font-weight: 600; }
+.own-status[hidden] { display: none; }
+.own-status .own-ok { margin: 0; color: var(--success-text); }
+.own-status ul { margin: 4px 0 0; padding-left: 20px; color: var(--error); }
 .settings-tip { margin: 8px 0 10px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--primary-soft); color: #0b3a75; font-size: 14px; font-weight: 600; }
 
 /* READING — blending two sounds: the letters fill with colour as the finger slides under them */

@@ -36,11 +36,12 @@ export class LadderTrainer {
 
   get steps() { return ladderSteps(this.item.word); }
 
-  /** Letters to read with; a new round starts when they change. */
+  /** Letters to read with, or the parent's own lists ({ own: true, … }); a new round starts when they change. */
   setLetters(letters) {
-    const key = [...letters].join();
-    if (key === this.letters.join() && this.round.length) return;
-    this.letters = [...letters];
+    const key = JSON.stringify(letters);
+    if (key === this.lettersKey && this.round.length) return;
+    this.lettersKey = key;
+    this.letters = Array.isArray(letters) ? [...letters] : letters;
     this.newRound();
   }
 

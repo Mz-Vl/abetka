@@ -94,6 +94,12 @@ export function readingLetters(learned) {
   return { letters: STARTER_LETTERS.slice(), fallback: true };
 }
 
+/**
+ * What a round is made from: the letters to read with (a list), or the parent's own lists («Мої»):
+ * { own: true, syllables: [syllable], words: [{ word, picture }] } — see data/own-reading.js (ownPools).
+ */
+export const isOwnSource = (source) => Boolean(source && !Array.isArray(source) && source.own);
+
 /** In a round: one closed syllable and one of three letters, after the open ones, when the letters make them. */
 export const ROUND_CLOSED = 1;
 export const ROUND_CVC = 1;
@@ -107,6 +113,7 @@ export const ROUND_CVC = 1;
  * (the reading «bag»: all of them come out before any comes back). Without it, the open ones with a long consonant.
  */
 export function makeBlendRound(letters, rnd = Math.random, avoidFirst = null, pick = null) {
+  if (isOwnSource(letters)) return makeOwnBlendRound(letters.syllables, rnd, avoidFirst, pick);
   let all = blendSyllables(letters);
   if (!all.length) return [];
   const closed = closedSyllables(letters);
@@ -140,6 +147,27 @@ export function makeBlendRound(letters, rnd = Math.random, avoidFirst = null, pi
     picked.push(rest.splice(k, 1)[0]);
   }
   return [...picked, ...choose(closed, nClosed), ...choose(cvc, nCvc)];
+}
+
+/**
+ * A round of the parent's own syllables: ROUND_SIZE of them (again from the start when there are fewer, never the
+ * same one twice in a row), open ones first, then closed, then those of three letters.
+ */
+export function makeOwnBlendRound(syllables, rnd = Math.random, avoidFirst = null, pick = null) {
+  if (!syllables.length) return [];
+  const choose = pick || randomPick(rnd);
+  const rank = { open: 0, closed: 1, cvc: 2 };
+  const picked = [];
+  while (picked.length < ROUND_SIZE) {
+    const prev = picked.length ? picked[picked.length - 1].text : avoidFirst;
+    const pool = syllables.length > 1 ? syllables.filter((s) => s.text !== prev) : syllables;
+    const n = Math.min(ROUND_SIZE - picked.length, pool.length);
+    const part = choose(pool, n, prev).sort((a, b) => rank[a.kind] - rank[b.kind]);
+    // a part that starts with the one just read: put it later in the part
+    if (part.length > 1 && part[0].text === picked.at(-1)?.text) part.push(part.shift());
+    picked.push(...part);
+  }
+  return picked.slice(0, ROUND_SIZE);
 }
 
 /**
@@ -346,7 +374,7 @@ export function randomPick(rnd = Math.random) {
  * avoidFirst — the last word of the previous round is not picked again when there are other words.
  */
 export function makeLadderRound(letters, rnd = Math.random, avoidFirst = null, pick = randomPick(rnd)) {
-  const picked = pick(ladderWords(letters), LADDER_ROUND_SIZE, avoidFirst);
+  const picked = pick(isOwnSource(letters) ? letters.ladder : ladderWords(letters), LADDER_ROUND_SIZE, avoidFirst);
   return picked.sort((a, b) => [...a.word].length - [...b.word].length);
 }
 
@@ -412,7 +440,8 @@ export function syllableWordLetters(learned) {
 
 /** One round: LADDER_ROUND_SIZE different words, fewer syllables first; the last word of the round before is left out. */
 export function makeSyllableRound(letters, rnd = Math.random, avoid = null, pick = randomPick(rnd)) {
-  const all = syllableWords(letters);
+  const key = (w) => wordSyllables(w.word).length * 100 + [...w.word].length;
+  const all = isOwnSource(letters) ? letters.sylwords.slice().sort((a, b) => key(a) - key(b)) : syllableWords(letters);
   const picked = pick(all, LADDER_ROUND_SIZE, avoid);
   const order = new Map(all.map((w, i) => [w.word, i]));
   return picked.sort((a, b) => order.get(a.word) - order.get(b.word));
@@ -476,8 +505,8 @@ export function lookAlike(target, other) {
  * The pictures for one word: the word itself and PICTURE_OPTIONS - 1 others that look most like it (any word with
  * a picture: the child does not read them) — the closest one always, the rest among the next few — in a random order.
  */
-export function pictureChoices(target, rnd = Math.random) {
-  const ranked = LADDER_WORDS.filter((w) => picturesDiffer(target, w))
+export function pictureChoices(target, rnd = Math.random, pool = LADDER_WORDS) {
+  const ranked = pool.filter((w) => picturesDiffer(target, w))
     .map((w) => ({ w, score: lookAlike(target.word, w.word), tie: rnd() }))
     .sort((a, b) => b.score - a.score || a.tie - b.tie);
   // the closest one is always there; the rest come from the next few, so the pictures change from time to time
@@ -496,7 +525,7 @@ export function pictureChoices(target, rnd = Math.random) {
 
 /** One round: PICTURE_ROUND_SIZE different words of the given letters, shorter first; avoid — the last word before. */
 export function makePictureRound(letters, rnd = Math.random, avoid = null, pick = randomPick(rnd)) {
-  const picked = pick(readableWords(letters), PICTURE_ROUND_SIZE, avoid);
+  const picked = pick(isOwnSource(letters) ? letters.pictures : readableWords(letters), PICTURE_ROUND_SIZE, avoid);
   return picked.sort((a, b) => [...a.word].length - [...b.word].length);
 }
 
