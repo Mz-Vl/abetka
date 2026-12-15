@@ -158,6 +158,10 @@ const FADE = 0.04;
  * Plays the recorded sounds under the path. Sounds are loaded when a syllable is shown and played only once
  * they are ready: a slow network never delays the slide — the sound is just not heard.
  * Every play and stop is also sent as a `slidesound` event ({ sound, action }) from `target`.
+ *
+ * When no sound is playing, the audio context is put to sleep (suspended). On iPhone a running Web Audio context
+ * keeps the audio to itself, and the speech voice is silent while it runs; so the voice speaks only once the
+ * context is asleep (afterQuiet), and a touch on the path wakes it again (resume).
  */
 export class SlideSound {
   constructor({ target = null, enabled = () => true } = {}) {
@@ -167,6 +171,8 @@ export class SlideSound {
     this.loading = new Map(); // url → Promise
     this.ready = new Map(); // url → { buffer, loopStart, loopEnd }
     this.current = null; // { sound, source, gain }
+    this.sleepTimer = null;
+    this.waiting = []; // what to do once the context is asleep
   }
 
   context() {
@@ -208,9 +214,38 @@ export class SlideSound {
 
   /** Call from a touch: browsers start sound only after one. */
   resume() {
+    clearTimeout(this.sleepTimer);
     const ctx = this.context();
     if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
   }
+
+  /** Puts the context to sleep once the last sound has faded out, then runs what waits for the quiet. */
+  sleep() {
+    clearTimeout(this.sleepTimer);
+    const ctx = this.ctx;
+    const done = () => {
+      if (this.current) return; // a new sound started meanwhile
+      this.emit('', 'quiet');
+      const list = this.waiting;
+      this.waiting = [];
+      list.forEach((fn) => fn());
+    };
+    if (!ctx || ctx.state !== 'running') { done(); return; }
+    ctx.suspend().then(done, done);
+  }
+
+  /**
+   * Runs fn once no sound plays and the context is asleep (at once if it already is).
+   * Used for the speech voice: on iPhone it is silent while Web Audio runs.
+   */
+  afterQuiet(fn) {
+    if (!this.current && !this.sleepTimer && (!this.ctx || this.ctx.state !== 'running')) { fn(); return; }
+    this.waiting.push(fn);
+    if (!this.current && !this.sleepTimer) this.sleep();
+  }
+
+  /** Forgets what waits for the quiet (leaving the screen). */
+  cancelWaiting() { this.waiting = []; }
 
   /** Plays a letter's sound (stopping the one before); a long sound lasts until stop(). */
   play(ch) {
@@ -218,8 +253,11 @@ export class SlideSound {
     if (!this.enabled()) { this.stop(); return; }
     if (this.current && this.current.sound === ch) return;
     this.stop();
+    // the next sound follows at once: the context stays awake
+    clearTimeout(this.sleepTimer);
+    this.sleepTimer = null;
     const item = this.ready.get(soundUrl(ch));
-    if (!item || !this.ctx) return;
+    if (!item || !this.ctx) { this.sleepSoon(); return; }
     const ctx = this.ctx;
     const source = ctx.createBufferSource();
     source.buffer = item.buffer;
@@ -242,6 +280,7 @@ export class SlideSound {
     const cur = this.current;
     if (!cur) return;
     this.current = null;
+    this.sleepSoon();
     const t = this.ctx.currentTime;
     try {
       cur.gain.gain.cancelScheduledValues(t);
@@ -250,6 +289,12 @@ export class SlideSound {
       cur.source.stop(t + FADE + 0.01);
     } catch (e) { /* already stopped */ }
     this.emit(cur.sound, 'stop');
+  }
+
+  /** Sleep after the fade out, unless another sound starts first. */
+  sleepSoon() {
+    clearTimeout(this.sleepTimer);
+    this.sleepTimer = setTimeout(() => { this.sleepTimer = null; this.sleep(); }, (FADE + 0.03) * 1000);
   }
 
   emit(sound, action) {

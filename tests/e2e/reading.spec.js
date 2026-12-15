@@ -175,7 +175,8 @@ test.describe('reading: recorded sounds go with the finger', () => {
       document.addEventListener('slidesound', (e) => window.__sounds.push(`${e.detail.action} ${e.detail.sound}`));
     });
   });
-  const sounds = (page) => page.evaluate(() => window.__sounds.filter((s) => !s.startsWith('ready')));
+  // what the sounds do (not their loading, nor the audio going to sleep)
+  const sounds = (page) => page.evaluate(() => window.__sounds.filter((s) => !/^(ready|quiet)/.test(s)));
   const ready = (page, list) => expect.poll(() => page.evaluate(() => window.__sounds)).toEqual(expect.arrayContaining(list.map((ch) => `ready ${ch}`)));
 
   test('«ммм» under «м», then «ааа» under «а»; the voice says the syllable after the sound stops', async ({ page }) => {
@@ -207,6 +208,61 @@ test.describe('reading: recorded sounds go with the finger', () => {
     expect(await sounds(page)).toEqual(['play м']);
     await page.evaluate(() => { location.hash = '#/'; });
     await expect.poll(() => sounds(page)).toEqual(['play м', 'stop м']);
+    await page.mouse.up();
+  });
+
+  test('the voice speaks only when the recorded sound is quiet; the hint button speaks after a slide (iPhone)', async ({ page }) => {
+    // one log of both: what the recorded sounds do and what the voice says
+    await page.addInitScript(() => {
+      const synth = window.speechSynthesis;
+      const speak = synth.speak.bind(synth);
+      synth.speak = (u) => { window.__sounds.push(`say ${u.text}`); speak(u); };
+      const Ctx = window.AudioContext;
+      window.AudioContext = class extends Ctx {
+        constructor(...a) { super(...a); window.__ctx = this; }
+      };
+    });
+    await learn(page, ['М', 'А']);
+    await page.goto('/#/reading');
+    await ready(page, ['м', 'а']);
+    await slide(page);
+    await expect(hint(page)).toHaveText('«ма»! Правильно ⭐');
+    await expect.poll(() => lastSaid(page)).toBe('ма');
+    let log = await page.evaluate(() => window.__sounds.filter((s) => !s.startsWith('ready')));
+    // the sound stops, the audio goes to sleep, and only then the voice says the syllable
+    expect(log.slice(log.indexOf('stop а'))).toEqual(['stop а', 'quiet ', 'say ма']);
+    await expect.poll(() => page.evaluate(() => window.__ctx.state)).toBe('suspended');
+
+    // the hint button speaks too (it was silent on iPhone while the audio stayed awake)
+    await page.locator('#btn-speak-reading').click();
+    await expect.poll(() => page.evaluate(() => window.__spoken.filter((s) => s === 'ма').length)).toBe(2);
+
+    // the next slide wakes the audio up again, and it stays awake from the consonant into the vowel
+    await page.getByRole('button', { name: 'Далі' }).click();
+    await slide(page, { to: 0.8, release: false });
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => window.__ctx.state)).toBe('running');
+    log = await page.evaluate(() => window.__sounds);
+    expect(log.at(-1)).toMatch(/^play /);
+    await page.mouse.up();
+  });
+
+  test('leaving the screen right after reading: the syllable is not said on the next screen', async ({ page }) => {
+    await learn(page, ['М', 'А']);
+    await page.goto('/#/reading');
+    await ready(page, ['м', 'а']);
+    await expect.poll(() => spoken(page)).toContain('Веди пальцем і читай.');
+    // the last step of the slide and leaving in one go, before the audio has gone to sleep
+    await slide(page, { to: 0.9, release: false });
+    const box = await page.locator('#blend-track').boundingBox();
+    await page.evaluate(({ x, y }) => {
+      const track = document.getElementById('blend-track');
+      track.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, bubbles: true, pointerId: 1 }));
+      location.hash = '#/';
+    }, { x: box.x + box.width - 28, y: box.y + box.height / 2 });
+    await expect(page.locator('#screen-home')).toBeVisible();
+    await page.waitForTimeout(400);
+    expect(await page.evaluate(() => window.__spoken)).not.toContain('ма');
     await page.mouse.up();
   });
 
@@ -252,6 +308,8 @@ test.describe('reading: recorded sounds go with the finger', () => {
     await page.goto('/#/reading');
     await slide(page);
     await expect(hint(page)).toHaveText('«ма»! Правильно ⭐');
-    expect(await page.evaluate(() => window.__sounds)).toEqual([]);
+    expect(await sounds(page)).toEqual([]);
+    // nothing to wait for: the voice still says the syllable
+    await expect.poll(() => lastSaid(page)).toBe('ма');
   });
 });

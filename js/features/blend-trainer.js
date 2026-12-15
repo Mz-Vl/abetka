@@ -159,8 +159,16 @@ export class BlendTrainer {
     this.sound.play(this.progress < consonantShare(s) ? s.consonant : s.vowel);
   }
 
-  /** Stops the recorded sound (leaving the screen). */
-  stopSound() { this.sound.stop(); }
+  /** Stops the recorded sound (leaving the screen); nothing waits to be said. */
+  stopSound() {
+    this.sound.stop();
+    this.sound.cancelWaiting();
+  }
+
+  /** Says a short phrase once the recorded sound is quiet: on iPhone the voice is silent while it plays. */
+  say(text) {
+    this.sound.afterQuiet(() => speechManager.speak(text, null, true));
+  }
 
   pointerUp() {
     if (!this.dragging || this.dragging.keyboard) return;
@@ -201,7 +209,7 @@ export class BlendTrainer {
     const text = last ? `«${s.text}»! Молодець — прочитано ${ROUND_SIZE} складів ⭐` : `«${s.text}»! Правильно ⭐`;
     const speech = last ? `${s.text}. Молодець!` : s.text;
     this.setHint(text, s.text, true);
-    speechManager.speak(speech, null, true);
+    this.say(speech);
     this.nextBtn.classList.add('ready');
   }
 
@@ -213,7 +221,7 @@ export class BlendTrainer {
 
   nudge(text, speech) {
     this.setHint(text, speech);
-    speechManager.speak(speech, null, true);
+    this.say(speech);
     this.trackEl.classList.remove('shake');
     void this.trackEl.offsetWidth;
     this.trackEl.classList.add('shake');
