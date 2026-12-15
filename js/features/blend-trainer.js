@@ -1,6 +1,7 @@
+import { SlideSound } from '../audio/slide-sound.js';
 import { speechManager } from '../audio/speech.js';
 import {
-  BLEND_TASK_SPEECH, MIN_SLIDE_MS, ROUND_SIZE, blendTask, letterFill, makeBlendRound, stretchOf,
+  BLEND_TASK_SPEECH, MIN_SLIDE_MS, ROUND_SIZE, blendTask, consonantShare, letterFill, makeBlendRound, stretchOf,
 } from '../data/reading.js';
 import { ReadingProgress } from '../state/reading-progress.js';
 
@@ -19,6 +20,7 @@ const THUMB = 56;
  * in one go and stretches the sound aloud; the letters fill with colour as the finger passes them («ммм» first,
  * then «ааа»). At the end the voice says the syllable, so the child can compare. A slide that stops halfway or
  * is too fast to stretch the sound starts again. A round is ROUND_SIZE syllables.
+ * Recorded sounds go with the finger: «ммм» while it is under «м», then «ааа» (see audio/slide-sound.js).
  */
 export class BlendTrainer {
   constructor({ rnd = Math.random, now = () => performance.now() } = {}) {
@@ -43,6 +45,7 @@ export class BlendTrainer {
     this.dragging = null;
     this.speechText = BLEND_TASK_SPEECH;
     this.onRead = null; // app.js updates the count on the home screen
+    this.sound = new SlideSound({ target: this.trackEl, enabled: () => speechManager.isEnabled });
 
     this.trackEl.addEventListener('pointerdown', (e) => this.pointerDown(e));
     this.trackEl.addEventListener('pointermove', (e) => this.pointerMove(e));
@@ -66,6 +69,8 @@ export class BlendTrainer {
   newRound() {
     const last = this.round[this.round.length - 1];
     this.round = makeBlendRound(this.letters, this.rnd, last && last.text);
+    // load the sounds of the whole round now: they are ready when the child gets to them
+    this.sound.prepare(this.round.flatMap((s) => [{ ch: s.consonant, long: s.long }, { ch: s.vowel, long: true }]));
     this.index = 0;
     this.newSyllable();
   }
@@ -90,6 +95,7 @@ export class BlendTrainer {
       this.stretchEl.appendChild(span);
     });
     this.countEl.textContent = `${this.index + 1} / ${ROUND_SIZE}`;
+    this.sound.stop();
     this.setHint(blendTask(s), BLEND_TASK_SPEECH);
     this.nextBtn.classList.remove('ready');
     this.setProgress(0);
@@ -131,6 +137,9 @@ export class BlendTrainer {
       return;
     }
     e.preventDefault();
+    // the recorded sounds go with the finger: the voice must not talk over them
+    speechManager.stop();
+    this.sound.resume();
     try { this.trackEl.setPointerCapture(e.pointerId); } catch (err) { /* synthetic events */ }
     this.dragging = { start: this.now(), keyboard: false };
     this.trackEl.classList.add('dragging');
@@ -141,13 +150,23 @@ export class BlendTrainer {
     const pos = this.positionOf(e);
     if (pos <= this.progress || pos - this.progress > MAX_JUMP) return;
     this.setProgress(pos);
-    if (this.progress >= DONE_AT) this.finish();
+    if (this.progress >= DONE_AT) {
+      this.finish();
+      return;
+    }
+    // the sound of the letter the finger is under
+    const s = this.syllable;
+    this.sound.play(this.progress < consonantShare(s) ? s.consonant : s.vowel);
   }
+
+  /** Stops the recorded sound (leaving the screen). */
+  stopSound() { this.sound.stop(); }
 
   pointerUp() {
     if (!this.dragging || this.dragging.keyboard) return;
     this.trackEl.classList.remove('dragging');
     this.dragging = null;
+    this.sound.stop();
     if (this.done) return;
     if (this.progress > 0.05) this.restart('Не зупиняйся — веди до кінця без перерви.', 'Не зупиняйся.');
   }
@@ -163,6 +182,7 @@ export class BlendTrainer {
 
   finish() {
     const tooFast = !this.dragging.keyboard && this.now() - this.dragging.start < MIN_SLIDE_MS;
+    this.sound.stop();
     this.trackEl.classList.remove('dragging');
     if (tooFast) {
       const s = this.syllable;

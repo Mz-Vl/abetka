@@ -33,6 +33,8 @@ export function buildSite({ root, out, version }) {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   for (const entry of ['index.html', 'icon.svg', 'css', 'js']) cpSync(join(root, entry), join(out, entry), { recursive: true });
+  // the recorded sounds for reading (their README stays in the repo)
+  cpSync(join(root, 'sounds'), join(out, 'sounds'), { recursive: true, filter: (src) => !src.endsWith('README.md') });
   writeFileSync(join(out, 'index.html'), stampHtml(readFileSync(join(out, 'index.html'), 'utf8'), version));
   for (const file of walk(join(out, 'js')).filter((f) => f.endsWith('.js'))) {
     writeFileSync(file, stampModuleImports(readFileSync(file, 'utf8'), version));
