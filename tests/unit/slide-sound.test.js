@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
 import {
-  LOOP_FADE, SHORT_SOUND, SOUND_FILES, TARGET_LEVEL, soundRegion, soundUrl, sustainData,
+  SHORT_SOUND, SOUND_FILES, TARGET_LEVEL, soundRegion, soundUrl, sustainData,
 } from '../../js/audio/slide-sound.js';
 import { BLEND_VOWELS, LONG_CONSONANTS } from '../../js/data/reading.js';
 
@@ -41,18 +41,49 @@ describe('recorded sounds for the reading path', () => {
     expect(soundRegion(new Float32Array(800), SR)).toEqual({ start: 0, end: 0 });
   });
 
-  it('a long sound: its onset, then a loop of the steady middle that joins without a jump', () => {
-    const { data, loopStart, loopEnd } = sustainData(tone(), SR, { long: true });
-    expect(loopStart).toBeGreaterThan(0.2 + LOOP_FADE - 0.02);
+  it('a long sound plays as recorded up to its last quarter, then goes back and forth over its middle', () => {
+    const x = tone();
+    const { data, loopStart, loopEnd } = sustainData(x, SR, { long: true });
     expect(loopEnd).toBeCloseTo(data.length / SR, 5);
-    // the loop is the middle half of the 0.8 s sound
-    expect(loopEnd - loopStart).toBeCloseTo(0.4 - LOOP_FADE, 1);
+    const ls = Math.round(loopStart * SR);
+    // the loop starts where the first quarter of the 0.8 s sound ends (± a waveform peak)
+    expect(loopStart).toBeCloseTo(0.2, 1);
+    // first: the recording itself (scaled), from the start of the sound up to its last quarter
+    const s = Math.round(0.2 * SR);
+    const turn = (data.length + ls) / 2; // forwards to the turn, then the same way back
+    const k = data[100] / x[s + 100];
+    for (let i = 100; i < turn - 1; i += 37) expect(data[i]).toBeCloseTo(x[s + i] * k, 2);
+    // then backwards: the second half of the loop mirrors the first
+    for (let i = 1; i < (data.length - ls) / 2 - 1; i += 29) expect(data[data.length - i]).toBeCloseTo(data[ls + i], 3);
+    expect(turn / SR).toBeLessThanOrEqual(0.6 + 0.01);
+  });
+
+  it.each([131, 197, 233, 271, 311])('nothing jumps while a sound is held: not at the turns, not at the loop start (%i Hz)', (freq) => {
+    const { data, loopStart } = sustainData(tone({ freq }), SR, { long: true });
     const ls = Math.round(loopStart * SR);
     let maxStep = 0;
-    for (let i = ls; i < data.length - 1; i++) maxStep = Math.max(maxStep, Math.abs(data[i + 1] - data[i]));
-    // jumping from the loop end back to its start is no bigger than a step inside the sound
-    expect(Math.abs(data[ls] - data[data.length - 1])).toBeLessThanOrEqual(maxStep * 1.05);
-    expect(rms(data.subarray(ls))).toBeCloseTo(TARGET_LEVEL, 1);
+    for (let i = 1; i < ls; i++) maxStep = Math.max(maxStep, Math.abs(data[i] - data[i - 1]));
+    // the whole held part, played twice round, including the jump from the end back to the loop start
+    const held = [...data.subarray(ls), ...data.subarray(ls), data[ls]];
+    for (let i = 1; i < held.length; i++) expect(Math.abs(held[i] - held[i - 1])).toBeLessThanOrEqual(maxStep * 1.02);
+    // and the waveform does not bend sharply where it turns back (a kink is heard as a click)
+    let maxBend = 0;
+    for (let i = 1; i < ls - 1; i++) maxBend = Math.max(maxBend, Math.abs(data[i + 1] - 2 * data[i] + data[i - 1]));
+    for (let i = 1; i < held.length - 1; i++) expect(Math.abs(held[i + 1] - 2 * held[i] + held[i - 1])).toBeLessThanOrEqual(maxBend * 1.1);
+  });
+
+  it('a held sound does not swell and fade: its level is evened out', () => {
+    // a sound that slowly swells from quiet to loud, like a voice that is not steady
+    const x = tone({ length: 1.2 });
+    const s = Math.round(0.2 * SR);
+    for (let i = 0; i < Math.round(1.2 * SR); i++) x[s + i] *= 0.3 + 0.7 * (i / (1.2 * SR));
+    const { data, loopStart } = sustainData(x, SR, { long: true });
+    const held = data.subarray(Math.round(loopStart * SR));
+    const win = Math.round(0.05 * SR);
+    const levels = [];
+    for (let i = 0; i + win <= held.length; i += win) levels.push(rms(held.subarray(i, i + win)));
+    // a swell of 0.3 → 1 (10 dB) is brought within about 1.5 dB
+    expect(20 * Math.log10(Math.max(...levels) / Math.min(...levels))).toBeLessThan(1.5);
   });
 
   it('never plays the end of a recording (a release like «мммə»)', () => {
