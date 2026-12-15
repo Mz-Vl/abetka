@@ -17,6 +17,9 @@ import { CompareTrainer } from './features/compare-trainer.js';
 import { BondsTrainer } from './features/bonds-trainer.js';
 import { WordTrainer } from './features/word-trainer.js';
 import { renderVoiceCheck } from './features/voice-check.js';
+import { BlendTrainer } from './features/blend-trainer.js';
+import { readingLetters } from './data/reading.js';
+import { ReadingProgress } from './state/reading-progress.js';
 import { LessonStore, reshuffleLessonWords } from './state/lessons.js';
 import { MathProgress } from './state/math-progress.js';
 import { ProgressStore } from './state/progress.js';
@@ -55,6 +58,7 @@ compareTrainer.onRangeChange = (max) => {
   revealWork('compare', { onlyIfHidden: true });
 };
 const bondsTrainer = new BondsTrainer();
+const blendTrainer = new BlendTrainer();
 const animatedByStep = { upper: upperTrainer, lower: lowerTrainer, words: wordTrainer };
 const panelByStep = {
   upper: $('panel-stage-1'), lower: $('panel-stage-2'), forms: $('panel-stage-3'), game: $('panel-stage-game'), words: $('panel-stage-4'),
@@ -114,7 +118,7 @@ function render() {
   document.querySelectorAll('.screen').forEach((el) => { el.hidden = el.dataset.screen !== route.screen; });
   document.querySelectorAll('[data-nav]').forEach((el) => {
     // The "Letters" tab stays highlighted while a letter is open, "Maths" while a digit is open
-    const current = el.dataset.nav === route.screen || (el.dataset.nav === 'home' && route.screen === 'letter')
+    const current = el.dataset.nav === route.screen || (el.dataset.nav === 'home' && ['letter', 'reading'].includes(route.screen))
       || (el.dataset.nav === 'math' && ['digit', 'numline', 'examples', 'compare', 'bonds'].includes(route.screen));
     if (current) el.setAttribute('aria-current', 'page');
     else el.removeAttribute('aria-current');
@@ -159,6 +163,15 @@ function render() {
       stopAllExercises();
       bondsTrainer.ask();
       revealWork('bonds', { smooth: !isFirstRender });
+    }
+  } else if (route.screen === 'reading') {
+    app.screen = 'reading';
+    document.title = pageTitle('reading', 'Читання');
+    if (screenChanged) {
+      stopAllExercises();
+      applyReadingLetters();
+      blendTrainer.ask();
+      revealWork('reading', { smooth: !isFirstRender });
     }
   } else if (route.screen === 'numline') {
     app.screen = 'numline';
@@ -206,7 +219,7 @@ function render() {
 const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 function revealWork(step = app.step, { smooth = true, onlyIfHidden = false } = {}) {
   // the maths screens have one task each: the digit or the number line
-  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds' }[step];
+  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds', reading: 'panel-reading' }[step];
   const panel = single ? $(single) : panelByStep[step];
   if (!panel) return;
   requestAnimationFrame(() => {
@@ -395,6 +408,36 @@ function letterChip(ch, { href = letterHref(ch, 'upper'), small = false, active 
 }
 
 // ---------- Home ----------
+// ---------- Reading ----------
+/** Letters the child has started (written a form or played the game) — the reading uses them. */
+const learnedLetters = () => UKRAINIAN_ALPHABET_ORDER.filter((ch) => ProgressStore.status(ch) !== 'none');
+
+function applyReadingLetters() {
+  const mode = Settings.get('readingLetters') === 'all' ? 'all' : 'learned';
+  setPressed(document.querySelectorAll('[data-reading-letters]'), (b) => b.dataset.readingLetters === mode);
+  const { letters, fallback } = mode === 'all'
+    ? { letters: UKRAINIAN_ALPHABET_ORDER, fallback: false }
+    : readingLetters(learnedLetters());
+  const note = $('blend-note');
+  note.hidden = !fallback;
+  if (fallback) note.textContent = `Вивчених літер поки замало, тому читаємо з ${letters.join(', ')}.`;
+  blendTrainer.setLetters(letters);
+}
+
+function renderReadingCount() {
+  const n = ReadingProgress.syllablesRead();
+  const el = $('reading-count');
+  el.hidden = n === 0;
+  el.textContent = `Прочитано ${n} ${pluralUk(n, ['склад', 'склади', 'складів'])} ⭐`;
+}
+
+document.querySelectorAll('[data-reading-letters]').forEach((btn) => btn.addEventListener('click', () => {
+  Settings.set({ readingLetters: btn.dataset.readingLetters });
+  applyReadingLetters();
+  blendTrainer.ask();
+}));
+blendTrainer.onRead = renderReadingCount;
+
 function renderHome() {
   const grouping = Settings.get('grouping');
   setPressed(document.querySelectorAll('[data-grouping]'), (b) => b.dataset.grouping === grouping);
@@ -426,6 +469,8 @@ function renderHome() {
     cont.href = letterHref(last, Settings.get('lastStep'));
     $('text-continue').textContent = `Продовжити: ${letterName(last)}`;
   }
+
+  renderReadingCount();
 
   const lesson = activeLesson();
   $('home-lesson').hidden = !lesson;
@@ -811,6 +856,7 @@ $('btn-reset-progress').addEventListener('click', () => {
   if (!window.confirm('Скинути всі зірочки й прогрес?')) return;
   ProgressStore.reset();
   MathProgress.reset();
+  ReadingProgress.reset();
   refreshProgress();
   showToast('Прогрес скинуто');
 });

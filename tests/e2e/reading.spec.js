@@ -1,0 +1,166 @@
+import { expect, test } from '@playwright/test';
+import { spoken, stubSpeech } from './helpers.js';
+
+/** Letters the child has started: the reading takes its syllables from them. */
+async function learn(page, letters) {
+  await page.addInitScript((list) => {
+    if (sessionStorage.getItem('seeded')) return;
+    sessionStorage.setItem('seeded', '1');
+    const data = Object.fromEntries(list.map((ch) => [ch, { upper: 3, lower: 0, game: [] }]));
+    localStorage.setItem('abetka-progress-v1', JSON.stringify(data));
+  }, letters);
+}
+
+/**
+ * Slides a finger along the path under the syllable: from the thumb to `to` (0…1) in `steps` moves,
+ * `pause` ms apart. release — lift the finger at the end.
+ */
+async function slide(page, { to = 1, steps = 14, pause = 70, release = true } = {}) {
+  const box = await page.locator('#blend-track').boundingBox();
+  const y = box.y + box.height / 2;
+  const x = (p) => box.x + 28 + (box.width - 56) * p;
+  await page.mouse.move(x(0), y);
+  await page.mouse.down();
+  for (let i = 1; i <= steps; i++) {
+    await page.mouse.move(x((to * i) / steps), y);
+    if (pause) await page.waitForTimeout(pause);
+  }
+  if (release) await page.mouse.up();
+}
+
+const hint = (page) => page.locator('#hint-text-reading');
+const lastSaid = (page) => page.evaluate(() => window.__spoken.at(-1));
+
+test.describe('reading: blending two sounds', () => {
+  test.beforeEach(async ({ page }) => { await stubSpeech(page); });
+
+  test('opens from the letters screen; without learned letters reads the first NUSH letters', async ({ page }) => {
+    await page.goto('/#/');
+    await page.getByRole('link', { name: '📖 Читати' }).click();
+    await expect(page).toHaveURL(/#\/reading$/);
+    await expect(page.getByRole('heading', { name: 'Злий звуки' })).toBeVisible();
+    await expect(page.locator('[data-nav="home"]')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('#blend-note')).toHaveText('Вивчених літер поки замало, тому читаємо з А, О, У, И, І, М, Н.');
+    await expect(page.locator('#blend-syl')).toHaveAttribute('aria-label', /^Склад [мн][аоуиі]$/);
+    await expect(page.locator('#blend-count')).toHaveText('1 / 5');
+    await expect.poll(() => spoken(page)).toContain('Веди пальцем і читай.');
+  });
+
+  test('a slow slide to the end reads the syllable: the letters fill and the voice says it', async ({ page }) => {
+    await learn(page, ['М', 'А']);
+    await page.goto('/#/reading');
+    await expect(page.locator('#blend-note')).toBeHidden();
+    await expect(page.locator('#blend-syl')).toHaveAttribute('aria-label', 'Склад ма');
+    await expect(hint(page)).toHaveText('Веди пальцем і тягни голосом: «мммааа».');
+    await expect(page.locator('#blend-stretch span')).toHaveText(['м', 'м', 'м', 'а', 'а', 'а']);
+
+    await slide(page, { to: 0.4, release: false });
+    // halfway through «м»: the consonant fills, the vowel waits
+    await expect(page.locator('#blend-stretch span.lit')).toHaveCount(3);
+    expect(await page.locator('#blend-vowel').evaluate((el) => el.style.getPropertyValue('--fill'))).toBe('0%');
+    await page.mouse.up();
+    await expect(hint(page)).toHaveText('Не зупиняйся — веди до кінця без перерви.');
+
+    await slide(page);
+    await expect(hint(page)).toHaveText('«ма»! Правильно ⭐');
+    await expect.poll(() => lastSaid(page)).toBe('ма');
+    await expect(page.locator('#blend-track')).toHaveAttribute('aria-valuenow', '100');
+    expect(await page.locator('#blend-consonant').evaluate((el) => el.style.getPropertyValue('--fill'))).toBe('100%');
+
+    await page.getByRole('button', { name: 'Далі' }).click();
+    await expect(page.locator('#blend-count')).toHaveText('2 / 5');
+    await expect(page.locator('#blend-track')).toHaveAttribute('aria-valuenow', '0');
+
+    await page.goto('/#/');
+    await expect(page.locator('#reading-count')).toHaveText('Прочитано 1 склад ⭐');
+  });
+
+  test('a slide too fast to stretch the sound starts again', async ({ page }) => {
+    await learn(page, ['М', 'А']);
+    await page.goto('/#/reading');
+    await slide(page, { steps: 5, pause: 0 });
+    await expect(hint(page)).toHaveText('Повільніше — щоб устигнути протягнути «мммааа».');
+    await expect.poll(() => lastSaid(page)).toBe('Повільніше.');
+    await expect(page.locator('#blend-track')).toHaveAttribute('aria-valuenow', '0');
+    await page.goto('/#/');
+    await expect(page.locator('#reading-count')).toBeHidden();
+  });
+
+  test('a tap far along the path or «Далі» before reading does not read the syllable', async ({ page }) => {
+    await learn(page, ['М', 'А']);
+    await page.goto('/#/reading');
+    const box = await page.locator('#blend-track').boundingBox();
+    await page.mouse.click(box.x + box.width - 20, box.y + box.height / 2);
+    await expect(hint(page)).toHaveText('Веди від пальчика 👆 зліва — без перерви до кінця.');
+    await expect(page.locator('#blend-track')).toHaveAttribute('aria-valuenow', '0');
+    await page.getByRole('button', { name: 'Далі' }).click();
+    await expect.poll(() => lastSaid(page)).toBe('Спершу прочитай.');
+    await expect(page.locator('#blend-count')).toHaveText('1 / 5');
+  });
+
+  test('the finger cannot jump ahead: the path is read sound by sound', async ({ page }) => {
+    await learn(page, ['М', 'А']);
+    await page.goto('/#/reading');
+    const box = await page.locator('#blend-track').boundingBox();
+    const y = box.y + box.height / 2;
+    await page.mouse.move(box.x + 28, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 28 + (box.width - 56) * 0.6, y);
+    await expect(page.locator('#blend-track')).toHaveAttribute('aria-valuenow', '0');
+    await page.mouse.up();
+  });
+
+  test('a short consonant is said once and straight into the vowel', async ({ page }) => {
+    await learn(page, ['Т', 'У']);
+    await page.goto('/#/reading');
+    await expect(hint(page)).toHaveText('«т» — коротко, і одразу тягни «ууу».');
+    await expect(page.locator('#blend-stretch span')).toHaveText(['т', 'у', 'у', 'у']);
+  });
+
+  test('a round of five ends with praise and the next round starts', async ({ page }) => {
+    await learn(page, ['М', 'Н', 'А', 'О', 'У']);
+    await page.goto('/#/reading');
+    const read = [];
+    for (let i = 1; i <= 5; i++) {
+      await expect(page.locator('#blend-count')).toHaveText(`${i} / 5`);
+      read.push((await page.locator('#blend-syl').getAttribute('aria-label')).replace('Склад ', ''));
+      await slide(page, { steps: 10, pause: 80 });
+      await expect.poll(() => lastSaid(page)).toBe(i < 5 ? read[i - 1] : 'Молодець!');
+      if (i < 5) await page.getByRole('button', { name: 'Далі' }).click();
+    }
+    expect(new Set(read).size).toBe(5);
+    await expect(hint(page)).toHaveText(`«${read[4]}»! Молодець — прочитано 5 складів ⭐`);
+    await expect.poll(() => lastSaid(page)).toBe('Молодець!');
+    await page.getByRole('button', { name: 'Далі' }).click();
+    await expect(page.locator('#blend-count')).toHaveText('1 / 5');
+    // the voice said each syllable as a whole and never a single or stretched sound
+    const all = await page.evaluate(() => window.__spoken);
+    for (const s of read.slice(0, 4)) expect(all).toContain(s);
+    expect(all).toContain(`${read[4]}.`);
+    // the task is said once, when the screen opens — not before every syllable
+    expect(all.filter((s) => s === 'Веди пальцем і читай.')).toHaveLength(1);
+    for (const said of all) expect(said).not.toMatch(/^[а-яіїєґ]$|(.)\1\1/u);
+  });
+
+  test('«Усі» reads with the whole alphabet and is remembered; «Вивчені» goes back', async ({ page }) => {
+    await learn(page, ['М', 'А']);
+    await page.goto('/#/reading');
+    await page.getByRole('button', { name: 'Усі' }).click();
+    await expect(page.getByRole('button', { name: 'Усі' })).toHaveAttribute('aria-pressed', 'true');
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Усі' })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: 'Вивчені' }).click();
+    await expect(page.locator('#blend-syl')).toHaveAttribute('aria-label', 'Склад ма');
+  });
+
+  test('the path works with the keyboard', async ({ page }) => {
+    await learn(page, ['М', 'А']);
+    await page.goto('/#/reading');
+    await page.locator('#blend-track').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('#blend-track')).toHaveAttribute('aria-valuenow', '10');
+    await page.keyboard.press('End');
+    await expect(page.locator('#blend-track')).toHaveAttribute('aria-valuetext', 'Прочитано: ма');
+    await expect.poll(() => lastSaid(page)).toBe('ма');
+  });
+});

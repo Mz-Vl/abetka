@@ -1,0 +1,221 @@
+import { speechManager } from '../audio/speech.js';
+import {
+  BLEND_TASK_SPEECH, MIN_SLIDE_MS, ROUND_SIZE, blendTask, letterFill, makeBlendRound, stretchOf,
+} from '../data/reading.js';
+import { ReadingProgress } from '../state/reading-progress.js';
+
+/** A finger may not jump ahead of the slider more than this part of the path. */
+const MAX_JUMP = 0.25;
+/** Where a slide may start: no further than this from the slider. */
+const GRAB_ZONE = 0.18;
+/** The slide counts as read from this point of the path. */
+const DONE_AT = 0.97;
+const KEY_STEP = 0.1;
+/** The thumb's size (px), the same as in CSS. */
+const THUMB = 56;
+
+/**
+ * Reading, stage 1 — blending: a syllable «ма» and a path under it. The child slides a finger along the path
+ * in one go and stretches the sound aloud; the letters fill with colour as the finger passes them («ммм» first,
+ * then «ааа»). At the end the voice says the syllable, so the child can compare. A slide that stops halfway or
+ * is too fast to stretch the sound starts again. A round is ROUND_SIZE syllables.
+ */
+export class BlendTrainer {
+  constructor({ rnd = Math.random, now = () => performance.now() } = {}) {
+    this.sylEl = document.getElementById('blend-syl');
+    this.consonantEl = document.getElementById('blend-consonant');
+    this.vowelEl = document.getElementById('blend-vowel');
+    this.stretchEl = document.getElementById('blend-stretch');
+    this.trackEl = document.getElementById('blend-track');
+    this.fillEl = document.getElementById('blend-fill');
+    this.thumbEl = document.getElementById('blend-thumb');
+    this.countEl = document.getElementById('blend-count');
+    this.hintEl = document.getElementById('hint-reading');
+    this.hintTextEl = document.getElementById('hint-text-reading');
+    this.speakBtn = document.getElementById('btn-speak-reading');
+    this.nextBtn = document.getElementById('btn-next-reading');
+    this.rnd = rnd;
+    this.now = now;
+    this.letters = [];
+    this.round = [];
+    this.index = 0;
+    this.progress = 0;
+    this.dragging = null;
+    this.speechText = BLEND_TASK_SPEECH;
+    this.onRead = null; // app.js updates the count on the home screen
+
+    this.trackEl.addEventListener('pointerdown', (e) => this.pointerDown(e));
+    this.trackEl.addEventListener('pointermove', (e) => this.pointerMove(e));
+    this.trackEl.addEventListener('pointerup', () => this.pointerUp());
+    this.trackEl.addEventListener('pointercancel', () => this.pointerUp());
+    this.trackEl.addEventListener('keydown', (e) => this.keyDown(e));
+    this.nextBtn.addEventListener('click', () => this.goNext());
+    this.speakBtn.addEventListener('click', () => speechManager.speak(this.speechText, this.speakBtn));
+  }
+
+  get syllable() { return this.round[this.index]; }
+
+  /** Letters to read with; a new round starts when they change. */
+  setLetters(letters) {
+    const key = [...letters].join();
+    if (key === this.letters.join() && this.round.length) return;
+    this.letters = [...letters];
+    this.newRound();
+  }
+
+  newRound() {
+    const last = this.round[this.round.length - 1];
+    this.round = makeBlendRound(this.letters, this.rnd, last && last.text);
+    this.index = 0;
+    this.newSyllable();
+  }
+
+  newSyllable() {
+    this.done = false;
+    this.dragging = null;
+    this.render();
+  }
+
+  render() {
+    const s = this.syllable;
+    this.consonantEl.textContent = s.consonant;
+    this.vowelEl.textContent = s.vowel;
+    this.sylEl.setAttribute('aria-label', `Склад ${s.text}`);
+    this.sylEl.classList.remove('read');
+    this.stretchEl.innerHTML = '';
+    [...stretchOf(s)].forEach((ch, i, all) => {
+      const span = document.createElement('span');
+      span.textContent = ch;
+      span.className = i < all.length - 3 ? 'is-consonant' : 'is-vowel';
+      this.stretchEl.appendChild(span);
+    });
+    this.countEl.textContent = `${this.index + 1} / ${ROUND_SIZE}`;
+    this.setHint(blendTask(s), BLEND_TASK_SPEECH);
+    this.nextBtn.classList.remove('ready');
+    this.setProgress(0);
+  }
+
+  /** Moves the slider and fills the letters (0…1). */
+  setProgress(p) {
+    this.progress = Math.min(1, Math.max(0, p));
+    const s = this.syllable;
+    const fill = letterFill(s, this.progress);
+    this.consonantEl.style.setProperty('--fill', `${Math.round(fill.consonant * 100)}%`);
+    this.vowelEl.style.setProperty('--fill', `${Math.round(fill.vowel * 100)}%`);
+    // the thumb's centre runs from THUMB/2 to (width − THUMB/2), so it never sticks out of the path
+    const at = `${this.progress.toFixed(3)} * (100% - ${THUMB}px)`;
+    this.thumbEl.style.left = `calc(${at})`;
+    this.fillEl.style.width = `calc(${at} + ${THUMB / 2}px)`;
+    const chars = [...this.stretchEl.children];
+    chars.forEach((el, i) => el.classList.toggle('lit', this.progress > i / chars.length));
+    const value = Math.round(this.progress * 100);
+    this.trackEl.setAttribute('aria-valuenow', String(value));
+    this.trackEl.setAttribute('aria-valuetext', value >= 100 ? `Прочитано: ${s.text}` : `${value}%`);
+  }
+
+  ask() {
+    if (!this.done) speechManager.speak(BLEND_TASK_SPEECH, null, true);
+  }
+
+  positionOf(e) {
+    const r = this.trackEl.getBoundingClientRect();
+    return (e.clientX - r.left - THUMB / 2) / (r.width - THUMB);
+  }
+
+  pointerDown(e) {
+    if (this.done) return;
+    const pos = this.positionOf(e);
+    // a slide starts at the slider: a tap further along the path does not read the syllable
+    if (pos > this.progress + GRAB_ZONE) {
+      this.nudge('Веди від пальчика 👆 зліва — без перерви до кінця.', 'Веди від початку.');
+      return;
+    }
+    e.preventDefault();
+    try { this.trackEl.setPointerCapture(e.pointerId); } catch (err) { /* synthetic events */ }
+    this.dragging = { start: this.now(), keyboard: false };
+    this.trackEl.classList.add('dragging');
+  }
+
+  pointerMove(e) {
+    if (!this.dragging || this.dragging.keyboard || this.done) return;
+    const pos = this.positionOf(e);
+    if (pos <= this.progress || pos - this.progress > MAX_JUMP) return;
+    this.setProgress(pos);
+    if (this.progress >= DONE_AT) this.finish();
+  }
+
+  pointerUp() {
+    if (!this.dragging || this.dragging.keyboard) return;
+    this.trackEl.classList.remove('dragging');
+    this.dragging = null;
+    if (this.done) return;
+    if (this.progress > 0.05) this.restart('Не зупиняйся — веди до кінця без перерви.', 'Не зупиняйся.');
+  }
+
+  keyDown(e) {
+    if (this.done) return;
+    if (!['ArrowRight', 'ArrowUp', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    if (!this.dragging) this.dragging = { start: this.now(), keyboard: true };
+    this.setProgress(e.key === 'End' ? 1 : this.progress + KEY_STEP);
+    if (this.progress >= DONE_AT) this.finish();
+  }
+
+  finish() {
+    const tooFast = !this.dragging.keyboard && this.now() - this.dragging.start < MIN_SLIDE_MS;
+    this.trackEl.classList.remove('dragging');
+    if (tooFast) {
+      const s = this.syllable;
+      this.dragging = null;
+      this.restart(`Повільніше — щоб устигнути протягнути «${stretchOf(s)}».`, 'Повільніше.');
+      return;
+    }
+    this.dragging = null;
+    this.done = true;
+    this.setProgress(1);
+    ReadingProgress.readSyllable();
+    if (typeof this.onRead === 'function') this.onRead();
+    const s = this.syllable;
+    this.sylEl.classList.add('read');
+    const last = this.index === this.round.length - 1;
+    const text = last ? `«${s.text}»! Молодець — прочитано ${ROUND_SIZE} складів ⭐` : `«${s.text}»! Правильно ⭐`;
+    const speech = last ? `${s.text}. Молодець!` : s.text;
+    this.setHint(text, s.text, true);
+    speechManager.speak(speech, null, true);
+    this.nextBtn.classList.add('ready');
+  }
+
+  /** The slide did not count: the slider goes back to the start with a hint. */
+  restart(text, speech) {
+    this.setProgress(0);
+    this.nudge(text, speech);
+  }
+
+  nudge(text, speech) {
+    this.setHint(text, speech);
+    speechManager.speak(speech, null, true);
+    this.trackEl.classList.remove('shake');
+    void this.trackEl.offsetWidth;
+    this.trackEl.classList.add('shake');
+  }
+
+  goNext() {
+    if (!this.done) {
+      this.nudge('Спершу проведи пальцем під складом і прочитай його.', 'Спершу прочитай.');
+      return;
+    }
+    if (this.index < this.round.length - 1) {
+      this.index += 1;
+      this.newSyllable();
+    } else {
+      this.newRound();
+    }
+    // the task is said once, when the screen opens: said before every syllable it would cut off the last one
+  }
+
+  setHint(text, speech = text, success = false) {
+    this.hintTextEl.textContent = text;
+    this.speechText = speech;
+    this.hintEl.classList.toggle('success-banner', success);
+  }
+}
