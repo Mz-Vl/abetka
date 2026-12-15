@@ -113,7 +113,11 @@ export const ROUND_CVC = 1;
  * (the reading «bag»: all of them come out before any comes back). Without it, the open ones with a long consonant.
  */
 export function makeBlendRound(letters, rnd = Math.random, avoidFirst = null, pick = null) {
-  if (isOwnSource(letters)) return makeOwnBlendRound(letters.syllables, rnd, avoidFirst, pick);
+  if (isOwnSource(letters)) {
+    // one syllable to read (from a lesson): just it
+    if (letters.single) return letters.syllables.slice(0, 1);
+    return makeOwnBlendRound(letters.syllables, rnd, avoidFirst, pick);
+  }
   let all = blendSyllables(letters);
   if (!all.length) return [];
   const closed = closedSyllables(letters);

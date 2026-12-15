@@ -2,6 +2,7 @@ import { speechManager } from '../audio/speech.js';
 import { letterType } from '../data/alphabet.js';
 import { APOSTROPHE } from '../data/apostrophe.js';
 import { normalizeTrainingWord, parseWordList } from '../data/words.js';
+import { readingRouteFor } from '../data/own-reading.js';
 import { TRACE_COLORS, TracingSession, starsText } from './tracing.js';
 import { buildWordItems, mergeContinuousStrokes } from '../geometry/joins.js';
 import { pointsToPathD } from '../render/path.js';
@@ -18,6 +19,7 @@ export class WordTrainer {
     this.wrapper = this.svg.closest('.canvas-wrapper');
     this.headingEl = document.getElementById('heading-stage-4');
     this.printEl = document.getElementById('word-print');
+    this.readBtn = document.getElementById('btn-read-word');
     this.pickerEl = document.getElementById('word-picker');
     this.watchWorkBar();
     this.hintEl = document.getElementById('hint-stage-4');
@@ -169,6 +171,13 @@ export class WordTrainer {
     this.items = buildWordItems(word);
     this.strokes = mergeContinuousStrokes(this.items);
     this.headingEl.textContent = `Слово «${word}»`;
+    // «📖 Прочитай»: the same word in the reading exercise that suits it
+    const readHref = readingRouteFor(word);
+    this.readBtn.hidden = !readHref;
+    if (readHref) {
+      this.readBtn.href = readHref;
+      this.readBtn.setAttribute('aria-label', `Прочитай «${word}»`);
+    }
     if (typeof this.onWordChange === 'function') this.onWordChange(word);
     this.printEl.innerHTML = '';
     [...word].forEach(c => {

@@ -12,6 +12,7 @@
  *   #/reading/ladder         — reading: the word ladder, one letter more on each rung («м → ма → мам → мама»)
  *   #/reading/words          — reading: a word by syllables under arcs («со‿ва»), then the whole word
  *   #/reading/pictures       — reading: read a word on your own and find its picture among three
+ *   #/reading/one/<syllable>, #/reading/words/<word>, #/reading/ladder/<word> — read one item of a lesson
  *   #/lessons                — lessons
  *   #/settings               — settings
  *   #/voice-check            — a parent checks how the device voice says sounds (not in the menu)
@@ -25,9 +26,12 @@ export function parseHash(hash, isKnownLetter = () => true) {
   const parts = path.split('/').filter(Boolean);
   if (parts[0] === 'lessons') return { screen: 'lessons' };
   if (parts[0] === 'reading') {
-    if (parts[1] === 'ladder') return { screen: 'ladder' };
-    if (parts[1] === 'words') return { screen: 'sylwords' };
+    // a word or syllable of a lesson to read: #/reading/one/ма, #/reading/words/мама, #/reading/ladder/вовк
+    const item = parts[2] ? { item: parts[2] } : {};
+    if (parts[1] === 'ladder') return { screen: 'ladder', ...item };
+    if (parts[1] === 'words') return { screen: 'sylwords', ...item };
     if (parts[1] === 'pictures') return { screen: 'pictures' };
+    if (parts[1] === 'one' && parts[2]) return { screen: 'reading', item: parts[2] };
     return { screen: 'reading' };
   }
   if (parts[0] === 'settings') return { screen: 'settings' };

@@ -5,6 +5,7 @@ import {
 } from '../data/reading.js';
 import { ReadingProgress } from '../state/reading-progress.js';
 import { ReadingBag } from '../state/reading-bag.js';
+import { pluralUk } from '../utils/plural.js';
 
 /** A finger may not jump ahead of the slider more than this part of the path. */
 const MAX_JUMP = 0.25;
@@ -109,7 +110,7 @@ export class BlendTrainer {
         this.stretchEl.appendChild(span);
       }
     });
-    this.countEl.textContent = `${this.index + 1} / ${ROUND_SIZE}`;
+    this.countEl.textContent = `${this.index + 1} / ${this.round.length}`;
     this.sound.stop();
     this.setHint(blendTask(s), BLEND_TASK_SPEECH);
     this.nextBtn.classList.remove('ready');
@@ -218,7 +219,7 @@ export class BlendTrainer {
     const s = this.syllable;
     this.sylEl.classList.add('read');
     const last = this.index === this.round.length - 1;
-    const text = last ? `«${s.text}»! Молодець — прочитано ${ROUND_SIZE} складів ⭐` : `«${s.text}»! Правильно ⭐`;
+    const text = last ? `«${s.text}»! Молодець — прочитано ${this.round.length} ${pluralUk(this.round.length, ['склад', 'склади', 'складів'])} ⭐` : `«${s.text}»! Правильно ⭐`;
     const speech = last ? `${s.text}. Молодець!` : s.text;
     this.setHint(text, s.text, true);
     this.say(speech);
