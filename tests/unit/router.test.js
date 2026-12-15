@@ -13,6 +13,7 @@ describe('router', () => {
     ['#/voice-check', { screen: 'voicecheck' }],
     ['#/reading', { screen: 'reading' }],
     ['#/reading/ladder', { screen: 'ladder' }],
+    ['#/reading/words', { screen: 'sylwords' }],
     ['#/reading/x', { screen: 'reading' }],
     ['#/math', { screen: 'math' }],
     ['#/math/', { screen: 'math' }],

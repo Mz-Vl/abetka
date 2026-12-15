@@ -21,6 +21,7 @@ const pages = [
   ['voice check', '/#/voice-check'],
   ['reading', '/#/reading'],
   ['word ladder', '/#/reading/ladder'],
+  ['word by syllables', '/#/reading/words'],
   // random tasks: pin the rare states so they are checked on every run, not only when they happen to come up
   ['compare with zero («нічого»)', '/#/math/compare', 0],
 ];

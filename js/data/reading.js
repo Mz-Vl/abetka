@@ -142,6 +142,10 @@ export const LADDER_WORDS = [
   { word: 'зуб', picture: '🦷' }, { word: 'каша', picture: '🥣' }, { word: 'банан', picture: '🍌' },
   { word: 'качка', picture: '🦆' }, { word: 'миша', picture: '🐭' }, { word: 'риба', picture: '🐠' },
   { word: 'дерево', picture: '🌳' }, { word: 'кавун', picture: '🍉' }, { word: 'сумка', picture: '👜' },
+  { word: 'машина', picture: '🚗' }, { word: 'собака', picture: '🐕' }, { word: 'корова', picture: '🐄' },
+  { word: 'ворона', picture: '🐦' }, { word: 'морква', picture: '🥕' }, { word: 'літак', picture: '✈️' },
+  { word: 'папуга', picture: '🦜' }, { word: 'панда', picture: '🐼' }, { word: 'мавпа', picture: '🐒' },
+  { word: 'сонце', picture: '☀️' }, { word: 'квітка', picture: '🌸' }, { word: 'ножиці', picture: '✂️' },
 ];
 
 /** How many words make one round of the ladder. */
@@ -193,3 +197,70 @@ export function makeLadderRound(letters, rnd = Math.random, avoidFirst = null) {
 /** The task on the screen, and the same said by the voice once on entry. */
 export const LADDER_TASK = 'Читай сходинку вголос, а тоді натисни на неї — перевір себе 🔊';
 export const LADDER_TASK_SPEECH = 'Читай по сходинках.';
+
+// ---------------------------------------------------------------------------
+// Reading, stage 3 — a word by syllables: «со‿ва». The child reads it syllable by syllable, under arcs as in
+// school books, then the whole word at once, and checks each step by tapping it.
+// ---------------------------------------------------------------------------
+
+const VOWEL_SET = new Set(['а', 'о', 'у', 'и', 'і', 'е', 'я', 'ю', 'є', 'ї']);
+/** Sonorant consonants: before another consonant they stay with the syllable before («сум‿ка»). */
+export const SONORANTS = ['в', 'й', 'л', 'м', 'н', 'р'];
+
+/**
+ * Splits a word into syllables the way a first grader reads it: one vowel in each syllable; a single consonant
+ * between vowels starts the next syllable («со‿ва»); of two or more, a sonorant before a noisy consonant
+ * stays behind («сум‿ка», «кав‿ка»), otherwise they all start the next syllable («ка‿чка», «ра‿кета»).
+ */
+export function wordSyllables(word) {
+  const chars = [...word];
+  const vowels = chars.map((ch, i) => (VOWEL_SET.has(ch.toLowerCase()) ? i : -1)).filter((i) => i >= 0);
+  if (vowels.length < 2) return [word];
+  const cuts = [];
+  for (let v = 0; v < vowels.length - 1; v++) {
+    const from = vowels[v] + 1;
+    const to = vowels[v + 1]; // the next vowel
+    const between = to - from;
+    if (between <= 1) cuts.push(from);
+    else {
+      const first = chars[from].toLowerCase();
+      const second = chars[from + 1].toLowerCase();
+      cuts.push(SONORANTS.includes(first) && !SONORANTS.includes(second) ? from + 1 : from);
+    }
+  }
+  const out = [];
+  let last = 0;
+  for (const c of cuts) { out.push(chars.slice(last, c).join('')); last = c; }
+  out.push(chars.slice(last).join(''));
+  return out;
+}
+
+/** Words for this stage: the ladder words of two syllables and more, each with its picture. */
+export const SYLLABLE_WORDS = LADDER_WORDS.filter((w) => wordSyllables(w.word).length >= 2);
+
+/** Words made only of the given letters (any case): fewer syllables first, then shorter. */
+export function syllableWords(letters) {
+  const set = new Set([...letters].map((ch) => ch.toLowerCase()));
+  const key = (w) => wordSyllables(w.word).length * 100 + [...w.word].length;
+  return SYLLABLE_WORDS.filter((w) => [...w.word].every((ch) => set.has(ch))).sort((a, b) => key(a) - key(b));
+}
+
+/** Letters for this stage: the learned ones, or NUSH stages 1–2 while they make fewer than LADDER_MIN_WORDS words. */
+export function syllableWordLetters(learned) {
+  const own = [...learned];
+  if (syllableWords(own).length >= LADDER_MIN_WORDS) return { letters: own, fallback: false };
+  return { letters: LADDER_STARTER_LETTERS.slice(), fallback: true };
+}
+
+/** One round: LADDER_ROUND_SIZE different words, fewer syllables first; the last word of the round before is left out. */
+export function makeSyllableRound(letters, rnd = Math.random, avoid = null) {
+  const all = syllableWords(letters);
+  const pool = all.length > LADDER_ROUND_SIZE ? all.filter((w) => w.word !== avoid) : all.slice();
+  const picked = [];
+  while (picked.length < LADDER_ROUND_SIZE && pool.length) picked.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+  const order = new Map(all.map((w, i) => [w.word, i]));
+  return picked.sort((a, b) => order.get(a.word) - order.get(b.word));
+}
+
+export const SYLLABLE_TASK = 'Читай по складах: натисни на склад, коли прочитаєш, — перевір себе 🔊';
+export const SYLLABLE_TASK_SPEECH = 'Читай по складах.';

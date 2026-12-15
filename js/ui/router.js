@@ -10,6 +10,7 @@
  *   #/math/bonds             — number bonds within 10: 7 is 5 and 2
  *   #/reading                — reading: blending two sounds into a syllable («м» + «а» → «ма»)
  *   #/reading/ladder         — reading: the word ladder, one letter more on each rung («м → ма → мам → мама»)
+ *   #/reading/words          — reading: a word by syllables under arcs («со‿ва»), then the whole word
  *   #/lessons                — lessons
  *   #/settings               — settings
  *   #/voice-check            — a parent checks how the device voice says sounds (not in the menu)
@@ -22,7 +23,11 @@ export function parseHash(hash, isKnownLetter = () => true) {
   try { path = decodeURIComponent(raw); } catch { /* keep as is */ }
   const parts = path.split('/').filter(Boolean);
   if (parts[0] === 'lessons') return { screen: 'lessons' };
-  if (parts[0] === 'reading') return parts[1] === 'ladder' ? { screen: 'ladder' } : { screen: 'reading' };
+  if (parts[0] === 'reading') {
+    if (parts[1] === 'ladder') return { screen: 'ladder' };
+    if (parts[1] === 'words') return { screen: 'sylwords' };
+    return { screen: 'reading' };
+  }
   if (parts[0] === 'settings') return { screen: 'settings' };
   if (parts[0] === 'voice-check') return { screen: 'voicecheck' };
   if (parts[0] === 'math') {
