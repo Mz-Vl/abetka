@@ -122,6 +122,11 @@ tests/e2e/            Playwright: navigation, exercises, guided order, lessons a
 tests/golden/         geometry baseline captured from the old single-file version
 ```
 
+## Sounds
+
+`sounds/` holds recorded single sounds for the reading trainer, generated with [ElevenLabs](https://elevenlabs.io)
+(free plan: non-commercial use with attribution). See [sounds/README.md](sounds/README.md) for the file names.
+
 ## Running locally
 
 ```bash
