@@ -2,6 +2,7 @@ import { speechManager } from '../audio/speech.js';
 import { VOWEL_LETTERS } from '../data/alphabet.js';
 import { SYLLABLE_TASK, SYLLABLE_TASK_SPEECH, makeSyllableRound, wordSyllables } from '../data/reading.js';
 import { ReadingProgress } from '../state/reading-progress.js';
+import { ReadingBag } from '../state/reading-bag.js';
 
 /** Fills an element with the letters of `text`, coloured as vowels and consonants. */
 function letters(el, text) {
@@ -40,6 +41,7 @@ export class SyllableWordTrainer {
     this.speakBtn = document.getElementById('btn-speak-sw');
     this.nextBtn = document.getElementById('btn-next-sw');
     this.rnd = rnd;
+    this.pick = ReadingBag.picker('sylwords', (it) => it.word, rnd); // all of them come out before any comes back
     this.letters = [];
     this.round = [];
     this.index = 0;
@@ -67,7 +69,7 @@ export class SyllableWordTrainer {
 
   newRound() {
     const last = this.round[this.round.length - 1];
-    this.round = makeSyllableRound(this.letters, this.rnd, last && last.word);
+    this.round = makeSyllableRound(this.letters, this.rnd, last && last.word, this.pick);
     this.index = 0;
     this.newWord();
   }

@@ -2,6 +2,7 @@ import { speechManager } from '../audio/speech.js';
 import { VOWEL_LETTERS } from '../data/alphabet.js';
 import { PICTURE_TASK, PICTURE_TASK_SPEECH, makePictureRound, pictureChoices, wordSyllables } from '../data/reading.js';
 import { ReadingProgress } from '../state/reading-progress.js';
+import { ReadingBag } from '../state/reading-bag.js';
 
 /** Scrolls the page just enough for `el` to be seen above the tab bar. */
 function keepVisible(el) {
@@ -27,6 +28,7 @@ export class PictureTrainer {
     this.speakBtn = document.getElementById('btn-speak-pic');
     this.nextBtn = document.getElementById('btn-next-pic');
     this.rnd = rnd;
+    this.pick = ReadingBag.picker('pictures', (it) => it.word, rnd); // all of them come out before any comes back
     this.letters = [];
     this.round = [];
     this.index = 0;
@@ -50,7 +52,7 @@ export class PictureTrainer {
 
   newRound() {
     const last = this.round[this.round.length - 1];
-    this.round = makePictureRound(this.letters, this.rnd, last && last.word);
+    this.round = makePictureRound(this.letters, this.rnd, last && last.word, this.pick);
     this.index = 0;
     this.newWord();
   }

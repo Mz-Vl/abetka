@@ -5,7 +5,7 @@ import {
   LADDER_MIN_WORDS, LADDER_ROUND_SIZE, LADDER_STARTER_LETTERS, LADDER_WORDS,
   ladderLetters, ladderSteps, ladderWords, makeLadderRound,
   SYLLABLE_WORDS, makeSyllableRound, syllableWordLetters, syllableWords, wordSyllables,
-  PICTURE_CLASHES, PICTURE_OPTIONS, PICTURE_ROUND_SIZE, lookAlike, makePictureRound, pictureChoices, pictureLetters, picturesDiffer,
+  LADDER_MAX_LETTERS, readableWords, PICTURE_CLASHES, PICTURE_OPTIONS, PICTURE_ROUND_SIZE, lookAlike, makePictureRound, pictureChoices, pictureLetters, picturesDiffer,
 } from '../../js/data/reading.js';
 import { UKRAINIAN_ALPHABET_ORDER } from '../../js/data/alphabet.js';
 
@@ -156,9 +156,9 @@ describe('the word ladder', () => {
     expect(new Set(words).size).toBe(words.length);
     for (const { word, picture } of LADDER_WORDS) {
       // no soft sign, apostrophe or я/ю/є/ї/й: a rung ending in them is hard to read and to say
-      expect(word).toMatch(/^[абвгґдежзиіклмнопрстуфхцчш]+$/u);
+      expect(word).toMatch(/^[абвгґдежзиіклмнопрстуфхцчшщ]+$/u);
       expect(len(word)).toBeGreaterThanOrEqual(3);
-      expect(len(word)).toBeLessThanOrEqual(6);
+      expect(len(word)).toBeLessThanOrEqual(10);
       expect(picture.trim()).not.toBe('');
     }
   });
@@ -182,8 +182,13 @@ describe('the word ladder', () => {
     expect(ladderLetters(own)).toEqual({ letters: own, fallback: false });
   });
 
-  it('every built-in word can be climbed with the whole alphabet', () => {
-    expect(ladderWords(UKRAINIAN_ALPHABET_ORDER)).toHaveLength(LADDER_WORDS.length);
+  it('every built-in word can be read with the whole alphabet; the ladder takes those up to six letters', () => {
+    expect(LADDER_WORDS.length).toBeGreaterThanOrEqual(150);
+    expect(readableWords(UKRAINIAN_ALPHABET_ORDER)).toHaveLength(LADDER_WORDS.length);
+    const short = LADDER_WORDS.filter((w) => len(w.word) <= LADDER_MAX_LETTERS);
+    expect(ladderWords(UKRAINIAN_ALPHABET_ORDER)).toHaveLength(short.length);
+    expect(ladderWords(UKRAINIAN_ALPHABET_ORDER).map((w) => w.word)).not.toContain('годинник');
+    expect(readableWords(UKRAINIAN_ALPHABET_ORDER).map((w) => w.word)).toContain('годинник');
   });
 
   it('a round is different words, shorter first, and does not start again with the last word', () => {
@@ -205,7 +210,7 @@ describe('the word ladder', () => {
     expect(makeLadderRound(own, seeded(3), 'мама').map((w) => w.word).sort()).toEqual(['лама', 'мама', 'мило']);
     const seen = new Set();
     const rnd = seeded(7);
-    for (let i = 0; i < 60; i++) makeLadderRound(LADDER_STARTER_LETTERS, rnd).forEach((w) => seen.add(w.word));
+    for (let i = 0; i < 400; i++) makeLadderRound(LADDER_STARTER_LETTERS, rnd).forEach((w) => seen.add(w.word));
     expect(seen.size).toBe(ladderWords(LADDER_STARTER_LETTERS).length);
   });
 });
@@ -217,6 +222,8 @@ describe('a word by syllables', () => {
     // a sonorant before a noisy consonant stays behind; other consonant pairs start the next syllable
     ['сумка', ['сум', 'ка']], ['панда', ['пан', 'да']], ['мавпа', ['мав', 'па']], ['морква', ['мор', 'ква']],
     ['сонце', ['сон', 'це']], ['качка', ['ка', 'чка']], ['квітка', ['кві', 'тка']],
+    // a double consonant is split
+    ['годинник', ['го', 'дин', 'ник']], ['ванна', ['ван', 'на']],
     // one vowel — one syllable
     ['кіт', ['кіт']], ['вовк', ['вовк']], ['слон', ['слон']],
   ])('%s → %o', (word, syllables) => {
@@ -235,7 +242,7 @@ describe('a word by syllables', () => {
 
   it('words from the given letters only, fewer syllables first; too few — NUSH stages 1–2', () => {
     const list = syllableWords(['М', 'А', 'Л', 'И', 'О', 'К']);
-    expect(list.map((w) => w.word)).toEqual(['мама', 'мило', 'лама', 'молоко']);
+    expect(list.map((w) => w.word)).toEqual(['око', 'мама', 'мило', 'лама', 'коала', 'молоко']);
     expect(syllableWordLetters(['М', 'А'])).toEqual({ letters: LADDER_STARTER_LETTERS, fallback: true });
     expect(syllableWordLetters(['М', 'А', 'Л', 'И', 'О'])).toEqual({ letters: ['М', 'А', 'Л', 'И', 'О'], fallback: false });
     expect(syllableWords(LADDER_STARTER_LETTERS).length).toBeGreaterThanOrEqual(LADDER_ROUND_SIZE * 4);
@@ -267,6 +274,12 @@ describe('find the picture (reading, stage 4)', () => {
     expect(picturesDiffer(byWord('пес'), byWord('собака'))).toBe(false);
     expect(picturesDiffer(byWord('собака'), byWord('пес'))).toBe(false);
     expect(picturesDiffer(byWord('ліс'), byWord('дерево'))).toBe(false);
+    // faces, birds, bowls, cups, shoes and lights that a child can take for one another
+    for (const [a, b] of [['кіт', 'тигр'], ['тигр', 'лев'], ['курка', 'індик'], ['голуб', 'ворона'], ['суп', 'каша'],
+      ['молоко', 'сік'], ['торт', 'кекс'], ['дощ', 'хмара'], ['зима', 'сніговик'], ['гора', 'вулкан'], ['черевик', 'чобіт'],
+      ['лампа', 'ліхтар'], ['дракон', 'динозавр'], ['мавпа', 'горила'], ['баран', 'коза'], ['рак', 'краб'], ['риба', 'акула']]) {
+      expect(picturesDiffer(byWord(a), byWord(b)), `${a}/${b}`).toBe(false);
+    }
     expect(picturesDiffer(byWord('кіт'), byWord('кіт'))).toBe(false);
     expect(picturesDiffer(byWord('кіт'), byWord('кит'))).toBe(true);
     for (const target of LADDER_WORDS) {
@@ -317,7 +330,7 @@ describe('find the picture (reading, stage 4)', () => {
       expect(round).toHaveLength(PICTURE_ROUND_SIZE);
       expect(new Set(round.map((w) => w.word)).size).toBe(PICTURE_ROUND_SIZE);
       expect(round.map((w) => w.word)).not.toContain('сом');
-      for (const w of round) expect(ladderWords(letters)).toContain(w);
+      for (const w of round) expect(readableWords(letters)).toContain(w);
       const lengths = round.map((w) => [...w.word].length);
       expect(lengths).toEqual([...lengths].sort((a, b) => a - b));
     }
