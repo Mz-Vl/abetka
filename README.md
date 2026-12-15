@@ -19,7 +19,7 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
 | Examples | `#/math/examples` | examples within 10 or 20: pick the answer on a pad 0–10 (0–20); «На промені» shows the example on the number line |
 | Comparing | `#/math/compare` | comparing two numbers within 10 or 20 with objects: pick «>», «<» or «=» |
 | Number bonds | `#/math/bonds` | number bonds within 10 («будиночок»): 7 is 5 and ? — pick the missing part |
-| Reading | `#/reading` | blending two sounds into a syllable («м» + «а» → «ма»): slide a finger under it and stretch the sound aloud |
+| Reading | `#/reading` | blending sounds into a syllable («м» + «а» → «ма», then «ам» and «мак»): slide a finger under it and stretch the sound aloud |
 | Word ladder | `#/reading/ladder` | a word built up one letter per rung («м → ма → мам → мама»), with a picture at the end |
 | Word by syllables | `#/reading/words` | a word under syllable arcs («со‿ва»): read syllable by syllable, then the whole word, and check yourself |
 | Find the picture | `#/reading/pictures` | read a word on your own (the voice does not say it first) and tap its picture among three look-alikes («кіт» 🐱 / «кит» 🐳); a miss shows the word by syllables |
@@ -93,7 +93,10 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   (м, н, л, с…) come first; a short one (т, к, п…) is said once and straight into the vowel. At the end the voice says
   the syllable as a whole — never a single or stretched sound: device voices say «ем» or «мммеа» instead (checked on a
   real phone with `#/voice-check`); the single sounds under the finger are recordings (see «Sounds»). A round is 5
-  syllables.
+  syllables: 3 open ones («ма»), then a closed one («ам»: the vowel is stretched first, a short final consonant is said
+  once — «ааат») and one of three letters («мак», «сом»; a short list of syllables that would read as rude words is
+  never made). Each letter's part of the path is as long as its sound: a vowel or a long consonant 3 units, a short
+  consonant 1; a longer syllable needs a slower slide.
 - **Reading — word ladder:** a word from the learned letters (or NUSH stages 1–2 while they make fewer than 3 words)
   is built up rung by rung, one letter more each time; the new letter is underlined. The first rung is the known first
   letter; the child reads each next rung aloud, then taps it to hear it — a check, not a model. The whole word shows

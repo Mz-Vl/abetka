@@ -1,7 +1,7 @@
 import { SlideSound } from '../audio/slide-sound.js';
 import { speechManager } from '../audio/speech.js';
 import {
-  BLEND_TASK_SPEECH, MIN_SLIDE_MS, ROUND_SIZE, blendTask, consonantShare, letterFill, makeBlendRound, stretchOf,
+  BLEND_TASK_SPEECH, ROUND_SIZE, blendTask, letterFill, makeBlendRound, minSlideMs, partAt, roundSounds, stretchOf,
 } from '../data/reading.js';
 import { ReadingProgress } from '../state/reading-progress.js';
 import { ReadingBag } from '../state/reading-bag.js';
@@ -17,17 +17,15 @@ const KEY_STEP = 0.1;
 const THUMB = 56;
 
 /**
- * Reading, stage 1 — blending: a syllable «ма» and a path under it. The child slides a finger along the path
- * in one go and stretches the sound aloud; the letters fill with colour as the finger passes them («ммм» first,
- * then «ааа»). At the end the voice says the syllable, so the child can compare. A slide that stops halfway or
- * is too fast to stretch the sound starts again. A round is ROUND_SIZE syllables.
+ * Reading, stage 1 — blending: a syllable («ма», «ам» or «мак») and a path under it. The child slides a finger
+ * along the path in one go and stretches the sound aloud; the letters fill with colour as the finger passes them
+ * («ммм» first, then «ааа»). At the end the voice says the syllable, so the child can compare. A slide that stops
+ * halfway or is too fast to stretch the sound starts again. A round is ROUND_SIZE syllables.
  * Recorded sounds go with the finger: «ммм» while it is under «м», then «ааа» (see audio/slide-sound.js).
  */
 export class BlendTrainer {
   constructor({ rnd = Math.random, now = () => performance.now() } = {}) {
     this.sylEl = document.getElementById('blend-syl');
-    this.consonantEl = document.getElementById('blend-consonant');
-    this.vowelEl = document.getElementById('blend-vowel');
     this.stretchEl = document.getElementById('blend-stretch');
     this.trackEl = document.getElementById('blend-track');
     this.fillEl = document.getElementById('blend-fill');
@@ -76,7 +74,7 @@ export class BlendTrainer {
     const last = this.round[this.round.length - 1];
     this.round = makeBlendRound(this.letters, this.rnd, last && last.text, this.pick);
     // load the sounds of the whole round now: they are ready when the child gets to them
-    this.sound.prepare(this.round.flatMap((s) => [{ ch: s.consonant, long: s.long }, { ch: s.vowel, long: true }]));
+    this.sound.prepare(roundSounds(this.round));
     this.index = 0;
     this.newSyllable();
   }
@@ -89,16 +87,26 @@ export class BlendTrainer {
 
   render() {
     const s = this.syllable;
-    this.consonantEl.textContent = s.consonant;
-    this.vowelEl.textContent = s.vowel;
+    this.sylEl.innerHTML = '';
+    this.letterEls = s.parts.map((p) => {
+      const span = document.createElement('span');
+      span.className = `blend-letter ${p.vowel ? 'is-vowel' : 'is-consonant'}`;
+      span.setAttribute('aria-hidden', 'true');
+      span.textContent = p.ch;
+      this.sylEl.appendChild(span);
+      return span;
+    });
+    this.sylEl.classList.toggle('three', s.parts.length > 2);
     this.sylEl.setAttribute('aria-label', `Склад ${s.text}`);
     this.sylEl.classList.remove('read');
     this.stretchEl.innerHTML = '';
-    [...stretchOf(s)].forEach((ch, i, all) => {
-      const span = document.createElement('span');
-      span.textContent = ch;
-      span.className = i < all.length - 3 ? 'is-consonant' : 'is-vowel';
-      this.stretchEl.appendChild(span);
+    s.parts.forEach((p) => {
+      for (let i = 0; i < p.units; i++) {
+        const span = document.createElement('span');
+        span.textContent = p.ch;
+        span.className = p.vowel ? 'is-vowel' : 'is-consonant';
+        this.stretchEl.appendChild(span);
+      }
     });
     this.countEl.textContent = `${this.index + 1} / ${ROUND_SIZE}`;
     this.sound.stop();
@@ -111,9 +119,7 @@ export class BlendTrainer {
   setProgress(p) {
     this.progress = Math.min(1, Math.max(0, p));
     const s = this.syllable;
-    const fill = letterFill(s, this.progress);
-    this.consonantEl.style.setProperty('--fill', `${Math.round(fill.consonant * 100)}%`);
-    this.vowelEl.style.setProperty('--fill', `${Math.round(fill.vowel * 100)}%`);
+    letterFill(s, this.progress).forEach((f, i) => this.letterEls[i].style.setProperty('--fill', `${Math.round(f * 100)}%`));
     // the thumb's centre runs from THUMB/2 to (width − THUMB/2), so it never sticks out of the path
     const at = `${this.progress.toFixed(3)} * (100% - ${THUMB}px)`;
     this.thumbEl.style.left = `calc(${at})`;
@@ -161,8 +167,7 @@ export class BlendTrainer {
       return;
     }
     // the sound of the letter the finger is under
-    const s = this.syllable;
-    this.sound.play(this.progress < consonantShare(s) ? s.consonant : s.vowel);
+    this.sound.play(this.syllable.parts[partAt(this.syllable, this.progress)].ch);
   }
 
   /** Stops the recorded sound (leaving the screen); nothing waits to be said. */
@@ -195,7 +200,7 @@ export class BlendTrainer {
   }
 
   finish() {
-    const tooFast = !this.dragging.keyboard && this.now() - this.dragging.start < MIN_SLIDE_MS;
+    const tooFast = !this.dragging.keyboard && this.now() - this.dragging.start < minSlideMs(this.syllable);
     this.sound.stop();
     this.trackEl.classList.remove('dragging');
     if (tooFast) {

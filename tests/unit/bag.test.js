@@ -92,16 +92,16 @@ describe('the reading bag: every item comes out once before any comes back', () 
       return out.picked.map((t) => items.find((s) => s.text === t));
     };
     const shown = new Set();
-    for (let r = 0; r < Math.ceil(all.length / ROUND_SIZE); r++) {
+    for (let r = 0; r < Math.ceil(all.length / 3); r++) {
       const round = makeBlendRound(letters, seeded(r + 1), null, pick);
       expect(round).toHaveLength(ROUND_SIZE);
-      const kinds = round.map((s) => s.long);
+      const kinds = round.filter((s) => s.kind === 'open').map((s) => s.long);
       expect(kinds).toEqual([...kinds].sort((a, b) => b - a)); // long first
-      round.forEach((s) => shown.add(s.text));
+      round.filter((s) => s.kind === 'open').forEach((s) => shown.add(s.text));
     }
     // one pass shows every syllable, the short ones too
     expect(shown.size).toBe(all.length);
     // without the bag: only the long ones while there are enough
-    expect(makeBlendRound(letters, seeded(1)).every((s) => s.long)).toBe(true);
+    expect(makeBlendRound(letters, seeded(1)).filter((s) => s.kind === 'open').every((s) => s.long)).toBe(true);
   });
 });
