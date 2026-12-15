@@ -1,4 +1,4 @@
-import { SlideSound } from '../audio/slide-sound.js';
+import { SlideSound, soundUrl } from '../audio/slide-sound.js';
 import { speechManager } from '../audio/speech.js';
 import { VOICE_CHECK_GROUPS } from '../data/voice-check.js';
 
@@ -60,7 +60,8 @@ function recordedSoundCheck() {
   const section = document.createElement('section');
   section.className = 'voicecheck-group';
   section.innerHTML = '<h2>Д. Записані звуки (читання)</h2>'
-    + '<p class="voicecheck-question">Натисніть кнопку: має прозвучати «ммм», потім «ааа». Якщо тихо — надішліть рядок «Стан» нижче.</p>';
+    + '<p class="voicecheck-question">Натисніть першу кнопку: має прозвучати «ммм», потім «ааа». '
+    + 'Друга кнопка грає той самий «ммм» іншим способом. Якщо тихо — надішліть рядки «Стан» нижче.</p>';
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'voicecheck-btn';
@@ -71,15 +72,18 @@ function recordedSoundCheck() {
   status.id = 'voicecheck-recorded-status';
   status.setAttribute('aria-live', 'polite');
   const sound = new SlideSound({ target: section });
+  let clock = ''; // whether the audio clock moves while «ммм» plays
   const show = (step) => {
     const ctx = sound.ctx;
     const session = typeof navigator !== 'undefined' && navigator.audioSession ? navigator.audioSession.type : 'немає';
     const parts = [
       `Стан: ${step}`,
-      `звук сторінки: ${ctx ? ctx.state : (window.AudioContext || window.webkitAudioContext ? 'ще не ввімкнено' : 'не підтримується')}`,
+      `звук сторінки: ${ctx ? `${ctx.state}, ${ctx.sampleRate} Гц` : (window.AudioContext || window.webkitAudioContext ? 'ще не ввімкнено' : 'не підтримується')}`,
+      `пробудження: ${sound.lastResume === 'none' ? 'не потрібне' : sound.lastResume}`,
       `режим iPhone: ${session}`,
       `файли: ${sound.isReady('м') && sound.isReady('а') ? 'готові' : 'не завантажені'}`,
     ];
+    if (clock) parts.push(`годинник: ${clock}`);
     if (sound.lastError) parts.push(`помилка: ${sound.lastError}`);
     status.textContent = parts.join(' · ');
   };
@@ -91,11 +95,50 @@ function recordedSoundCheck() {
     await Promise.all([sound.load('м', true), sound.load('а', true)]);
     sound.resume();
     sound.play('м');
+    const startedAt = sound.ctx ? sound.ctx.currentTime : 0;
+    clock = '';
     show('грає «ммм»');
+    setTimeout(() => {
+      const moved = sound.ctx ? sound.ctx.currentTime - startedAt : 0;
+      clock = moved > 0.1 ? `іде (+${moved.toFixed(2)} с)` : 'стоїть';
+      show('грає «ммм»');
+    }, 600);
     setTimeout(() => { sound.play('а'); show('грає «ааа»'); }, 1200);
     setTimeout(() => { sound.stop(); show('готово'); }, 2400);
   });
-  section.append(btn, status);
+  section.append(btn, status, plainSoundCheck());
   show('ще не грали');
   return section;
+}
+
+/** The same «ммм» file played by a plain audio element, without Web Audio: tells the two ways apart. */
+function plainSoundCheck() {
+  const wrap = document.createElement('div');
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'voicecheck-btn';
+  btn.id = 'voicecheck-plain';
+  btn.textContent = '▶ Зіграти «ммм» звичайним способом';
+  const status = document.createElement('p');
+  status.className = 'voicecheck-status';
+  status.id = 'voicecheck-plain-status';
+  status.setAttribute('aria-live', 'polite');
+  status.textContent = 'Стан: ще не грали';
+  btn.addEventListener('click', () => {
+    speechManager.stop();
+    let audio;
+    try { audio = new Audio(soundUrl('м')); } catch (e) {
+      status.textContent = `Стан: не підтримується · ${e && e.message ? e.message : e}`;
+      return;
+    }
+    status.textContent = 'Стан: запуск';
+    audio.addEventListener('ended', () => { status.textContent = 'Стан: дограв до кінця'; });
+    audio.addEventListener('error', () => { status.textContent = 'Стан: файл не завантажився'; });
+    Promise.resolve(audio.play()).then(
+      () => { status.textContent = 'Стан: грає'; },
+      (err) => { status.textContent = `Стан: не грає · ${err && err.name ? err.name : ''} ${err && err.message ? err.message : err}`; },
+    );
+  });
+  wrap.append(btn, status);
+  return wrap;
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
 import {
+  SlideSound,
   SHORT_SOUND, SOUND_FILES, TARGET_LEVEL, soundRegion, soundUrl, sustainData,
 } from '../../js/audio/slide-sound.js';
 import { BLEND_VOWELS, LONG_CONSONANTS } from '../../js/data/reading.js';
@@ -110,5 +111,26 @@ describe('recorded sounds for the reading path', () => {
     expect(rms(quiet)).toBeCloseTo(rms(loud), 2);
     for (const d of [quiet, loud]) expect(Math.max(...d.map(Math.abs))).toBeLessThanOrEqual(0.95 + 1e-6);
     expect(Math.abs(quiet[0])).toBeLessThan(0.01); // fades in: no click
+  });
+});
+
+describe('SlideSound and the audio of the page', () => {
+  it('remembers how the wake-up of the audio ended (shown on the voice check page)', async () => {
+    const sound = new SlideSound();
+    expect(sound.lastResume).toBe('none');
+    const job = sound.wake({ resume: () => Promise.resolve() });
+    expect(sound.lastResume).toBe('pending');
+    await job;
+    expect(sound.lastResume).toBe('ok');
+    await expect(sound.wake({ resume: () => Promise.reject(new Error('not allowed')) })).rejects.toThrow('not allowed');
+    expect(sound.lastResume).toBe('error: not allowed');
+    await expect(sound.wake({ resume: () => { throw new Error('no audio'); } })).rejects.toThrow('no audio');
+    expect(sound.lastResume).toBe('error: no audio');
+  });
+
+  it('loading the sounds makes no audio that plays (outside a browser: nothing is loaded, nothing is made)', async () => {
+    const sound = new SlideSound();
+    expect(await sound.load('м', true)).toBe(null);
+    expect(sound.ctx).toBe(null);
   });
 });
