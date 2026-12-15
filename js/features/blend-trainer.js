@@ -46,6 +46,10 @@ export class BlendTrainer {
     this.speechText = BLEND_TASK_SPEECH;
     this.onRead = null; // app.js updates the count on the home screen
     this.sound = new SlideSound({ target: this.trackEl, enabled: () => speechManager.isEnabled });
+    // iPhone allows sound after a real tap or click («📖 Читати», a tab, «Далі»): unlock the sounds on the first one
+    const unlock = () => this.sound.unlock();
+    document.addEventListener('click', unlock, true);
+    document.addEventListener('touchend', unlock, { capture: true, passive: true });
 
     this.trackEl.addEventListener('pointerdown', (e) => this.pointerDown(e));
     this.trackEl.addEventListener('pointermove', (e) => this.pointerMove(e));
