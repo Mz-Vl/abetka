@@ -116,3 +116,80 @@ export const BLEND_TASK_SPEECH = 'Веди пальцем і читай.';
 
 /** A slide that was too fast to stretch the sound (ms). */
 export const MIN_SLIDE_MS = 700;
+
+// ---------------------------------------------------------------------------
+// Reading, stage 2 — the word ladder: «м → ма → мам → мама». Each rung adds one letter to the one above,
+// so the child never reads a whole new word at once: only one new sound is added to what was just read.
+// ---------------------------------------------------------------------------
+
+/**
+ * Words for the ladder, each with a picture shown when the whole word is read.
+ * Plain letters only (no ь, apostrophe or я/ю/є/ї): every rung must be easy to say.
+ */
+export const LADDER_WORDS = [
+  { word: 'мама', picture: '👩' }, { word: 'тато', picture: '👨' }, { word: 'сом', picture: '🐟' },
+  { word: 'ніс', picture: '👃' }, { word: 'рак', picture: '🦞' }, { word: 'рука', picture: '✋' },
+  { word: 'сова', picture: '🦉' }, { word: 'лис', picture: '🦊' }, { word: 'ліс', picture: '🌲' },
+  { word: 'кіт', picture: '🐱' }, { word: 'кит', picture: '🐳' }, { word: 'мак', picture: '🌺' },
+  { word: 'рис', picture: '🍚' }, { word: 'мило', picture: '🧼' }, { word: 'сани', picture: '🛷' },
+  { word: 'лама', picture: '🦙' }, { word: 'рот', picture: '👄' }, { word: 'ноти', picture: '🎵' },
+  { word: 'лимон', picture: '🍋' }, { word: 'молоко', picture: '🥛' }, { word: 'ракета', picture: '🚀' },
+  { word: 'слон', picture: '🐘' }, { word: 'лев', picture: '🦁' }, { word: 'пес', picture: '🐶' },
+  { word: 'вовк', picture: '🐺' }, { word: 'торт', picture: '🎂' },
+  { word: 'вода', picture: '💧' }, { word: 'нога', picture: '🦵' }, { word: 'зима', picture: '❄️' },
+  { word: 'гора', picture: '⛰️' }, { word: 'дім', picture: '🏠' }, { word: 'жук', picture: '🐞' },
+  { word: 'жаба', picture: '🐸' }, { word: 'хата', picture: '🏡' }, { word: 'ніч', picture: '🌙' },
+  { word: 'зуб', picture: '🦷' }, { word: 'каша', picture: '🥣' }, { word: 'банан', picture: '🍌' },
+  { word: 'качка', picture: '🦆' }, { word: 'миша', picture: '🐭' }, { word: 'риба', picture: '🐠' },
+  { word: 'дерево', picture: '🌳' }, { word: 'кавун', picture: '🍉' }, { word: 'сумка', picture: '👜' },
+];
+
+/** How many words make one round of the ladder. */
+export const LADDER_ROUND_SIZE = 3;
+
+/** Fewer words than this from the learned letters: the ladder reads with the first two NUSH stages. */
+export const LADDER_MIN_WORDS = 3;
+
+/** Letters a child climbs the ladder with when too few letters are learned: NUSH stages 1 and 2. */
+export const LADDER_STARTER_LETTERS = [...NUSH_LETTER_GROUPS[0].letters, ...NUSH_LETTER_GROUPS[1].letters];
+
+/** The rungs of a word: «мама» → ['м', 'ма', 'мам', 'мама']. */
+export function ladderSteps(word) {
+  const chars = [...word];
+  return chars.map((_, i) => chars.slice(0, i + 1).join(''));
+}
+
+/** Ladder words made only of the given letters (any case), shortest first. */
+export function ladderWords(letters) {
+  const set = new Set([...letters].map((ch) => ch.toLowerCase()));
+  return LADDER_WORDS.filter((w) => [...w.word].every((ch) => set.has(ch)))
+    .sort((a, b) => [...a.word].length - [...b.word].length);
+}
+
+/**
+ * Letters for the ladder: the learned ones, or NUSH stages 1–2 when the learned ones make fewer than
+ * LADDER_MIN_WORDS words. fallback — the starter letters were used.
+ */
+export function ladderLetters(learned) {
+  const own = [...learned];
+  if (ladderWords(own).length >= LADDER_MIN_WORDS) return { letters: own, fallback: false };
+  return { letters: LADDER_STARTER_LETTERS.slice(), fallback: true };
+}
+
+/**
+ * One round: LADDER_ROUND_SIZE different words picked at random, shorter words first.
+ * avoidFirst — the last word of the previous round is not picked again when there are other words.
+ */
+export function makeLadderRound(letters, rnd = Math.random, avoidFirst = null) {
+  const all = ladderWords(letters);
+  let pool = all.length > LADDER_ROUND_SIZE ? all.filter((w) => w.word !== avoidFirst) : all.slice();
+  const picked = [];
+  while (picked.length < LADDER_ROUND_SIZE && pool.length) {
+    picked.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+  }
+  return picked.sort((a, b) => [...a.word].length - [...b.word].length);
+}
+
+/** The task on the screen, and the same said by the voice once on entry. */
+export const LADDER_TASK = 'Читай сходинку вголос, а тоді натисни на неї — перевір себе 🔊';
+export const LADDER_TASK_SPEECH = 'Читай по сходинках.';

@@ -12,6 +12,8 @@ describe('router', () => {
     ['#/settings', { screen: 'settings' }],
     ['#/voice-check', { screen: 'voicecheck' }],
     ['#/reading', { screen: 'reading' }],
+    ['#/reading/ladder', { screen: 'ladder' }],
+    ['#/reading/x', { screen: 'reading' }],
     ['#/math', { screen: 'math' }],
     ['#/math/', { screen: 'math' }],
     ['#/math/0', { screen: 'digit', digit: '0' }],

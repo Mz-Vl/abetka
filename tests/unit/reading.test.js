@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   BLEND_TASK_SPEECH, BLEND_VOWELS, LONG_CONSONANTS, ROUND_SIZE, SHORT_CONSONANTS, STARTER_LETTERS,
   blendSyllables, blendTask, consonantShare, letterFill, makeBlendRound, readingLetters, stretchOf,
+  LADDER_MIN_WORDS, LADDER_ROUND_SIZE, LADDER_STARTER_LETTERS, LADDER_WORDS,
+  ladderLetters, ladderSteps, ladderWords, makeLadderRound,
 } from '../../js/data/reading.js';
 import { UKRAINIAN_ALPHABET_ORDER } from '../../js/data/alphabet.js';
 
@@ -136,5 +138,72 @@ describe('what the child reads and hears', () => {
   it('the voice never says a single sound or a stretched one: devices read them wrong («ем», «мммеа»)', () => {
     expect(BLEND_TASK_SPEECH).toBe('Веди пальцем і читай.');
     expect(BLEND_TASK_SPEECH).not.toMatch(/«/);
+  });
+});
+
+describe('the word ladder', () => {
+  const len = (w) => [...w].length;
+
+  it('each rung adds one letter to the rung above', () => {
+    expect(ladderSteps('мама')).toEqual(['м', 'ма', 'мам', 'мама']);
+    expect(ladderSteps('сом')).toEqual(['с', 'со', 'сом']);
+  });
+
+  it('words are plain lowercase letters that are easy to say rung by rung, each with a picture', () => {
+    const words = LADDER_WORDS.map((w) => w.word);
+    expect(new Set(words).size).toBe(words.length);
+    for (const { word, picture } of LADDER_WORDS) {
+      // no soft sign, apostrophe or я/ю/є/ї/й: a rung ending in them is hard to read and to say
+      expect(word).toMatch(/^[абвгґдежзиіклмнопрстуфхцчш]+$/u);
+      expect(len(word)).toBeGreaterThanOrEqual(3);
+      expect(len(word)).toBeLessThanOrEqual(6);
+      expect(picture.trim()).not.toBe('');
+    }
+  });
+
+  it('only words made of the given letters (any case), shortest first', () => {
+    expect(ladderWords(['М', 'а']).map((w) => w.word)).toEqual(['мама']);
+    const list = ladderWords(['с', 'О', 'м', 'А', 'Л', 'И']);
+    expect(list.map((w) => w.word)).toEqual(expect.arrayContaining(['сом', 'мама', 'лама', 'мило']));
+    for (const { word } of list) expect([...word].every((ch) => 'сомали'.includes(ch))).toBe(true);
+    const lengths = list.map((w) => len(w.word));
+    expect(lengths).toEqual([...lengths].sort((a, b) => a - b));
+    expect(ladderWords([])).toEqual([]);
+  });
+
+  it('too few learned letters: the first two NUSH stages, which make plenty of words', () => {
+    expect(ladderLetters(['М', 'А'])).toEqual({ letters: LADDER_STARTER_LETTERS, fallback: true });
+    expect(ladderLetters([])).toEqual({ letters: LADDER_STARTER_LETTERS, fallback: true });
+    expect(ladderWords(LADDER_STARTER_LETTERS).length).toBeGreaterThanOrEqual(LADDER_ROUND_SIZE * 4);
+    const own = ['М', 'А', 'Л', 'И', 'О'];
+    expect(ladderWords(own)).toHaveLength(LADDER_MIN_WORDS);
+    expect(ladderLetters(own)).toEqual({ letters: own, fallback: false });
+  });
+
+  it('every built-in word can be climbed with the whole alphabet', () => {
+    expect(ladderWords(UKRAINIAN_ALPHABET_ORDER)).toHaveLength(LADDER_WORDS.length);
+  });
+
+  it('a round is different words, shorter first, and does not start again with the last word', () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      const rnd = seeded(seed);
+      const round = makeLadderRound(LADDER_STARTER_LETTERS, rnd);
+      expect(round).toHaveLength(LADDER_ROUND_SIZE);
+      expect(new Set(round.map((w) => w.word)).size).toBe(LADDER_ROUND_SIZE);
+      const lengths = round.map((w) => len(w.word));
+      expect(lengths).toEqual([...lengths].sort((a, b) => a - b));
+      const last = round.at(-1).word;
+      const next = makeLadderRound(LADDER_STARTER_LETTERS, rnd, last);
+      expect(next.map((w) => w.word)).not.toContain(last);
+    }
+  });
+
+  it('a round uses all the words when there are just enough, and different words over many rounds', () => {
+    const own = ['М', 'А', 'Л', 'И', 'О'];
+    expect(makeLadderRound(own, seeded(3), 'мама').map((w) => w.word).sort()).toEqual(['лама', 'мама', 'мило']);
+    const seen = new Set();
+    const rnd = seeded(7);
+    for (let i = 0; i < 60; i++) makeLadderRound(LADDER_STARTER_LETTERS, rnd).forEach((w) => seen.add(w.word));
+    expect(seen.size).toBe(ladderWords(LADDER_STARTER_LETTERS).length);
   });
 });
