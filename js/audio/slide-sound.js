@@ -1,7 +1,7 @@
 /**
  * Recorded sounds under the reading path (sounds/*.mp3): while the finger slides under «м», «ммм» sounds, then
- * «ааа» while it is under «а». A sound lasts as long as the finger is on its letter: the steady middle of the
- * recording is looped, with a crossfade so the loop has no click. The ends of a recording are never played,
+ * «ааа» while it is under «а». A sound lasts as long as the finger is on its letter: it plays as recorded, then
+ * goes back and forth over its steady middle (see sustainData). The end of a recording is never played,
  * so a release at the end of a file («мммə») is not heard either.
  *
  * The device voice still says the whole syllable at the end: it cannot say a single sound («ем» for «м»).
@@ -45,17 +45,70 @@ export function soundRegion(samples, sampleRate, threshold = 0.1) {
 
 /** A short sound (т, к, п…) is played once: this much of it (s), never the vowel a recording may add. */
 export const SHORT_SOUND = 0.15;
-/** The crossfade that joins the end of the loop to its start (s). */
-export const LOOP_FADE = 0.05;
 /** The level every sound is brought to (RMS), so quiet «ссс» is as loud as «ааа». */
 export const TARGET_LEVEL = 0.12;
+/** The window the loudness of a sound is measured over to even it out (s). */
+const LEVEL_WINDOW = 0.04;
+
+/** The loudness around every sample: RMS over LEVEL_WINDOW. */
+function levelCurve(x, sampleRate) {
+  const half = Math.max(1, Math.round((LEVEL_WINDOW * sampleRate) / 2));
+  const sums = new Float64Array(x.length + 1);
+  for (let i = 0; i < x.length; i++) sums[i + 1] = sums[i] + x[i] * x[i];
+  const out = new Float32Array(x.length);
+  for (let i = 0; i < x.length; i++) {
+    const a = Math.max(0, i - half);
+    const b = Math.min(x.length, i + half);
+    out[i] = Math.sqrt((sums[b] - sums[a]) / (b - a));
+  }
+  return out;
+}
+
+/**
+ * Evens out the loudness of x from sample `from` on (the onset before it stays as recorded, with a short blend),
+ * so a held sound does not swell and fade like waves.
+ */
+function evenLevel(x, from, sampleRate) {
+  const level = levelCurve(x, sampleRate);
+  let sum = 0;
+  for (let i = from; i < x.length; i++) sum += level[i];
+  const target = sum / Math.max(1, x.length - from);
+  if (target === 0) return;
+  const blend = Math.round(0.03 * sampleRate);
+  for (let i = Math.max(0, from - blend); i < x.length; i++) {
+    const w = Math.min(1, (i - (from - blend)) / blend);
+    const g = level[i] > 0 ? Math.min(2, Math.max(0.5, target / level[i])) : 1;
+    x[i] *= 1 + w * (g - 1);
+  }
+}
+
+/**
+ * The best place in [from, to] for the sound to turn back: a peak of the waveform (it turns there anyway),
+ * high, and as even on both sides as possible — mirrored there, the wave runs on without a kink.
+ */
+function turnPoint(x, from, to) {
+  let best = -1;
+  let bestScore = Infinity;
+  for (let i = Math.max(1, from); i <= Math.min(x.length - 2, to); i++) {
+    if (!(x[i] >= x[i - 1] && x[i] >= x[i + 1]) || x[i] <= 0) continue;
+    const score = Math.abs(x[i - 1] - x[i + 1]) - 0.01 * x[i];
+    if (score < bestScore) { bestScore = score; best = i; }
+  }
+  return best < 0 ? Math.min(Math.max(from, 0), x.length - 1) : best;
+}
 
 /**
  * Builds the samples to play: { data, loopStart, loopEnd } (loop points in seconds, null for a short sound).
- * A long sound: its onset, then the steady middle half of the recording that loops without a click —
- * the last LOOP_FADE of the loop is blended into the samples just before the loop starts.
+ *
+ * A long sound plays as recorded up to its last quarter, which is never played (a release like «мммə»).
+ * If the finger stays longer, the sound goes on back and forth over its steady middle: backwards to the end of
+ * the first quarter, then forwards again («ping-pong»). Played backwards, a held «ммм» or «ііі» sounds the same,
+ * and nothing jumps: neither the level nor the pitch goes back to an earlier point at once, so there are no
+ * waves («м-м-м») as with a plain loop. The turns are at peaks of the waveform, so it runs on smoothly there.
+ * The loudness is evened out over the middle, so it does not swell either.
+ *
  * A short sound: its first SHORT_SOUND seconds with a quick fade out.
- * The level is evened out to TARGET_LEVEL (with the peak kept under 0.95).
+ * The whole sound is brought to TARGET_LEVEL (with the peak kept under 0.95).
  */
 export function sustainData(samples, sampleRate, { long = true } = {}) {
   const { start, end } = soundRegion(samples, sampleRate);
@@ -65,23 +118,18 @@ export function sustainData(samples, sampleRate, { long = true } = {}) {
   let data;
   let loopStart = null;
   let loopEnd = null;
-  const fade = Math.round(LOOP_FADE * sampleRate);
-  if (long && e - s > 4 * fade) {
-    // the steady middle: skip the first and the last quarter of the sound (onset and release)
-    const a = s + Math.round((e - s) / 4);
-    const b = e - Math.round((e - s) / 4);
-    const onset = samples.subarray(s, a + fade);
-    const loop = Float32Array.from(samples.subarray(a + fade, b));
-    // crossfade the end of the loop into what comes just before its start: the jump back is seamless
-    for (let i = 0; i < fade; i++) {
-      const t = (i + 1) / fade;
-      const k = loop.length - fade + i;
-      loop[k] = loop[k] * (1 - t) + samples[a + i] * t;
-    }
-    data = new Float32Array(onset.length + loop.length);
-    data.set(onset, 0);
-    data.set(loop, onset.length);
-    loopStart = onset.length / sampleRate;
+  const q = Math.round((e - s) / 4);
+  const search = Math.round(0.012 * sampleRate); // a period of a low voice: there is always a peak in it
+  if (long && q > 2 * search) {
+    const x = Float32Array.from(samples.subarray(s, e - q));
+    evenLevel(x, q, sampleRate);
+    const a = turnPoint(x, q, q + search);
+    const b = turnPoint(x, x.length - 2 - search, x.length - 2);
+    // forwards up to b, then backwards to just after a; the loop starts again at a
+    data = new Float32Array(2 * b - a);
+    data.set(x.subarray(0, b + 1));
+    for (let k = 1; k < b - a; k++) data[b + k] = x[b - k];
+    loopStart = a / sampleRate;
     loopEnd = data.length / sampleRate;
   } else {
     data = Float32Array.from(samples.subarray(s, Math.min(e, s + Math.round(SHORT_SOUND * sampleRate))));
@@ -91,7 +139,7 @@ export function sustainData(samples, sampleRate, { long = true } = {}) {
   // a short fade in: no click at the start
   const fadeIn = Math.min(data.length, Math.round(0.005 * sampleRate));
   for (let i = 0; i < fadeIn; i++) data[i] *= i / fadeIn;
-  // even out the level
+  // bring the sound to one level
   let sum = 0;
   let peak = 0;
   for (const v of data) { sum += v * v; peak = Math.max(peak, Math.abs(v)); }

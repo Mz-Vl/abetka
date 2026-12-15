@@ -127,9 +127,11 @@ tests/golden/         geometry baseline captured from the old single-file versio
 
 `sounds/` holds recorded single sounds for the reading trainer, generated with [ElevenLabs](https://elevenlabs.io)
 (free plan: non-commercial use with attribution). See [sounds/README.md](sounds/README.md) for the file names.
-They go with the finger in «Склади»: while it is under «м», «ммм» sounds, then «ааа». The steady middle of each recording
-is looped with a crossfade, so a sound lasts as long as the finger stays on its letter; the ends of a recording (a
-possible «мммə») are never played, and every sound is evened out to one level. The sounds of a round are loaded when it
+They go with the finger in «Склади»: while it is under «м», «ммм» sounds, then «ааа». A sound plays as recorded up to
+its last quarter; if the finger stays longer, it goes back and forth over its steady middle («ping-pong», turning at
+peaks of the waveform), with its loudness evened out — a plain loop jumped back in level and pitch every half second and
+was heard as waves («м-м-м»). The end of a recording (a possible «мммə») is never played, and every sound is brought to
+one level. The sounds of a round are loaded when it
 starts; without them (no network) the slide works as before.
 
 ## Running locally
