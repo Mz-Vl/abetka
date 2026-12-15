@@ -90,6 +90,13 @@ export function spokenCase(phon, grammaticalCase) {
   return s.replace(/^буква/, forms[grammaticalCase] || 'буква');
 }
 
+/** The same, for the screen: the letter itself, «про букву «Ж»», «про знак «Ь»» (the voice says «про букву Же»). */
+export function shownCase(char, grammaticalCase) {
+  if (char === 'Ь') return { acc: 'знак «Ь»', gen: 'знака «Ь»', dat: 'знаку «Ь»' }[grammaticalCase] || 'знак «Ь»';
+  const forms = { acc: 'букву', gen: 'букви', dat: 'букві' };
+  return `${forms[grammaticalCase] || 'буква'} «${char}»`;
+}
+
 export const SIMILAR_LETTERS_MAP = {
   'А': ['Л', 'М'], 'Б': ['В', 'Ь'], 'В': ['Б', 'З'], 'Г': ['Ґ', 'Т'],
   'Ґ': ['Г', 'Р'], 'Д': ['Л', 'А'], 'Е': ['Є', 'С'], 'Є': ['Е', 'С'],

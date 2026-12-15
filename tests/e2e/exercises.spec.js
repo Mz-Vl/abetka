@@ -7,7 +7,7 @@ test.describe('Exercises', () => {
   test('print-to-script morph ends with a success hint', async ({ page }) => {
     await page.goto(letterUrl('О'));
     await expect(page.locator('#hint-stage-1')).toHaveClass(/success-banner/, { timeout: 8000 });
-    await expect(page.locator('#hint-text-1')).toHaveText('Це та сама буква О');
+    await expect(page.locator('#hint-text-1')).toHaveText('Це та сама буква «О»');
     await expect(page.locator('#btn-next-stage-1')).toHaveClass(/ready/);
     await expect(page.locator('#btn-play-pause-1')).toHaveAttribute('aria-label', 'Показати ще раз');
   });
@@ -127,6 +127,24 @@ test.describe('Speech', () => {
     await page.locator('#btn-speak-1').click();
     await expect.poll(() => spoken(page)).toContain('Це та сама буква А!');
     expect(await spoken(page)).not.toMatch(/Аа|А-а/);
+  });
+
+  test('the screen shows the letter itself («буква «Ж»»), the voice says its name («буква Же»)', async ({ page }) => {
+    await page.goto(letterUrl('Ж', 'upper'));
+    await expect(page.locator('#hint-stage-1')).toHaveClass(/success-banner/, { timeout: 8000 });
+    await expect(page.locator('#hint-text-1')).toHaveText('Це та сама буква «Ж»');
+    await page.locator('#btn-speak-1').click();
+    await expect.poll(() => spoken(page)).toContain('Це та сама буква Же!');
+
+    await page.goto(letterUrl('Ж', 'forms'));
+    const desc = page.locator('#ref-active-desc');
+    await expect(desc).toHaveText('Натисни на будь-яку картку з динаміком, щоб почути розповідь про букву «Ж».');
+    // a tapped card: its description on the screen, its name in the voice
+    await page.locator('#reference-grid .form-card').first().click();
+    await expect(desc).toHaveText('Це велика друкована буква «Ж». Такі букви ми бачимо в книжках та на екрані.');
+    await expect.poll(() => spoken(page)).toContain('Велика друкована буква Же.');
+    await page.locator('#reference-grid .form-card').last().click();
+    await expect(desc).toHaveText('Це маленька писана буква «ж». Саме так ми пишемо її ручкою в шкільному зошиті.');
   });
 
   test('muted sound says nothing and is remembered', async ({ page }) => {
