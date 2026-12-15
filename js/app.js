@@ -16,6 +16,7 @@ import { ExamplesTrainer } from './features/examples-trainer.js';
 import { CompareTrainer } from './features/compare-trainer.js';
 import { BondsTrainer } from './features/bonds-trainer.js';
 import { WordTrainer } from './features/word-trainer.js';
+import { renderVoiceCheck } from './features/voice-check.js';
 import { LessonStore, reshuffleLessonWords } from './state/lessons.js';
 import { MathProgress } from './state/math-progress.js';
 import { ProgressStore } from './state/progress.js';
@@ -185,7 +186,8 @@ function render() {
     if (route.screen === 'lessons') renderLessonList();
     if (route.screen === 'settings') syncSettingsUI();
     if (route.screen === 'math') renderMath();
-    document.title = pageTitle(route.screen, { home: 'Літери', lessons: 'Уроки', settings: 'Налаштування' }[route.screen]);
+    if (route.screen === 'voicecheck') renderVoiceCheck($('voicecheck-groups'), $('voicecheck-voice-name'));
+    document.title = pageTitle(route.screen, { home: 'Літери', lessons: 'Уроки', settings: 'Налаштування', voicecheck: 'Перевірка голосу' }[route.screen]);
     if (screenChanged) window.scrollTo({ top: 0 });
   }
   showSection(sectionOf(app.screen));

@@ -158,7 +158,8 @@ export class UkrainianSpeechManager {
       });
   }
 
-  speak(rawText, triggerEl = null, isAuto = false) {
+  /** rate — a fixed speech rate for every phrase (slow reading); by default each phrase gets its own. */
+  speak(rawText, triggerEl = null, isAuto = false, { rate = null } = {}) {
     const text = prepareSpeechText(rawText);
     if (!text) return;
     if (!this.isEnabled) {
@@ -207,7 +208,7 @@ export class UkrainianSpeechManager {
         const utterance = new SpeechSynthesisUtterance(item.text);
         // Without a Ukrainian voice, lang 'uk-UA' is often silent on Android — fall back to the system voice
         if (!this.langFallback) utterance.lang = 'uk-UA';
-        utterance.rate = item.rate;
+        utterance.rate = rate ?? item.rate;
         utterance.pitch = item.pitch;
         if (this.ukVoice) utterance.voice = this.ukVoice;
         let started = false;

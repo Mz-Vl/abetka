@@ -7,11 +7,13 @@ export const digitUrl = (digit) => `/#/math/${digit}`;
 export async function stubSpeech(page) {
   await page.addInitScript(() => {
     window.__spoken = [];
+    window.__rates = [];
     const synth = {
       speaking: false, pending: false, paused: false, onvoiceschanged: null,
       getVoices: () => [{ name: 'Test UA', lang: 'uk-UA', localService: true }],
       speak(u) {
         window.__spoken.push(u.text);
+        window.__rates.push(u.rate);
         setTimeout(() => { u.onstart?.(); u.onend?.(); }, 0);
       },
       cancel() {}, resume() {}, pause() {},
