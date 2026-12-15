@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { OWN_MAX, ownEntries, ownPools, ownText, parseOwnSyllables, parseOwnWords } from '../../js/data/own-reading.js';
+import {
+  OWN_MAX, ownEntries, ownPools, ownText, parseOwnSyllables, parseOwnWords, readingRouteFor, singleSource,
+} from '../../js/data/own-reading.js';
 import {
   LADDER_WORDS, ROUND_SIZE, isOwnSource, makeBlendRound, makeLadderRound, makePictureRound, makeSyllableRound, pictureChoices,
 } from '../../js/data/reading.js';
@@ -114,5 +116,33 @@ describe('rounds from own lists («Мої»)', () => {
       // the same picture as the built-in «виноград» 🍇: never together
       expect(options.map((o) => o.word)).not.toContain('виноград');
     }
+  });
+});
+
+describe('«📖 Прочитай» on the «Слова» step: one item in the exercise that suits it', () => {
+  it('a syllable the slide reads goes to «Склади», a longer word by syllables, any other word to the ladder', () => {
+    expect(readingRouteFor('ма')).toBe(`#/reading/one/${encodeURIComponent('ма')}`);
+    expect(readingRouteFor('Ми')).toBe(`#/reading/one/${encodeURIComponent('ми')}`);
+    expect(readingRouteFor('сом')).toBe(`#/reading/one/${encodeURIComponent('сом')}`);
+    expect(readingRouteFor('мама')).toBe(`#/reading/words/${encodeURIComponent('мама')}`);
+    expect(readingRouteFor('яма')).toBe(`#/reading/words/${encodeURIComponent('яма')}`);
+    expect(readingRouteFor('вовк')).toBe(`#/reading/ladder/${encodeURIComponent('вовк')}`);
+    expect(readingRouteFor('мій')).toBe(`#/reading/ladder/${encodeURIComponent('мій')}`);
+    expect(readingRouteFor("м'яч")).toBe(`#/reading/ladder/${encodeURIComponent('м’яч')}`);
+    expect(readingRouteFor('')).toBe(null);
+    expect(readingRouteFor('cat')).toBe(null);
+  });
+
+  it('the source is just that item, with its picture when a built-in word has one', () => {
+    const ma = singleSource('ма');
+    expect(isOwnSource(ma)).toBe(true);
+    expect(ma.syllables.map((s) => s.text)).toEqual(['ма']);
+    expect(makeBlendRound(ma, seeded(1)).map((s) => s.text)).toEqual(['ма']);
+    const sova = singleSource('сова');
+    expect(sova.sylwords).toEqual([{ word: 'сова', picture: '🦉' }]);
+    expect(makeSyllableRound(sova, seeded(1)).map((w) => w.word)).toEqual(['сова']);
+    expect(singleSource('вовк').ladder).toEqual([{ word: 'вовк', picture: '🐺' }]);
+    expect(makeLadderRound(singleSource('вовк'), seeded(1)).map((w) => w.word)).toEqual(['вовк']);
+    expect(singleSource('яма')).toMatchObject({ syllables: [], pictures: [], sylwords: [{ word: 'яма', picture: '' }] });
   });
 });

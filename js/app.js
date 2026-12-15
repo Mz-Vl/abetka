@@ -22,7 +22,7 @@ import { LadderTrainer } from './features/ladder-trainer.js';
 import { SyllableWordTrainer } from './features/syllable-word-trainer.js';
 import { PictureTrainer } from './features/picture-trainer.js';
 import { ladderLetters, pictureLetters, readingLetters, syllableWordLetters } from './data/reading.js';
-import { ownPools, ownText, parseOwnSyllables, parseOwnWords } from './data/own-reading.js';
+import { ownPools, ownText, parseOwnSyllables, parseOwnWords, singleSource } from './data/own-reading.js';
 import { OwnReading } from './state/own-reading.js';
 import { ReadingProgress } from './state/reading-progress.js';
 import { LessonStore, reshuffleLessonWords } from './state/lessons.js';
@@ -175,7 +175,9 @@ function render() {
   } else if (route.screen === 'reading') {
     app.screen = 'reading';
     document.title = pageTitle('reading', 'Читання');
-    if (screenChanged) {
+    // the same screen with another item of a lesson to read: start again with it
+    if (screenChanged || route.item !== app.readingItem) {
+      app.readingItem = route.item;
       stopAllExercises();
       applyReadingLetters();
       blendTrainer.ask();
@@ -184,7 +186,9 @@ function render() {
   } else if (route.screen === 'ladder') {
     app.screen = 'ladder';
     document.title = pageTitle('ladder', 'Драбинка слів');
-    if (screenChanged) {
+    // the same screen with another item of a lesson to read: start again with it
+    if (screenChanged || route.item !== app.readingItem) {
+      app.readingItem = route.item;
       stopAllExercises();
       applyReadingLetters();
       ladderTrainer.ask();
@@ -193,7 +197,9 @@ function render() {
   } else if (route.screen === 'sylwords') {
     app.screen = 'sylwords';
     document.title = pageTitle('sylwords', 'Слово по складах');
-    if (screenChanged) {
+    // the same screen with another item of a lesson to read: start again with it
+    if (screenChanged || route.item !== app.readingItem) {
+      app.readingItem = route.item;
       stopAllExercises();
       applyReadingLetters();
       syllableWordTrainer.ask();
@@ -201,6 +207,7 @@ function render() {
     }
   } else if (route.screen === 'pictures') {
     app.screen = 'pictures';
+    app.readingItem = undefined;
     document.title = pageTitle('pictures', 'Знайди картинку');
     if (screenChanged) {
       stopAllExercises();
@@ -464,6 +471,18 @@ function applyReadingLetters() {
   };
   [pairs[app.screen]].filter(Boolean).forEach(([trainer, noteId, lettersOf, ownList, ownWhat]) => {
     const note = $(noteId);
+    if (app.readingItem) {
+      // one word or syllable from the «Слова» step («📖 Прочитай»): just it, and the way back to it
+      const back = document.createElement('a');
+      back.href = app.readingReturn || '#/';
+      back.className = 'reading-back';
+      back.textContent = '↩ Назад до слова';
+      note.textContent = `Читаємо «${app.readingItem}». `;
+      note.append(back);
+      note.hidden = false;
+      trainer.setLetters(singleSource(app.readingItem));
+      return;
+    }
     if (mode === 'own' && ownList.length) {
       note.hidden = true;
       trainer.setLetters({ own: true, ...own });
@@ -914,6 +933,9 @@ function syncSettingsUI() {
   $('own-words').value = text.words;
   $('own-status').hidden = true;
 }
+
+// «📖 Прочитай» on the «Слова» step: the reading screen links back to this word
+$('btn-read-word').addEventListener('click', () => { app.readingReturn = location.hash; });
 
 // the parent's own syllables and words: saved what is right, and told what was not taken and why
 $('btn-own-save').addEventListener('click', () => {

@@ -118,6 +118,11 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   — «Склади» the syllables (open, then closed, then of three letters), the ladder all the words, «По складах» those
   of two syllables or more, «Картинки» those with a picture (the other two pictures come from the own and built-in
   words). An exercise with nothing of its own reads the learned letters and links to the settings.
+- **Reading — «📖 Прочитай» on the «Слова» step:** the word or syllable being written opens in the reading exercise
+  that suits it (`readingRouteFor`): a syllable the slide can read («ма», «сом») in «Склади», a word of two syllables
+  or more in «По складах» (with its picture when a built-in word has one), any other word («мій», «м’яч») on the
+  ladder. Just that one item is read (`#/reading/one/ма`, `#/reading/words/мама`, `#/reading/ladder/мій`), and
+  «↩ Назад до слова» leads back to it; the reading tabs lead to the usual exercises.
 - **Reading — words and variety:** about 160 words with pictures (`LADDER_WORDS`; the ladder takes those of up to
   6 letters). Every exercise draws from a «bag» (`js/data/bag.js`, stored in `abetka-reading-seen-v1`): all its words
   or syllables come out once before any comes back, also across visits, and what was just shown never opens the next

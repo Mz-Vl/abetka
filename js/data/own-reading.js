@@ -1,4 +1,4 @@
-import { BLEND_VOWELS, LONG_CONSONANTS, SHORT_CONSONANTS, makeSyllable, wordSyllables } from './reading.js';
+import { BLEND_VOWELS, LADDER_WORDS, LONG_CONSONANTS, SHORT_CONSONANTS, makeSyllable, wordSyllables } from './reading.js';
 
 /**
  * A parent's own syllables and words for the reading exercises («Мої»): typed in the settings, checked here.
@@ -89,5 +89,38 @@ export function ownText({ syllables = [], words = [] } = {}) {
   return {
     syllables: syllables.join(', '),
     words: words.map((w) => (w.picture ? `${w.word} ${w.picture}` : w.word)).join('\n'),
+  };
+}
+
+/**
+ * Where to read one word or syllable of a lesson («📖 Прочитай» on the «Слова» step): a syllable the slide can
+ * read («ма», «ам», «сом») — in «Склади»; a word of two syllables or more — in «По складах»; any other word
+ * («вовк», «м’яч») — on the ladder. null — nothing to read.
+ */
+export function readingRouteFor(item) {
+  const text = tidy(String(item || ''));
+  if (!text || !UA_LETTERS.test(text)) return null;
+  const enc = encodeURIComponent(text);
+  if (parseOwnSyllables(text).syllables.length === 1) return `#/reading/one/${enc}`;
+  if (wordSyllables(text).length >= 2) return `#/reading/words/${enc}`;
+  return `#/reading/ladder/${enc}`;
+}
+
+/**
+ * A round source of just this one word or syllable (as the own lists are), with its picture when the built-in
+ * words have one: each exercise reads it once.
+ */
+export function singleSource(item) {
+  const text = tidy(String(item || ''));
+  const known = LADDER_WORDS.find((w) => w.word === text);
+  const word = { word: text, picture: known ? known.picture : '' };
+  const syllable = parseOwnSyllables(text).syllables;
+  return {
+    own: true,
+    single: true,
+    syllables: syllable.map(makeSyllable),
+    ladder: [word],
+    sylwords: wordSyllables(text).length >= 2 ? [word] : [],
+    pictures: word.picture ? [word] : [],
   };
 }
