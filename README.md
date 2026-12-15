@@ -20,6 +20,7 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
 | Comparing | `#/math/compare` | comparing two numbers within 10 or 20 with objects: pick «>», «<» or «=» |
 | Number bonds | `#/math/bonds` | number bonds within 10 («будиночок»): 7 is 5 and ? — pick the missing part |
 | Reading | `#/reading` | blending two sounds into a syllable («м» + «а» → «ма»): slide a finger under it and stretch the sound aloud |
+| Word ladder | `#/reading/ladder` | a word built up one letter per rung («м → ма → мам → мама»), with a picture at the end |
 | Lessons | `#/lessons` | sets of letters and words, managed by a parent or teacher |
 | Settings | `#/settings` | sound, letter order, animation speed, progress reset |
 | Voice check | `#/voice-check` | temporary, not in the menu: a parent listens how the device voice says single sounds, stretched syllables and slow words before the reading trainer is built |
@@ -90,6 +91,11 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   (м, н, л, с…) come first; a short one (т, к, п…) is said once and straight into the vowel. At the end the voice says
   the syllable as a whole — never a single or stretched sound: device voices say «ем» or «мммеа» instead (checked on a
   real phone with `#/voice-check`). A round is 5 syllables.
+- **Reading — word ladder:** a word from the learned letters (or NUSH stages 1–2 while they make fewer than 3 words)
+  is built up rung by rung, one letter more each time; the new letter is underlined. The first rung is the known first
+  letter; the child reads each next rung aloud, then taps it to hear it — a check, not a model. The whole word shows
+  its picture. A round is 3 words, shorter ones first. «Склади / Драбинка» switch between the two exercises; the home
+  card counts both syllables and words.
 - **Lessons:** the last word of a lesson offers "Finish", "Words again" or "Restart the lesson" instead of starting over.
 - **Lesson word order:** each run of a lesson (start, "Words again", "Restart") mixes its words, so the list is not learned by heart; syllables still come before words, the previous first item does not open the next run, and a reload keeps the current order.
 - **Progress:** each letter chip shows how many times the letter was written in both forms (at most «99+»;

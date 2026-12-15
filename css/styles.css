@@ -747,6 +747,30 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18); font-size: 30px; pointer-events: none;
 }
 
+/* READING — the word ladder: each rung adds one letter to the rung above («м → ма → мам → мама») */
+.letter-bar:has(.reading-modes) { flex-wrap: wrap; }
+.reading-letters { margin-left: auto; }
+.reading-modes .segmented-btn { text-decoration: none; display: inline-flex; align-items: center; }
+.reading-modes .segmented-btn[aria-current="page"] { background: #fff; color: var(--text-main); font-weight: 700; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.04); }
+.ladder-rungs { list-style: none; margin: 0; padding: 4px 0; display: flex; flex-direction: column; gap: 6px; width: min(100%, 420px); align-self: center; }
+.ladder-rung { display: flex; align-items: center; gap: 10px; padding-left: calc(var(--step) * 4px); animation: rungIn 0.3s var(--ease-spring); }
+@keyframes rungIn { from { opacity: 0; transform: translateY(-8px); } }
+.ladder-word {
+  display: inline-flex; align-items: baseline; min-height: 54px; padding: 2px 16px; border: 0; border-radius: 16px;
+  background: var(--primary-soft); font: inherit; font-size: 38px; font-weight: 800; line-height: 1.25; letter-spacing: 0.02em;
+  color: var(--text-main); cursor: pointer; box-shadow: inset 0 0 0 2px var(--primary); user-select: none; -webkit-user-select: none;
+}
+.ladder-word .is-consonant { color: var(--consonant); }
+.ladder-word .is-vowel { color: var(--vowel); }
+.ladder-word .is-new { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 6px; }
+.ladder-rung.read .ladder-word { background: var(--fill); box-shadow: none; }
+.ladder-rung.read:not(.word) .ladder-word .is-new { text-decoration: none; }
+.ladder-rung.read:not(.known):not(.word)::after { content: '✓'; font-size: 22px; font-weight: 800; color: var(--success); }
+.ladder-rung.known .ladder-word { cursor: default; }
+.ladder-rung.word .ladder-word { background: var(--success-bg); animation: blendPop 0.45s var(--ease-spring); }
+.ladder-rung.shake { animation: shakeWrong 0.35s ease; }
+.ladder-picture { font-size: 44px; line-height: 1; animation: blendPop 0.45s var(--ease-spring); }
+
 /* voice check (temporary page for a parent) */
 .voicecheck-intro { font-size: 15px; font-weight: 500; color: var(--text-muted); margin: 0 0 8px; }
 .voicecheck-voice { font-size: 14px; margin: 0 0 6px; }
