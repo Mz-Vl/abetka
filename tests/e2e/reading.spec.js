@@ -176,7 +176,7 @@ test.describe('reading: recorded sounds go with the finger', () => {
     });
   });
   // what the sounds do (not their loading, nor the audio going to sleep)
-  const sounds = (page) => page.evaluate(() => window.__sounds.filter((s) => !/^(ready|quiet)/.test(s)));
+  const sounds = (page) => page.evaluate(() => window.__sounds.filter((s) => !/^(ready|quiet|unlocked)/.test(s)));
   const ready = (page, list) => expect.poll(() => page.evaluate(() => window.__sounds)).toEqual(expect.arrayContaining(list.map((ch) => `ready ${ch}`)));
 
   test('«ммм» under «м», then «ааа» under «а»; the voice says the syllable after the sound stops', async ({ page }) => {
@@ -228,9 +228,13 @@ test.describe('reading: recorded sounds go with the finger', () => {
     await slide(page);
     await expect(hint(page)).toHaveText('«ма»! Правильно ⭐');
     await expect.poll(() => lastSaid(page)).toBe('ма');
-    let log = await page.evaluate(() => window.__sounds.filter((s) => !s.startsWith('ready')));
+    let log = await page.evaluate(() => window.__sounds.filter((s) => !/^(ready|unlocked)/.test(s)));
     // the sound stops, the audio goes to sleep, and only then the voice says the syllable
-    expect(log.slice(log.indexOf('stop а'))).toEqual(['stop а', 'quiet ', 'say ма']);
+    // (a tap may put it to sleep once more on the way: that is fine)
+    const after = log.slice(log.indexOf('stop а') + 1);
+    const say = after.indexOf('say ма');
+    expect(say).toBeGreaterThan(0);
+    expect(new Set(after.slice(0, say))).toEqual(new Set(['quiet ']));
     await expect.poll(() => page.evaluate(() => window.__ctx.state)).toBe('suspended');
 
     // the hint button speaks too (it was silent on iPhone while the audio stayed awake)
@@ -263,6 +267,36 @@ test.describe('reading: recorded sounds go with the finger', () => {
     await expect(page.locator('#screen-home')).toBeVisible();
     await page.waitForTimeout(400);
     expect(await page.evaluate(() => window.__spoken)).not.toContain('ма');
+    await page.mouse.up();
+  });
+
+  test('iPhone: a tap unlocks the sounds, the «playback» session ignores the silent switch, an interrupted audio resumes', async ({ page }) => {
+    await page.addInitScript(() => {
+      // Safari's audio session, and a context that can be «interrupted» as on iPhone after the voice has spoken
+      Object.defineProperty(navigator, 'audioSession', { value: { type: 'auto' }, configurable: true });
+      window.__resumes = 0;
+      const Ctx = window.AudioContext;
+      window.AudioContext = class extends Ctx {
+        constructor(...a) { super(...a); window.__ctx = this; this.fake = null; }
+        get state() { return this.fake || super.state; }
+        resume() { this.fake = null; window.__resumes += 1; return super.resume(); }
+      };
+    });
+    await learn(page, ['М', 'А']);
+    await page.goto('/#/reading');
+    await ready(page, ['м', 'а']);
+    expect(await page.evaluate(() => navigator.audioSession.type)).toBe('playback');
+    // a click anywhere (here: the hint's speak button) unlocks the sound, then the audio sleeps again
+    await page.locator('#btn-speak-reading').click();
+    await expect.poll(() => page.evaluate(() => window.__sounds)).toContain('unlocked ');
+    await expect.poll(() => page.evaluate(() => window.__ctx.state)).toBe('suspended');
+    // the voice took the audio: the context is «interrupted»; the touch on the path brings it back
+    await page.evaluate(() => { window.__ctx.fake = 'interrupted'; });
+    const resumes = await page.evaluate(() => window.__resumes);
+    await slide(page, { to: 0.3, release: false });
+    expect(await page.evaluate(() => window.__resumes)).toBeGreaterThan(resumes);
+    await expect.poll(() => page.evaluate(() => window.__ctx.state)).toBe('running');
+    expect(await sounds(page)).toEqual(['play м']);
     await page.mouse.up();
   });
 

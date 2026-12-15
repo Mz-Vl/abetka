@@ -192,4 +192,3 @@ export class SyllableWordTrainer {
     this.hintEl.classList.toggle('success-banner', success);
   }
 }
-

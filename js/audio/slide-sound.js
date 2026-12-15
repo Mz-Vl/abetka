@@ -162,6 +162,10 @@ const FADE = 0.04;
  * When no sound is playing, the audio context is put to sleep (suspended). On iPhone a running Web Audio context
  * keeps the audio to itself, and the speech voice is silent while it runs; so the voice speaks only once the
  * context is asleep (afterQuiet), and a touch on the path wakes it again (resume).
+ *
+ * iPhone also needs: a real tap or click to allow sound at all (unlock — a touch that starts a slide may not
+ * count); the «playback» audio session, or Web Audio is muted by the silent switch while the voice still speaks;
+ * and a resume from the «interrupted» state the context falls into when the voice takes the audio.
  */
 export class SlideSound {
   constructor({ target = null, enabled = () => true } = {}) {
@@ -173,6 +177,8 @@ export class SlideSound {
     this.current = null; // { sound, source, gain }
     this.sleepTimer = null;
     this.waiting = []; // what to do once the context is asleep
+    this.unlocked = false;
+    this.lastError = null; // why the last sound did not load (shown on the voice check page)
   }
 
   context() {
@@ -180,7 +186,34 @@ export class SlideSound {
     const Ctx = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
     if (!Ctx) return null;
     try { this.ctx = new Ctx(); } catch (e) { this.ctx = null; }
+    // iPhone (Safari 17+): without «playback» Web Audio is silent while the silent switch is on
+    try {
+      if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
+    } catch (e) { /* not supported */ }
     return this.ctx;
+  }
+
+  /**
+   * Call from a tap or a click: starts a silent sample inside the gesture, so iPhone lets the page play sound
+   * from then on. Then the context goes back to sleep (the voice must be free to speak).
+   */
+  unlock() {
+    if (this.unlocked) return;
+    const ctx = this.context();
+    if (!ctx) return;
+    try {
+      const source = ctx.createBufferSource();
+      source.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+      source.connect(ctx.destination);
+      source.start();
+    } catch (e) { /* ignore */ }
+    const resumed = ctx.state === 'running' ? Promise.resolve() : ctx.resume();
+    resumed.then(() => {
+      if (this.unlocked) return;
+      this.unlocked = true;
+      this.emit('', 'unlocked');
+      if (!this.current) this.sleepSoon();
+    }, () => {});
   }
 
   /** Loads the sounds of the given letters (long — the consonant can be stretched). */
@@ -205,7 +238,10 @@ export class SlideSound {
         this.emit(ch, 'ready');
         return item;
       })
-      .catch(() => null); // no file or no network: the slide works without the sound
+      .catch((err) => { // no file or no network: the slide works without the sound
+        this.lastError = `${url}: ${err && err.message ? err.message : err}`;
+        return null;
+      });
     this.loading.set(url, job);
     return job;
   }
@@ -216,7 +252,8 @@ export class SlideSound {
   resume() {
     clearTimeout(this.sleepTimer);
     const ctx = this.context();
-    if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+    // «suspended» by us, or «interrupted» on iPhone after the voice has spoken
+    if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume().catch(() => {});
   }
 
   /** Puts the context to sleep once the last sound has faded out, then runs what waits for the quiet. */
@@ -259,6 +296,7 @@ export class SlideSound {
     const item = this.ready.get(soundUrl(ch));
     if (!item || !this.ctx) { this.sleepSoon(); return; }
     const ctx = this.ctx;
+    if (ctx.state !== 'running') this.resume();
     const source = ctx.createBufferSource();
     source.buffer = item.buffer;
     if (item.loopStart !== null) {

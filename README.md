@@ -140,7 +140,11 @@ peaks of the waveform), with its loudness evened out — a plain loop jumped bac
 was heard as waves («м-м-м»). The end of a recording (a possible «мммə») is never played, and every sound is brought to
 one level. The sounds of a round are loaded when it
 starts; without them (no network) the slide works as before. When no sound plays, the audio is put to sleep, and the
-voice speaks only after that: on iPhone the speech voice is silent while Web Audio runs.
+voice speaks only after that: on iPhone the speech voice is silent while Web Audio runs. iPhone also needs a real tap
+to allow sound (the first tap or click anywhere unlocks it — a touch that starts a slide may not count), the «playback»
+audio session (otherwise the silent switch mutes the sounds but not the voice), and a resume from the «interrupted»
+state after the voice has spoken. `#/voice-check` (group Д) plays «ммм» and «ааа» and shows the audio state, to find
+why a device is silent.
 
 ## Running locally
 
