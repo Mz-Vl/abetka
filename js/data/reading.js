@@ -264,3 +264,85 @@ export function makeSyllableRound(letters, rnd = Math.random, avoid = null) {
 
 export const SYLLABLE_TASK = 'Читай по складах: натисни на склад, коли прочитаєш, — перевір себе 🔊';
 export const SYLLABLE_TASK_SPEECH = 'Читай по складах.';
+
+// ---------------------------------------------------------------------------
+// Reading, stage 4 — find the picture: the child reads a word on their own (the voice never says it first) and
+// taps its picture among three. It checks that the word is understood, not only sounded out.
+// ---------------------------------------------------------------------------
+
+/** How many pictures to choose from, and how many words make one round. */
+export const PICTURE_OPTIONS = 3;
+export const PICTURE_ROUND_SIZE = 5;
+
+/** Words whose pictures can be taken for one another: never shown together («пес» 🐶 and «собака» 🐕). */
+export const PICTURE_CLASHES = [
+  ['пес', 'собака', 'вовк'], ['ліс', 'дерево'], ['хата', 'дім'], ['риба', 'сом', 'кит'], ['мак', 'квітка'],
+  ['ворона', 'папуга', 'сова'], ['ніс', 'рот'],
+];
+
+/** Letters for this stage: the same as for the ladder (its words and its fallback). */
+export const pictureLetters = ladderLetters;
+
+function editDistance(a, b) {
+  const x = [...a];
+  const y = [...b];
+  let row = [...y.keys(), y.length]; // the distances from an empty start of x: 0, 1, 2…
+  x.forEach((ch, i) => {
+    const next = [i + 1];
+    y.forEach((other, j) => next.push(Math.min(row[j + 1] + 1, next[j] + 1, row[j] + (ch === other ? 0 : 1))));
+    row = next;
+  });
+  return row[y.length];
+}
+
+/** Whether two words may be shown side by side: different pictures that cannot be taken for one another. */
+export function picturesDiffer(a, b) {
+  if (a.word === b.word || a.picture === b.picture) return false;
+  return !PICTURE_CLASHES.some((group) => group.includes(a.word) && group.includes(b.word));
+}
+
+/**
+ * How much a word looks like the target: the more it does, the more the child must really read to tell them apart
+ * («кіт» and «кит», «рак» and «мак»). A letter away — 4, the same first letter — 2, the same length — 1.
+ */
+export function lookAlike(target, other) {
+  let score = 0;
+  if (editDistance(target, other) === 1) score += 4;
+  if ([...target][0] === [...other][0]) score += 2;
+  if ([...target].length === [...other].length) score += 1;
+  return score;
+}
+
+/**
+ * The pictures for one word: the word itself and PICTURE_OPTIONS - 1 others that look most like it (any word with
+ * a picture: the child does not read them) — the closest one always, the rest among the next few — in a random order.
+ */
+export function pictureChoices(target, rnd = Math.random) {
+  const ranked = LADDER_WORDS.filter((w) => picturesDiffer(target, w))
+    .map((w) => ({ w, score: lookAlike(target.word, w.word), tie: rnd() }))
+    .sort((a, b) => b.score - a.score || a.tie - b.tie);
+  // the closest one is always there; the rest come from the next few, so the pictures change from time to time
+  const picked = [target, ranked[0].w];
+  const others = ranked.slice(1, 5).map((o) => o.w);
+  while (picked.length < PICTURE_OPTIONS && others.length) {
+    const w = others.splice(Math.floor(rnd() * others.length), 1)[0];
+    if (picked.every((p) => picturesDiffer(p, w))) picked.push(w);
+  }
+  for (let i = picked.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [picked[i], picked[j]] = [picked[j], picked[i]];
+  }
+  return picked;
+}
+
+/** One round: PICTURE_ROUND_SIZE different words of the given letters, shorter first; avoid — the last word before. */
+export function makePictureRound(letters, rnd = Math.random, avoid = null) {
+  const all = ladderWords(letters);
+  const pool = all.length > PICTURE_ROUND_SIZE ? all.filter((w) => w.word !== avoid) : all.slice();
+  const picked = [];
+  while (picked.length < PICTURE_ROUND_SIZE && pool.length) picked.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+  return picked.sort((a, b) => [...a.word].length - [...b.word].length);
+}
+
+export const PICTURE_TASK = 'Прочитай слово сам і натисни на його картинку.';
+export const PICTURE_TASK_SPEECH = 'Прочитай і знайди картинку.';

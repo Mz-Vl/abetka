@@ -11,6 +11,7 @@
  *   #/reading                — reading: blending two sounds into a syllable («м» + «а» → «ма»)
  *   #/reading/ladder         — reading: the word ladder, one letter more on each rung («м → ма → мам → мама»)
  *   #/reading/words          — reading: a word by syllables under arcs («со‿ва»), then the whole word
+ *   #/reading/pictures       — reading: read a word on your own and find its picture among three
  *   #/lessons                — lessons
  *   #/settings               — settings
  *   #/voice-check            — a parent checks how the device voice says sounds (not in the menu)
@@ -26,6 +27,7 @@ export function parseHash(hash, isKnownLetter = () => true) {
   if (parts[0] === 'reading') {
     if (parts[1] === 'ladder') return { screen: 'ladder' };
     if (parts[1] === 'words') return { screen: 'sylwords' };
+    if (parts[1] === 'pictures') return { screen: 'pictures' };
     return { screen: 'reading' };
   }
   if (parts[0] === 'settings') return { screen: 'settings' };

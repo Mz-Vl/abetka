@@ -5,6 +5,7 @@ import {
   LADDER_MIN_WORDS, LADDER_ROUND_SIZE, LADDER_STARTER_LETTERS, LADDER_WORDS,
   ladderLetters, ladderSteps, ladderWords, makeLadderRound,
   SYLLABLE_WORDS, makeSyllableRound, syllableWordLetters, syllableWords, wordSyllables,
+  PICTURE_CLASHES, PICTURE_OPTIONS, PICTURE_ROUND_SIZE, lookAlike, makePictureRound, pictureChoices, pictureLetters, picturesDiffer,
 } from '../../js/data/reading.js';
 import { UKRAINIAN_ALPHABET_ORDER } from '../../js/data/alphabet.js';
 
@@ -250,5 +251,77 @@ describe('a word by syllables', () => {
       const next = makeSyllableRound(LADDER_STARTER_LETTERS, rnd, round.at(-1).word);
       expect(next.map((w) => w.word)).not.toContain(round.at(-1).word);
     }
+  });
+});
+
+describe('find the picture (reading, stage 4)', () => {
+  const byWord = (w) => LADDER_WORDS.find((x) => x.word === w);
+
+  it('every word has its own picture: no two words share one', () => {
+    const pictures = LADDER_WORDS.map((w) => w.picture);
+    expect(new Set(pictures).size).toBe(pictures.length);
+  });
+
+  it('pictures that can be taken for one another are never shown together', () => {
+    for (const group of PICTURE_CLASHES) for (const w of group) expect(byWord(w), w).toBeTruthy();
+    expect(picturesDiffer(byWord('пес'), byWord('собака'))).toBe(false);
+    expect(picturesDiffer(byWord('собака'), byWord('пес'))).toBe(false);
+    expect(picturesDiffer(byWord('ліс'), byWord('дерево'))).toBe(false);
+    expect(picturesDiffer(byWord('кіт'), byWord('кіт'))).toBe(false);
+    expect(picturesDiffer(byWord('кіт'), byWord('кит'))).toBe(true);
+    for (const target of LADDER_WORDS) {
+      for (let seed = 1; seed <= 20; seed++) {
+        const options = pictureChoices(target, seeded(seed));
+        for (const a of options) for (const b of options) if (a !== b) expect(picturesDiffer(a, b), `${a.word}/${b.word}`).toBe(true);
+      }
+    }
+  });
+
+  it('a word that looks more like the target scores higher: a letter away, then the first letter, then the length', () => {
+    expect(lookAlike('кіт', 'кит')).toBe(4 + 2 + 1);
+    expect(lookAlike('рак', 'мак')).toBe(4 + 1);
+    expect(lookAlike('сом', 'сани')).toBe(2);
+    expect(lookAlike('рот', 'зуб')).toBe(1);
+    expect(lookAlike('мама', 'ракета')).toBe(0);
+    expect(lookAlike('сова', 'сови')).toBeGreaterThan(lookAlike('сова', 'сани'));
+  });
+
+  it('three pictures: the word itself and the closest look-alike always, in a random place', () => {
+    const places = new Set();
+    for (let seed = 1; seed <= 30; seed++) {
+      const options = pictureChoices(byWord('кіт'), seeded(seed));
+      expect(options).toHaveLength(PICTURE_OPTIONS);
+      expect(new Set(options.map((o) => o.word)).size).toBe(PICTURE_OPTIONS);
+      expect(options.map((o) => o.word)).toContain('кіт');
+      expect(options.map((o) => o.word)).toContain('кит'); // a letter away: the child must really read
+      places.add(options.findIndex((o) => o.word === 'кіт'));
+    }
+    expect(places).toEqual(new Set([0, 1, 2]));
+  });
+
+  it('the third picture changes from time to time, and still looks like the word', () => {
+    const thirds = new Set();
+    for (let seed = 1; seed <= 40; seed++) {
+      const third = pictureChoices(byWord('ліс'), seeded(seed)).find((o) => !['ліс', 'лис'].includes(o.word));
+      thirds.add(third.word);
+      expect(lookAlike('ліс', third.word)).toBeGreaterThanOrEqual(2);
+    }
+    expect(thirds.size).toBeGreaterThan(1);
+  });
+
+  it('a round: different words of the given letters, shorter first; the last word before is left out', () => {
+    expect(pictureLetters).toBe(ladderLetters);
+    const letters = ['м', 'а', 'л', 'и', 'о', 'с', 'к', 'т', 'н', 'і', 'р'];
+    for (let seed = 1; seed <= 20; seed++) {
+      const round = makePictureRound(letters, seeded(seed), 'сом');
+      expect(round).toHaveLength(PICTURE_ROUND_SIZE);
+      expect(new Set(round.map((w) => w.word)).size).toBe(PICTURE_ROUND_SIZE);
+      expect(round.map((w) => w.word)).not.toContain('сом');
+      for (const w of round) expect(ladderWords(letters)).toContain(w);
+      const lengths = round.map((w) => [...w.word].length);
+      expect(lengths).toEqual([...lengths].sort((a, b) => a - b));
+    }
+    // few words: all of them, even the last one
+    expect(makePictureRound(['м', 'а', 'л', 'и', 'о'], seeded(3), 'мама').map((w) => w.word).sort()).toEqual(['лама', 'мама', 'мило']);
   });
 });
