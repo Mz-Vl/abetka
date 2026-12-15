@@ -57,7 +57,7 @@ test.describe('reading: blending two sounds', () => {
     await slide(page, { to: 0.4, release: false });
     // halfway through «м»: the consonant fills, the vowel waits
     await expect(page.locator('#blend-stretch span.lit')).toHaveCount(3);
-    expect(await page.locator('#blend-vowel').evaluate((el) => el.style.getPropertyValue('--fill'))).toBe('0%');
+    expect(await page.locator('#blend-syl .blend-letter').nth(1).evaluate((el) => el.style.getPropertyValue('--fill'))).toBe('0%');
     await page.mouse.up();
     await expect(hint(page)).toHaveText('Не зупиняйся — веди до кінця без перерви.');
 
@@ -65,7 +65,7 @@ test.describe('reading: blending two sounds', () => {
     await expect(hint(page)).toHaveText('«ма»! Правильно ⭐');
     await expect.poll(() => lastSaid(page)).toBe('ма');
     await expect(page.locator('#blend-track')).toHaveAttribute('aria-valuenow', '100');
-    expect(await page.locator('#blend-consonant').evaluate((el) => el.style.getPropertyValue('--fill'))).toBe('100%');
+    expect(await page.locator('#blend-syl .blend-letter').first().evaluate((el) => el.style.getPropertyValue('--fill'))).toBe('100%');
 
     await page.getByRole('button', { name: 'Далі' }).click();
     await expect(page.locator('#blend-count')).toHaveText('2 / 5');
@@ -126,11 +126,16 @@ test.describe('reading: blending two sounds', () => {
     for (let i = 1; i <= 5; i++) {
       await expect(page.locator('#blend-count')).toHaveText(`${i} / 5`);
       read.push((await page.locator('#blend-syl').getAttribute('aria-label')).replace('Склад ', ''));
-      await slide(page, { steps: 10, pause: 80 });
+      // the last two are a closed syllable and one of three letters: those take longer to stretch
+      await slide(page, { steps: 14, pause: 85 });
       await expect.poll(() => lastSaid(page)).toBe(i < 5 ? read[i - 1] : 'Молодець!');
       if (i < 5) await page.getByRole('button', { name: 'Далі' }).click();
     }
     expect(new Set(read).size).toBe(5);
+    // three open syllables («ма»), then a closed one («ам») and one of three letters («мам»)
+    for (const s of read.slice(0, 3)) expect(s).toMatch(/^[мн][аоу]$/u);
+    expect(read[3]).toMatch(/^[аоу][мн]$/u);
+    expect(read[4]).toMatch(/^[мн][аоу][мн]$/u);
     await expect(hint(page)).toHaveText(`«${read[4]}»! Молодець — прочитано 5 складів ⭐`);
     await expect.poll(() => lastSaid(page)).toBe('Молодець!');
     await page.getByRole('button', { name: 'Далі' }).click();
@@ -178,6 +183,50 @@ test.describe('reading: recorded sounds go with the finger', () => {
   // what the sounds do (not their loading, nor the audio going to sleep)
   const sounds = (page) => page.evaluate(() => window.__sounds.filter((s) => !/^(ready|quiet|unlocked)/.test(s)));
   const ready = (page, list) => expect.poll(() => page.evaluate(() => window.__sounds)).toEqual(expect.arrayContaining(list.map((ch) => `ready ${ch}`)));
+
+  test('a closed syllable «ам»: «ааа» first, then «ммм»; then «мам» of three letters', async ({ page }) => {
+    await learn(page, ['М', 'А']);
+    await page.goto('/#/reading');
+    await ready(page, ['м', 'а']);
+    // the three open syllables, read with the keyboard
+    for (let i = 0; i < 3; i++) {
+      await expect(page.locator('#blend-syl')).toHaveAttribute('aria-label', 'Склад ма');
+      await page.locator('#blend-track').focus();
+      await page.keyboard.press('End');
+      await page.getByRole('button', { name: 'Далі' }).click();
+    }
+    await expect(page.locator('#blend-syl')).toHaveAttribute('aria-label', 'Склад ам');
+    await expect(page.locator('#blend-syl .blend-letter')).toHaveText(['а', 'м']);
+    await expect(page.locator('#blend-syl .blend-letter').first()).toHaveClass(/is-vowel/);
+    await expect(page.locator('#blend-stretch span')).toHaveText(['а', 'а', 'а', 'м', 'м', 'м']);
+    await expect(hint(page)).toHaveText('Тягни «ааа» і переходь у «ммм»: «аааммм».');
+    await page.evaluate(() => { window.__sounds = []; });
+    await slide(page, { to: 0.3, release: false });
+    // the vowel fills first
+    expect(await page.locator('#blend-syl .blend-letter').first().evaluate((el) => el.style.getPropertyValue('--fill'))).not.toBe('0%');
+    expect(await page.locator('#blend-syl .blend-letter').nth(1).evaluate((el) => el.style.getPropertyValue('--fill'))).toBe('0%');
+    await expect.poll(() => sounds(page)).toEqual(['play а']);
+    await page.mouse.up();
+    await slide(page, { steps: 14, pause: 85 });
+    await expect(hint(page)).toHaveText('«ам»! Правильно ⭐');
+    expect((await sounds(page)).filter((x) => x.startsWith('play'))).toEqual(['play а', 'play а', 'play м']);
+    await expect.poll(() => lastSaid(page)).toBe('ам');
+
+    await page.getByRole('button', { name: 'Далі' }).click();
+    await expect(page.locator('#blend-syl')).toHaveAttribute('aria-label', 'Склад мам');
+    await expect(page.locator('#blend-syl')).toHaveClass(/three/);
+    const mam = 'ммм' + 'ааа' + 'ммм';
+    await expect(page.locator('#blend-stretch span')).toHaveText([...mam]);
+    await page.evaluate(() => { window.__sounds = []; });
+    // too fast for three letters (the same speed reads «ма»)
+    await slide(page, { steps: 10, pause: 70 });
+    await expect(hint(page)).toHaveText(`Повільніше — щоб устигнути протягнути «${mam}».`);
+    // slowly: «ммм», «ааа», and «ммм» again under the last letter
+    await page.evaluate(() => { window.__sounds = []; });
+    await slide(page, { to: 0.9, steps: 14, pause: 85, release: false });
+    expect((await sounds(page)).filter((x) => x.startsWith('play'))).toEqual(['play м', 'play а', 'play м']);
+    await page.mouse.up();
+  });
 
   test('«ммм» under «м», then «ааа» under «а»; the voice says the syllable after the sound stops', async ({ page }) => {
     await learn(page, ['М', 'А']);

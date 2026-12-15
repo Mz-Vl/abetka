@@ -24,16 +24,64 @@ export const ROUND_SIZE = 5;
 
 export const isLongConsonant = (c) => LONG_CONSONANTS.includes(c);
 
+/** How long each kind of sound is held along the path: a vowel and a long consonant are stretched, a short one is not. */
+const UNITS = { vowel: 3, long: 3, short: 1 };
+
+/** Syllables that would read as a rude word: never made. */
+export const SYLLABLE_BLOCKLIST = ['кал', 'сук', 'хер', 'лох', 'пук', 'срак', 'дуп'];
+
 /**
- * Syllables «consonant + vowel» from the given letters (any case): syllables with a long consonant
- * first, then the short ones. Each is { text, consonant, vowel, long }.
+ * A syllable from its letters (lowercase, hard vowels and consonants only). kind — open «ма», closed «ам» or
+ * «cvc» «мак». parts — its letters in order: { ch, vowel, long, units }. consonant / vowel — its first consonant
+ * and its vowel; long — no short consonant in it.
+ */
+export function makeSyllable(text) {
+  const parts = [...text].map((ch) => {
+    const vowel = BLEND_VOWELS.includes(ch);
+    const long = vowel || isLongConsonant(ch);
+    return { ch, vowel, long, units: vowel ? UNITS.vowel : long ? UNITS.long : UNITS.short };
+  });
+  const v = parts.findIndex((p) => p.vowel);
+  const kind = parts.length === 3 ? 'cvc' : v === 0 ? 'closed' : 'open';
+  return {
+    text,
+    kind,
+    parts,
+    consonant: parts.find((p) => !p.vowel).ch,
+    vowel: parts[v].ch,
+    long: parts.every((p) => p.long),
+  };
+}
+
+const lettersSet = (letters) => new Set([...letters].map((ch) => ch.toLowerCase()));
+const consonantsOf = (set) => [...LONG_CONSONANTS, ...SHORT_CONSONANTS].filter((c) => set.has(c));
+
+/**
+ * Open syllables «consonant + vowel» from the given letters (any case): syllables with a long consonant
+ * first, then the short ones.
  */
 export function blendSyllables(letters) {
-  const set = new Set([...letters].map((ch) => ch.toLowerCase()));
+  const set = lettersSet(letters);
   const vowels = BLEND_VOWELS.filter((v) => set.has(v));
-  const make = (list, long) => list.filter((c) => set.has(c))
-    .flatMap((c) => vowels.map((v) => ({ text: c + v, consonant: c, vowel: v, long })));
-  return [...make(LONG_CONSONANTS, true), ...make(SHORT_CONSONANTS, false)];
+  const make = (list) => list.filter((c) => set.has(c)).flatMap((c) => vowels.map((v) => makeSyllable(c + v)));
+  return [...make(LONG_CONSONANTS), ...make(SHORT_CONSONANTS)];
+}
+
+/** Closed syllables «vowel + consonant» («ам», «от»), long consonants first. */
+export function closedSyllables(letters) {
+  const set = lettersSet(letters);
+  const vowels = BLEND_VOWELS.filter((v) => set.has(v));
+  return consonantsOf(set).flatMap((c) => vowels.map((v) => makeSyllable(v + c)));
+}
+
+/** Syllables «consonant + vowel + consonant» («мак», «сом»), without the ones in SYLLABLE_BLOCKLIST. */
+export function cvcSyllables(letters) {
+  const set = lettersSet(letters);
+  const vowels = BLEND_VOWELS.filter((v) => set.has(v));
+  const consonants = consonantsOf(set);
+  return consonants.flatMap((a) => vowels.flatMap((v) => consonants.map((b) => a + v + b)))
+    .filter((t) => !SYLLABLE_BLOCKLIST.includes(t))
+    .map(makeSyllable);
 }
 
 /**
@@ -46,17 +94,28 @@ export function readingLetters(learned) {
   return { letters: STARTER_LETTERS.slice(), fallback: true };
 }
 
+/** In a round: one closed syllable and one of three letters, after the open ones, when the letters make them. */
+export const ROUND_CLOSED = 1;
+export const ROUND_CVC = 1;
+
 /**
- * One round: ROUND_SIZE syllables in a random order, no syllable twice and, when there are
- * enough, no consonant twice in a row. Syllables with a long consonant come before the short ones.
+ * One round: ROUND_SIZE syllables. First the open ones («ма») in a random order, no syllable twice and, when there
+ * are enough, no consonant twice in a row; syllables with a long consonant before the short ones. Then a closed one
+ * («ам») and one of three letters («мак»): from easy to harder.
  * avoidFirst — the last syllable of the previous round does not open the next one.
- * pick — (syllables, n, avoid) → n of them: which syllables make the round when there are more than a round
- * (the reading «bag»: all of them come out before any comes back). Without it, those with a long consonant.
+ * pick — (syllables, n, avoid) → n of them: which syllables make the round when there are more than needed
+ * (the reading «bag»: all of them come out before any comes back). Without it, the open ones with a long consonant.
  */
 export function makeBlendRound(letters, rnd = Math.random, avoidFirst = null, pick = null) {
   let all = blendSyllables(letters);
   if (!all.length) return [];
-  if (pick && all.length > ROUND_SIZE) all = pick(all, ROUND_SIZE, avoidFirst);
+  const closed = closedSyllables(letters);
+  const cvc = cvcSyllables(letters);
+  const nClosed = closed.length ? ROUND_CLOSED : 0;
+  const nCvc = cvc.length ? ROUND_CVC : 0;
+  const nOpen = ROUND_SIZE - nClosed - nCvc;
+  const choose = pick || randomPick(rnd);
+  if (pick && all.length > nOpen) all = pick(all, nOpen, avoidFirst);
   const shuffle = (list) => {
     const a = list.slice();
     for (let i = a.length - 1; i > 0; i--) {
@@ -71,7 +130,7 @@ export function makeBlendRound(letters, rnd = Math.random, avoidFirst = null, pi
   if (order.length > 1 && avoidFirst && order[0].text === avoidFirst) order = [...order.slice(1), order[0]];
   const picked = [];
   let rest = order.slice();
-  while (picked.length < ROUND_SIZE) {
+  while (picked.length < nOpen) {
     const prev = picked[picked.length - 1];
     // fewer syllables than a round: go over them again, never the same one twice in a row
     if (!rest.length) rest = order.length > 1 ? order.filter((s) => s.text !== prev.text) : order.slice();
@@ -80,38 +139,72 @@ export function makeBlendRound(letters, rnd = Math.random, avoidFirst = null, pi
     if (k === -1) k = 0;
     picked.push(rest.splice(k, 1)[0]);
   }
-  return picked;
+  return [...picked, ...choose(closed, nClosed), ...choose(cvc, nCvc)];
 }
 
 /**
- * How the syllable is stretched aloud, letter by letter: «мммааа», «тааа».
- * The share of the consonant in it is also its share of the finger's path.
+ * How the syllable is stretched aloud, letter by letter: «мммааа», «тааа», «аааммм», «мммааак».
+ * Each letter's share of it is also its share of the finger's path.
  */
 export function stretchOf(syllable) {
-  const c = syllable.long ? syllable.consonant.repeat(3) : syllable.consonant;
-  return c + syllable.vowel.repeat(3);
+  return syllable.parts.map((p) => p.ch.repeat(p.units)).join('');
 }
 
-/** The part of the path (0…1) where the consonant ends and the vowel starts. */
+/** Where each letter's part of the path ends (0…1): «ма» → [0.5, 1], «та» → [0.25, 1]. */
+export function partEnds(syllable) {
+  const total = syllable.parts.reduce((n, p) => n + p.units, 0);
+  let at = 0;
+  return syllable.parts.map((p) => { at += p.units; return at / total; });
+}
+
+/** The part of the path (0…1) where the first letter ends (for «ма»: where the consonant ends and the vowel starts). */
 export function consonantShare(syllable) {
-  return (syllable.long ? 3 : 1) / stretchOf(syllable).length;
+  return partEnds(syllable)[0];
 }
 
-/** How full each letter is at a point of the path (0…1): { consonant, vowel }, each 0…1. */
+/** The recorded sounds a round needs: each letter once, a consonant as long or short as it is read. */
+export function roundSounds(round) {
+  const seen = new Map();
+  round.forEach((s) => s.parts.forEach((p) => { if (!seen.has(p.ch)) seen.set(p.ch, { ch: p.ch, long: p.long }); }));
+  return [...seen.values()];
+}
+
+/** The letter (its index) under a point of the path (0…1); at a border, the next letter has begun. */
+export function partAt(syllable, progress) {
+  const ends = partEnds(syllable);
+  const i = ends.findIndex((end) => progress < end);
+  return i === -1 ? ends.length - 1 : i;
+}
+
+/** How full each letter is at a point of the path (0…1): a list, one 0…1 per letter. */
 export function letterFill(syllable, progress) {
   const p = Math.min(1, Math.max(0, progress));
-  const share = consonantShare(syllable);
-  return {
-    consonant: Math.min(1, p / share),
-    vowel: Math.max(0, (p - share) / (1 - share)),
-  };
+  const ends = partEnds(syllable);
+  return ends.map((end, i) => {
+    const from = i ? ends[i - 1] : 0;
+    return Math.min(1, Math.max(0, (p - from) / (end - from)));
+  });
 }
 
 /** The task under the syllable, on the screen. */
 export function blendTask(syllable) {
-  return syllable.long
-    ? `Веди пальцем і тягни голосом: «${stretchOf(syllable)}».`
-    : `«${syllable.consonant}» — коротко, і одразу тягни «${syllable.vowel.repeat(3)}».`;
+  const { parts, kind } = syllable;
+  const stretch = stretchOf(syllable);
+  if (kind === 'open') {
+    return syllable.long
+      ? `Веди пальцем і тягни голосом: «${stretch}».`
+      : `«${syllable.consonant}» — коротко, і одразу тягни «${syllable.vowel.repeat(3)}».`;
+  }
+  if (kind === 'closed') {
+    const [v, c] = parts;
+    return c.long
+      ? `Тягни «${v.ch.repeat(3)}» і переходь у «${c.ch.repeat(3)}»: «${stretch}».`
+      : `Тягни «${v.ch.repeat(3)}» і коротко закінчи «${c.ch}»: «${stretch}».`;
+  }
+  const shorts = [...new Set(parts.filter((p) => !p.long).map((p) => `«${p.ch}»`))];
+  return shorts.length
+    ? `Веди пальцем і читай: «${stretch}». ${shorts.join(' і ')} — коротко.`
+    : `Веди пальцем і тягни голосом: «${stretch}».`;
 }
 
 /** The same, said by the voice: short, and never a single sound. */
@@ -119,6 +212,11 @@ export const BLEND_TASK_SPEECH = 'Веди пальцем і читай.';
 
 /** A slide that was too fast to stretch the sound (ms). */
 export const MIN_SLIDE_MS = 700;
+
+/** A slide too fast for this syllable (ms): a longer syllable takes longer to stretch. */
+export function minSlideMs(syllable) {
+  return Math.max(MIN_SLIDE_MS, stretchOf(syllable).length * 110);
+}
 
 // ---------------------------------------------------------------------------
 // Reading, stage 2 — the word ladder: «м → ма → мам → мама». Each rung adds one letter to the one above,

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ROUND_CLOSED, ROUND_CVC, SYLLABLE_BLOCKLIST, closedSyllables, cvcSyllables, makeSyllable, minSlideMs, partAt, partEnds, roundSounds,
   BLEND_TASK_SPEECH, BLEND_VOWELS, LONG_CONSONANTS, ROUND_SIZE, SHORT_CONSONANTS, STARTER_LETTERS,
   blendSyllables, blendTask, consonantShare, letterFill, makeBlendRound, readingLetters, stretchOf,
   LADDER_MIN_WORDS, LADDER_ROUND_SIZE, LADDER_STARTER_LETTERS, LADDER_WORDS,
@@ -16,8 +17,16 @@ describe('syllables for blending', () => {
   it('are a consonant and a hard vowel, from the given letters only, in any case', () => {
     const list = blendSyllables(['М', 'а', 'Т', 'Я', 'Ь']);
     expect(list.map((s) => s.text)).toEqual(['ма', 'та']);
-    expect(list[0]).toEqual({ text: 'ма', consonant: 'м', vowel: 'а', long: true });
+    expect(list[0]).toEqual({
+      text: 'ма',
+      kind: 'open',
+      parts: [{ ch: 'м', vowel: false, long: true, units: 3 }, { ch: 'а', vowel: true, long: true, units: 3 }],
+      consonant: 'м',
+      vowel: 'а',
+      long: true,
+    });
     expect(list[1].long).toBe(false);
+    expect(list[1].parts[0]).toEqual({ ch: 'т', vowel: false, long: false, units: 1 });
   });
 
   it('long consonants come first, then the short ones', () => {
@@ -67,7 +76,8 @@ describe('a round', () => {
 
   it('never has the same consonant twice in a row when other consonants are there', () => {
     for (let seed = 1; seed < 60; seed++) {
-      const round = makeBlendRound(['М', 'Н', 'Л', 'А', 'О', 'У'], seeded(seed));
+      const round = makeBlendRound(['М', 'Н', 'Л', 'А', 'О', 'У'], seeded(seed)).filter((s) => s.kind === 'open');
+      expect(round).toHaveLength(ROUND_SIZE - ROUND_CLOSED - ROUND_CVC);
       for (let i = 1; i < round.length; i++) expect(round[i].consonant).not.toBe(round[i - 1].consonant);
     }
   });
@@ -75,7 +85,7 @@ describe('a round', () => {
   it('reads the long consonants first when there are enough of them', () => {
     for (let seed = 1; seed < 40; seed++) {
       const round = makeBlendRound(['М', 'Н', 'Т', 'К', 'А', 'О', 'У'], seeded(seed));
-      expect(round.every((s) => s.long)).toBe(true);
+      expect(round.filter((s) => s.kind === 'open').every((s) => s.long)).toBe(true);
     }
   });
 
@@ -83,7 +93,7 @@ describe('a round', () => {
     const round = makeBlendRound(['М', 'А', 'О'], seeded(3));
     expect(round).toHaveLength(ROUND_SIZE);
     for (let i = 1; i < round.length; i++) expect(round[i].text).not.toBe(round[i - 1].text);
-    expect(makeBlendRound(['М', 'А'], seeded(3)).map((s) => s.text)).toEqual(Array(ROUND_SIZE).fill('ма'));
+    expect(makeBlendRound(['М', 'А'], seeded(3)).map((s) => s.text)).toEqual(['ма', 'ма', 'ма', 'ам', 'мам']);
   });
 
   it('the last syllable of a round does not open the next one', () => {
@@ -111,19 +121,18 @@ describe('stretching a syllable along the path', () => {
   });
 
   it('the consonant fills first, then the vowel, never backwards', () => {
-    expect(letterFill(ma, 0)).toEqual({ consonant: 0, vowel: 0 });
-    expect(letterFill(ma, 0.25)).toEqual({ consonant: 0.5, vowel: 0 });
-    expect(letterFill(ma, 0.5)).toEqual({ consonant: 1, vowel: 0 });
-    expect(letterFill(ma, 0.75)).toEqual({ consonant: 1, vowel: 0.5 });
-    expect(letterFill(ma, 1)).toEqual({ consonant: 1, vowel: 1 });
-    expect(letterFill(ta, 0.25)).toEqual({ consonant: 1, vowel: 0 });
-    expect(letterFill(ma, 1.5)).toEqual({ consonant: 1, vowel: 1 });
-    expect(letterFill(ma, -1)).toEqual({ consonant: 0, vowel: 0 });
-    let prev = { consonant: 0, vowel: 0 };
+    expect(letterFill(ma, 0)).toEqual([0, 0]);
+    expect(letterFill(ma, 0.25)).toEqual([0.5, 0]);
+    expect(letterFill(ma, 0.5)).toEqual([1, 0]);
+    expect(letterFill(ma, 0.75)).toEqual([1, 0.5]);
+    expect(letterFill(ma, 1)).toEqual([1, 1]);
+    expect(letterFill(ta, 0.25)).toEqual([1, 0]);
+    expect(letterFill(ma, 1.5)).toEqual([1, 1]);
+    expect(letterFill(ma, -1)).toEqual([0, 0]);
+    let prev = [0, 0];
     for (let p = 0; p <= 1; p += 0.05) {
       const f = letterFill(ta, p);
-      expect(f.consonant).toBeGreaterThanOrEqual(prev.consonant);
-      expect(f.vowel).toBeGreaterThanOrEqual(prev.vowel);
+      f.forEach((x, i) => expect(x).toBeGreaterThanOrEqual(prev[i]));
       prev = f;
     }
   });
@@ -336,5 +345,96 @@ describe('find the picture (reading, stage 4)', () => {
     }
     // few words: all of them, even the last one
     expect(makePictureRound(['м', 'а', 'л', 'и', 'о'], seeded(3), 'мама').map((w) => w.word).sort()).toEqual(['лама', 'мама', 'мило']);
+  });
+});
+
+describe('closed syllables («ам») and syllables of three letters («мак»)', () => {
+  it('a closed syllable is a vowel then a consonant, from the given letters, long consonants first', () => {
+    expect(closedSyllables(['А', 'М', 'Т']).map((s) => s.text)).toEqual(['ам', 'ат']);
+    const [am, at] = closedSyllables(['А', 'М', 'Т']);
+    expect(am).toMatchObject({ kind: 'closed', consonant: 'м', vowel: 'а', long: true });
+    expect(at).toMatchObject({ kind: 'closed', consonant: 'т', long: false });
+    expect(closedSyllables(['А', 'О'])).toEqual([]);
+    expect(closedSyllables(['М', 'Н'])).toEqual([]);
+  });
+
+  it('a syllable of three letters is consonant, vowel, consonant; never a rude word', () => {
+    const list = cvcSyllables(['М', 'А', 'К']).map((s) => s.text);
+    expect(list).toEqual(expect.arrayContaining(['мам', 'мак', 'кам', 'как']));
+    expect(list).toHaveLength(4);
+    expect(makeSyllable('мак')).toMatchObject({ kind: 'cvc', consonant: 'м', vowel: 'а', long: false });
+    expect(makeSyllable('сом').long).toBe(true);
+    const everything = cvcSyllables(UKRAINIAN_ALPHABET_ORDER).map((s) => s.text);
+    for (const rude of SYLLABLE_BLOCKLIST) expect(everything).not.toContain(rude);
+    expect(everything).toContain('кіт');
+  });
+
+  it('each letter has its own part of the path: a long sound three times a short one', () => {
+    expect(stretchOf(makeSyllable('ам'))).toBe('аааммм');
+    expect(stretchOf(makeSyllable('ат'))).toBe('ааат');
+    expect(stretchOf(makeSyllable('мак'))).toBe('мммааак');
+    expect(stretchOf(makeSyllable('сом'))).toBe('сссоооммм');
+    expect(partEnds(makeSyllable('ат'))).toEqual([0.75, 1]);
+    expect(partEnds(makeSyllable('сом'))).toEqual([1 / 3, 2 / 3, 1]);
+    // the vowel fills first in «ам»
+    expect(letterFill(makeSyllable('ам'), 0.25)).toEqual([0.5, 0]);
+    expect(letterFill(makeSyllable('мак'), 1)).toEqual([1, 1, 1]);
+  });
+
+  it('the letter under the finger: the one whose part of the path it is in', () => {
+    const mak = makeSyllable('мак'); // ммм ааа к: 3/7, 6/7, 1
+    expect(partAt(mak, 0)).toBe(0);
+    expect(partAt(mak, 0.42)).toBe(0);
+    expect(partAt(mak, 0.43)).toBe(1);
+    expect(partAt(mak, 0.85)).toBe(1);
+    expect(partAt(mak, 0.9)).toBe(2);
+    expect(partAt(mak, 1)).toBe(2);
+    // at a border the next letter has begun (as the fill shows: the first letter is full)
+    const ma = makeSyllable('ма');
+    expect(partAt(ma, 0.5)).toBe(1);
+    expect(letterFill(ma, 0.5)).toEqual([1, 0]);
+  });
+
+  it('a round loads the sound of every letter once, a consonant as long or short as it is read', () => {
+    const round = ['ма', 'та', 'ам', 'мак', 'сон'].map(makeSyllable);
+    expect(roundSounds(round)).toEqual([
+      { ch: 'м', long: true }, { ch: 'а', long: true }, { ch: 'т', long: false }, { ch: 'к', long: false },
+      { ch: 'с', long: true }, { ch: 'о', long: true }, { ch: 'н', long: true },
+    ]);
+  });
+
+  it('the task says what to stretch and what to say shortly', () => {
+    expect(blendTask(makeSyllable('ам'))).toBe('Тягни «ааа» і переходь у «ммм»: «аааммм».');
+    expect(blendTask(makeSyllable('ат'))).toBe('Тягни «ааа» і коротко закінчи «т»: «ааат».');
+    expect(blendTask(makeSyllable('сом'))).toBe('Веди пальцем і тягни голосом: «сссоооммм».');
+    expect(blendTask(makeSyllable('мак'))).toBe('Веди пальцем і читай: «мммааак». «к» — коротко.');
+    expect(blendTask(makeSyllable('кіт'))).toBe('Веди пальцем і читай: «кіііт». «к» і «т» — коротко.');
+  });
+
+  it('a longer syllable needs a longer slide', () => {
+    expect(minSlideMs(makeSyllable('ма'))).toBe(700);
+    expect(minSlideMs(makeSyllable('та'))).toBe(700);
+    expect(minSlideMs(makeSyllable('сом'))).toBe(990);
+    expect(minSlideMs(makeSyllable('сом'))).toBeGreaterThan(minSlideMs(makeSyllable('мак')));
+  });
+
+  it('a round: open syllables first, then one closed and one of three letters, all from the given letters', () => {
+    for (let seed = 1; seed <= 60; seed++) {
+      const round = makeBlendRound(STARTER_LETTERS, seeded(seed));
+      expect(round).toHaveLength(ROUND_SIZE);
+      expect(round.map((s) => s.kind)).toEqual(['open', 'open', 'open', 'closed', 'cvc']);
+      const set = new Set(STARTER_LETTERS.map((c) => c.toLowerCase()));
+      for (const s of round) for (const ch of s.text) expect(set.has(ch)).toBe(true);
+    }
+    // the closed and the three-letter syllables change from round to round
+    const closed = new Set();
+    const cvc = new Set();
+    for (let seed = 1; seed <= 40; seed++) {
+      const round = makeBlendRound(STARTER_LETTERS, seeded(seed));
+      closed.add(round[3].text);
+      cvc.add(round[4].text);
+    }
+    expect(closed.size).toBeGreaterThan(5);
+    expect(cvc.size).toBeGreaterThan(10);
   });
 });
