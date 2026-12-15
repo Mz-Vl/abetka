@@ -90,7 +90,8 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   stops halfway, jumps ahead or is too fast to stretch the sound starts again. Syllables with a long consonant
   (м, н, л, с…) come first; a short one (т, к, п…) is said once and straight into the vowel. At the end the voice says
   the syllable as a whole — never a single or stretched sound: device voices say «ем» or «мммеа» instead (checked on a
-  real phone with `#/voice-check`). A round is 5 syllables.
+  real phone with `#/voice-check`); the single sounds under the finger are recordings (see «Sounds»). A round is 5
+  syllables.
 - **Reading — word ladder:** a word from the learned letters (or NUSH stages 1–2 while they make fewer than 3 words)
   is built up rung by rung, one letter more each time; the new letter is underlined. The first rung is the known first
   letter; the child reads each next rung aloud, then taps it to hear it — a check, not a model. The whole word shows
@@ -126,6 +127,10 @@ tests/golden/         geometry baseline captured from the old single-file versio
 
 `sounds/` holds recorded single sounds for the reading trainer, generated with [ElevenLabs](https://elevenlabs.io)
 (free plan: non-commercial use with attribution). See [sounds/README.md](sounds/README.md) for the file names.
+They go with the finger in «Склади»: while it is under «м», «ммм» sounds, then «ааа». The steady middle of each recording
+is looped with a crossfade, so a sound lasts as long as the finger stays on its letter; the ends of a recording (a
+possible «мммə») are never played, and every sound is evened out to one level. The sounds of a round are loaded when it
+starts; without them (no network) the slide works as before.
 
 ## Running locally
 

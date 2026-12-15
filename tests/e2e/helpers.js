@@ -8,6 +8,7 @@ export async function stubSpeech(page) {
   await page.addInitScript(() => {
     window.__spoken = [];
     window.__rates = [];
+    window.__cancels = 0;
     const synth = {
       speaking: false, pending: false, paused: false, onvoiceschanged: null,
       getVoices: () => [{ name: 'Test UA', lang: 'uk-UA', localService: true }],
@@ -16,7 +17,7 @@ export async function stubSpeech(page) {
         window.__rates.push(u.rate);
         setTimeout(() => { u.onstart?.(); u.onend?.(); }, 0);
       },
-      cancel() {}, resume() {}, pause() {},
+      cancel() { window.__cancels += 1; }, resume() {}, pause() {},
     };
     Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
     window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };

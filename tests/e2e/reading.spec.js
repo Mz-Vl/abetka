@@ -120,6 +120,8 @@ test.describe('reading: blending two sounds', () => {
   test('a round of five ends with praise and the next round starts', async ({ page }) => {
     await learn(page, ['М', 'Н', 'А', 'О', 'У']);
     await page.goto('/#/reading');
+    // a touch on the path stops the voice (the recorded sounds must not mix with it): let the task be said first
+    await expect.poll(() => spoken(page)).toContain('Веди пальцем і читай.');
     const read = [];
     for (let i = 1; i <= 5; i++) {
       await expect(page.locator('#blend-count')).toHaveText(`${i} / 5`);
@@ -162,5 +164,94 @@ test.describe('reading: blending two sounds', () => {
     await page.keyboard.press('End');
     await expect(page.locator('#blend-track')).toHaveAttribute('aria-valuetext', 'Прочитано: ма');
     await expect.poll(() => lastSaid(page)).toBe('ма');
+  });
+});
+
+test.describe('reading: recorded sounds go with the finger', () => {
+  test.beforeEach(async ({ page }) => {
+    await stubSpeech(page);
+    await page.addInitScript(() => {
+      window.__sounds = [];
+      document.addEventListener('slidesound', (e) => window.__sounds.push(`${e.detail.action} ${e.detail.sound}`));
+    });
+  });
+  const sounds = (page) => page.evaluate(() => window.__sounds.filter((s) => !s.startsWith('ready')));
+  const ready = (page, list) => expect.poll(() => page.evaluate(() => window.__sounds)).toEqual(expect.arrayContaining(list.map((ch) => `ready ${ch}`)));
+
+  test('«ммм» under «м», then «ааа» under «а»; the voice says the syllable after the sound stops', async ({ page }) => {
+    await learn(page, ['М', 'А']);
+    await page.goto('/#/reading');
+    await ready(page, ['м', 'а']);
+    await slide(page, { to: 0.3, release: false });
+    expect(await sounds(page)).toEqual(['play м']);
+    await slide(page, { release: false });
+    // the finger is back at the start after the stop: a new slide from the thumb
+    await page.mouse.up();
+    await expect(hint(page)).toHaveText('«ма»! Правильно ⭐');
+    const all = await sounds(page);
+    expect(all.slice(0, 1)).toEqual(['play м']);
+    expect(all).toContain('play а');
+    expect(all.at(-1)).toBe('stop а');
+    expect(all.indexOf('stop м')).toBeLessThan(all.indexOf('play а'));
+    await expect.poll(() => lastSaid(page)).toBe('ма');
+  });
+
+  test('a touch on the path stops the voice; leaving the screen stops the sound', async ({ page }) => {
+    await learn(page, ['М', 'А']);
+    await page.goto('/#/reading');
+    await ready(page, ['м', 'а']);
+    await expect.poll(() => spoken(page)).toContain('Веди пальцем і читай.');
+    const cancels = await page.evaluate(() => window.__cancels);
+    await slide(page, { to: 0.3, release: false });
+    expect(await page.evaluate(() => window.__cancels)).toBeGreaterThan(cancels);
+    expect(await sounds(page)).toEqual(['play м']);
+    await page.evaluate(() => { location.hash = '#/'; });
+    await expect.poll(() => sounds(page)).toEqual(['play м', 'stop м']);
+    await page.mouse.up();
+  });
+
+  test('the sound stops when the finger stops halfway', async ({ page }) => {
+    await learn(page, ['М', 'А']);
+    await page.goto('/#/reading');
+    await ready(page, ['м', 'а']);
+    await slide(page, { to: 0.4 });
+    await expect(hint(page)).toHaveText('Не зупиняйся — веди до кінця без перерви.');
+    expect(await sounds(page)).toEqual(['play м', 'stop м']);
+  });
+
+  test('a short consonant sounds once, then the vowel; a letter without a recording is silent', async ({ page }) => {
+    await learn(page, ['Т', 'Ц', 'А']);
+    await page.goto('/#/reading/');
+    // the sounds of the whole round are loaded at once
+    await ready(page, ['т', 'а']);
+    for (let i = 0; i < 2; i++) {
+      const label = await page.locator('#blend-syl').getAttribute('aria-label');
+      const consonant = label.at(-2);
+      const before = (await sounds(page)).length;
+      await slide(page);
+      const played = (await sounds(page)).slice(before).filter((s) => s.startsWith('play'));
+      expect(played).toEqual(consonant === 'т' ? ['play т', 'play а'] : ['play а']);
+      await page.getByRole('button', { name: 'Далі' }).click();
+    }
+  });
+
+  test('with the sound turned off nothing plays, and the syllable is still read', async ({ page }) => {
+    await learn(page, ['М', 'А']);
+    await page.goto('/#/reading');
+    await ready(page, ['м', 'а']);
+    await page.locator('#btn-global-sound').click();
+    await expect(page.locator('#btn-global-sound')).toHaveAttribute('aria-pressed', 'false');
+    await slide(page);
+    await expect(hint(page)).toHaveText('«ма»! Правильно ⭐');
+    expect((await sounds(page)).filter((s) => s.startsWith('play'))).toEqual([]);
+  });
+
+  test('without the sound files (no network) the slide works as before', async ({ page }) => {
+    await page.route('**/sounds/*.mp3', (route) => route.fulfill({ status: 404, body: '' }));
+    await learn(page, ['М', 'А']);
+    await page.goto('/#/reading');
+    await slide(page);
+    await expect(hint(page)).toHaveText('«ма»! Правильно ⭐');
+    expect(await page.evaluate(() => window.__sounds)).toEqual([]);
   });
 });

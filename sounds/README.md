@@ -4,7 +4,7 @@ Recorded sounds for the reading trainer: one steady sound per file, so the app c
 finger under a letter (the device voice cannot say a single sound — it says the letter name, «ем» instead of «м»).
 
 Generated with [ElevenLabs](https://elevenlabs.io) (free plan: non-commercial use with attribution).
-The files are not used by the app yet and are not deployed.
+The «Склади» trainer plays them under the finger (`js/audio/slide-sound.js`); the deploy copies the mp3 files only.
 
 | File | Sound | File | Sound | File | Sound |
 |---|---|---|---|---|---|

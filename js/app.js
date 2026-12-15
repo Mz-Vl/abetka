@@ -259,6 +259,7 @@ function revealWork(step = app.step, { smooth = true, onlyIfHidden = false } = {
 
 function stopAllExercises() {
   speechManager.stop();
+  blendTrainer.stopSound();
   Object.values(animatedByStep).forEach((t) => t.stopLoop());
   digitTrainer.stopLoop();
   lineTrainer.stopLoop();
