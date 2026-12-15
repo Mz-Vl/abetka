@@ -4,6 +4,7 @@ import {
   blendSyllables, blendTask, consonantShare, letterFill, makeBlendRound, readingLetters, stretchOf,
   LADDER_MIN_WORDS, LADDER_ROUND_SIZE, LADDER_STARTER_LETTERS, LADDER_WORDS,
   ladderLetters, ladderSteps, ladderWords, makeLadderRound,
+  SYLLABLE_WORDS, makeSyllableRound, syllableWordLetters, syllableWords, wordSyllables,
 } from '../../js/data/reading.js';
 import { UKRAINIAN_ALPHABET_ORDER } from '../../js/data/alphabet.js';
 
@@ -205,5 +206,49 @@ describe('the word ladder', () => {
     const rnd = seeded(7);
     for (let i = 0; i < 60; i++) makeLadderRound(LADDER_STARTER_LETTERS, rnd).forEach((w) => seen.add(w.word));
     expect(seen.size).toBe(ladderWords(LADDER_STARTER_LETTERS).length);
+  });
+});
+
+describe('a word by syllables', () => {
+  it.each([
+    ['мама', ['ма', 'ма']], ['сова', ['со', 'ва']], ['лимон', ['ли', 'мон']], ['молоко', ['мо', 'ло', 'ко']],
+    ['ракета', ['ра', 'ке', 'та']], ['дерево', ['де', 'ре', 'во']], ['кавун', ['ка', 'вун']],
+    // a sonorant before a noisy consonant stays behind; other consonant pairs start the next syllable
+    ['сумка', ['сум', 'ка']], ['панда', ['пан', 'да']], ['мавпа', ['мав', 'па']], ['морква', ['мор', 'ква']],
+    ['сонце', ['сон', 'це']], ['качка', ['ка', 'чка']], ['квітка', ['кві', 'тка']],
+    // one vowel — one syllable
+    ['кіт', ['кіт']], ['вовк', ['вовк']], ['слон', ['слон']],
+  ])('%s → %o', (word, syllables) => {
+    expect(wordSyllables(word)).toEqual(syllables);
+  });
+
+  it('every word of this stage has two syllables or more, each with one vowel, and they make the word', () => {
+    expect(SYLLABLE_WORDS.length).toBeGreaterThanOrEqual(30);
+    for (const { word } of SYLLABLE_WORDS) {
+      const parts = wordSyllables(word);
+      expect(parts.length).toBeGreaterThanOrEqual(2);
+      expect(parts.join('')).toBe(word);
+      for (const p of parts) expect(p.match(/[аоуиіеяюєї]/gu)).toHaveLength(1);
+    }
+  });
+
+  it('words from the given letters only, fewer syllables first; too few — NUSH stages 1–2', () => {
+    const list = syllableWords(['М', 'А', 'Л', 'И', 'О', 'К']);
+    expect(list.map((w) => w.word)).toEqual(['мама', 'мило', 'лама', 'молоко']);
+    expect(syllableWordLetters(['М', 'А'])).toEqual({ letters: LADDER_STARTER_LETTERS, fallback: true });
+    expect(syllableWordLetters(['М', 'А', 'Л', 'И', 'О'])).toEqual({ letters: ['М', 'А', 'Л', 'И', 'О'], fallback: false });
+    expect(syllableWords(LADDER_STARTER_LETTERS).length).toBeGreaterThanOrEqual(LADDER_ROUND_SIZE * 4);
+  });
+
+  it('a round is three different words, fewer syllables first, without the last word of the round before', () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      const rnd = seeded(seed);
+      const round = makeSyllableRound(LADDER_STARTER_LETTERS, rnd);
+      expect(new Set(round.map((w) => w.word)).size).toBe(LADDER_ROUND_SIZE);
+      const counts = round.map((w) => wordSyllables(w.word).length);
+      expect(counts).toEqual([...counts].sort((a, b) => a - b));
+      const next = makeSyllableRound(LADDER_STARTER_LETTERS, rnd, round.at(-1).word);
+      expect(next.map((w) => w.word)).not.toContain(round.at(-1).word);
+    }
   });
 });

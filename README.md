@@ -21,6 +21,7 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
 | Number bonds | `#/math/bonds` | number bonds within 10 («будиночок»): 7 is 5 and ? — pick the missing part |
 | Reading | `#/reading` | blending two sounds into a syllable («м» + «а» → «ма»): slide a finger under it and stretch the sound aloud |
 | Word ladder | `#/reading/ladder` | a word built up one letter per rung («м → ма → мам → мама»), with a picture at the end |
+| Word by syllables | `#/reading/words` | a word under syllable arcs («со‿ва»): read syllable by syllable, then the whole word, and check yourself |
 | Lessons | `#/lessons` | sets of letters and words, managed by a parent or teacher |
 | Settings | `#/settings` | sound, letter order, animation speed, progress reset |
 | Voice check | `#/voice-check` | temporary, not in the menu: a parent listens how the device voice says single sounds, stretched syllables and slow words before the reading trainer is built |
@@ -95,8 +96,14 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
 - **Reading — word ladder:** a word from the learned letters (or NUSH stages 1–2 while they make fewer than 3 words)
   is built up rung by rung, one letter more each time; the new letter is underlined. The first rung is the known first
   letter; the child reads each next rung aloud, then taps it to hear it — a check, not a model. The whole word shows
-  its picture. A round is 3 words, shorter ones first. «Склади / Драбинка» switch between the two exercises; the home
-  card counts both syllables and words.
+  its picture. A round is 3 words, shorter ones first. «Склади / Драбинка / По складах» switch between the reading
+  exercises; the home card counts both syllables and words.
+- **Reading — a word by syllables:** a word of two or three syllables with an arc under each, as in school books
+  («со‿ва», «мо‿ло‿ко»). Syllables are split the way a first grader reads: a single consonant between vowels starts
+  the next syllable, a sonorant before a noisy consonant stays behind («сум‿ка»), other clusters go on («ка‿чка»). The
+  child reads the marked syllable aloud and taps it to hear it; the syllables go in order. Then the whole word appears,
+  is read at once and checked with «🔊 Перевір себе»; its picture appears. Words come from the learned letters (or NUSH
+  stages 1–2 while they make fewer than 3 words); a round is 3 words, fewer syllables first.
 - **Lessons:** the last word of a lesson offers "Finish", "Words again" or "Restart the lesson" instead of starting over.
 - **Lesson word order:** each run of a lesson (start, "Words again", "Restart") mixes its words, so the list is not learned by heart; syllables still come before words, the previous first item does not open the next run, and a reload keeps the current order.
 - **Progress:** each letter chip shows how many times the letter was written in both forms (at most «99+»;
