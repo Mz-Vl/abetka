@@ -47,3 +47,13 @@ describe('buildSite on the real project', () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe('recorded sounds', () => {
+  it('are in sounds/ with plain Latin file names (they are loaded by URL)', () => {
+    const files = readdirSync(new URL('../../sounds/', import.meta.url)).filter((f) => f !== 'README.md');
+    expect(files.length).toBeGreaterThan(0);
+    for (const f of files) expect(f).toMatch(/^[a-z]+\.mp3$/);
+    const root = readdirSync(new URL('../../', import.meta.url));
+    expect(root.filter((f) => f.endsWith('.mp3'))).toEqual([]);
+  });
+});
