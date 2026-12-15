@@ -8,6 +8,7 @@
  *   #/math/examples          — examples within 10: pick the answer
  *   #/math/compare           — comparing numbers within 10: >, <, =
  *   #/math/bonds             — number bonds within 10: 7 is 5 and 2
+ *   #/reading                — reading: blending two sounds into a syllable («м» + «а» → «ма»)
  *   #/lessons                — lessons
  *   #/settings               — settings
  *   #/voice-check            — a parent checks how the device voice says sounds (not in the menu)
@@ -20,6 +21,7 @@ export function parseHash(hash, isKnownLetter = () => true) {
   try { path = decodeURIComponent(raw); } catch { /* keep as is */ }
   const parts = path.split('/').filter(Boolean);
   if (parts[0] === 'lessons') return { screen: 'lessons' };
+  if (parts[0] === 'reading') return { screen: 'reading' };
   if (parts[0] === 'settings') return { screen: 'settings' };
   if (parts[0] === 'voice-check') return { screen: 'voicecheck' };
   if (parts[0] === 'math') {
