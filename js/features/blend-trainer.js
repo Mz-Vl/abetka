@@ -203,16 +203,20 @@ export class BlendTrainer {
 
   finish() {
     const tooFast = !this.dragging.keyboard && this.now() - this.dragging.start < minSlideMs(this.syllable);
-    this.sound.stop();
     this.trackEl.classList.remove('dragging');
     if (tooFast) {
+      this.sound.stop();
       const s = this.syllable;
       this.dragging = null;
       this.restart(`Повільніше — щоб устигнути протягнути «${stretchOf(s)}».`, 'Повільніше.');
       return;
     }
+    const byFinger = !this.dragging.keyboard;
     this.dragging = null;
     this.done = true;
+    // the last letter is heard even if the finger jumped over it; what still waits plays to the end
+    if (byFinger) this.sound.play(this.syllable.parts[this.syllable.parts.length - 1].ch);
+    this.sound.release();
     this.setProgress(1);
     ReadingProgress.readSyllable();
     if (typeof this.onRead === 'function') this.onRead();

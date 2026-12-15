@@ -43,10 +43,61 @@ export function soundRegion(samples, sampleRate, threshold = 0.1) {
   return { start: first * FRAME, end: Math.min(samples.length / sampleRate, (last + 1) * FRAME) };
 }
 
-/** A short sound (т, к, п…) is played once: this much of it (s), never the vowel a recording may add. */
-export const SHORT_SOUND = 0.15;
+/**
+ * A short sound (б, д, т, к…) is played once: this much of it (s), never the vowel a recording may add.
+ * It is taken around its burst (the loudest moment), SHORT_LEAD before it: «б» and «д» start with a quiet
+ * murmur, and the first moments of the recording alone would be the murmur without the «б!».
+ */
+export const SHORT_SOUND = 0.25;
+export const SHORT_LEAD = 0.1;
 /** The level every sound is brought to (RMS), so quiet «ссс» is as loud as «ааа». */
 export const TARGET_LEVEL = 0.12;
+/**
+ * The least level a sound has where a phone speaker plays it (above AUDIBLE_FROM Hz). A phone hardly plays
+ * low sounds, so a low «ммм» or «ннн» as loud as «ааа» is still heard much quieter: such a sound is made louder.
+ */
+export const AUDIBLE_LEVEL = 0.07;
+export const AUDIBLE_FROM = 400;
+
+/** The samples without what is below `freq` Hz (a 12 dB per octave high-pass). */
+export function highPass(x, sampleRate, freq) {
+  const w = (2 * Math.PI * freq) / sampleRate;
+  const c = Math.cos(w);
+  const alpha = Math.sin(w) / Math.SQRT2;
+  const a0 = 1 + alpha;
+  const b0 = (1 + c) / 2 / a0;
+  const b1 = -(1 + c) / a0;
+  const a1 = (-2 * c) / a0;
+  const a2 = (1 - alpha) / a0;
+  const out = new Float32Array(x.length);
+  let x1 = 0; let x2 = 0; let y1 = 0; let y2 = 0;
+  for (let i = 0; i < x.length; i++) {
+    const y = b0 * x[i] + b1 * x1 + b0 * x2 - a1 * y1 - a2 * y2;
+    x2 = x1; x1 = x[i]; y2 = y1; y1 = y;
+    out[i] = y;
+  }
+  return out;
+}
+
+/** The RMS level of the samples. */
+function rmsOf(x) {
+  let sum = 0;
+  for (const v of x) sum += v * v;
+  return Math.sqrt(sum / Math.max(1, x.length));
+}
+
+/** Where the loudest FRAME of [from, to) starts (a sample index). */
+function loudestFrame(x, from, to, sampleRate) {
+  const n = Math.max(1, Math.round(FRAME * sampleRate));
+  let best = from;
+  let bestLevel = -1;
+  for (let i = from; i < to; i += n) {
+    let sum = 0;
+    for (let k = i; k < Math.min(to, i + n); k++) sum += x[k] * x[k];
+    if (sum > bestLevel) { bestLevel = sum; best = i; }
+  }
+  return best;
+}
 /** The window the loudness of a sound is measured over to even it out (s). */
 const LEVEL_WINDOW = 0.04;
 
@@ -107,8 +158,9 @@ function turnPoint(x, from, to) {
  * waves («м-м-м») as with a plain loop. The turns are at peaks of the waveform, so it runs on smoothly there.
  * The loudness is evened out over the middle, so it does not swell either.
  *
- * A short sound: its first SHORT_SOUND seconds with a quick fade out.
- * The whole sound is brought to TARGET_LEVEL (with the peak kept under 0.95).
+ * A short sound: SHORT_SOUND seconds around its burst, with a quick fade out.
+ * The whole sound is brought to TARGET_LEVEL, and louder if a phone would play it quieter than AUDIBLE_LEVEL
+ * (the peak is kept under 0.95).
  */
 export function sustainData(samples, sampleRate, { long = true } = {}) {
   const { start, end } = soundRegion(samples, sampleRate);
@@ -132,7 +184,8 @@ export function sustainData(samples, sampleRate, { long = true } = {}) {
     loopStart = a / sampleRate;
     loopEnd = data.length / sampleRate;
   } else {
-    data = Float32Array.from(samples.subarray(s, Math.min(e, s + Math.round(SHORT_SOUND * sampleRate))));
+    const from = Math.max(s, loudestFrame(samples, s, e, sampleRate) - Math.round(SHORT_LEAD * sampleRate));
+    data = Float32Array.from(samples.subarray(from, Math.min(e, from + Math.round(SHORT_SOUND * sampleRate))));
     const out = Math.min(data.length, Math.round(0.03 * sampleRate));
     for (let i = 0; i < out; i++) data[data.length - out + i] *= 1 - (i + 1) / out;
   }
@@ -140,12 +193,12 @@ export function sustainData(samples, sampleRate, { long = true } = {}) {
   const fadeIn = Math.min(data.length, Math.round(0.005 * sampleRate));
   for (let i = 0; i < fadeIn; i++) data[i] *= i / fadeIn;
   // bring the sound to one level
-  let sum = 0;
   let peak = 0;
-  for (const v of data) { sum += v * v; peak = Math.max(peak, Math.abs(v)); }
-  const rms = Math.sqrt(sum / Math.max(1, data.length));
+  for (const v of data) peak = Math.max(peak, Math.abs(v));
+  const rms = rmsOf(data);
+  const audible = rmsOf(highPass(data, sampleRate, AUDIBLE_FROM));
   if (rms > 0) {
-    const gain = Math.min(TARGET_LEVEL / rms, 0.95 / peak);
+    const gain = Math.min(Math.max(TARGET_LEVEL / rms, audible > 0 ? AUDIBLE_LEVEL / audible : 0), 0.95 / peak);
     for (let i = 0; i < data.length; i++) data[i] *= gain;
   }
   return { data, loopStart, loopEnd };
@@ -153,6 +206,15 @@ export function sustainData(samples, sampleRate, { long = true } = {}) {
 
 /** How fast a sound fades in and out when the finger moves on or stops (s). */
 const FADE = 0.04;
+/**
+ * The least time a long sound («ммм», «ссс», «ааа») plays before the next letter's sound takes over (s).
+ * A quick finger runs over the letter in a quarter of a second: too short to hear it. So the next sound waits
+ * until this one has played this long (a short sound plays to its end). The sound lags the finger a little,
+ * but every letter is heard.
+ */
+export const MIN_LONG = 0.6;
+/** At the end of the slide the last sound plays on at least this long (s), and only then fades. */
+export const MIN_LAST = 0.5;
 
 /**
  * Plays the recorded sounds under the path. Sounds are loaded when a syllable is shown and played only once
@@ -174,7 +236,11 @@ export class SlideSound {
     this.ctx = null;
     this.loading = new Map(); // url → Promise
     this.ready = new Map(); // url → { buffer, loopStart, loopEnd }
-    this.current = null; // { sound, source, gain }
+    this.current = null; // { sound, source, gain, long, started, least }
+    this.queue = []; // letters waiting for the current sound to have played its least
+    this.queueTimer = null;
+    this.ending = false; // the slide is done: the last sound plays out (release)
+    this.endTimer = null;
     this.sleepTimer = null;
     this.waiting = []; // what to do once the context is asleep
     this.unlocked = false;
@@ -321,22 +387,61 @@ export class SlideSound {
   /** Forgets what waits for the quiet (leaving the screen). */
   cancelWaiting() { this.waiting = []; }
 
-  /** Plays a letter's sound (stopping the one before); a long sound lasts until stop(). */
+  /** The time on the playing clock (s). */
+  clock() { return this.ctx ? this.ctx.currentTime : 0; }
+
+  /**
+   * Plays a letter's sound. A sound still playing its least (MIN_LONG, or a short sound to its end) is not cut:
+   * the new one waits for it, in order — no letter is skipped. A long sound lasts until the next one, stop()
+   * or release().
+   */
   play(ch) {
     // sound turned off while the finger is moving: stop at once
     if (!this.enabled()) { this.stop(); return; }
-    if (this.current && this.current.sound === ch) return;
-    this.stop();
+    const last = this.queue.length ? this.queue[this.queue.length - 1] : this.current && this.current.sound;
+    if (last === ch) return;
+    if (this.current && this.waitLeft() > 0) {
+      this.queue.push(ch);
+      this.schedule();
+      return;
+    }
+    this.start(ch);
+  }
+
+  /** How long the current sound still has to play its least (s). */
+  waitLeft() {
+    const cur = this.current;
+    return cur ? cur.started + cur.least - this.clock() : 0;
+  }
+
+  /** Starts the next waiting letter once the current sound has played its least. */
+  schedule() {
+    if (this.queueTimer || !this.queue.length) return;
+    this.queueTimer = setTimeout(() => {
+      this.queueTimer = null;
+      const next = this.queue.shift();
+      if (next !== undefined) this.start(next);
+      this.schedule();
+    }, Math.max(0, this.waitLeft()) * 1000);
+  }
+
+  /** Starts a letter's sound at once, fading out the one before. */
+  start(ch) {
+    this.fadeOut();
     // the next sound follows at once: the context stays awake
     clearTimeout(this.sleepTimer);
     this.sleepTimer = null;
     const item = this.ready.get(soundUrl(ch));
-    if (!item || !this.ctx) { this.sleepSoon(); return; }
+    if (!item || !this.ctx) {
+      if (this.ending && !this.queue.length) this.stop(); else this.sleepSoon();
+      return;
+    }
     const ctx = this.ctx;
     if (ctx.state !== 'running') this.resume();
     const source = ctx.createBufferSource();
     source.buffer = item.buffer;
-    if (item.loopStart !== null) {
+    const long = item.loopStart !== null;
+    if (long) {
       source.loop = true;
       source.loopStart = item.loopStart;
       source.loopEnd = item.loopEnd;
@@ -346,12 +451,43 @@ export class SlideSound {
     gain.gain.linearRampToValueAtTime(1, ctx.currentTime + FADE);
     source.connect(gain).connect(ctx.destination);
     source.start();
-    this.current = { sound: ch, source, gain };
+    const least = long ? MIN_LONG : item.buffer.duration;
+    this.current = { sound: ch, source, gain, long, started: ctx.currentTime, least };
     this.emit(ch, 'play');
+    if (this.ending && !this.queue.length) this.endAfter(long ? MIN_LAST : least);
   }
 
-  /** Fades the sound out. */
+  /**
+   * The slide is done: the sound under the finger, and the letters still waiting, play on (each its least,
+   * the last one at least MIN_LAST), then fade out. afterQuiet waits for that.
+   */
+  release() {
+    if (!this.current) { this.stop(); return; }
+    this.ending = true;
+    if (this.queue.length) return; // the last waiting letter ends it (start)
+    const cur = this.current;
+    const until = cur.started + (cur.long ? MIN_LAST : cur.least);
+    this.endAfter(until - this.clock());
+  }
+
+  endAfter(seconds) {
+    clearTimeout(this.endTimer);
+    this.endTimer = setTimeout(() => { this.endTimer = null; this.stop(); }, Math.max(0, seconds) * 1000);
+  }
+
+  /** Stops at once: the sound fades out, nothing waits to play. */
   stop() {
+    this.queue = [];
+    clearTimeout(this.queueTimer);
+    this.queueTimer = null;
+    clearTimeout(this.endTimer);
+    this.endTimer = null;
+    this.ending = false;
+    this.fadeOut();
+  }
+
+  /** Fades the current sound out. */
+  fadeOut() {
     const cur = this.current;
     if (!cur) return;
     this.current = null;
