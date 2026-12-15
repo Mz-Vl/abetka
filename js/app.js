@@ -20,7 +20,8 @@ import { renderVoiceCheck } from './features/voice-check.js';
 import { BlendTrainer } from './features/blend-trainer.js';
 import { LadderTrainer } from './features/ladder-trainer.js';
 import { SyllableWordTrainer } from './features/syllable-word-trainer.js';
-import { ladderLetters, readingLetters, syllableWordLetters } from './data/reading.js';
+import { PictureTrainer } from './features/picture-trainer.js';
+import { ladderLetters, pictureLetters, readingLetters, syllableWordLetters } from './data/reading.js';
 import { ReadingProgress } from './state/reading-progress.js';
 import { LessonStore, reshuffleLessonWords } from './state/lessons.js';
 import { MathProgress } from './state/math-progress.js';
@@ -63,6 +64,7 @@ const bondsTrainer = new BondsTrainer();
 const blendTrainer = new BlendTrainer();
 const ladderTrainer = new LadderTrainer();
 const syllableWordTrainer = new SyllableWordTrainer();
+const pictureTrainer = new PictureTrainer();
 const animatedByStep = { upper: upperTrainer, lower: lowerTrainer, words: wordTrainer };
 const panelByStep = {
   upper: $('panel-stage-1'), lower: $('panel-stage-2'), forms: $('panel-stage-3'), game: $('panel-stage-game'), words: $('panel-stage-4'),
@@ -122,7 +124,7 @@ function render() {
   document.querySelectorAll('.screen').forEach((el) => { el.hidden = el.dataset.screen !== route.screen; });
   document.querySelectorAll('[data-nav]').forEach((el) => {
     // The "Letters" tab stays highlighted while a letter is open, "Maths" while a digit is open
-    const current = el.dataset.nav === route.screen || (el.dataset.nav === 'home' && ['letter', 'reading', 'ladder', 'sylwords'].includes(route.screen))
+    const current = el.dataset.nav === route.screen || (el.dataset.nav === 'home' && ['letter', 'reading', 'ladder', 'sylwords', 'pictures'].includes(route.screen))
       || (el.dataset.nav === 'math' && ['digit', 'numline', 'examples', 'compare', 'bonds'].includes(route.screen));
     if (current) el.setAttribute('aria-current', 'page');
     else el.removeAttribute('aria-current');
@@ -195,6 +197,15 @@ function render() {
       syllableWordTrainer.ask();
       revealWork('sylwords', { smooth: !isFirstRender });
     }
+  } else if (route.screen === 'pictures') {
+    app.screen = 'pictures';
+    document.title = pageTitle('pictures', 'Знайди картинку');
+    if (screenChanged) {
+      stopAllExercises();
+      applyReadingLetters();
+      pictureTrainer.ask();
+      revealWork('pictures', { smooth: !isFirstRender });
+    }
   } else if (route.screen === 'numline') {
     app.screen = 'numline';
     // opened from «Приклади» with that example: a way back to it
@@ -241,7 +252,7 @@ function render() {
 const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 function revealWork(step = app.step, { smooth = true, onlyIfHidden = false } = {}) {
   // the maths screens have one task each: the digit or the number line
-  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds', reading: 'panel-reading', ladder: 'panel-ladder', sylwords: 'panel-sylwords' }[step];
+  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds', reading: 'panel-reading', ladder: 'panel-ladder', sylwords: 'panel-sylwords', pictures: 'panel-pictures' }[step];
   const panel = single ? $(single) : panelByStep[step];
   if (!panel) return;
   requestAnimationFrame(() => {
@@ -445,6 +456,7 @@ function applyReadingLetters() {
     [blendTrainer, 'blend-note', mode === 'all' ? all : readingLetters(learned)],
     [ladderTrainer, 'ladder-note', mode === 'all' ? all : ladderLetters(learned)],
     [syllableWordTrainer, 'sw-note', mode === 'all' ? all : syllableWordLetters(learned)],
+    [pictureTrainer, 'pic-note', mode === 'all' ? all : pictureLetters(learned)],
   ];
   pairs.forEach(([trainer, noteId, { letters, fallback }]) => {
     const note = $(noteId);
@@ -468,11 +480,12 @@ function renderReadingCount() {
 document.querySelectorAll('[data-reading-letters]').forEach((btn) => btn.addEventListener('click', () => {
   Settings.set({ readingLetters: btn.dataset.readingLetters });
   applyReadingLetters();
-  ({ ladder: ladderTrainer, sylwords: syllableWordTrainer }[app.screen] || blendTrainer).ask();
+  ({ ladder: ladderTrainer, sylwords: syllableWordTrainer, pictures: pictureTrainer }[app.screen] || blendTrainer).ask();
 }));
 blendTrainer.onRead = renderReadingCount;
 ladderTrainer.onRead = renderReadingCount;
 syllableWordTrainer.onRead = renderReadingCount;
+pictureTrainer.onRead = renderReadingCount;
 
 function renderHome() {
   const grouping = Settings.get('grouping');

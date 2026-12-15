@@ -22,6 +22,7 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
 | Reading | `#/reading` | blending two sounds into a syllable («м» + «а» → «ма»): slide a finger under it and stretch the sound aloud |
 | Word ladder | `#/reading/ladder` | a word built up one letter per rung («м → ма → мам → мама»), with a picture at the end |
 | Word by syllables | `#/reading/words` | a word under syllable arcs («со‿ва»): read syllable by syllable, then the whole word, and check yourself |
+| Find the picture | `#/reading/pictures` | read a word on your own (the voice does not say it first) and tap its picture among three look-alikes («кіт» 🐱 / «кит» 🐳); a miss shows the word by syllables |
 | Lessons | `#/lessons` | sets of letters and words, managed by a parent or teacher |
 | Settings | `#/settings` | sound, letter order, animation speed, progress reset |
 | Voice check | `#/voice-check` | temporary, not in the menu: a parent listens how the device voice says single sounds, stretched syllables and slow words before the reading trainer is built |

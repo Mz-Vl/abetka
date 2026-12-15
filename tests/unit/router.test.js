@@ -14,6 +14,7 @@ describe('router', () => {
     ['#/reading', { screen: 'reading' }],
     ['#/reading/ladder', { screen: 'ladder' }],
     ['#/reading/words', { screen: 'sylwords' }],
+    ['#/reading/pictures', { screen: 'pictures' }],
     ['#/reading/x', { screen: 'reading' }],
     ['#/math', { screen: 'math' }],
     ['#/math/', { screen: 'math' }],

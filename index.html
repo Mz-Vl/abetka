@@ -594,6 +594,7 @@
           <a class="segmented-btn" aria-current="page" href="#/reading">Склади</a>
           <a class="segmented-btn" href="#/reading/ladder">Драбинка</a>
           <a class="segmented-btn" href="#/reading/words">По складах</a>
+          <a class="segmented-btn" href="#/reading/pictures">Картинки</a>
         </nav>
         <div class="segmented small reading-letters" role="group" aria-label="З яких літер читати">
           <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені</button>
@@ -642,6 +643,7 @@
           <a class="segmented-btn" href="#/reading">Склади</a>
           <a class="segmented-btn" aria-current="page" href="#/reading/ladder">Драбинка</a>
           <a class="segmented-btn" href="#/reading/words">По складах</a>
+          <a class="segmented-btn" href="#/reading/pictures">Картинки</a>
         </nav>
         <div class="segmented small reading-letters" role="group" aria-label="З яких літер читати">
           <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені</button>
@@ -681,6 +683,7 @@
           <a class="segmented-btn" href="#/reading">Склади</a>
           <a class="segmented-btn" href="#/reading/ladder">Драбинка</a>
           <a class="segmented-btn" aria-current="page" href="#/reading/words">По складах</a>
+          <a class="segmented-btn" href="#/reading/pictures">Картинки</a>
         </nav>
         <div class="segmented small reading-letters" role="group" aria-label="З яких літер читати">
           <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені</button>
@@ -708,6 +711,47 @@
           <div class="controls-bar" data-work-end>
             <span class="controls-spacer"></span>
             <button type="button" class="ctrl-btn btn-next" id="btn-next-sw">
+              <span>Далі</span><span class="nudge" aria-hidden="true">➡️</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ========== ЧИТАННЯ: ЗНАЙДИ КАРТИНКУ ========== -->
+    <section class="screen" id="screen-pictures" data-screen="pictures" hidden aria-label="Читання: знайди картинку">
+      <div class="letter-bar">
+        <a class="icon-btn" href="#/" aria-label="До літер" title="До літер">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+        </a>
+        <nav class="segmented small reading-modes" aria-label="Вправи з читання">
+          <a class="segmented-btn" href="#/reading">Склади</a>
+          <a class="segmented-btn" href="#/reading/ladder">Драбинка</a>
+          <a class="segmented-btn" href="#/reading/words">По складах</a>
+          <a class="segmented-btn" aria-current="page" href="#/reading/pictures">Картинки</a>
+        </nav>
+        <div class="segmented small reading-letters" role="group" aria-label="З яких літер читати">
+          <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені</button>
+          <button type="button" class="segmented-btn" data-reading-letters="all" aria-pressed="false">Усі</button>
+        </div>
+      </div>
+
+      <section class="stage-panel active" id="panel-pictures" aria-labelledby="heading-pictures">
+        <div class="trainer-card">
+          <div class="trainer-top-bar" data-work-start>
+            <h1 class="stage-heading" id="heading-pictures">Знайди картинку</h1>
+            <span class="ex-streak pic-count" id="pic-count">1 / 5</span>
+          </div>
+          <p class="blend-note" id="pic-note" hidden></p>
+          <div class="pic-word" id="pic-word" role="img" aria-label=""></div>
+          <div class="pic-options" id="pic-options" role="group" aria-label="Картинки"></div>
+          <div class="hint-banner" id="hint-pic">
+            <button type="button" class="icon-btn speak-btn" id="btn-speak-pic" aria-label="Послухати підказку" title="Послухати"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg></button>
+            <span class="hint-banner-text" id="hint-text-pic" aria-live="polite"></span>
+          </div>
+          <div class="controls-bar" data-work-end>
+            <span class="controls-spacer"></span>
+            <button type="button" class="ctrl-btn btn-next" id="btn-next-pic">
               <span>Далі</span><span class="nudge" aria-hidden="true">➡️</span>
             </button>
           </div>
