@@ -132,7 +132,8 @@ its last quarter; if the finger stays longer, it goes back and forth over its st
 peaks of the waveform), with its loudness evened out — a plain loop jumped back in level and pitch every half second and
 was heard as waves («м-м-м»). The end of a recording (a possible «мммə») is never played, and every sound is brought to
 one level. The sounds of a round are loaded when it
-starts; without them (no network) the slide works as before.
+starts; without them (no network) the slide works as before. When no sound plays, the audio is put to sleep, and the
+voice speaks only after that: on iPhone the speech voice is silent while Web Audio runs.
 
 ## Running locally
 
