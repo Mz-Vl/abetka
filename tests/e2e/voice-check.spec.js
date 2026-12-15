@@ -40,7 +40,31 @@ test.describe('voice check page', () => {
     await expect(status).toContainText('Стан: готово', { timeout: 5000 });
     await expect(status).toContainText('файли: готові');
     await expect(status).toContainText('режим iPhone: немає');
+    // how the wake-up ended and whether the audio clock moved: a silent iPhone shows which part is stuck
+    await expect(status).toContainText(/звук сторінки: \w+, \d+ Гц/);
+    // (a desktop browser makes the audio awake, an iPhone must wake it: «ok», or the reason it failed)
+    await expect(status).toContainText(/пробудження: (не потрібне|ok)/);
+    await expect(status).toContainText(/годинник: іде \(\+\d\.\d\d с\)/);
     await expect(status).not.toContainText('помилка');
+  });
+
+  test('the same sound can be played without Web Audio, by a plain audio element', async ({ page }) => {
+    const status = page.locator('#voicecheck-plain-status');
+    await expect(status).toHaveText('Стан: ще не грали');
+    const file = page.waitForRequest('**/sounds/m.mp3');
+    await page.getByRole('button', { name: '▶ Зіграти «ммм» звичайним способом' }).click();
+    await file;
+    await expect(status).toHaveText(/Стан: (грає|дограв до кінця)/);
+    await expect(status).toHaveText('Стан: дограв до кінця', { timeout: 5000 });
+  });
+
+  test('a plain audio element that is not allowed to play says why', async ({ page }) => {
+    await page.addInitScript(() => {
+      HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('denied by the device', 'NotAllowedError'));
+    });
+    await page.reload();
+    await page.getByRole('button', { name: '▶ Зіграти «ммм» звичайним способом' }).click();
+    await expect(page.locator('#voicecheck-plain-status')).toHaveText('Стан: не грає · NotAllowedError denied by the device');
   });
 
   test('a sound file that does not load is named on the page', async ({ page }) => {

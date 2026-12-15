@@ -179,18 +179,43 @@ export class SlideSound {
     this.waiting = []; // what to do once the context is asleep
     this.unlocked = false;
     this.lastError = null; // why the last sound did not load (shown on the voice check page)
+    this.lastResume = 'none'; // how the last wake-up ended: none, pending, ok, error: … (voice check page)
   }
 
+  /**
+   * The context that plays. It is made only from a tap, a click or a touch (unlock, resume): on iPhone a context
+   * made before any gesture — when the page opens — can stay silent for good.
+   */
   context() {
     if (this.ctx) return this.ctx;
     const Ctx = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
     if (!Ctx) return null;
-    try { this.ctx = new Ctx(); } catch (e) { this.ctx = null; }
-    // iPhone (Safari 17+): without «playback» Web Audio is silent while the silent switch is on
+    // iPhone (Safari 17+): without «playback» Web Audio is silent while the silent switch is on; set it first
     try {
       if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
     } catch (e) { /* not supported */ }
+    try { this.ctx = new Ctx(); } catch (e) { this.ctx = null; }
     return this.ctx;
+  }
+
+  /** Decodes the files without making a sound (no context that plays is needed before a gesture). */
+  decoder() {
+    if (this.offline !== undefined) return this.offline;
+    const Offline = typeof window !== 'undefined' && (window.OfflineAudioContext || window.webkitOfflineAudioContext);
+    try { this.offline = Offline ? new Offline(1, 1, 44100) : null; } catch (e) { this.offline = null; }
+    return this.offline;
+  }
+
+  /** An AudioBuffer of the samples, not tied to a context. */
+  makeBuffer(data, sampleRate) {
+    let buffer;
+    try {
+      buffer = new AudioBuffer({ length: data.length, numberOfChannels: 1, sampleRate });
+    } catch (e) {
+      buffer = this.decoder().createBuffer(1, data.length, sampleRate);
+    }
+    buffer.getChannelData(0).set(data);
+    return buffer;
   }
 
   /**
@@ -207,7 +232,7 @@ export class SlideSound {
       source.connect(ctx.destination);
       source.start();
     } catch (e) { /* ignore */ }
-    const resumed = ctx.state === 'running' ? Promise.resolve() : ctx.resume();
+    const resumed = ctx.state === 'running' ? Promise.resolve() : this.wake(ctx);
     resumed.then(() => {
       if (this.unlocked) return;
       this.unlocked = true;
@@ -224,16 +249,14 @@ export class SlideSound {
   load(ch, long) {
     const url = soundUrl(ch);
     if (!url || this.loading.has(url)) return this.loading.get(url) || Promise.resolve(null);
-    const ctx = this.context();
+    const ctx = this.decoder();
     if (!ctx || typeof fetch !== 'function') return Promise.resolve(null);
     const job = fetch(url)
       .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
       .then((bytes) => new Promise((resolve, reject) => ctx.decodeAudioData(bytes, resolve, reject)))
       .then((decoded) => {
         const { data, loopStart, loopEnd } = sustainData(decoded.getChannelData(0), decoded.sampleRate, { long });
-        const buffer = ctx.createBuffer(1, data.length, decoded.sampleRate);
-        buffer.getChannelData(0).set(data);
-        const item = { buffer, loopStart, loopEnd };
+        const item = { buffer: this.makeBuffer(data, decoded.sampleRate), loopStart, loopEnd };
         this.ready.set(url, item);
         this.emit(ch, 'ready');
         return item;
@@ -253,7 +276,21 @@ export class SlideSound {
     clearTimeout(this.sleepTimer);
     const ctx = this.context();
     // «suspended» by us, or «interrupted» on iPhone after the voice has spoken
-    if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume().catch(() => {});
+    if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') this.wake(ctx).catch(() => {});
+  }
+
+  /** ctx.resume(), remembering how it ended. */
+  wake(ctx) {
+    this.lastResume = 'pending';
+    let job;
+    try { job = Promise.resolve(ctx.resume()); } catch (e) { job = Promise.reject(e); }
+    return job.then(
+      () => { this.lastResume = 'ok'; },
+      (err) => {
+        this.lastResume = `error: ${err && err.message ? err.message : err}`;
+        throw err;
+      },
+    );
   }
 
   /** Puts the context to sleep once the last sound has faded out, then runs what waits for the quiet. */

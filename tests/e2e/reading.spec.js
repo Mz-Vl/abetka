@@ -270,14 +270,19 @@ test.describe('reading: recorded sounds go with the finger', () => {
     await page.mouse.up();
   });
 
-  test('iPhone: a tap unlocks the sounds, the «playback» session ignores the silent switch, an interrupted audio resumes', async ({ page }) => {
+  test('iPhone: the audio is made only by a tap, in the «playback» session (ignores the silent switch); an interrupted audio resumes', async ({ page }) => {
     await page.addInitScript(() => {
       // Safari's audio session, and a context that can be «interrupted» as on iPhone after the voice has spoken
       Object.defineProperty(navigator, 'audioSession', { value: { type: 'auto' }, configurable: true });
       window.__resumes = 0;
       const Ctx = window.AudioContext;
       window.AudioContext = class extends Ctx {
-        constructor(...a) { super(...a); window.__ctx = this; this.fake = null; }
+        constructor(...a) {
+          super(...a);
+          window.__ctx = this;
+          this.fake = null;
+          this.session = navigator.audioSession.type; // the session it was made in
+        }
         get state() { return this.fake || super.state; }
         resume() { this.fake = null; window.__resumes += 1; return super.resume(); }
       };
@@ -285,10 +290,13 @@ test.describe('reading: recorded sounds go with the finger', () => {
     await learn(page, ['М', 'А']);
     await page.goto('/#/reading');
     await ready(page, ['м', 'а']);
-    expect(await page.evaluate(() => navigator.audioSession.type)).toBe('playback');
-    // a click anywhere (here: the hint's speak button) unlocks the sound, then the audio sleeps again
+    // the sounds are decoded, but nothing that plays exists before a tap (iPhone keeps such audio silent)
+    expect(await page.evaluate(() => window.__ctx === undefined)).toBe(true);
+    expect(await page.evaluate(() => navigator.audioSession.type)).toBe('auto');
+    // a click anywhere (here: the hint's speak button) makes the audio and unlocks it, then the audio sleeps again
     await page.locator('#btn-speak-reading').click();
     await expect.poll(() => page.evaluate(() => window.__sounds)).toContain('unlocked ');
+    expect(await page.evaluate(() => window.__ctx.session)).toBe('playback');
     await expect.poll(() => page.evaluate(() => window.__ctx.state)).toBe('suspended');
     // the voice took the audio: the context is «interrupted»; the touch on the path brings it back
     await page.evaluate(() => { window.__ctx.fake = 'interrupted'; });
