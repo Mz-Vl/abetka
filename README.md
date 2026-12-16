@@ -19,7 +19,7 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
 | Examples | `#/math/examples` | examples within 10 or 20: pick the answer on a pad 0–10 (0–20); «На промені» shows the example on the number line |
 | Comparing | `#/math/compare` | comparing two numbers within 10 or 20 with objects: pick «>», «<» or «=» |
 | Number bonds | `#/math/bonds` | number bonds within 10 («будиночок»): 7 is 5 and ? — pick the missing part |
-| Schulte table | `#/math/schulte` | 1–9 or 1–16 scattered over a 3×3 / 4×4 grid — tap them in order against the clock |
+| Schulte table | `#/math/schulte` | 1–9 or 1–16 scattered over a 3×3 / 4×4 grid — tap them in order (or backwards, by tens or hundreds) against the clock |
 | Reading | `#/reading` | blending sounds into a syllable («м» + «а» → «ма», then «ам» and «мак»): slide a finger under it and stretch the sound aloud |
 | Word ladder | `#/reading/ladder` | a word built up one letter per rung («м → ма → мам → мама»), with a picture at the end |
 | Word by syllables | `#/reading/words` | a word under syllable arcs («со‿ва»): read syllable by syllable, then the whole word, and check yourself |
@@ -85,12 +85,16 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   A wrong answer is crossed out and the hint says what it makes with the known part («3 і 2 — це лише 5, а треба
   7»); from the second mistake the empty circles pulse and the hint asks to count them. Counted in
   `abetka-math-v1` (`bonds`).
-- **Schulte table:** the numbers 1–16 (or 1–9 — «1–9 / 1–16», kept in the settings) shuffled over a square grid,
-  never in order and never the same table twice in a row. «Знайди: 1» shows the number to find; a found number
-  stays green. A wrong tap shakes and says which number it was («Це 7. Шукай 5.»); after three wrong taps for one
-  number its cell pulses. The clock starts with the first tap and stops on the last number; the result is said
-  aloud and compared with the record of that size («Новий рекорд: 20 с! 🏆»). Leaving the screen or «Нова таблиця»
-  mid-way starts a fresh table. Kept in `abetka-math-v1` (`schulte`: tables done and the best time of each size).
+- **Schulte table:** the numbers scattered over a square grid, never in order (forwards or backwards) and never
+  the same table twice in a row. Three switches, kept in the settings: the size «3×3 / 4×4», the way «Вперед /
+  Назад» (1, 2, 3… or 16, 15, 14…) and what is counted «по 1 / по 10 / по 100» (1–16, 10–160, 100–1600; long
+  numbers get a smaller font). «Знайди: N» shows the number to find; a found number stays green. A wrong tap
+  shakes and says which number it was («Це 7. Шукай 5.» — words up to 20, digits after); after three wrong taps
+  for one number its cell pulses. The task is said with the right forms («від шістнадцяти до одного», «почни зі
+  ста»). The clock starts with the first tap and stops on the last number; the result is said aloud and compared
+  with the record of that kind of table («Новий рекорд: 20 с! 🏆»). Leaving the screen or «Нова таблиця» mid-way
+  starts a fresh table. Kept in `abetka-math-v1` (`schulte`: tables done and the best time of each kind — `4`,
+  `3-down`, `4-x10`, `4-down-x100`…; the card lists the records as «1–16», «16–1», «10–90»…).
 - **Tracing:** touching the canvas stops an auto-scroll that is still running, and the page never auto-scrolls
   while a finger is on the canvas, so the canvas does not slide under the finger.
 - **Reading — blending:** a syllable «consonant + vowel» from the letters the child has started (or the first NUSH

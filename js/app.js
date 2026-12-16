@@ -14,7 +14,7 @@ import { LetterTrainerController } from './features/letter-trainer.js';
 import { NumberLineTrainer } from './features/number-line.js';
 import { ExamplesTrainer } from './features/examples-trainer.js';
 import { CompareTrainer } from './features/compare-trainer.js';
-import { SCHULTE_SIZES, timeText } from './data/schulte.js';
+import { SCHULTE_KEYS, schulteKeyLabel, timeText } from './data/schulte.js';
 import { BondsTrainer } from './features/bonds-trainer.js';
 import { SchulteTrainer } from './features/schulte-trainer.js';
 import { WordTrainer } from './features/word-trainer.js';
@@ -69,9 +69,11 @@ compareTrainer.onRangeChange = (max) => {
   revealWork('compare', { onlyIfHidden: true });
 };
 const bondsTrainer = new BondsTrainer();
-const schulteTrainer = new SchulteTrainer({ size: Settings.get('schulteSize') });
-schulteTrainer.onSize = (size) => {
-  Settings.set({ schulteSize: size });
+const schulteTrainer = new SchulteTrainer({
+  size: Settings.get('schulteSize'), order: Settings.get('schulteOrder'), step: Settings.get('schulteStep'),
+});
+schulteTrainer.onMode = ({ size, order, step }) => {
+  Settings.set({ schulteSize: size, schulteOrder: order, schulteStep: step });
   revealWork('schulte', { onlyIfHidden: true });
 };
 const blendTrainer = new BlendTrainer();
@@ -679,11 +681,11 @@ function renderMath() {
   $('bonds-solved-count').hidden = !bonds.solved;
   $('bonds-solved-count').textContent = `Складено чисел: ${bonds.solved.toLocaleString('uk-UA')} ⭐`
     + (bonds.best >= 2 ? ` · найбільше поспіль: ${bonds.best.toLocaleString('uk-UA')}` : '');
-  const tables = SCHULTE_SIZES.map((size) => [size, MathProgress.schulte(size)]);
+  const tables = SCHULTE_KEYS.map((key) => [key, MathProgress.schulte(key)]);
   const done = tables.reduce((sum, [, t]) => sum + t.done, 0);
   $('schulte-done-count').hidden = !done;
   $('schulte-done-count').textContent = `Таблиць пройдено: ${done.toLocaleString('uk-UA')} ⭐`
-    + tables.filter(([, t]) => t.best).map(([size, t]) => ` · рекорд 1–${size * size}: ${timeText(t.best)}`).join('');
+    + tables.filter(([, t]) => t.best).map(([key, t]) => ` · рекорд ${schulteKeyLabel(key)}: ${timeText(t.best)}`).join('');
 }
 
 // ---------- Maths: examples ----------

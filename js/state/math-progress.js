@@ -4,7 +4,8 @@
  * how many number-line examples the child solved («Спробуй»), and the tasks with an answer to pick —
  * examples («Приклади»), comparisons («Порівняння») and number bonds («Склад числа»): { solved, firstTry, best } — solved,
  * solved without a mistake, the longest run without mistakes; the Schulte tables («Таблиця Шульте»):
- * { "3": { done, best }, "4": … } — tables done of each size and the best time in ms (0 — none yet).
+ * { "4": { done, best }, "3-down": …, "4-x10": … } — tables done of each kind (see schulteKey) and the best time
+ * in ms (0 — none yet).
  */
 const TASKS = ['examples', 'compare', 'bonds'];
 const freshTask = () => ({ solved: 0, firstTry: 0, best: 0 });
@@ -55,15 +56,15 @@ export const MathProgress = (() => {
     task: (task) => ({ ...data[task] }),
     solveExample: (firstTry, run) => api.solveTask('examples', firstTry, run),
     examples: () => api.task('examples'),
-    /** A Schulte table of this size done in ms: counted, the best time kept. */
-    finishSchulte(size, ms) {
-      const e = api.schulte(size);
+    /** A Schulte table of this kind (schulteKey: "4", "3-down", "4-x10"…) done in ms: counted, the best time kept. */
+    finishSchulte(key, ms) {
+      const e = api.schulte(key);
       const t = Math.max(1, Math.round(ms));
-      data.schulte[size] = { done: e.done + 1, best: e.best ? Math.min(e.best, t) : t };
+      data.schulte[key] = { done: e.done + 1, best: e.best ? Math.min(e.best, t) : t };
       save();
     },
-    schulte: (size) => {
-      const e = data.schulte[size] || {};
+    schulte: (key) => {
+      const e = data.schulte[key] || {};
       return { done: sane(e.done), best: sane(e.best) };
     },
     reset() { data = fresh(); save(); },

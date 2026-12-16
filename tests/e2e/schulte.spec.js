@@ -21,13 +21,16 @@ const clock = (page) => page.locator('#schulte-time');
 /** What was said: the speech runs on timers too, so the paused clock is moved on while waiting. */
 const said = (page) => async () => { await page.clock.runFor(300); return spoken(page); };
 
-/** Taps 1…last in order, `step` ms apart. */
-async function solve(page, last, step = 1000) {
-  for (let n = 1; n <= last; n++) {
+/** Taps the numbers in the given order, `ms` apart. */
+async function tapAll(page, numbers, ms = 1000) {
+  for (const [i, n] of numbers.entries()) {
     await cell(page, n).click();
-    if (n < last) await page.clock.runFor(step);
+    if (i < numbers.length - 1) await page.clock.runFor(ms);
   }
 }
+const upTo = (last, step = 1) => Array.from({ length: last }, (_, i) => (i + 1) * step);
+/** Taps 1…last in order, `ms` apart. */
+const solve = (page, last, ms) => tapAll(page, upTo(last), ms);
 
 test.describe('Maths: the Schulte table', () => {
   test('opens from the maths screen: 1–16 scattered, find 1, asked aloud', async ({ page }) => {
@@ -35,7 +38,7 @@ test.describe('Maths: the Schulte table', () => {
     await expect(page.locator('#schulte-done-count')).toBeHidden();
     await page.locator('#btn-open-schulte').click();
     await expect(page).toHaveURL(/#\/math\/schulte$/);
-    await expect(page.getByRole('heading', { name: 'Знайди числа по порядку' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Знайди по черзі' })).toBeVisible();
     await expect(page.locator('[data-nav="math"]')).toHaveAttribute('aria-current', 'page');
     await expect(page).toHaveTitle('Таблиця Шульте · Математика · Першачок');
     const cells = page.locator('#schulte-grid .schulte-cell');
@@ -45,7 +48,7 @@ test.describe('Maths: the Schulte table', () => {
     expect(numbers, 'not in order').not.toEqual(Array.from({ length: 16 }, (_, i) => i + 1));
     await expect(target(page)).toHaveText('1');
     await expect(clock(page)).toHaveText('0 с');
-    await expect(page.getByRole('button', { name: '1–16' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: '4×4' })).toHaveAttribute('aria-pressed', 'true');
     await expect(hint(page)).toHaveText('Знайди числа від 1 до 16 по порядку. Почни з 1.');
     await expect.poll(said(page)).toContain('Знайди числа від одного до шістнадцяти по порядку.');
   });
@@ -104,8 +107,8 @@ test.describe('Maths: the Schulte table', () => {
 
   test('1–9: a 3×3 table, kept after a reload, with its own record', async ({ page }) => {
     await open(page, SCHULTE);
-    await page.getByRole('button', { name: '1–9' }).click();
-    await expect(page.getByRole('button', { name: '1–9' })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: '3×3' }).click();
+    await expect(page.getByRole('button', { name: '3×3' })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#schulte-grid .schulte-cell')).toHaveCount(9);
     await expect(hint(page)).toHaveText('Знайди числа від 1 до 9 по порядку. Почни з 1.');
     await expect.poll(said(page)).toContain('від одного до дев’яти');
@@ -116,7 +119,7 @@ test.describe('Maths: the Schulte table', () => {
     await page.clock.pauseAt(new Date('2026-09-01T09:10:00'));
     await expect(page.locator('#schulte-grid .schulte-cell')).toHaveCount(9);
     await expect(page.locator('#schulte-best')).toHaveText('Рекорд: 16 с');
-    await page.getByRole('button', { name: '1–16' }).click();
+    await page.getByRole('button', { name: '4×4' }).click();
     await expect(page.locator('#schulte-grid .schulte-cell')).toHaveCount(16);
     await expect(page.locator('#schulte-best')).toBeHidden();
     await page.goto('/#/math');
@@ -125,7 +128,7 @@ test.describe('Maths: the Schulte table', () => {
 
   test('a faster table is a new record, a slower one shows the record to beat', async ({ page }) => {
     await open(page, SCHULTE);
-    await page.getByRole('button', { name: '1–9' }).click();
+    await page.getByRole('button', { name: '3×3' }).click();
     await solve(page, 9, 2000);
     await page.locator('#btn-next-schulte').click();
     await expect(page.locator('#schulte-grid .schulte-cell.found')).toHaveCount(0);
@@ -159,5 +162,75 @@ test.describe('Maths: the Schulte table', () => {
     await expect(clock(page)).toHaveText('0 с');
     await page.goto('/#/math');
     await expect(page.locator('#schulte-done-count')).toBeHidden();
+  });
+
+  test('backwards: 16 first, then 15…; a number already passed is no mistake; its own record', async ({ page }) => {
+    await open(page, SCHULTE);
+    await page.getByRole('button', { name: 'Назад' }).click();
+    await expect(page.getByRole('button', { name: 'Назад' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(target(page)).toHaveText('16');
+    await expect(hint(page)).toHaveText('Знайди числа від 16 до 1 у зворотному порядку. Почни з 16.');
+    await expect.poll(said(page)).toContain('від шістнадцяти до одного у зворотному порядку.');
+    await cell(page, 1).click();
+    await expect(hint(page)).toHaveText('Це 1. Шукай 16.');
+    await cell(page, 16).click();
+    await expect(target(page)).toHaveText('15');
+    await cell(page, 16).dispatchEvent('click'); // found already
+    await expect(hint(page)).toHaveText('Молодець! Тепер шукай 15.');
+    await page.clock.runFor(1000);
+    await tapAll(page, upTo(15).reverse(), 1000);
+    await expect(hint(page)).toHaveText('Готово! Твій час: 15 с ⭐');
+    await expect(page.locator('#schulte-best')).toHaveText('Рекорд: 15 с');
+    // forwards has no record yet
+    await page.getByRole('button', { name: 'Вперед' }).click();
+    await expect(target(page)).toHaveText('1');
+    await expect(page.locator('#schulte-best')).toBeHidden();
+    await page.goto('/#/math');
+    await expect(page.locator('#schulte-done-count')).toHaveText('Таблиць пройдено: 1 ⭐ · рекорд 16–1: 15 с');
+  });
+
+  test('by tens: 10, 20 … 90 in a 3×3 table, said in words; kept after a reload', async ({ page }) => {
+    await open(page, SCHULTE);
+    await page.getByRole('button', { name: '3×3' }).click();
+    await page.getByRole('button', { name: 'по 10', exact: true }).click();
+    const cells = page.locator('#schulte-grid .schulte-cell');
+    await expect(cells).toHaveCount(9);
+    expect((await cells.allTextContents()).map(Number).sort((a, b) => a - b)).toEqual(upTo(9, 10));
+    await expect(target(page)).toHaveText('10');
+    await expect(hint(page)).toHaveText('Знайди десятки від 10 до 90 по порядку. Почни з 10.');
+    await expect.poll(said(page)).toContain('Знайди десятки від десяти до дев’яноста по порядку.');
+    await cell(page, 40).click();
+    await expect(hint(page)).toHaveText('Це 40. Шукай 10.');
+    await page.clock.runFor(1000); // the clock is going: a fixed second, so the time stays exact
+    expect(await spoken(page)).toContain('Шукай десять.');
+    await tapAll(page, upTo(9, 10), 1000);
+    await expect(hint(page)).toHaveText('Готово! Твій час: 9 с ⭐');
+
+    await page.reload();
+    await page.clock.pauseAt(new Date('2026-09-01T09:10:00'));
+    await expect(page.getByRole('button', { name: 'по 10', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: '3×3' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(cells).toHaveCount(9);
+    await expect(page.locator('#schulte-best')).toHaveText('Рекорд: 9 с');
+    await page.goto('/#/math');
+    await expect(page.locator('#schulte-done-count')).toHaveText('Таблиць пройдено: 1 ⭐ · рекорд 10–90: 9 с');
+  });
+
+  test('by hundreds, backwards: 1600 first; every number fits its cell', async ({ page }) => {
+    await open(page, SCHULTE);
+    await page.getByRole('button', { name: 'Назад' }).click();
+    await page.getByRole('button', { name: 'по 100' }).click();
+    await expect(page.locator('#schulte-grid .schulte-cell')).toHaveCount(16);
+    await expect(target(page)).toHaveText('1600');
+    await expect(hint(page)).toHaveText('Знайди сотні від 1600 до 100 у зворотному порядку. Почни з 1600.');
+    await expect.poll(said(page)).toContain('Почни з тисячі шестисот.');
+    // four digits stay inside the cell, also on the smallest phone
+    await page.setViewportSize({ width: 320, height: 568 });
+    const fits = await page.locator('#schulte-grid .schulte-cell').evaluateAll((els) => els.every((el) => el.scrollWidth <= el.clientWidth));
+    expect(fits).toBe(true);
+    await cell(page, 1600).click();
+    await cell(page, 1400).click();
+    await expect(hint(page)).toHaveText('Це 1400. Шукай 1500.');
+    await expect.poll(said(page)).toContain('Шукай 1500.');
   });
 });

@@ -1,7 +1,12 @@
+import { NUMBER_WORDS } from './numbers.js';
+
 /**
  * The Schulte table («Таблиця Шульте»): the numbers 1…n² scattered over an n×n grid; the child taps them in order
- * as fast as they can. 3×3 (1–9) to start with, 4×4 (1–16) as in the primer. Pure helpers — easy to unit test.
+ * as fast as they can. 3×3 (1–9) to start with, 4×4 (1–16) as in the primer; forwards or backwards; ones, tens
+ * (10…160) or hundreds (100…1600). The table is made of ranks 1…n², a cell shows rank × step.
+ * Pure helpers — easy to unit test.
  */
+
 export const SCHULTE_SIZES = [3, 4];
 export const SCHULTE_DEFAULT_SIZE = 4;
 /** Wrong taps while looking for one number before its cell is shown (a gentle pulse). */
@@ -23,24 +28,81 @@ export function makeSchulte(size = SCHULTE_DEFAULT_SIZE, rnd = Math.random, prev
       const j = Math.floor(rnd() * (i + 1));
       [cells[i], cells[j]] = [cells[j], cells[i]];
     }
-    if (!cells.every((v, i) => v === i + 1) && !same(cells, prev)) return cells;
+    const inOrder = cells.every((v, i) => v === i + 1) || cells.every((v, i) => v === n - i);
+    if (!inOrder && !same(cells, prev)) return cells;
   }
   // a broken rnd: one swap makes it differ from both
   [cells[0], cells[1]] = [cells[1], cells[0]];
   return cells;
 }
 
-// «до дев’яти», «до шістнадцяти»: the last number after «до»
-const UP_TO = { 9: 'дев’яти', 16: 'шістнадцяти' };
+/** The way to go: forwards (1, 2, 3…) or backwards (16, 15, 14…). */
+export const SCHULTE_ORDERS = ['up', 'down'];
+/** What is counted: ones (1…16), tens (10…160) or hundreds (100…1600). */
+export const SCHULTE_STEPS = [1, 10, 100];
+export const schulteOrder = (order) => (SCHULTE_ORDERS.includes(order) ? order : 'up');
+export const schulteStep = (step) => (SCHULTE_STEPS.includes(Number(step)) ? Number(step) : 1);
+
+/** A table's kind: size, order and step, all checked. */
+export function schulteMode({ size, order, step } = {}) {
+  return { size: schulteSize(size), order: schulteOrder(order), step: schulteStep(step) };
+}
+
+/** The numbers to find, in the order to find them: 1…16, 16…1, 10…160, 160…10… */
+export function schulteSequence(mode) {
+  const { size, order, step } = schulteMode(mode);
+  const ranks = Array.from({ length: size * size }, (_, i) => i + 1);
+  if (order === 'down') ranks.reverse();
+  return ranks.map((r) => r * step);
+}
+
+/** Where the record is kept: "4" for 1–16 (as before), "4-down", "3-x10", "4-down-x100"… */
+export function schulteKey(mode) {
+  const { size, order, step } = schulteMode(mode);
+  return `${size}${order === 'down' ? '-down' : ''}${step > 1 ? `-x${step}` : ''}`;
+}
+
+/** «1–16», «16–1», «10–90», «1600–100»: the first and the last number to find. */
+export function schulteLabel(mode) {
+  const seq = schulteSequence(mode);
+  return `${seq[0]}–${seq[seq.length - 1]}`;
+}
+
+/** Every kind of table, in the order the records are listed: ones, tens, hundreds; forwards, backwards; 3×3, 4×4. */
+export const SCHULTE_KEYS = SCHULTE_STEPS.flatMap((step) => SCHULTE_ORDERS.flatMap(
+  (order) => SCHULTE_SIZES.map((size) => schulteKey({ size, order, step })),
+));
+
+/** The record keys back to their labels («4-down» → «16–1»); unknown keys give null. */
+export function schulteKeyLabel(key) {
+  const m = /^([34])(-down)?(?:-x(10|100))?$/.exec(String(key));
+  return m ? schulteLabel({ size: Number(m[1]), order: m[2] ? 'down' : 'up', step: Number(m[3] || 1) }) : null;
+}
+
+// after «від», «до» and «з»: «від шістнадцяти до одного», «почни з десяти»
+const GENITIVE = {
+  1: 'одного', 9: 'дев’яти', 16: 'шістнадцяти', 10: 'десяти', 90: 'дев’яноста', 160: 'ста шістдесяти',
+  100: 'ста', 900: 'дев’ятисот', 1600: 'тисячі шестисот',
+};
+const WHAT = { 1: 'числа', 10: 'десятки', 100: 'сотні' };
+// «з одного», but «зі ста» (easier to say before «ст»)
+const from = (word) => `${/^ст/.test(word) ? 'зі' : 'з'} ${word}`;
 
 /** The task: on the screen with digits, aloud with words. */
-export function schulteQuestion(size) {
-  const last = schulteSize(size) ** 2;
+export function schulteQuestion(modeOrSize) {
+  const mode = schulteMode(typeof modeOrSize === 'object' ? modeOrSize : { size: modeOrSize });
+  const seq = schulteSequence(mode);
+  const [first, last] = [seq[0], seq[seq.length - 1]];
+  const how = mode.order === 'down' ? 'у зворотному порядку' : 'по порядку';
+  const what = WHAT[mode.step];
   return {
-    text: `Знайди числа від 1 до ${last} по порядку. Почни з 1.`,
-    speech: `Знайди числа від одного до ${UP_TO[last]} по порядку. Почни з одного.`,
+    text: `Знайди ${what} від ${first} до ${last} ${how}. Почни з ${first}.`,
+    speech: `Знайди ${what} від ${GENITIVE[first]} до ${GENITIVE[last]} ${how}. Почни ${from(GENITIVE[first])}.`,
   };
 }
+
+/** A number said aloud: words up to 20, digits after (the voice reads them). */
+export const sayNumber = (n) => NUMBER_WORDS[n] ?? String(n);
 
 // секунда / секунди / секунд
 const SECOND_FORMS = ['секунда', 'секунди', 'секунд'];
