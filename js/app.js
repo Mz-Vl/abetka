@@ -31,7 +31,10 @@ import { SyllableWordTrainer } from './features/syllable-word-trainer.js';
 import { PictureTrainer } from './features/picture-trainer.js';
 import { SentenceTrainer } from './features/sentence-trainer.js';
 import { sentenceLettersFor } from './data/sentences.js';
-import { ladderLetters, pictureLetters, readingLetters, syllableWordLetters } from './data/reading.js';
+import {
+  BLEND_KINDS, BLEND_KIND_NAME, BLEND_VOWELS, LONG_CONSONANTS, SHORT_CONSONANTS, hasBlendKind, ladderLetters, pictureLetters, readingLetters,
+  syllableWordLetters,
+} from './data/reading.js';
 import { ownPools, ownText, parseOwnSyllables, parseOwnWords, singleSource } from './data/own-reading.js';
 import { canReadWith, letterSource } from './data/letter-reading.js';
 import { OwnReading } from './state/own-reading.js';
@@ -517,8 +520,82 @@ function updateReadingTabs(letterSrc) {
   document.querySelectorAll('.reading-letters').forEach((el) => { el.hidden = Boolean(lists); });
 }
 
+/** The letters the «Склади» slide reads, in alphabet order: those that can be picked for it. */
+const SLIDE_LETTERS = UKRAINIAN_ALPHABET_ORDER.filter((ch) => [...BLEND_VOWELS, ...LONG_CONSONANTS, ...SHORT_CONSONANTS].includes(ch.toLowerCase()));
+const isVowelLetter = (ch) => BLEND_VOWELS.includes(ch.toLowerCase());
+/** The letters picked by a tap («Вибрані»), in alphabet order. */
+const chosenLetters = () => {
+  const saved = Settings.get('readingChosen');
+  const set = new Set(Array.isArray(saved) ? saved : []);
+  return SLIDE_LETTERS.filter((ch) => set.has(ch));
+};
+const blendKind = () => (BLEND_KINDS.includes(Settings.get('blendKind')) ? Settings.get('blendKind') : 'mix');
+/** Whether the «✏️ Змінити» panel of «Склади» is open. */
+let blendEditorOpen = false;
+
+/**
+ * «Склади»: where the syllables come from (the letters, or the own syllables, or one letter), the panel to change
+ * them (letters by a tap, the kind of syllables) and what it says when the kind is not made of these letters.
+ * letters — the letters read with now (null: not letters).
+ */
+function renderBlendSource({ mode, letters, letterSrc, own, source, fallback = false }) {
+  const box = $('blend-source');
+  box.hidden = Boolean(app.readingItem);
+  if (box.hidden) return;
+  const label = $('blend-from-label');
+  const chips = $('blend-from-letters');
+  chips.innerHTML = '';
+  if (letterSrc) label.textContent = `Склади з літерою ${app.readingLetter}`;
+  else if (own) label.textContent = `Мої склади: ${own}`;
+  else {
+    label.textContent = fallback ? 'Склади з літер:' : { learned: 'Склади з вивчених літер:', all: 'Склади з усіх літер:', chosen: 'Склади з вибраних літер:' }[mode] || 'Склади з літер:';
+    const shown = SLIDE_LETTERS.filter((ch) => letters.some((l) => l.toUpperCase() === ch));
+    for (const ch of shown) {
+      const chip = document.createElement('span');
+      chip.className = `blend-from-chip ${isVowelLetter(ch) ? 'is-vowel' : 'is-consonant'}`;
+      chip.textContent = ch;
+      chips.append(chip);
+    }
+    chips.setAttribute('aria-label', shown.join(', '));
+  }
+  const edit = $('btn-blend-edit');
+  edit.setAttribute('aria-expanded', String(blendEditorOpen));
+  edit.textContent = blendEditorOpen ? '✔ Готово' : '✏️ Змінити';
+  $('blend-editor').hidden = !blendEditorOpen;
+  // the letters can be picked when the syllables are made of letters
+  $('blend-letters-part').hidden = Boolean(letterSrc || own);
+  const grid = $('blend-letter-grid');
+  if (!grid.children.length) {
+    for (const ch of SLIDE_LETTERS) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `blend-pick-letter ${isVowelLetter(ch) ? 'is-vowel' : 'is-consonant'}`;
+      btn.textContent = ch;
+      btn.dataset.letter = ch;
+      btn.addEventListener('click', () => toggleBlendLetter(ch));
+      grid.append(btn);
+    }
+  }
+  const using = new Set((letters || []).map((l) => l.toUpperCase()));
+  const picked = mode === 'chosen' ? new Set(chosenLetters()) : using;
+  grid.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(picked.has(b.dataset.letter))));
+  const kind = blendKind();
+  setPressed(document.querySelectorAll('[data-blend-kind]'), (b) => b.dataset.blendKind === kind);
+  $('blend-kind-name').textContent = BLEND_KIND_NAME[kind];
+  return hasBlendKind(source, kind);
+}
+
+/** A tap on a letter in «✏️ Змінити»: the syllables are read from the picked letters («Вибрані») from now on. */
+function toggleBlendLetter(ch) {
+  const mode = Settings.get('readingLetters');
+  const from = mode === 'chosen' ? chosenLetters() : blendTrainer.letters.map((l) => l.toUpperCase());
+  const next = from.includes(ch) ? from.filter((l) => l !== ch) : [...from, ch];
+  Settings.set({ readingLetters: 'chosen', readingChosen: next });
+  applyReadingLetters();
+}
+
 function applyReadingLetters() {
-  const mode = ['all', 'own'].includes(Settings.get('readingLetters')) ? Settings.get('readingLetters') : 'learned';
+  const mode = ['all', 'own', 'chosen'].includes(Settings.get('readingLetters')) ? Settings.get('readingLetters') : 'learned';
   setPressed(document.querySelectorAll('[data-reading-letters]'), (b) => b.dataset.readingLetters === mode);
   const all = { letters: UKRAINIAN_ALPHABET_ORDER, fallback: false };
   const learned = learnedLetters();
@@ -550,7 +627,9 @@ function applyReadingLetters() {
         : `Для цієї вправи слів з літерою ${app.readingLetter} ще немає — читаємо з вивчених літер. `;
       note.append(back);
       note.hidden = false;
-      trainer.setLetters(list.length ? letterSrc : lettersOf(learned).letters);
+      const src = list.length ? letterSrc : lettersOf(learned).letters;
+      if (trainer === blendTrainer) blendNote(note, renderBlendSource({ mode, letters: list.length ? null : src, letterSrc: list.length ? letterSrc : null, source: src }));
+      trainer.setLetters(src, blendKind());
       return;
     }
     if (app.readingItem) {
@@ -562,17 +641,22 @@ function applyReadingLetters() {
       note.textContent = `Читаємо «${app.readingItem}». `;
       note.append(back);
       note.hidden = false;
+      if (trainer === blendTrainer) renderBlendSource({ mode });
       trainer.setLetters(singleSource(app.readingItem));
       return;
     }
     if (mode === 'own' && ownList.length) {
       note.hidden = true;
-      trainer.setLetters({ own: true, ...own });
+      note.textContent = '';
+      const source = { own: true, ...own };
+      if (trainer === blendTrainer) blendNote(note, renderBlendSource({ mode, own: `${ownList.length}`, source }));
+      trainer.setLetters(source, blendKind());
       return;
     }
-    const { letters, fallback } = mode === 'all' ? all : lettersOf(learned);
+    const { letters, fallback } = mode === 'all' ? all : lettersOf(mode === 'chosen' ? chosenLetters() : learned);
     note.hidden = !fallback && mode !== 'own';
-    note.textContent = fallback ? `Вивчених літер поки замало, тому читаємо з ${letters.join(', ')}.` : '';
+    const whose = mode === 'chosen' ? 'Вибраних' : 'Вивчених';
+    note.textContent = fallback ? `${whose} літер поки замало, тому читаємо з ${letters.join(', ')}.` : '';
     if (mode === 'own' && !ownWhat) {
       // an exercise the own lists have nothing for (sentences)
       note.textContent = `Своїх речень поки немає — читаємо з ${fallback ? letters.join(', ') : 'вивчених літер'}.`;
@@ -584,8 +668,18 @@ function applyReadingLetters() {
       note.textContent = `Своїх ${ownWhat} для цієї вправи ще немає — додайте їх у `;
       note.append(link, `. Поки читаємо з ${fallback ? letters.join(', ') : 'вивчених літер'}.`);
     }
-    trainer.setLetters(letters);
+    if (trainer === blendTrainer) blendNote(note, renderBlendSource({ mode, letters, source: letters, fallback }));
+    trainer.setLetters(letters, blendKind());
   });
+}
+
+/** When the letters make no syllables of the chosen kind, the round is a mix — and the note says so. */
+function blendNote(note, kindMade) {
+  if (kindMade) return;
+  const kind = blendKind();
+  const example = BLEND_KIND_NAME[kind].match(/\(([^),]+)/u)?.[1] || '';
+  note.append(`${note.textContent ? ' ' : ''}Складів на зразок «${example}» з цих літер не виходить — читаємо мікс.`);
+  note.hidden = false;
 }
 
 function renderReadingCount() {
@@ -604,7 +698,13 @@ function renderReadingCount() {
 }
 
 document.querySelectorAll('[data-reading-letters]').forEach((btn) => btn.addEventListener('click', () => {
-  Settings.set({ readingLetters: btn.dataset.readingLetters });
+  const mode = btn.dataset.readingLetters;
+  if (mode === 'chosen' && !chosenLetters().length) {
+    // nothing picked yet: start from the letters read with now, and show where to pick them
+    Settings.set({ readingChosen: readingLetters(learnedLetters()).letters.map((l) => l.toUpperCase()) });
+  }
+  if (mode === 'chosen' && app.screen === 'reading') blendEditorOpen = true;
+  Settings.set({ readingLetters: mode });
   applyReadingLetters();
   ({ ladder: ladderTrainer, sylwords: syllableWordTrainer, pictures: pictureTrainer, sentences: sentenceTrainer }[app.screen] || blendTrainer).ask();
 }));
@@ -618,6 +718,14 @@ const syllablePicker = new SyllablePicker({
   },
 });
 blendTrainer.onRead = renderReadingCount;
+$('btn-blend-edit').addEventListener('click', () => {
+  blendEditorOpen = !blendEditorOpen;
+  applyReadingLetters();
+});
+document.querySelectorAll('[data-blend-kind]').forEach((btn) => btn.addEventListener('click', () => {
+  Settings.set({ blendKind: btn.dataset.blendKind });
+  applyReadingLetters();
+}));
 ladderTrainer.onRead = renderReadingCount;
 syllableWordTrainer.onRead = renderReadingCount;
 pictureTrainer.onRead = renderReadingCount;

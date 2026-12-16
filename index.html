@@ -755,6 +755,7 @@
         <div class="segmented small reading-letters" role="group" aria-label="З яких літер читати">
           <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені</button>
           <button type="button" class="segmented-btn" data-reading-letters="all" aria-pressed="false">Усі</button>
+          <button type="button" class="segmented-btn" data-reading-letters="chosen" aria-pressed="false">Вибрані</button>
           <button type="button" class="segmented-btn" data-reading-letters="own" aria-pressed="false">Мої</button>
         </div>
       </div>
@@ -765,6 +766,32 @@
             <h1 class="stage-heading" id="heading-reading">Злий звуки</h1>
             <a class="ctrl-btn btn-secondary small pick-open-btn" id="btn-pick-open" href="#/reading/pick">✏️ Свої</a>
             <span class="ex-streak blend-count" id="blend-count">1 / 5</span>
+          </div>
+          <div class="blend-source" id="blend-source">
+            <div class="blend-from">
+              <span class="blend-from-label" id="blend-from-label">Склади з літер:</span>
+              <span class="blend-from-letters" id="blend-from-letters"></span>
+              <button type="button" class="ctrl-btn btn-secondary small blend-edit-btn" id="btn-blend-edit" aria-expanded="false" aria-controls="blend-editor">✏️ Змінити</button>
+            </div>
+            <div class="blend-editor" id="blend-editor" hidden>
+              <div class="blend-editor-part" id="blend-letters-part">
+                <p class="blend-editor-title">Літери — натисни, щоб додати чи прибрати:</p>
+                <div class="blend-letter-grid" id="blend-letter-grid" role="group" aria-label="Літери для складів"></div>
+              </div>
+              <div class="blend-editor-part">
+                <p class="blend-editor-title">Які склади читати:</p>
+                <div class="segmented small blend-kinds" role="group" aria-label="Які склади читати">
+                  <button type="button" class="segmented-btn" data-blend-kind="mix" aria-pressed="true" title="Мікс: усі види складів">Мікс</button>
+                  <button type="button" class="segmented-btn" data-blend-kind="open" aria-pressed="false" title="Злиття: приголосний і голосний">ма</button>
+                  <button type="button" class="segmented-btn" data-blend-kind="closed" aria-pressed="false" title="Голосний і приголосний">ам</button>
+                  <button type="button" class="segmented-btn" data-blend-kind="cvc" aria-pressed="false" title="Закритий склад із трьох літер">мак</button>
+                  <button type="button" class="segmented-btn" data-blend-kind="vcv" aria-pressed="false" title="Голосний, приголосний, голосний">ама</button>
+                  <button type="button" class="segmented-btn" data-blend-kind="cluster" aria-pressed="false" title="Склади зі збігом приголосних">сто</button>
+                </div>
+                <p class="blend-kind-name" id="blend-kind-name"></p>
+              </div>
+            </div>
+            <ol class="blend-round" id="blend-round" aria-label="Склади цього кола"></ol>
           </div>
           <p class="blend-note" id="blend-note" hidden></p>
           <div class="blend-syl" id="blend-syl" role="img" aria-label="">
@@ -839,6 +866,7 @@
         <div class="segmented small reading-letters" role="group" aria-label="З яких літер читати">
           <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені</button>
           <button type="button" class="segmented-btn" data-reading-letters="all" aria-pressed="false">Усі</button>
+          <button type="button" class="segmented-btn" data-reading-letters="chosen" aria-pressed="false">Вибрані</button>
           <button type="button" class="segmented-btn" data-reading-letters="own" aria-pressed="false">Мої</button>
         </div>
       </div>
@@ -881,6 +909,7 @@
         <div class="segmented small reading-letters" role="group" aria-label="З яких літер читати">
           <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені</button>
           <button type="button" class="segmented-btn" data-reading-letters="all" aria-pressed="false">Усі</button>
+          <button type="button" class="segmented-btn" data-reading-letters="chosen" aria-pressed="false">Вибрані</button>
           <button type="button" class="segmented-btn" data-reading-letters="own" aria-pressed="false">Мої</button>
         </div>
       </div>
@@ -928,6 +957,7 @@
         <div class="segmented small reading-letters" role="group" aria-label="З яких літер читати">
           <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені</button>
           <button type="button" class="segmented-btn" data-reading-letters="all" aria-pressed="false">Усі</button>
+          <button type="button" class="segmented-btn" data-reading-letters="chosen" aria-pressed="false">Вибрані</button>
           <button type="button" class="segmented-btn" data-reading-letters="own" aria-pressed="false">Мої</button>
         </div>
       </div>
@@ -971,6 +1001,7 @@
         <div class="segmented small reading-letters" role="group" aria-label="З яких літер читати">
           <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені</button>
           <button type="button" class="segmented-btn" data-reading-letters="all" aria-pressed="false">Усі</button>
+          <button type="button" class="segmented-btn" data-reading-letters="chosen" aria-pressed="false">Вибрані</button>
           <button type="button" class="segmented-btn" data-reading-letters="own" aria-pressed="false">Мої</button>
         </div>
       </div>

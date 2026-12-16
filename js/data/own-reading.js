@@ -16,13 +16,20 @@ const PICTURE = /\p{Extended_Pictographic}/u;
 /** Lowercase, the apostrophes made one (’), «ʼ'`» → «’». */
 const tidy = (text) => text.toLowerCase().replace(/['ʼ`]/gu, '’').trim();
 
+/** One vowel («ма», «сто», «стра»), or «vowel + consonant + vowel» («ама»). */
+const isSlideSyllable = (t) => {
+  const n = (t.match(VOWELS) || []).length;
+  return n === 1 || (n === 2 && [...t].length === 3 && !t[1].match(VOWELS) && Boolean(t[0].match(VOWELS)));
+};
+
 /** Splits a text into entries: by commas, semicolons and new lines. */
 export function ownEntries(text) {
   return String(text || '').split(/[,;\n]+/u).map((s) => s.trim()).filter(Boolean);
 }
 
 /**
- * Syllables for the «Склади» slide: two or three letters with one vowel — «ма», «ам», «мак».
+ * Syllables for the «Склади» slide: two to four letters with one vowel — «ма», «ам», «мак», «сто», «ост», «стра» —
+ * or «vowel + consonant + vowel» («ама»).
  * Only the letters the slide can stretch: no я, ю, є, ї, й, ь or apostrophe yet. Each entry may hold several,
  * separated by spaces. Returns { syllables: [text], errors: [{ entry, reason }] }.
  */
@@ -35,9 +42,8 @@ export function parseOwnSyllables(text) {
     let reason = null;
     if (!UA_LETTERS.test(entry)) reason = 'лише українські літери';
     else if (![...entry].every((ch) => SLIDE_LETTERS.has(ch))) reason = 'літер я, ю, є, ї, й, ь і апострофа в складах ще немає';
-    else if ((entry.match(VOWELS) || []).length !== 1) reason = 'у складі має бути одна голосна';
-    else if (![2, 3].includes([...entry].length)) reason = 'склад — це 2 або 3 літери';
-    else if ([...entry].length === 3 && !(entry[1].match(VOWELS))) reason = 'у складі з трьох літер голосна посередині';
+    else if ([...entry].length < 2 || [...entry].length > 4) reason = 'склад — це від 2 до 4 літер';
+    else if (!isSlideSyllable(entry)) reason = 'одна голосна (або «ама»: голосна, приголосна, голосна)';
     if (reason) errors.push({ entry: raw, reason });
     else if (!syllables.includes(entry)) syllables.push(entry);
   }
@@ -101,7 +107,9 @@ export function readingRouteFor(item) {
   const text = tidy(String(item || ''));
   if (!text || !UA_LETTERS.test(text)) return null;
   const enc = encodeURIComponent(text);
-  if (parseOwnSyllables(text).syllables.length === 1) return `#/reading/one/${enc}`;
+  // a word that is a syllable too («вовк», «стіл») reads better on the ladder
+  const asSyllable = parseOwnSyllables(text).syllables;
+  if (asSyllable.length === 1 && !['cluster', 'vcv'].includes(makeSyllable(text).kind)) return `#/reading/one/${enc}`;
   if (wordSyllables(text).length >= 2) return `#/reading/words/${enc}`;
   return `#/reading/ladder/${enc}`;
 }

@@ -1,0 +1,175 @@
+import { expect, test } from '@playwright/test';
+import { stubSpeech } from './helpers.js';
+
+/** Letters the child has started: the reading takes its syllables from them. */
+async function seed(page, { letters = [], settings = null, own = null } = {}) {
+  await page.addInitScript(({ list, set, mine }) => {
+    if (sessionStorage.getItem('seeded')) return;
+    sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('abetka-progress-v1', JSON.stringify(Object.fromEntries(list.map((ch) => [ch, { upper: 3, lower: 0, game: [] }]))));
+    if (set) localStorage.setItem('abetka-settings-v1', JSON.stringify(set));
+    if (mine) localStorage.setItem('abetka-reading-own-v1', JSON.stringify(mine));
+  }, { list: letters, set: settings, mine: own });
+}
+
+const label = (page) => page.locator('#blend-from-label');
+const chips = (page) => page.locator('#blend-from-letters .blend-from-chip');
+const round = (page) => page.locator('#blend-round li');
+const note = (page) => page.locator('#blend-note');
+const edit = (page) => page.locator('#btn-blend-edit');
+const kindBtn = (page, text) => page.locator('[data-blend-kind]', { hasText: new RegExp(`^${text}$`, 'u') });
+const pickLetter = (page, ch) => page.locator(`.blend-pick-letter[data-letter="${ch}"]`);
+const lettersMode = (page, name) => page.locator('#screen-reading .reading-letters').getByRole('button', { name, exact: true });
+const roundTexts = async (page) => round(page).allTextContents().then((l) => l.map((t) => t.replace(' ✓', '')));
+
+/** Reads the syllable on the screen with the keyboard and goes on. */
+async function readOne(page) {
+  await page.locator('#blend-track').focus();
+  await page.keyboard.press('End');
+}
+
+test.describe('«Склади»: where the syllables come from', () => {
+  test.beforeEach(async ({ page }) => { await stubSpeech(page); });
+
+  test('the letters read with are shown, vowels and consonants by colour', async ({ page }) => {
+    await seed(page, { letters: ['М', 'Н', 'А', 'О', 'У', 'И', 'Л'] });
+    await page.goto('/#/reading');
+    await expect(label(page)).toHaveText('Склади з вивчених літер:');
+    await expect(chips(page)).toHaveText(['А', 'И', 'Л', 'М', 'Н', 'О', 'У']);
+    await expect(page.locator('#blend-from-letters .is-vowel')).toHaveText(['А', 'И', 'О', 'У']);
+    await expect(note(page)).toBeHidden();
+    await expect(page.locator('#blend-editor')).toBeHidden();
+  });
+
+  test('the round in a row: the syllable now, then ✓ once read; «Далі» moves on', async ({ page }) => {
+    await seed(page, { letters: ['М', 'Н', 'А', 'О', 'У'] });
+    await page.goto('/#/reading');
+    await expect(round(page)).toHaveCount(5);
+    const syl = (await page.locator('#blend-syl').getAttribute('aria-label')).replace('Склад ', '');
+    expect((await roundTexts(page))[0]).toBe(syl);
+    await expect(round(page).nth(0)).toHaveClass(/now/);
+    await expect(round(page).nth(0)).toHaveAttribute('aria-current', 'step');
+    await expect(round(page).nth(1)).toHaveClass(/later/);
+    await readOne(page);
+    await expect(round(page).nth(0)).toHaveClass(/read/);
+    await expect(round(page).nth(0)).toHaveAttribute('aria-label', `${syl} — прочитано`);
+    await page.getByRole('button', { name: 'Далі' }).click();
+    await expect(round(page).nth(1)).toHaveClass(/now/);
+    const next = (await page.locator('#blend-syl').getAttribute('aria-label')).replace('Склад ', '');
+    expect((await roundTexts(page))[1]).toBe(next);
+  });
+
+  test('«✏️ Змінити»: a tap on a letter reads from the picked letters («Вибрані»), kept after a reload', async ({ page }) => {
+    await seed(page, { letters: ['М', 'Н', 'А', 'О', 'У'] });
+    await page.goto('/#/reading');
+    await edit(page).click();
+    await expect(edit(page)).toHaveAttribute('aria-expanded', 'true');
+    await expect(edit(page)).toHaveText('✔ Готово');
+    await expect(page.locator('#blend-editor')).toBeVisible();
+    // the letters read with now are pressed
+    await expect(pickLetter(page, 'М')).toHaveAttribute('aria-pressed', 'true');
+    await expect(pickLetter(page, 'Ф')).toHaveAttribute('aria-pressed', 'false');
+    // no я, ю, є, ї, й, ь: the slide does not read them
+    await expect(pickLetter(page, 'Я')).toHaveCount(0);
+    await pickLetter(page, 'Ф').click();
+    await pickLetter(page, 'М').click();
+    await pickLetter(page, 'Н').click();
+    await expect(lettersMode(page, 'Вибрані')).toHaveAttribute('aria-pressed', 'true');
+    await expect(label(page)).toHaveText('Склади з вибраних літер:');
+    await expect(chips(page)).toHaveText(['А', 'О', 'У', 'Ф']);
+    for (const t of await roundTexts(page)) expect(t, t).toMatch(/^[аоуф]+$/u);
+    await page.reload();
+    await expect(chips(page)).toHaveText(['А', 'О', 'У', 'Ф']);
+    await expect(lettersMode(page, 'Вибрані')).toHaveAttribute('aria-pressed', 'true');
+    // the panel opens when asked, and «✔ Готово» closes it
+    await expect(page.locator('#blend-editor')).toBeHidden();
+    await edit(page).click();
+    await edit(page).click();
+    await expect(page.locator('#blend-editor')).toBeHidden();
+    await expect(edit(page)).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('«Вибрані» with nothing picked yet starts from the letters read now and opens the panel', async ({ page }) => {
+    await seed(page, { letters: ['М', 'Н', 'А', 'О', 'У'] });
+    await page.goto('/#/reading');
+    await lettersMode(page, 'Вибрані').click();
+    await expect(page.locator('#blend-editor')).toBeVisible();
+    await expect(chips(page)).toHaveText(['А', 'М', 'Н', 'О', 'У']);
+  });
+
+  test('picked letters that make no syllable: the first letters, and that is said', async ({ page }) => {
+    await seed(page, { settings: { readingLetters: 'chosen', readingChosen: ['А', 'О'] } });
+    await page.goto('/#/reading');
+    await expect(note(page)).toHaveText('Вибраних літер поки замало, тому читаємо з А, О, У, И, І, М, Н.');
+    await expect(label(page)).toHaveText('Склади з літер:');
+    // the panel shows what was picked, not the letters read with meanwhile
+    await edit(page).click();
+    await expect(pickLetter(page, 'А')).toHaveAttribute('aria-pressed', 'true');
+    await expect(pickLetter(page, 'М')).toHaveAttribute('aria-pressed', 'false');
+    // a consonant picked: syllables of the picked letters
+    await pickLetter(page, 'М').click();
+    await expect(note(page)).toBeHidden();
+    await expect(chips(page)).toHaveText(['А', 'М', 'О']);
+  });
+
+  test('the kind of syllables: a round of «ам» only; a kind the letters do not make — a mix, and that is said', async ({ page }) => {
+    await seed(page, { letters: ['М', 'Н', 'А', 'О', 'У'] });
+    await page.goto('/#/reading');
+    await edit(page).click();
+    await expect(kindBtn(page, 'Мікс')).toHaveAttribute('aria-pressed', 'true');
+    await kindBtn(page, 'ам').click();
+    await expect(kindBtn(page, 'ам')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#blend-kind-name')).toHaveText('Голосний + приголосний (ам)');
+    for (const t of await roundTexts(page)) expect(t, t).toMatch(/^[аоу][мн]$/u);
+    await kindBtn(page, 'ама').click();
+    for (const t of await roundTexts(page)) expect(t, t).toMatch(/^[аоу][мн][аоу]$/u);
+    // «м», «н» start no syllable together
+    await kindBtn(page, 'сто').click();
+    await expect(note(page)).toHaveText('Складів на зразок «сто» з цих літер не виходить — читаємо мікс.');
+    await pickLetter(page, 'С').click();
+    await pickLetter(page, 'Т').click();
+    await expect(note(page)).toBeHidden();
+    // «ст», «см», «сн»: they start syllables
+    for (const t of await roundTexts(page)) expect(t, t).toMatch(/^с[тмн][аоу]$/u);
+    // kept
+    await page.reload();
+    await expect(page.locator('#blend-editor')).toBeHidden();
+    for (const t of await roundTexts(page)) expect(t, t).toMatch(/^с[тмн][аоу]$/u);
+  });
+
+  test('own syllables («Мої»): their count; the kinds, but no letters to pick', async ({ page }) => {
+    await seed(page, { settings: { readingLetters: 'own' }, own: { syllables: ['ма', 'ам', 'сто'], words: [] } });
+    await page.goto('/#/reading');
+    await expect(label(page)).toHaveText('Мої склади: 3');
+    await expect(chips(page)).toHaveCount(0);
+    await edit(page).click();
+    await expect(page.locator('#blend-letters-part')).toBeHidden();
+    await kindBtn(page, 'сто').click();
+    await expect(round(page)).toHaveText(['сто', 'сто', 'сто', 'сто', 'сто']);
+  });
+
+  test('one letter («Читай з Г»): its syllables; one syllable from a lesson: no source', async ({ page }) => {
+    await seed(page, { letters: ['М', 'Н', 'А', 'О', 'У', 'Р'] });
+    await page.goto('/#/reading/with/г');
+    await expect(label(page)).toHaveText('Склади з літерою Г');
+    await edit(page).click();
+    await expect(page.locator('#blend-letters-part')).toBeHidden();
+    await kindBtn(page, 'сто').click();
+    for (const t of await roundTexts(page)) expect(t, t).toMatch(/^гр[аоу]$/u);
+    await page.goto(`/#/reading/one/${encodeURIComponent('ма')}`);
+    await expect(page.locator('#blend-source')).toBeHidden();
+  });
+});
+
+test.describe('«Склади» on a wide screen', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+  test('where the syllables come from is on the left, the syllable on the right', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'the desktop layout');
+    await stubSpeech(page);
+    await page.goto('/#/reading');
+    const source = await page.locator('#blend-source').boundingBox();
+    const syl = await page.locator('#blend-syl').boundingBox();
+    expect(source.x + source.width).toBeLessThanOrEqual(syl.x);
+    expect(source.y).toBeLessThan(syl.y + syl.height);
+  });
+});

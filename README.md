@@ -22,7 +22,7 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
 | Comparing | `#/math/compare` | comparing two numbers within 10 or 20 with objects: pick «>», «<» or «=» |
 | Number bonds | `#/math/bonds` | number bonds within 10 («будиночок»): 7 is 5 and ? — pick the missing part |
 | Schulte table | `#/math/schulte` | 1–9 or 1–16 scattered over a 3×3 / 4×4 grid — tap them in order (or backwards, by tens or hundreds) against the clock |
-| Reading | `#/reading` | blending sounds into a syllable («м» + «а» → «ма», then «ам» and «мак»): slide a finger under it and stretch the sound aloud |
+| Reading | `#/reading` | blending sounds into a syllable («м» + «а» → «ма», then «ам», «мак», «ама», «сто»): slide a finger under it and stretch the sound aloud; the letters and the kind of syllables can be picked |
 | Word ladder | `#/reading/ladder` | a word built up one letter per rung («м → ма → мам → мама»), with a picture at the end |
 | Word by syllables | `#/reading/words` | a word under syllable arcs («со‿ва»): read syllable by syllable, then the whole word, and check yourself |
 | Find the picture | `#/reading/pictures` | read a word on your own (the voice does not say it first) and tap its picture among three look-alikes («кіт» 🐱 / «кит» 🐳); a miss shows the word by syllables |
@@ -125,10 +125,19 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   (м, н, л, с…) come first; a short one (т, к, п…) is said once and straight into the vowel. At the end the voice says
   the syllable as a whole — never a single or stretched sound: device voices say «ем» or «мммеа» instead (checked on a
   real phone with `#/voice-check`); the single sounds under the finger are recordings (see «Sounds»). A round is 5
-  syllables: 3 open ones («ма»), then a closed one («ам»: the vowel is stretched first, a short final consonant is said
-  once — «ааат») and one of three letters («мак», «сом»; a short list of syllables that would read as rude words is
-  never made). Each letter's part of the path is as long as its sound: a vowel or a long consonant 3 units, a short
-  consonant 1; a longer syllable needs a slower slide.
+  syllables. The kinds: open «ма», «vowel + consonant» «ам» (the vowel is stretched first, a short final consonant is
+  said once — «ааат»), three letters «мак», «vowel + consonant + vowel» «ама» (never starting with «и») and two
+  consonants together «сто», «кра» (only pairs that start Ukrainian syllables, `ONSETS`). A short list of syllables
+  that would read as rude words is never made. «Мікс» (the default) is open ones first, then one of each other kind
+  the letters make — «ам» always, at most 3 others, so at least 2 open ones; one kind makes the whole round of it (when
+  the letters make none of it: a mix, and the note says so). Each letter's part of the path is as long as its sound: a
+  vowel or a long consonant 3 units, a short consonant 1; a longer syllable needs a slower slide.
+- **Reading — where the syllables come from:** above the syllable (on a wide screen — on the left) the letters read
+  with are shown, vowels red and consonants blue («Склади з вивчених літер: А М Н О У»), or «Мої склади: N», or
+  «Склади з літерою Г». «✏️ Змінити» opens a panel: every letter the slide reads, a tap adds or takes one away —
+  the reading switches to «Вибрані» (`readingChosen`; in the reading exercises «Вивчені / Усі / Вибрані / Мої») —
+  and the kind of syllables («Мікс / ма / ам / мак / ама / сто», `blendKind`). The round is a row under it: read ✓,
+  the one now, those to come.
 - **Reading — word ladder:** a word from the learned letters (or NUSH stages 1–2 while they make fewer than 3 words)
   is built up rung by rung, one letter more each time; the new letter is underlined. The first rung is the known first
   letter; the child reads each next rung aloud, then taps it to hear it — a check, not a model. The whole word shows
@@ -146,8 +155,9 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   (`js/data/own-reading.js`): syllables are 2–3 letters with one vowel, made only of the letters the slide can stretch
   (no я, ю, є, ї, й, ь or apostrophe yet); words are one Ukrainian word of 2–12 letters, and a picture must be an emoji.
   What is not taken is listed with the reason. The lists are stored in `abetka-reading-own-v1` (at most 100 of each)
-  and checked again on load. «Вивчені / Усі / Мої» in the reading exercises: with «Мої» each exercise takes its share
-  — «Склади» the syllables (open, then closed, then of three letters), the ladder all the words, «По складах» those
+  and checked again on load. Own syllables are 2–4 letters with one vowel («ма», «сто», «стра») or «ама».
+  «Вивчені / Усі / Вибрані / Мої» in the reading exercises: «Вибрані» — the letters picked on «Склади»; with «Мої» each
+  exercise takes its share — «Склади» the syllables (open first, then the other kinds), the ladder all the words, «По складах» those
   of two syllables or more, «Картинки» those with a picture (the other two pictures come from the own and built-in
   words). An exercise with nothing of its own reads the learned letters and links to the settings.
 - **Reading — sentences (`#/reading/sentences`):** a short sentence with a picture («Кіт на килимі.», `js/data/sentences.js`,
@@ -199,8 +209,8 @@ js/state/             progress, maths progress, lessons, settings (localStorage)
 js/features/          exercises: letter trainer (letters and digits), tracing, forms & game, words, number line, examples, comparing, number bonds, Schulte table, finding script letters, чистомовки, lesson editor
 js/ui/                router, header sections and DOM helpers
 js/utils/             small helpers (Ukrainian plural forms)
-tests/unit/           Vitest: geometry baseline, words and syllables, digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, comparing, number bonds, the Schulte table, finding script letters, чистомовки, speech text, router, site build, CI config
-tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, Schulte table), script letters, чистомовки, settings, accessibility (axe)
+tests/unit/           Vitest: geometry baseline, words and syllables (their kinds and rounds), digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, comparing, number bonds, the Schulte table, finding script letters, чистомовки, speech text, router, site build, CI config
+tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, reading (where the syllables come from, picked letters, kinds), counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, Schulte table), script letters, чистомовки, settings, accessibility (axe)
 tests/golden/         geometry baseline captured from the old single-file version
 ```
 

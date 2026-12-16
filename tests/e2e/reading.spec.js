@@ -126,16 +126,17 @@ test.describe('reading: blending two sounds', () => {
     for (let i = 1; i <= 5; i++) {
       await expect(page.locator('#blend-count')).toHaveText(`${i} / 5`);
       read.push((await page.locator('#blend-syl').getAttribute('aria-label')).replace('Склад ', ''));
-      // the last two are a closed syllable and one of three letters: those take longer to stretch
+      // the last ones are a closed syllable and ones of three letters: those take longer to stretch
       await slide(page, { steps: 14, pause: 85 });
       await expect.poll(() => lastSaid(page)).toBe(i < 5 ? read[i - 1] : 'Молодець!');
       if (i < 5) await page.getByRole('button', { name: 'Далі' }).click();
     }
     expect(new Set(read).size).toBe(5);
-    // three open syllables («ма»), then a closed one («ам») and one of three letters («мам»)
-    for (const s of read.slice(0, 3)) expect(s).toMatch(/^[мн][аоу]$/u);
-    expect(read[3]).toMatch(/^[аоу][мн]$/u);
-    expect(read[4]).toMatch(/^[мн][аоу][мн]$/u);
+    // two open syllables («ма»), then a closed one («ам»), one of three letters («мам») and «ама»
+    for (const s of read.slice(0, 2)) expect(s).toMatch(/^[мн][аоу]$/u);
+    expect(read[2]).toMatch(/^[аоу][мн]$/u);
+    expect(read[3]).toMatch(/^[мн][аоу][мн]$/u);
+    expect(read[4]).toMatch(/^[аоу][мн][аоу]$/u);
     await expect(hint(page)).toHaveText(`«${read[4]}»! Молодець — прочитано 5 складів ⭐`);
     await expect.poll(() => lastSaid(page)).toBe('Молодець!');
     await page.getByRole('button', { name: 'Далі' }).click();
@@ -188,8 +189,8 @@ test.describe('reading: recorded sounds go with the finger', () => {
     await learn(page, ['М', 'А']);
     await page.goto('/#/reading');
     await ready(page, ['м', 'а']);
-    // the three open syllables, read with the keyboard
-    for (let i = 0; i < 3; i++) {
+    // the two open syllables, read with the keyboard
+    for (let i = 0; i < 2; i++) {
       await expect(page.locator('#blend-syl')).toHaveAttribute('aria-label', 'Склад ма');
       await page.locator('#blend-track').focus();
       await page.keyboard.press('End');

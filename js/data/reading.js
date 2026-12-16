@@ -31,8 +31,8 @@ const UNITS = { vowel: 3, long: 3, short: 1 };
 export const SYLLABLE_BLOCKLIST = ['кал', 'сук', 'хер', 'лох', 'пук', 'срак', 'дуп'];
 
 /**
- * A syllable from its letters (lowercase, hard vowels and consonants only). kind — open «ма», closed «ам» or
- * «cvc» «мак». parts — its letters in order: { ch, vowel, long, units }. consonant / vowel — its first consonant
+ * A syllable from its letters (lowercase, hard vowels and consonants only). kind — open «ма», closed «ам»,
+ * «cvc» «мак», «vcv» «ама» (a vowel, a consonant, a vowel) or «cluster» — two consonants together, «сто», «ост». parts — its letters in order: { ch, vowel, long, units }. consonant / vowel — its first consonant
  * and its vowel; long — no short consonant in it.
  */
 export function makeSyllable(text) {
@@ -42,7 +42,9 @@ export function makeSyllable(text) {
     return { ch, vowel, long, units: vowel ? UNITS.vowel : long ? UNITS.long : UNITS.short };
   });
   const v = parts.findIndex((p) => p.vowel);
-  const kind = parts.length === 3 ? 'cvc' : v === 0 ? 'closed' : 'open';
+  const together = parts.some((p, i) => i > 0 && !p.vowel && !parts[i - 1].vowel);
+  const vowels = parts.filter((p) => p.vowel).length;
+  const kind = vowels > 1 ? 'vcv' : together ? 'cluster' : parts.length === 3 ? 'cvc' : v === 0 ? 'closed' : 'open';
   return {
     text,
     kind,
@@ -84,6 +86,56 @@ export function cvcSyllables(letters) {
     .map(makeSyllable);
 }
 
+/** Two consonants that start a syllable together in Ukrainian words («сто», «три», «кла»). */
+export const ONSETS = [
+  'ст', 'ск', 'сп', 'сл', 'см', 'сн', 'св', 'тр', 'кр', 'пр', 'бр', 'гр', 'др', 'вр', 'фр', 'кл', 'пл', 'бл', 'гл',
+  'зл', 'зн', 'зв', 'кв', 'тв', 'дв', 'шк', 'шп', 'шт', 'шл', 'хл', 'хв', 'хм', 'мл', 'чт',
+];
+
+/** Syllables «two consonants + vowel» («сто», «кра») from ONSETS, without the ones in SYLLABLE_BLOCKLIST. */
+export function clusterSyllables(letters) {
+  const set = lettersSet(letters);
+  const vowels = BLEND_VOWELS.filter((v) => set.has(v));
+  return ONSETS.filter((o) => [...o].every((c) => set.has(c)))
+    .flatMap((o) => vowels.map((v) => o + v))
+    .filter((t) => !SYLLABLE_BLOCKLIST.includes(t))
+    .map(makeSyllable);
+}
+
+/** «Vowel + consonant + vowel» («ама», «ону»; not starting with «и»), without the ones in SYLLABLE_BLOCKLIST. */
+export function vcvSyllables(letters) {
+  const set = lettersSet(letters);
+  const vowels = BLEND_VOWELS.filter((v) => set.has(v));
+  // a word hardly ever starts with «и»: not first here
+  return consonantsOf(set).flatMap((c) => vowels.filter((a) => a !== 'и').flatMap((a) => vowels.map((b) => a + c + b)))
+    .filter((t) => !SYLLABLE_BLOCKLIST.includes(t))
+    .map(makeSyllable);
+}
+
+/** Which syllables a round is made of: a mix of all the kinds, or one. */
+export const BLEND_KINDS = ['mix', 'open', 'closed', 'cvc', 'vcv', 'cluster'];
+
+/** A kind in words, for the parent. */
+export const BLEND_KIND_NAME = {
+  mix: 'Мікс: усі види складів у колі',
+  open: 'Злиття: приголосний + голосний (ма)',
+  closed: 'Голосний + приголосний (ам)',
+  cvc: 'Закритий склад із трьох літер (мак)',
+  vcv: 'Голосний + приголосний + голосний (ама)',
+  cluster: 'Збіг приголосних (сто, кра)',
+};
+
+/** The syllables of each kind the letters make: { open, closed, cvc, vcv, cluster }. */
+export function blendLists(letters) {
+  return {
+    open: blendSyllables(letters),
+    closed: closedSyllables(letters),
+    cvc: cvcSyllables(letters),
+    vcv: vcvSyllables(letters),
+    cluster: clusterSyllables(letters),
+  };
+}
+
 /**
  * Letters to read with: the learned ones, or the starter letters when the learned ones
  * do not make a single syllable yet. fallback — the starter letters were used.
@@ -100,37 +152,70 @@ export function readingLetters(learned) {
  */
 export const isOwnSource = (source) => Boolean(source && !Array.isArray(source) && source.own);
 
-/** In a round: one closed syllable and one of three letters, after the open ones, when the letters make them. */
-export const ROUND_CLOSED = 1;
-export const ROUND_CVC = 1;
+/** A mixed round: the open syllables, then one of each of these kinds the letters make — from easy to harder. */
+export const MIX_KINDS = ['closed', 'cvc', 'vcv', 'cluster'];
+/** …at most this many of them: a mixed round always has at least ROUND_SIZE − MIX_OTHERS open ones. */
+export const MIX_OTHERS = 3;
 
 /**
  * One round: ROUND_SIZE syllables. First the open ones («ма») in a random order, no syllable twice and, when there
- * are enough, no consonant twice in a row; syllables with a long consonant before the short ones. Then a closed one
- * («ам») and one of three letters («мак»): from easy to harder.
+ * are enough, no consonant twice in a row; syllables with a long consonant before the short ones. Then one of each
+ * other kind the letters make (MIX_KINDS: «ам», «мак», «ама», «сто»): from easy to harder.
+ * kind — one kind only (see BLEND_KINDS): the round is all of it.
  * avoidFirst — the last syllable of the previous round does not open the next one.
  * pick — (syllables, n, avoid) → n of them: which syllables make the round when there are more than needed
  * (the reading «bag»: all of them come out before any comes back). Without it, the open ones with a long consonant.
  */
-export function makeBlendRound(letters, rnd = Math.random, avoidFirst = null, pick = null) {
+export function makeBlendRound(letters, rnd = Math.random, avoidFirst = null, pick = null, kind = 'mix') {
   if (isOwnSource(letters)) {
     // the syllables of one letter («Читай з літерою»): a round like the usual one, of its syllables only
-    if (letters.letter) return roundOf(letters.open, letters.closed, letters.cvc, rnd, avoidFirst, pick);
+    if (letters.letter) return roundOf(letters, rnd, avoidFirst, pick, kind);
     // one syllable to read (from a lesson): just it
     if (letters.single) return letters.syllables.slice(0, 1);
-    return makeOwnBlendRound(letters.syllables, rnd, avoidFirst, pick);
+    const ofKind = letters.syllables.filter((s) => s.kind === kind);
+    return makeOwnBlendRound(ofKind.length ? ofKind : letters.syllables, rnd, avoidFirst, pick);
   }
-  return roundOf(blendSyllables(letters), closedSyllables(letters), cvcSyllables(letters), rnd, avoidFirst, pick);
+  return roundOf(blendLists(letters), rnd, avoidFirst, pick, kind);
 }
 
-/** A round (see makeBlendRound) of these open, closed and three-letter syllables. */
-function roundOf(open, closed, cvc, rnd, avoidFirst, pick) {
-  let all = open;
-  if (!all.length) return [];
-  const nClosed = closed.length ? ROUND_CLOSED : 0;
-  const nCvc = cvc.length ? ROUND_CVC : 0;
-  const nOpen = ROUND_SIZE - nClosed - nCvc;
+/** Whether the letters (or a source) make syllables of this kind: a round of it can be made. */
+export function hasBlendKind(letters, kind) {
+  if (kind === 'mix') return true;
+  if (isOwnSource(letters)) {
+    if (letters.letter) return Boolean((letters[kind] || []).length);
+    return letters.syllables.some((s) => s.kind === kind);
+  }
+  return blendLists(letters)[kind].length > 0;
+}
+
+/**
+ * A round (see makeBlendRound) of these lists ({ open, closed, cvc, cluster }). kind — one kind only: the round
+ * is ROUND_SIZE of it, in the same order as the open ones (when the lists have none of it: all kinds).
+ */
+function roundOf(lists, rnd, avoidFirst, pick, kind = 'mix') {
+  const open = lists.open || [];
+  if (!open.length) return [];
+  if (kind !== 'mix' && (lists[kind] || []).length) return sequence(lists[kind], ROUND_SIZE, rnd, avoidFirst, pick);
   const choose = pick || randomPick(rnd);
+  // one of each other kind the letters make (at most MIX_OTHERS of them, at random; «ам» always), from easy to harder;
+  // the open ones fill the rest
+  let others = MIX_KINDS.filter((k) => (lists[k] || []).length);
+  // «ам» stays: the first step after «ма»
+  while (others.length > MIX_OTHERS) {
+    const can = others.filter((k) => k !== 'closed');
+    const drop = can[Math.floor(rnd() * can.length)];
+    others = others.filter((k) => k !== drop);
+  }
+  return [...sequence(open, ROUND_SIZE - others.length, rnd, avoidFirst, pick), ...others.flatMap((k) => choose(lists[k], 1))];
+}
+
+/**
+ * n syllables of a list in a random order, no syllable twice and, when there are enough, no first consonant twice
+ * in a row; those with long consonants first. pick — see makeBlendRound.
+ */
+function sequence(list, n, rnd, avoidFirst, pick) {
+  let all = list;
+  const nOpen = n;
   if (pick && all.length > nOpen) all = pick(all, nOpen, avoidFirst);
   const shuffle = (list) => {
     const a = list.slice();
@@ -155,7 +240,7 @@ function roundOf(open, closed, cvc, rnd, avoidFirst, pick) {
     if (k === -1) k = 0;
     picked.push(rest.splice(k, 1)[0]);
   }
-  return [...picked, ...choose(closed, nClosed), ...choose(cvc, nCvc)];
+  return picked;
 }
 
 /**
@@ -165,7 +250,7 @@ function roundOf(open, closed, cvc, rnd, avoidFirst, pick) {
 export function makeOwnBlendRound(syllables, rnd = Math.random, avoidFirst = null, pick = null) {
   if (!syllables.length) return [];
   const choose = pick || randomPick(rnd);
-  const rank = { open: 0, closed: 1, cvc: 2 };
+  const rank = { open: 0, closed: 1, cvc: 2, vcv: 3, cluster: 4 };
   const picked = [];
   while (picked.length < ROUND_SIZE) {
     const prev = picked.length ? picked[picked.length - 1].text : avoidFirst;

@@ -1,7 +1,7 @@
 import { SENTENCES, sentenceLetters } from './sentences.js';
 import {
   BLEND_VOWELS, LADDER_MAX_LETTERS, LADDER_MIN_WORDS, LADDER_STARTER_LETTERS, LADDER_WORDS, LONG_CONSONANTS,
-  SHORT_CONSONANTS, STARTER_LETTERS, blendSyllables, closedSyllables, cvcSyllables, wordSyllables,
+  SHORT_CONSONANTS, STARTER_LETTERS, blendSyllables, closedSyllables, clusterSyllables, cvcSyllables, vcvSyllables, wordSyllables,
 } from './reading.js';
 
 /**
@@ -50,7 +50,7 @@ function sentencesWith(ch, learned) {
 }
 
 /**
- * The source for reading with the letter: { own: true, letter, open, closed, cvc, syllables, ladder, sylwords,
+ * The source for reading with the letter: { own: true, letter, open, closed, cvc, vcv, cluster, syllables, ladder, sylwords,
  * pictures, sentences }. Its syllables are made of the learned letters and it (with the starter letters while they make fewer
  * than LETTER_MIN_SYLLABLES open ones); its words — see wordsWith.
  */
@@ -62,11 +62,13 @@ export function letterSource(letter, learned = []) {
   const open = slide ? blendSyllables(base).filter(has(ch)) : [];
   const closed = slide ? closedSyllables(base).filter(has(ch)) : [];
   const cvc = slide ? cvcSyllables(base).filter(has(ch)) : [];
+  const vcv = slide ? vcvSyllables(base).filter(has(ch)) : [];
+  const cluster = slide ? clusterSyllables(base).filter(has(ch)) : [];
   const ladder = wordsWith(ch, learned, LADDER_WORDS.filter((w) => [...w.word].length <= LADDER_MAX_LETTERS));
   const sylwords = wordsWith(ch, learned, LADDER_WORDS.filter((w) => wordSyllables(w.word).length >= 2));
   const pictures = wordsWith(ch, learned, LADDER_WORDS.filter((w) => w.picture));
   const sentences = sentencesWith(ch, learned);
-  return { own: true, letter: ch, open, closed, cvc, syllables: [...open, ...closed, ...cvc], ladder, sylwords, pictures, sentences };
+  return { own: true, letter: ch, open, closed, cvc, vcv, cluster, syllables: [...open, ...closed, ...cvc, ...vcv, ...cluster], ladder, sylwords, pictures, sentences };
 }
 
 /** Whether there is anything to read with the letter (no: й, ь, я, ю, є, ї — not in syllables or the words yet). */
