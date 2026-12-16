@@ -35,11 +35,12 @@ import {
   BLEND_KINDS, BLEND_KIND_NAME, BLEND_VOWELS, LONG_CONSONANTS, SHORT_CONSONANTS, hasBlendKind, ladderLetters, pictureLetters, readingLetters,
   syllableWordLetters,
 } from './data/reading.js';
-import { ownPools, ownText, ownWordsRoute, parseOwnSyllables, parseOwnWords, singleSource } from './data/own-reading.js';
+import { ownPools, ownText, ownWordsRoute, parseOwnSentences, parseOwnSyllables, parseOwnWords, singleSource } from './data/own-reading.js';
 import { canReadWith, letterSource } from './data/letter-reading.js';
 import { OwnReading } from './state/own-reading.js';
 import { SyllablePicker } from './features/syllable-picker.js';
 import { WordPicker } from './features/word-picker.js';
+import { SentencePicker } from './features/sentence-picker.js';
 import { ReadingProgress } from './state/reading-progress.js';
 import { LessonStore, reshuffleLessonWords } from './state/lessons.js';
 import { MathProgress } from './state/math-progress.js';
@@ -157,7 +158,7 @@ function render() {
   document.querySelectorAll('.screen').forEach((el) => { el.hidden = el.dataset.screen !== route.screen; });
   document.querySelectorAll('[data-nav]').forEach((el) => {
     // The "Letters" tab stays highlighted while a letter is open, "Maths" while a digit is open
-    const current = el.dataset.nav === route.screen || (el.dataset.nav === 'home' && ['letter', 'reading', 'ladder', 'sylwords', 'pictures', 'sentences', 'pick', 'pickwords', 'scriptfind', 'tongue'].includes(route.screen))
+    const current = el.dataset.nav === route.screen || (el.dataset.nav === 'home' && ['letter', 'reading', 'ladder', 'sylwords', 'pictures', 'sentences', 'pick', 'pickwords', 'picksentences', 'scriptfind', 'tongue'].includes(route.screen))
       || (el.dataset.nav === 'math' && ['digit', 'numline', 'examples', 'compare', 'bonds', 'schulte'].includes(route.screen));
     if (current) el.setAttribute('aria-current', 'page');
     else el.removeAttribute('aria-current');
@@ -278,9 +279,10 @@ function render() {
     if (route.screen === 'settings') syncSettingsUI();
     if (route.screen === 'pick') syllablePicker.open();
     if (route.screen === 'pickwords') wordPicker.open();
+    if (route.screen === 'picksentences') sentencePicker.open();
     if (route.screen === 'math') renderMath();
     if (route.screen === 'voicecheck') renderVoiceCheck($('voicecheck-groups'), $('voicecheck-voice-name'));
-    document.title = pageTitle(route.screen, { home: 'Літери', lessons: 'Уроки', settings: 'Налаштування', voicecheck: 'Перевірка голосу', pick: 'Свої склади', pickwords: 'Свої слова' }[route.screen]);
+    document.title = pageTitle(route.screen, { home: 'Літери', lessons: 'Уроки', settings: 'Налаштування', voicecheck: 'Перевірка голосу', pick: 'Свої склади', pickwords: 'Свої слова', picksentences: 'Свої речення' }[route.screen]);
     if (screenChanged) window.scrollTo({ top: 0 });
   }
   showSection(sectionOf(app.screen));
@@ -611,7 +613,7 @@ function applyReadingLetters() {
     ladder: [ladderTrainer, 'ladder-note', ladderLetters, own.ladder, 'слів'],
     sylwords: [syllableWordTrainer, 'sw-note', syllableWordLetters, own.sylwords, 'слів із двох складів і більше'],
     pictures: [pictureTrainer, 'pic-note', pictureLetters, own.pictures, 'слів із картинкою'],
-    sentences: [sentenceTrainer, 'sent-note', sentenceLettersFor, [], null],
+    sentences: [sentenceTrainer, 'sent-note', sentenceLettersFor, own.sentences, 'речень'],
   };
   [pairs[app.screen]].filter(Boolean).forEach(([trainer, noteId, lettersOf, ownList, ownWhat]) => {
     const note = $(noteId);
@@ -659,10 +661,7 @@ function applyReadingLetters() {
     note.hidden = !fallback && mode !== 'own';
     const whose = mode === 'chosen' ? 'Вибраних' : 'Вивчених';
     note.textContent = fallback ? `${whose} літер поки замало, тому читаємо з ${letters.join(', ')}.` : '';
-    if (mode === 'own' && !ownWhat) {
-      // an exercise the own lists have nothing for (sentences)
-      note.textContent = `Своїх речень поки немає — читаємо з ${fallback ? letters.join(', ') : 'вивчених літер'}.`;
-    } else if (mode === 'own') {
+    if (mode === 'own') {
       // nothing of the parent's for this exercise yet: read from the learned letters, and say where to add them
       const link = document.createElement('a');
       link.href = '#/settings';
@@ -729,6 +728,15 @@ const wordPicker = new WordPicker({
     navigate(ownWordsRoute(words));
   },
   pictures: wordPictures,
+});
+// «Свої речення»: the picked sentences are the own sentences (the same list as in the settings)
+const sentencePicker = new SentencePicker({
+  load: () => OwnReading.get().sentences,
+  save: (sentences) => OwnReading.set({ ...OwnReading.get(), sentences }),
+  onRead: () => {
+    Settings.set({ readingLetters: 'own' });
+    navigate('#/reading/sentences');
+  },
 });
 ladderTrainer.withPictures = wordPictures.get;
 syllableWordTrainer.withPictures = wordPictures.get;
@@ -1174,6 +1182,7 @@ function syncSettingsUI() {
   const text = ownText(OwnReading.get());
   $('own-syllables').value = text.syllables;
   $('own-words').value = text.words;
+  $('own-sentences').value = text.sentences;
   $('own-status').hidden = true;
 }
 
@@ -1186,14 +1195,15 @@ $('btn-read-letter').addEventListener('click', () => { app.readingReturn = locat
 $('btn-own-save').addEventListener('click', () => {
   const { syllables, errors: e1 } = parseOwnSyllables($('own-syllables').value);
   const { words, errors: e2 } = parseOwnWords($('own-words').value);
-  OwnReading.set({ syllables, words });
+  const { sentences, errors: e3 } = parseOwnSentences($('own-sentences').value);
+  OwnReading.set({ syllables, words, sentences });
   const status = $('own-status');
   status.innerHTML = '';
   const ok = document.createElement('p');
   ok.className = 'own-ok';
-  ok.textContent = `Збережено: ${syllables.length} ${pluralUk(syllables.length, ['склад', 'склади', 'складів'])} і ${words.length} ${pluralUk(words.length, ['слово', 'слова', 'слів'])}. У вправах читання оберіть «Мої».`;
+  ok.textContent = `Збережено: ${syllables.length} ${pluralUk(syllables.length, ['склад', 'склади', 'складів'])}, ${words.length} ${pluralUk(words.length, ['слово', 'слова', 'слів'])}, ${sentences.length} ${pluralUk(sentences.length, ['речення', 'речення', 'речень'])}. У вправах читання оберіть «Мої».`;
   status.append(ok);
-  const errors = [...e1, ...e2];
+  const errors = [...e1, ...e2, ...e3];
   if (errors.length) {
     const list = document.createElement('ul');
     list.setAttribute('aria-label', 'Не додано');

@@ -8,11 +8,12 @@ import { pluralUk } from '../utils/plural.js';
  *
  * keyOf(item) — the text of an item (its key and its label); toggle(list, item) → { list, full };
  * add(list, text) → { list, added, errors }; forms — the plural forms of the item («склад», «склади», «складів»);
- * buildGrid(gridEl, onTap) — fills the grid and returns a Map key → its button.
+ * buildGrid(gridEl, onTap) — fills the grid and returns a Map key → its button; listOf(keys) — the added ones as
+ * text («сом, ал, мак.» by default).
  */
 export class OwnPicker {
-  constructor({ prefix, keyOf, toggle, add, forms, clearAsk, cleared, none, buildGrid, load, save, onRead }) {
-    Object.assign(this, { keyOf, toggleList: toggle, addList: add, forms, load, save, onRead, none });
+  constructor({ prefix, keyOf, toggle, add, forms, clearAsk, cleared, none, buildGrid, load, save, onRead, listOf = (keys) => `${keys.join(', ')}.` }) {
+    Object.assign(this, { keyOf, toggleList: toggle, addList: add, forms, load, save, onRead, none, listOf });
     this.list = [];
     const $ = (id) => document.getElementById(`${prefix}-${id}`);
     this.form = $('form');
@@ -56,7 +57,7 @@ export class OwnPicker {
     this.status.innerHTML = '';
     const ok = document.createElement('p');
     ok.className = 'own-ok';
-    ok.textContent = added.length ? `Додано: ${added.join(', ')}.` : this.none;
+    ok.textContent = added.length ? `Додано: ${this.listOf(added)}` : this.none;
     this.status.append(ok);
     if (errors.length) {
       const ul = document.createElement('ul');

@@ -127,12 +127,13 @@ export class SentenceTrainer {
     this.done = true;
     this.mark();
     showPicture(this.pictureEl, picture);
-    this.pictureEl.hidden = false;
+    this.pictureEl.hidden = !picture;
     ReadingProgress.readSentence();
     if (typeof this.onRead === 'function') this.onRead();
     const last = this.index === this.round.length - 1;
     const n = this.round.length;
-    const shown = last ? `${text} ${picture} Молодець — прочитано ${n} ${pluralUk(n, ['речення', 'речення', 'речень'])} ⭐` : `${text} ${picture} Правильно ⭐`;
+    const said = picture ? `${text} ${picture}` : text; // an own sentence may have no picture
+    const shown = last ? `${said} Молодець — прочитано ${n} ${pluralUk(n, ['речення', 'речення', 'речень'])} ⭐` : `${said} Правильно ⭐`;
     // the last word is said too, like every other one, and only then the whole sentence
     const word = `${this.words[this.words.length - 1].say}.`;
     const speech = last ? `${word} ${text} Молодець!` : `${word} ${text}`;

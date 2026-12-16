@@ -102,11 +102,11 @@ test.describe('reading: sentences, word by word', () => {
     await expect(page.locator('#sent-note')).toHaveText('Вивчених літер поки замало, тому читаємо з А, О, У, И, І, М, Н, В, Л, С, К, П, Р, Т, Е.');
   });
 
-  test('with «Мої»: there are no own sentences — the learned letters are read, and that is said', async ({ page }) => {
+  test('with «Мої»: there are no own sentences — the learned letters are read, and where to add them is said', async ({ page }) => {
     await learn(page, STAGES_1_2);
     await page.addInitScript(() => localStorage.setItem('abetka-settings-v1', JSON.stringify({ readingLetters: 'own' })));
     await page.goto('/#/reading/sentences');
-    await expect(page.locator('#sent-note')).toHaveText('Своїх речень поки немає — читаємо з вивчених літер.');
+    await expect(page.locator('#sent-note')).toHaveText('Своїх речень для цієї вправи ще немає — додайте їх у Налаштуваннях. Поки читаємо з вивчених літер.');
     await expect(words(page).first()).toBeVisible();
   });
 
