@@ -118,6 +118,11 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   — «Склади» the syllables (open, then closed, then of three letters), the ladder all the words, «По складах» those
   of two syllables or more, «Картинки» those with a picture (the other two pictures come from the own and built-in
   words). An exercise with nothing of its own reads the learned letters and links to the settings.
+- **Reading — «Свої склади» (`#/reading/pick`):** «✏️ Свої» on «Склади» opens a screen to pick the syllables to read:
+  a tap on the grid (the open syllables of every consonant, a row each: «ма мо му ми мі ме») picks one, a second tap
+  or its × above the grid takes it away; others («сом», «ал») are typed in and checked as in the settings. It is the
+  same list as the own syllables of the settings, saved at every change (`js/features/syllable-picker.js`).
+  «Читати» switches the reading to «Мої» and reads them; «Очистити» asks first.
 - **Reading — «📖 Прочитай» on the «Слова» step:** the word or syllable being written opens in the reading exercise
   that suits it (`readingRouteFor`): a syllable the slide can read («ма», «сом») in «Склади», a word of two syllables
   or more in «По складах» (with its picture when a built-in word has one), any other word («мій», «м’яч») on the

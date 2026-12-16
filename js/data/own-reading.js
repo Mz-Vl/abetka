@@ -124,3 +124,42 @@ export function singleSource(item) {
     pictures: word.picture ? [word] : [],
   };
 }
+
+// ---------------------------------------------------------------------------
+// «Свої склади» on the reading screen: the own syllables picked by a tap or typed in.
+// ---------------------------------------------------------------------------
+
+const CONSONANT_ORDER = 'бвгґджзклмнпрстфхцчшщ';
+
+/** The syllables to pick from: open ones, a row for each consonant the slide can read, in alphabet order. */
+export function pickRows() {
+  return [...CONSONANT_ORDER]
+    .filter((c) => LONG_CONSONANTS.includes(c) || SHORT_CONSONANTS.includes(c))
+    .map((consonant) => ({ consonant, syllables: BLEND_VOWELS.map((v) => consonant + v) }));
+}
+
+/** A tap on a syllable: picked → not, not → picked (at the end). full — not added, OWN_MAX are picked already. */
+export function toggleOwnSyllable(list, syllable) {
+  if (list.includes(syllable)) return { list: list.filter((s) => s !== syllable), full: false };
+  if (list.length >= OWN_MAX) return { list: list.slice(), full: true };
+  return { list: [...list, syllable], full: false };
+}
+
+/**
+ * Typed syllables added to the picked ones (checked as in the settings). added — the new ones; errors — what
+ * was not taken and why; one already picked is neither.
+ */
+export function addOwnSyllables(list, text) {
+  const { syllables, errors } = parseOwnSyllables(text);
+  const out = list.slice();
+  const added = [];
+  const over = [];
+  for (const s of syllables) {
+    if (out.includes(s)) continue;
+    if (out.length >= OWN_MAX) { over.push(s); continue; }
+    out.push(s);
+    added.push(s);
+  }
+  if (over.length) errors.push({ entry: over.join(', '), reason: `не більше ${OWN_MAX} складів` });
+  return { list: out, added, errors };
+}

@@ -608,6 +608,7 @@
         <div class="trainer-card">
           <div class="trainer-top-bar" data-work-start>
             <h1 class="stage-heading" id="heading-reading">Злий звуки</h1>
+            <a class="ctrl-btn btn-secondary small pick-open-btn" id="btn-pick-open" href="#/reading/pick">✏️ Свої</a>
             <span class="ex-streak blend-count" id="blend-count">1 / 5</span>
           </div>
           <p class="blend-note" id="blend-note" hidden></p>
@@ -632,6 +633,39 @@
           </div>
         </div>
       </section>
+    </section>
+
+    <!-- ========== ЧИТАННЯ: СВОЇ СКЛАДИ ========== -->
+    <section class="screen" id="screen-pick" data-screen="pick" hidden aria-labelledby="pick-title">
+      <div class="letter-bar">
+        <a class="icon-btn" href="#/reading" aria-label="До складів" title="До складів">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+        </a>
+      </div>
+      <div class="card pick-card">
+        <h1 class="screen-title" id="pick-title">Свої склади</h1>
+        <p class="pick-lead">Торкніться складів, які читатимемо, або допишіть свої — «сом», «ал», «мак».</p>
+        <form class="pick-form" id="pick-form">
+          <label class="own-label" for="pick-input">Допиши склади</label>
+          <div class="pick-form-row">
+            <input id="pick-input" type="text" placeholder="сом, ал, мак" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+            <button type="submit" class="ctrl-btn btn-secondary small">Додати</button>
+          </div>
+        </form>
+        <div class="own-status" id="pick-status" role="status" hidden></div>
+        <div class="pick-head">
+          <p class="pick-count" id="pick-count" aria-live="polite">Ще нічого не вибрано</p>
+          <button type="button" class="link-btn pick-clear" id="btn-pick-clear" hidden>Очистити</button>
+        </div>
+        <div class="pick-chosen" id="pick-chosen" role="group" aria-label="Вибрані склади" hidden></div>
+        <div class="pick-grid" id="pick-grid" aria-label="Готові склади"></div>
+        <div class="controls-bar pick-controls">
+          <span class="controls-spacer"></span>
+          <button type="button" class="ctrl-btn btn-next" id="btn-pick-read" disabled>
+            <span>Читати</span><span class="nudge" aria-hidden="true">➡️</span>
+          </button>
+        </div>
+      </div>
     </section>
 
     <!-- ========== ЧИТАННЯ: ДРАБИНКА СЛІВ ========== -->
