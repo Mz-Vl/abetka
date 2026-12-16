@@ -19,6 +19,7 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
 | Examples | `#/math/examples` | examples within 10 or 20: pick the answer on a pad 0–10 (0–20); «На промені» shows the example on the number line |
 | Comparing | `#/math/compare` | comparing two numbers within 10 or 20 with objects: pick «>», «<» or «=» |
 | Number bonds | `#/math/bonds` | number bonds within 10 («будиночок»): 7 is 5 and ? — pick the missing part |
+| Schulte table | `#/math/schulte` | 1–9 or 1–16 scattered over a 3×3 / 4×4 grid — tap them in order against the clock |
 | Reading | `#/reading` | blending sounds into a syllable («м» + «а» → «ма», then «ам» and «мак»): slide a finger under it and stretch the sound aloud |
 | Word ladder | `#/reading/ladder` | a word built up one letter per rung («м → ма → мам → мама»), with a picture at the end |
 | Word by syllables | `#/reading/words` | a word under syllable arcs («со‿ва»): read syllable by syllable, then the whole word, and check yourself |
@@ -84,6 +85,12 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   A wrong answer is crossed out and the hint says what it makes with the known part («3 і 2 — це лише 5, а треба
   7»); from the second mistake the empty circles pulse and the hint asks to count them. Counted in
   `abetka-math-v1` (`bonds`).
+- **Schulte table:** the numbers 1–16 (or 1–9 — «1–9 / 1–16», kept in the settings) shuffled over a square grid,
+  never in order and never the same table twice in a row. «Знайди: 1» shows the number to find; a found number
+  stays green. A wrong tap shakes and says which number it was («Це 7. Шукай 5.»); after three wrong taps for one
+  number its cell pulses. The clock starts with the first tap and stops on the last number; the result is said
+  aloud and compared with the record of that size («Новий рекорд: 20 с! 🏆»). Leaving the screen or «Нова таблиця»
+  mid-way starts a fresh table. Kept in `abetka-math-v1` (`schulte`: tables done and the best time of each size).
 - **Tracing:** touching the canvas stops an auto-scroll that is still running, and the page never auto-scrolls
   while a finger is on the canvas, so the canvas does not slide under the finger.
 - **Reading — blending:** a syllable «consonant + vowel» from the letters the child has started (or the first NUSH
@@ -159,16 +166,16 @@ index.html            markup of all screens
 css/styles.css        styles (tokens → components → screens → responsive)
 js/app.js             entry point: routing, steps, lessons, settings, swipes
 js/config/grid.js     handwriting grid (line positions and slant)
-js/data/              alphabet and pronunciation, shapes of all 33 letters, word bank, digits 0–9 and the squared grid, number-line examples, examples within 10 and the hints after a wrong answer, comparing numbers, number bonds
+js/data/              alphabet and pronunciation, shapes of all 33 letters, word bank, digits 0–9 and the squared grid, number-line examples, examples within 10 and the hints after a wrong answer, comparing numbers, number bonds, the Schulte table
 js/geometry/          splines and slant, copybook building blocks, joining letters in a word
 js/render/            SVG grid and paths
 js/audio/             speech (Web Speech API) and text preparation for speech
 js/state/             progress, maths progress, lessons, settings (localStorage)
-js/features/          exercises: letter trainer (letters and digits), tracing, forms & game, words, number line, examples, comparing, number bonds, lesson editor
+js/features/          exercises: letter trainer (letters and digits), tracing, forms & game, words, number line, examples, comparing, number bonds, Schulte table, lesson editor
 js/ui/                router, header sections and DOM helpers
 js/utils/             small helpers (Ukrainian plural forms)
-tests/unit/           Vitest: geometry baseline, words and syllables, digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, comparing, number bonds, speech text, router, site build, CI config
-tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds), settings, accessibility (axe)
+tests/unit/           Vitest: geometry baseline, words and syllables, digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, comparing, number bonds, the Schulte table, speech text, router, site build, CI config
+tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, Schulte table), settings, accessibility (axe)
 tests/golden/         geometry baseline captured from the old single-file version
 ```
 

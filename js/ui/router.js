@@ -8,6 +8,7 @@
  *   #/math/examples          — examples within 10: pick the answer
  *   #/math/compare           — comparing numbers within 10: >, <, =
  *   #/math/bonds             — number bonds within 10: 7 is 5 and 2
+ *   #/math/schulte           — the Schulte table: find 1…9 or 1…16 in order
  *   #/reading                — reading: blending two sounds into a syllable («м» + «а» → «ма»)
  *   #/reading/ladder         — reading: the word ladder, one letter more on each rung («м → ма → мам → мама»)
  *   #/reading/words          — reading: a word by syllables under arcs («со‿ва»), then the whole word
@@ -55,6 +56,7 @@ export function parseHash(hash, isKnownLetter = () => true) {
     if (parts[1] === 'examples') return { screen: 'examples' };
     if (parts[1] === 'compare') return { screen: 'compare' };
     if (parts[1] === 'bonds') return { screen: 'bonds' };
+    if (parts[1] === 'schulte') return { screen: 'schulte' };
     if (parts[1] !== undefined) return /^\d$/.test(parts[1]) ? { screen: 'digit', digit: parts[1] } : { screen: 'math' };
     return { screen: 'math' };
   }

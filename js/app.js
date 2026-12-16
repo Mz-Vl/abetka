@@ -14,7 +14,9 @@ import { LetterTrainerController } from './features/letter-trainer.js';
 import { NumberLineTrainer } from './features/number-line.js';
 import { ExamplesTrainer } from './features/examples-trainer.js';
 import { CompareTrainer } from './features/compare-trainer.js';
+import { SCHULTE_SIZES, timeText } from './data/schulte.js';
 import { BondsTrainer } from './features/bonds-trainer.js';
+import { SchulteTrainer } from './features/schulte-trainer.js';
 import { WordTrainer } from './features/word-trainer.js';
 import { renderVoiceCheck } from './features/voice-check.js';
 import { BlendTrainer } from './features/blend-trainer.js';
@@ -67,6 +69,11 @@ compareTrainer.onRangeChange = (max) => {
   revealWork('compare', { onlyIfHidden: true });
 };
 const bondsTrainer = new BondsTrainer();
+const schulteTrainer = new SchulteTrainer({ size: Settings.get('schulteSize') });
+schulteTrainer.onSize = (size) => {
+  Settings.set({ schulteSize: size });
+  revealWork('schulte', { onlyIfHidden: true });
+};
 const blendTrainer = new BlendTrainer();
 const ladderTrainer = new LadderTrainer();
 const syllableWordTrainer = new SyllableWordTrainer();
@@ -132,7 +139,7 @@ function render() {
   document.querySelectorAll('[data-nav]').forEach((el) => {
     // The "Letters" tab stays highlighted while a letter is open, "Maths" while a digit is open
     const current = el.dataset.nav === route.screen || (el.dataset.nav === 'home' && ['letter', 'reading', 'ladder', 'sylwords', 'pictures', 'sentences', 'pick'].includes(route.screen))
-      || (el.dataset.nav === 'math' && ['digit', 'numline', 'examples', 'compare', 'bonds'].includes(route.screen));
+      || (el.dataset.nav === 'math' && ['digit', 'numline', 'examples', 'compare', 'bonds', 'schulte'].includes(route.screen));
     if (current) el.setAttribute('aria-current', 'page');
     else el.removeAttribute('aria-current');
   });
@@ -176,6 +183,14 @@ function render() {
       stopAllExercises();
       bondsTrainer.ask();
       revealWork('bonds', { smooth: !isFirstRender });
+    }
+  } else if (route.screen === 'schulte') {
+    app.screen = 'schulte';
+    document.title = pageTitle('schulte', 'Таблиця Шульте');
+    if (screenChanged) {
+      stopAllExercises();
+      schulteTrainer.ask();
+      revealWork('schulte', { smooth: !isFirstRender });
     }
   } else if (['reading', 'ladder', 'sylwords', 'pictures', 'sentences'].includes(route.screen)) {
     const [trainer, title] = {
@@ -244,7 +259,7 @@ function render() {
 const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 function revealWork(step = app.step, { smooth = true, onlyIfHidden = false } = {}) {
   // the maths screens have one task each: the digit or the number line
-  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds', reading: 'panel-reading', ladder: 'panel-ladder', sylwords: 'panel-sylwords', pictures: 'panel-pictures', sentences: 'panel-sentences' }[step];
+  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds', schulte: 'panel-schulte', reading: 'panel-reading', ladder: 'panel-ladder', sylwords: 'panel-sylwords', pictures: 'panel-pictures', sentences: 'panel-sentences' }[step];
   const panel = single ? $(single) : panelByStep[step];
   if (!panel) return;
   requestAnimationFrame(() => {
@@ -277,6 +292,7 @@ function stopAllExercises() {
   Object.values(animatedByStep).forEach((t) => t.stopLoop());
   digitTrainer.stopLoop();
   lineTrainer.stopLoop();
+  schulteTrainer.stop();
 }
 
 function showStep(step, restart) {
@@ -663,6 +679,11 @@ function renderMath() {
   $('bonds-solved-count').hidden = !bonds.solved;
   $('bonds-solved-count').textContent = `Складено чисел: ${bonds.solved.toLocaleString('uk-UA')} ⭐`
     + (bonds.best >= 2 ? ` · найбільше поспіль: ${bonds.best.toLocaleString('uk-UA')}` : '');
+  const tables = SCHULTE_SIZES.map((size) => [size, MathProgress.schulte(size)]);
+  const done = tables.reduce((sum, [, t]) => sum + t.done, 0);
+  $('schulte-done-count').hidden = !done;
+  $('schulte-done-count').textContent = `Таблиць пройдено: ${done.toLocaleString('uk-UA')} ⭐`
+    + tables.filter(([, t]) => t.best).map(([size, t]) => ` · рекорд 1–${size * size}: ${timeText(t.best)}`).join('');
 }
 
 // ---------- Maths: examples ----------
