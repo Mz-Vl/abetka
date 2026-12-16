@@ -13,6 +13,7 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
 |---|---|---|
 | Home | `#/` | letter picker, progress, "Continue", current lesson |
 | Letter | `#/letter/А/<step>` | 5 steps: `upper` → `lower` → `forms` → `game` → `words` |
+| Чистомовки | `#/say`, `#/say/<letter>` | short rhymes on one sound («Ма-ма-ма — в нас іде зима.»): the voice says a line, the child says it after it |
 | Script letters | `#/script` | the whole script alphabet in a table: hear a letter, see it printed, find its script form |
 | Maths | `#/math` | digits 0–9 in the school order (1 … 9, 0) with how many times each was written |
 | Digit | `#/math/<0–9>` | how to write the digit: morph → strokes → trace, then the next digit |
@@ -98,6 +99,14 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   `3-down`, `4-x10`, `4-down-x100`…; the card lists the records as «1–16», «16–1», «10–90»…).
 - **Tracing:** touching the canvas stops an auto-scroll that is still running, and the page never auto-scrolls
   while a finger is on the canvas, so the canvas does not slide under the finger.
+- **Чистомовки («Повторюй за мною»):** 18 short rhymes of our own, one for each consonant from М to Щ, in the order
+  the letters are learned. Each is a chant of three syllables and a line that rhymes with it («Ги-ги-ги — ми ліпили
+  пироги.»); the sound is marked in colour. The voice says the line a little slower (the chant syllable by syllable:
+  «Ма, ма, ма — …»); when it has finished, the hint says «Тепер ти! Повтори вголос» and «✅ Повторив» lights up. Then
+  the next line is said on its own; after the last one — the whole rhyme together. A tap on a line says it again.
+  A rhyme said to the end is counted (`abetka-tongue-v1`), its chip gets ✓, and «Далі» opens the next one not done.
+  `#/say` opens the rhyme left last. On a letter screen «🗣 Чистомовка» opens the rhyme of the letter. The speech
+  manager got an `onEnd` callback for this: called when the text is said to the end (or at once with the sound off).
 - **Script letters («Знайди писану літеру»):** all 33 script letters in one table — as pairs «Аа», only capitals or
   only small ones («Аа / А / а»), in alphabet order or shuffled («А–Я / 🔀 Перемішати»; every press shuffles again,
   never in alphabet order and never the layout before, so the child does not learn where a letter stands). Both
@@ -187,11 +196,11 @@ js/geometry/          splines and slant, copybook building blocks, joining lette
 js/render/            SVG grid and paths
 js/audio/             speech (Web Speech API) and text preparation for speech
 js/state/             progress, maths progress, lessons, settings (localStorage)
-js/features/          exercises: letter trainer (letters and digits), tracing, forms & game, words, number line, examples, comparing, number bonds, Schulte table, finding script letters, lesson editor
+js/features/          exercises: letter trainer (letters and digits), tracing, forms & game, words, number line, examples, comparing, number bonds, Schulte table, finding script letters, чистомовки, lesson editor
 js/ui/                router, header sections and DOM helpers
 js/utils/             small helpers (Ukrainian plural forms)
-tests/unit/           Vitest: geometry baseline, words and syllables, digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, comparing, number bonds, the Schulte table, finding script letters, speech text, router, site build, CI config
-tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, Schulte table), script letters, settings, accessibility (axe)
+tests/unit/           Vitest: geometry baseline, words and syllables, digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, comparing, number bonds, the Schulte table, finding script letters, чистомовки, speech text, router, site build, CI config
+tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, Schulte table), script letters, чистомовки, settings, accessibility (axe)
 tests/golden/         geometry baseline captured from the old single-file version
 ```
 

@@ -158,12 +158,17 @@ export class UkrainianSpeechManager {
       });
   }
 
-  /** rate — a fixed speech rate for every phrase (slow reading); by default each phrase gets its own. */
-  speak(rawText, triggerEl = null, isAuto = false, { rate = null } = {}) {
+  /**
+   * rate — a fixed speech rate for every phrase (slow reading); by default each phrase gets its own.
+   * onEnd — called once the text is said to the end (or at once when the voice is off or missing); not when the
+   * speech is stopped or replaced by another one.
+   */
+  speak(rawText, triggerEl = null, isAuto = false, { rate = null, onEnd = null } = {}) {
     const text = prepareSpeechText(rawText);
     if (!text) return;
     if (!this.isEnabled) {
       if (!isAuto && triggerEl) this.highlightMutedToggle();
+      onEnd?.();
       return;
     }
 
@@ -175,6 +180,7 @@ export class UkrainianSpeechManager {
 
     if (!this.supported) {
       this.showNotice('🔇 На цьому пристрої голосове озвучення не підтримується браузером.');
+      onEnd?.();
       return;
     }
 
@@ -220,6 +226,7 @@ export class UkrainianSpeechManager {
             this.phraseTimer = setTimeout(() => speakPhraseAt(index + 1), item.pauseAfterMs);
           } else {
             this.clearActiveVisuals();
+            onEnd?.();
           }
         };
 
@@ -234,6 +241,7 @@ export class UkrainianSpeechManager {
           }
           if (code === 'not-allowed') this.showNotice('🔊 Торкніться будь-якої кнопки 🔊 — браузер дозволяє звук лише після дотику.');
           this.clearActiveVisuals();
+          onEnd?.();
         };
 
         try { if (window.speechSynthesis.paused) window.speechSynthesis.resume(); } catch (e) { /* ignore */ }
@@ -251,6 +259,7 @@ export class UkrainianSpeechManager {
             }
             this.showNotice('🔇 Озвучення не запустилося. Перевірте гучність планшета, відкрийте файл у Chrome і переконайтеся, що в налаштуваннях Android увімкнено «Синтез мовлення» (рушій Google).');
             this.clearActiveVisuals();
+            onEnd?.();
           }, 2500);
         }
       };

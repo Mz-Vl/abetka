@@ -18,6 +18,7 @@ const pages = [
   ['bonds', '/#/math/bonds'],
   ['schulte table', '/#/math/schulte'],
   ['script letters', '/#/script'],
+  ['чистомовки', '/#/say'],
   ['lessons', '/#/lessons'],
   ['settings', '/#/settings'],
   ['voice check', '/#/voice-check'],

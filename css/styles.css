@@ -766,6 +766,40 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
   .sf-target { font-size: 28px; }
 }
 
+/* 9i. LETTERS: чистомовки — say a line after the voice; the sound of the rhyme is marked */
+.tw-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 8px 0 12px; }
+.tw-chip {
+  min-width: 46px; min-height: 40px; padding: 4px 8px; border: 0; border-radius: 12px; font: inherit; font-size: 17px; font-weight: 700;
+  color: var(--text-main); background: var(--fill); cursor: pointer; position: relative;
+}
+.tw-chip[aria-pressed="true"] { color: #fff; background: var(--primary, #007aff); }
+.tw-chip.done::after { content: '✓'; position: absolute; top: -5px; right: -4px; font-size: 12px; color: #fff; background: #34c759; border-radius: 50%; width: 17px; height: 17px; line-height: 17px; text-align: center; }
+.tw-card { padding: 14px 16px; border-radius: 18px; background: #fffaf0; margin-bottom: 12px; }
+.tw-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.tw-picture { font-size: 44px; line-height: 1; }
+.tw-title { font-size: 30px; font-weight: 800; color: var(--accent-text); }
+.tw-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.tw-line {
+  width: 100%; text-align: left; padding: 8px 12px; border: 2px solid transparent; border-radius: 14px; font: inherit;
+  font-size: 22px; line-height: 1.35; font-weight: 600; color: var(--text-main); background: transparent; cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.tw-mark { color: #e8590c; font-weight: 800; }
+.tw-line[data-state="active"] { background: #fff; border-color: var(--accent); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06); }
+/* done and later lines are quieter, by colour (not opacity: the text must keep its contrast) */
+.tw-line[data-state="done"], .tw-line[data-state="later"] { color: var(--text-muted); font-weight: 500; }
+.tw-line[data-state="done"] .tw-mark, .tw-line[data-state="later"] .tw-mark { color: #b5470b; }
+.tw-line[data-state="done"]::after { content: ' ✓'; color: #34c759; }
+.tw-line[data-state="all"] { background: #fff; }
+.tw-line.speaking { border-color: var(--primary, #007aff); }
+.tw-controls { flex-wrap: wrap; gap: 8px; }
+.tw-controls .ctrl-btn { flex: 1 1 auto; }
+#btn-next-tw:not(.ready) { display: none; }
+@media (max-width: 380px) {
+  .tw-line { font-size: 19px; padding: 6px 8px; }
+  .tw-picture { font-size: 36px; }
+}
+
 /* 10. LESSONS & SETTINGS — inset grouped lists */
 .lesson-list { display: flex; flex-direction: column; gap: 10px; }
 .lesson-item { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 12px; padding: 14px 16px; }
@@ -809,8 +843,8 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .sent-picture[hidden] { display: none; }
 
 /* «Читай з літерою»: under the steps of a letter */
-.read-letter-row { display: flex; justify-content: flex-end; margin-top: -4px; }
-.read-letter-row:has(> [hidden]) { display: none; }
+.read-letter-row { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: -4px; }
+.read-letter-row:not(:has(> :not([hidden]))) { display: none; }
 .read-letter-btn[hidden] { display: none; }
 
 /* «Свої склади»: the syllables to read, picked by a tap or typed in */
@@ -1105,7 +1139,8 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
   #panel-schulte .trainer-card > .schulte-grid { grid-column: 1; grid-row: 1 / span 12; width: min(100%, 500px, calc(100vh - 340px)); min-width: 280px; margin-bottom: 0; justify-self: center; }
   #panel-schulte .trainer-card > .schulte-status { justify-content: flex-start; }
   /* the script letters: the table takes the whole card */
-  #panel-scriptfind .trainer-card { display: block; }
+  #panel-scriptfind .trainer-card, #panel-tongue .trainer-card { display: block; }
+  #panel-tongue .trainer-card { max-width: 760px; margin: 0 auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
