@@ -236,6 +236,7 @@ img/words/            drawings of the reading words (SVG, one per word)
 ```
 index.html            markup of all screens
 css/styles.css        styles (tokens → components → screens → responsive)
+css/fonts/            self-hosted fonts of the «magnetic board» look: Nunito (text), Pangolin (headings), Rubik (magnet letters); OFL
 js/app.js             entry point: routing, steps, lessons, settings, swipes
 js/config/grid.js     handwriting grid (line positions and slant)
 js/data/              alphabet and pronunciation, shapes of all 33 letters, word bank, digits 0–9 and the squared grid, number-line examples, examples within 10 and the hints after a wrong answer, comparing numbers, number bonds, the Schulte table
@@ -247,9 +248,19 @@ js/features/          exercises: letter trainer (letters and digits), tracing, f
 js/ui/                router, header sections and DOM helpers
 js/utils/             small helpers (Ukrainian plural forms)
 tests/unit/           Vitest: geometry baseline, words and syllables (their kinds and rounds), digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, comparing, number bonds, the Schulte table, finding script letters, чистомовки, word pictures (a drawing for every word), speech text, router, site build, CI config
-tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, reading (where the syllables come from, picked letters, kinds), counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, Schulte table), script letters, чистомовки, word pictures (load, fall back to the emoji), own words (pick, type, read, the picture switch), settings, accessibility (axe)
+tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, reading (where the syllables come from, picked letters, kinds), counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, Schulte table), script letters, чистомовки, word pictures (load, fall back to the emoji), own words (pick, type, read, the picture switch), settings, the board look (self-hosted fonts, colours), accessibility (axe)
 tests/golden/         geometry baseline captured from the old single-file version
 ```
+
+## Look: the magnetic board
+
+The site looks like a classroom whiteboard: a light board (`--bg-app`) in a grey frame (`--board-frame`),
+dark marker ink (`--ink`) and magnets — consonants blue (`--consonant`), vowels red (`--vowel`),
+soft consonants and success green (`--soft`, `--success`). Headings are written in Pangolin
+(`--font-hand`), text in Nunito (`--font-sans`), magnet letters in Rubik (`--font-magnet`).
+All colours are tokens in `:root` of `css/styles.css`; the red and green there are a shade darker
+than the magnets in the design so text on them stays at WCAG AA. The fonts live in `css/fonts/`,
+so the site works offline and never calls a font service.
 
 ## Sounds
 

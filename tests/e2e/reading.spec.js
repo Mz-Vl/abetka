@@ -243,7 +243,7 @@ test.describe('reading: recorded sounds go with the finger', () => {
     await expect(letters).toHaveText(['л', 'я']);
     await expect(letters.first()).toHaveClass(/is-soft/);
     await expect(letters.nth(1)).toHaveClass(/is-vowel/);
-    expect(await letters.first().evaluate((el) => getComputedStyle(el).getPropertyValue('--ink').trim())).toBe('#1f8a4c');
+    expect(await letters.first().evaluate((el) => getComputedStyle(el).getPropertyValue('--ink').trim())).toBe('#1a7a42');
     await expect(page.locator('#blend-stretch span')).toHaveText([...'ллляяя']);
     await expect(hint(page)).toHaveText('«я» робить «л» м’яким. Веди пальцем і тягни: «ллляяя».');
     await page.evaluate(() => { window.__sounds = []; });
