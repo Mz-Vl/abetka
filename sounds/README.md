@@ -26,6 +26,12 @@ the letter at the start of a syllable («ям») and after a consonant too («л
 yet, so «л» in «ля» is the hard `l.mp3`, and the [й] start of `ya.mp3` after it is what makes the syllable heard as
 «ля»: a plain `a.mp3` there was heard as «ла». The device voice says the whole soft syllable after the slide.
 
+These four recordings are short: [й] glides into the vowel, and the vowel lasts about a tenth of a second before it
+fades. Held like the other sounds (back and forth over the middle, even over the vowel only), they were heard as
+«я-я-я» or with a strange sound at the end on a real phone. So each is played once, whole, as recorded
+(`IOTATED_SOUNDS` in `js/audio/slide-sound.js`); a finger that stays longer hears silence after it, and the next
+letter waits until it ends. Longer recordings of the vowel after [й] («йааааа», a second or more) could be held.
+
 File names are Latin letters only (г → `h`, ґ → `g`, и → `y`, і → `i`, х → `kh`, ц → `ts`, ч → `ch`, щ → `shch`), with no spaces: they are
 loaded by URL on GitHub Pages, and Cyrillic or decomposed letters (й, ї) in a file name break that.
 

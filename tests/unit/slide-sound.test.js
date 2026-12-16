@@ -3,7 +3,7 @@ import { existsSync, statSync } from 'node:fs';
 import {
   SlideSound,
   AUDIBLE_LEVEL, MIN_LAST, MIN_LONG, SHORT_SOUND, SOUND_FILES, TARGET_LEVEL, highPass, soundRegion, soundUrl,
-  sustainData,
+  sustainData, IOTATED_SOUNDS,
 } from '../../js/audio/slide-sound.js';
 import { BLEND_VOWELS, LONG_CONSONANTS, SHORT_CONSONANTS } from '../../js/data/reading.js';
 
@@ -332,5 +332,58 @@ describe('SlideSound: every letter is heard, however quick the finger', () => {
     sound.play('а');
     vi.advanceTimersByTime(3000);
     expect(played()).toEqual(['м']);
+  });
+});
+
+/** Like a recording of «я»: silence, [й] (a pitch falling from 2400 to 1200 Hz), the vowel (1200 Hz) fading, silence. */
+function iotatedTone() {
+  const x = new Float32Array(Math.round(0.6 * SR));
+  let phase = 0;
+  const from = Math.round(0.1 * SR);
+  const g = Math.round(0.12 * SR);
+  const v = Math.round(0.2 * SR);
+  for (let i = 0; i < g + v; i++) {
+    const freq = i < g ? 2400 - (1200 * i) / g : 1200;
+    const amp = i < g ? 0.4 : 0.4 * (1 - (i - g) / v);
+    phase += (2 * Math.PI * freq) / SR;
+    x[from + i] = amp * Math.sin(phase);
+  }
+  return x;
+}
+
+describe('я, ю, є, ї: the recording is played once, whole (held, it was heard as «я-я-я»)', () => {
+  it('the whole sound as recorded — [й] and the vowel — with no loop and a quick fade out', () => {
+    const x = iotatedTone();
+    const { start, end } = soundRegion(x, SR);
+    const { data, loopStart, loopEnd } = sustainData(x, SR, { iotated: true });
+    expect(loopStart).toBeNull();
+    expect(loopEnd).toBeNull();
+    // all of it: from where the sound starts to where it ends (not SHORT_SOUND, not three quarters)
+    expect(data.length).toBe(Math.round(end * SR) - Math.round(start * SR));
+    expect(crossings(data.subarray(0, Math.round(0.04 * SR))) / 2).toBeGreaterThan(1800);
+    expect(Math.abs(crossings(data.subarray(Math.round(0.14 * SR), Math.round(0.2 * SR))) / 2 - 1200)).toBeLessThan(120);
+    expect(Math.abs(data[data.length - 1])).toBeLessThan(1e-3);
+    // a vowel like «а» is held as usual
+    expect(sustainData(x, SR).loopStart).not.toBeNull();
+  });
+
+  it('the page loads я, ю, є, ї this way, the other letters as usual', async () => {
+    expect(IOTATED_SOUNDS).toEqual(['я', 'ю', 'є', 'ї']);
+    const x = iotatedTone();
+    const sound = new SlideSound();
+    sound.offline = {
+      decodeAudioData: (bytes, resolve) => resolve({ getChannelData: () => x, sampleRate: SR }),
+      createBuffer: (n, length) => { const d = new Float32Array(length); return { duration: length / SR, getChannelData: () => d }; },
+    };
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = () => Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(new ArrayBuffer(8)) });
+    try {
+      const ya = await sound.load('Я', true);
+      const a = await sound.load('а', true);
+      expect(ya.loopStart).toBeNull();
+      expect(a.loopStart).not.toBeNull();
+    } finally {
+      globalThis.fetch = realFetch;
+    }
   });
 });
