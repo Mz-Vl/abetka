@@ -5,52 +5,67 @@
    9. Words   10. Lessons & settings  11. Lesson sheet, toast  12. Responsive
    ========================================================= */
 
-/* 1. TOKENS
-   Apple system colours; where white text sits on a colour (or coloured text on a tint),
-   the darker "accessible" variant is used so contrast stays at WCAG AA. */
+/* Self-hosted fonts (see css/fonts/README.md): Nunito for text, Pangolin for headings,
+   Rubik for magnet letters. Cyrillic and Latin subsets, so a page loads only what it shows. */
+@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 200 1000; font-display: swap; src: url(fonts/nunito-cyrillic.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 200 1000; font-display: swap; src: url(fonts/nunito-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Pangolin'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/pangolin-cyrillic.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Pangolin'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/pangolin-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Rubik'; font-style: normal; font-weight: 800; font-display: swap; src: url(fonts/rubik-cyrillic.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Rubik'; font-style: normal; font-weight: 800; font-display: swap; src: url(fonts/rubik-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+/* 1. TOKENS — «Magnetic board»: a whiteboard with a grey frame, dark marker ink,
+   magnets in blue (consonants), red (vowels) and green (soft consonants, success).
+   Where white text sits on a colour (or coloured text on a tint) the colour is a shade
+   darker than the magnets in the design so contrast stays at WCAG AA. */
 :root {
-  --bg-app: #f2f2f7;            /* systemGroupedBackground */
+  --bg-app: #f7f8f6;            /* the board */
+  --board-frame: #c5cbd1;       /* the board's aluminium frame */
+  --ink: #222831;               /* marker ink: outlines of cards and buttons */
   --bg-card: #ffffff;
   --bg-paper: #fffdf8;          /* writing area */
-  --bg-soft: #f2f2f7;
-  --fill: #e9e9ee;              /* tertiarySystemFill on white */
-  --fill-strong: #dcdce1;
-  --separator: rgba(60, 60, 67, 0.16);
-  --text-main: #1c1c1e;         /* label */
-  --text-muted: #5f5f66;        /* secondaryLabel */
-  --primary: #0071e3;           /* systemBlue, AA with white text */
-  --primary-bright: #007aff;
-  --primary-hover: #0062c4;
-  --primary-light: #dcebfd;
-  --primary-soft: #eef5ff;
-  --primary-text: #0058b3;
+  --bg-soft: #eef0ee;
+  --fill: #eceeec;
+  --fill-strong: #dde1e0;
+  --separator: rgba(34, 40, 49, 0.16);
+  --text-main: #222831;
+  --text-muted: #5a6270;
+  --primary: #1e5bb8;           /* blue magnet, AA with white text */
+  --primary-bright: #2a6fd6;
+  --primary-hover: #163f80;
+  --primary-light: #dbe7f8;
+  --primary-soft: #eef4fc;
+  --primary-text: #1a4f9f;
   --accent: #ff9500;            /* systemOrange */
   --accent-light: #fff1db;
   --accent-text: #a14800;
-  --success: #1f7a35;           /* systemGreen (accessible) */
-  --success-hover: #18672b;
-  --success-bg: #e3f6e8;
-  --success-text: #135c26;
-  --error: #d70015;             /* systemRed (accessible) */
-  --error-bg: #ffe9eb;
-  --vowel: #d70015;
-  --vowel-bg: #fff0f1;
-  --consonant: #0060d0;
-  --consonant-bg: #eaf3ff;
-  --soft: #1f8a4c;
-  --soft-bg: #e9f7ef;
-  --sign: #545458;
-  --sign-bg: #efeff2;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 6px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 1px 3px rgba(0, 0, 0, 0.04), 0 6px 20px rgba(0, 0, 0, 0.05);
-  --shadow-lift: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --success: #1a7a42;           /* green magnet (accessible) */
+  --success-hover: #12572f;
+  --success-bg: #e4f4ea;
+  --success-text: #12572f;
+  --error: #c62f2f;             /* red magnet (accessible) */
+  --error-bg: #fdecec;
+  --vowel: #c62f2f;
+  --vowel-bg: #fdeeee;
+  --consonant: #1e5bb8;
+  --consonant-bg: #e8f0fb;
+  --soft: #1a7a42;
+  --soft-bg: #e7f5ec;
+  --sign: #545b66;
+  --sign-bg: #eceef0;
+  /* magnets cast a short hard shadow onto the board instead of a soft blur */
+  --shadow-sm: 0 2px 0 rgba(34, 40, 49, 0.08), 0 0 0 1px rgba(34, 40, 49, 0.06);
+  --shadow-md: 0 3px 0 var(--board-frame), 0 0 0 1px rgba(34, 40, 49, 0.06);
+  --shadow-lift: 0 6px 0 rgba(34, 40, 49, 0.12), 0 10px 22px rgba(34, 40, 49, 0.1);
   --radius-lg: 22px;
   --radius-md: 16px;
   --radius-sm: 12px;
   --tap: 48px;
   --tab-bar-h: 58px;
   --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
-  --font-sans: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-sans: "Nunito", ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-hand: "Pangolin", "Comic Sans MS", var(--font-sans);
+  --font-magnet: "Rubik", var(--font-sans);
 }
 
 /* 2. BASE */
@@ -93,8 +108,8 @@ button { font-family: inherit; }
   display: flex; flex-direction: column; gap: 12px;
 }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.card-title { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
-.screen-title { font-size: 30px; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
+.card-title { font-family: var(--font-hand); font-size: 22px; font-weight: 400; letter-spacing: 0; }
+.screen-title { font-family: var(--font-hand); font-size: 32px; font-weight: 400; line-height: 1.15; letter-spacing: 0; color: var(--primary); }
 .screen-lead { font-size: 16px; color: var(--text-muted); font-weight: 500; margin-top: 6px; }
 .button-row { display: flex; flex-wrap: wrap; gap: 10px; }
 
@@ -116,7 +131,7 @@ button { font-family: inherit; }
 .icon-btn.is-active, .icon-btn[aria-pressed="true"]#btn-join-toggle { background: var(--accent-light); box-shadow: inset 0 0 0 2px var(--accent); }
 .icon-btn.slow-active { background: var(--accent-light); box-shadow: inset 0 0 0 2px var(--accent); }
 
-.speak-btn { background: var(--primary-bright); color: #fff; box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3); }
+.speak-btn { background: var(--primary-bright); color: #fff; box-shadow: 0 4px 0 var(--primary-hover); }
 .speak-btn:hover { background: var(--primary); }
 .speak-btn.speaking { background: var(--accent); animation: speakerPulse 1s infinite ease-in-out; }
 @keyframes speakerPulse {
@@ -212,9 +227,9 @@ body.audio-muted .form-card-speaker { opacity: 0.5; filter: grayscale(1); }
 /* 4. HEADER & TAB BAR — translucent "material" bars with hairline separators */
 .app-bar {
   position: sticky; top: 0; z-index: 30;
-  background: rgba(242, 242, 247, 0.82);
+  background: rgba(247, 248, 246, 0.88);
   -webkit-backdrop-filter: saturate(1.8) blur(20px); backdrop-filter: saturate(1.8) blur(20px);
-  border-bottom: 0.5px solid var(--separator);
+  border-bottom: 3px solid var(--board-frame);
   padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 8px;
 }
 .app-bar-inner { max-width: 980px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
@@ -222,13 +237,13 @@ body.audio-muted .form-card-speaker { opacity: 0.5; filter: grayscale(1); }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .brand-badge {
   width: 42px; height: 42px; border-radius: 11px; flex: 0 0 auto;  /* app-icon squircle */
-  background: linear-gradient(160deg, #5ac8fa 0%, #007aff 55%, #5856d6 100%); color: #fff; font-size: 19px; font-weight: 800;
-  display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(0, 122, 255, 0.3);
+  background: var(--primary); color: #fff; font-family: var(--font-magnet); font-size: 19px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 0 #123a78; transform: rotate(-4deg);  /* a magnet stuck on slightly askew */
 }
-.app-bar[data-section="math"] .brand-badge { background: linear-gradient(160deg, #4cd964 0%, #28a745 50%, #1f7a35 100%); box-shadow: 0 3px 8px rgba(40, 167, 69, 0.3); }
-.app-bar[data-section="app"] .brand-badge { background: linear-gradient(160deg, var(--accent) 0%, #ff5e3a 50%, #af52de 100%); box-shadow: 0 3px 8px rgba(175, 82, 222, 0.3); }
+.app-bar[data-section="math"] .brand-badge { background: var(--success); box-shadow: 0 3px 0 var(--success-hover); }
+.app-bar[data-section="app"] .brand-badge { background: #7a4fc4; box-shadow: 0 3px 0 #4c2d85; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
-.brand-title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+.brand-title { font-family: var(--font-hand); font-size: 22px; font-weight: 400; letter-spacing: 0; }
 .brand-subtitle { font-size: 12px; color: var(--text-muted); font-weight: 600; }
 .progress-counter {
   display: inline-flex; align-items: center; gap: 6px; border: 0; cursor: pointer; font: inherit;
@@ -262,9 +277,9 @@ body.audio-muted .form-card-speaker { opacity: 0.5; filter: grayscale(1); }
 
 .tab-bar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
-  background: rgba(249, 249, 251, 0.86);
+  background: rgba(247, 248, 246, 0.92);
   -webkit-backdrop-filter: saturate(1.8) blur(20px); backdrop-filter: saturate(1.8) blur(20px);
-  border-top: 0.5px solid var(--separator);
+  border-top: 3px solid var(--board-frame);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 /* one row whatever the number of tabs: each new tab adds a column, never a second row */
@@ -381,7 +396,7 @@ b.legend-count { color: #3a1f00; background: #ffb340; border-radius: 50%; font-s
 .step.done .step-dot { font-size: 0; }
 .step.done .step-dot::before { font-size: 19px; }
 .step[aria-current="step"] { color: var(--primary-text); font-weight: 700; }
-.step[aria-current="step"] .step-dot { background: var(--primary-bright); box-shadow: 0 4px 12px rgba(0, 122, 255, 0.35); color: #fff; transform: scale(1.1); }
+.step[aria-current="step"] .step-dot { background: var(--primary-bright); box-shadow: 0 3px 0 var(--primary-hover); color: #fff; transform: scale(1.1); }
 
 /* 7. TRAINER */
 .stage-panel { display: none; flex-direction: column; gap: 14px; }
@@ -396,7 +411,7 @@ b.legend-count { color: #3a1f00; background: #ffb340; border-radius: 50%; font-s
   display: flex; flex-direction: column; gap: 14px;
 }
 .trainer-top-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-.stage-heading { font-size: 22px; font-weight: 800; letter-spacing: -0.015em; }
+.stage-heading { font-family: var(--font-hand); font-size: 24px; font-weight: 400; letter-spacing: 0; }
 
 .canvas-wrapper {
   position: relative; width: 100%; background: var(--bg-paper);
@@ -615,7 +630,7 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .ex-answer:hover { transform: translateY(-2px); }
 .ex-answer:active { transform: scale(0.92); }
 .ex-answer:focus-visible { outline: 3px solid var(--primary-bright); outline-offset: 2px; }
-.ex-answer.wrong { color: #8e8e93; background: #f2f2f7; cursor: default; }
+.ex-answer.wrong { color: #8e8e93; background: var(--fill); cursor: default; }
 /* crossed out: this answer has been tried */
 .ex-answer.wrong::after { content: ''; position: absolute; left: 22%; right: 22%; top: 50%; height: 3px; border-radius: 2px; background: #ff3b30; transform: rotate(-35deg); }
 .ex-answer.right { color: #fff; background: #34c759; animation: popIn 0.4s var(--ease-spring); }
@@ -652,7 +667,7 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .cmp-sign:hover { transform: translateY(-2px); }
 .cmp-sign:active { transform: scale(0.92); }
 .cmp-sign:focus-visible { outline: 3px solid var(--primary-bright); outline-offset: 2px; }
-.cmp-sign.wrong { color: #8e8e93; background: #f2f2f7; cursor: default; }
+.cmp-sign.wrong { color: #8e8e93; background: var(--fill); cursor: default; }
 .cmp-sign.wrong::after { content: ''; position: absolute; left: 30%; right: 30%; top: 50%; height: 3px; border-radius: 2px; background: #ff3b30; transform: rotate(-35deg); }
 .cmp-sign.right { color: #fff; background: #34c759; animation: popIn 0.4s var(--ease-spring); }
 .cmp-sign[aria-disabled='true']:not(.right):not(.wrong) { opacity: 0.45; cursor: default; }
@@ -941,6 +956,8 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .blend-round-item.read::after { content: ' ✓'; }
 .blend-round-item.now { border-color: var(--accent); color: var(--text-main); font-weight: 800; }
 .blend-note { margin: -4px 0 0; font-size: 14px; font-weight: 600; color: var(--text-muted); }
+/* above the big syllable: its «pop» (and Nunito's tall glyph box) must not cover the «↩ Назад» link */
+.blend-note { position: relative; z-index: 1; }
 .blend-syl { display: flex; justify-content: center; gap: 0.06em; font-size: clamp(96px, 30vw, 150px); font-weight: 800; line-height: 1; padding: 6px 0 2px; user-select: none; -webkit-user-select: none; }
 .blend-letter {
   --fill: 0%;

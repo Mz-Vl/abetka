@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mkdtempSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildSite, stampHtml, stampModuleImports } from '../../scripts/build-site.mjs';
@@ -40,6 +40,14 @@ describe('buildSite on the real project', () => {
     const sounds = readdirSync(join(out, 'sounds'));
     expect(sounds).not.toContain('README.md');
     expect(sounds.sort()).toEqual(readdirSync(join(import.meta.dirname, '../../sounds')).filter((f) => f.endsWith('.mp3')).sort());
+  });
+
+  it('copies every font the stylesheet uses, with its licence', () => {
+    const css = readFileSync(join(out, 'css', 'styles.css'), 'utf8');
+    const used = [...css.matchAll(/url\((fonts\/[^)]+)\)/g)].map((m) => m[1]);
+    expect(used.length).toBe(6);
+    for (const f of used) expect(existsSync(join(out, 'css', f)), f).toBe(true);
+    expect(existsSync(join(out, 'css', 'fonts', 'OFL.txt'))).toBe(true);
   });
 
   it('copies every word picture', () => {
