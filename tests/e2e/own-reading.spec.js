@@ -20,7 +20,7 @@ test.describe('reading: own syllables and words («Мої»)', () => {
     await page.getByRole('textbox', { name: 'Слова' }).fill('лампа 💡\nлото\nкіт cat');
     await page.getByRole('button', { name: 'Зберегти' }).click();
     const status = page.getByRole('status');
-    await expect(status.locator('.own-ok')).toHaveText('Збережено: 5 складів і 2 слова. У вправах читання оберіть «Мої».');
+    await expect(status.locator('.own-ok')).toHaveText('Збережено: 5 складів, 2 слова, 0 речень. У вправах читання оберіть «Мої».');
     await expect(status.getByRole('listitem')).toHaveText([
       '«ля» — літер я, ю, є, ї, й, ь і апострофа в складах ще немає',
       '«кіт cat» — після слова — лише картинка-емодзі',

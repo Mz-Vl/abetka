@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   OWN_MAX, addOwnSyllables, ownEntries, ownPools, ownText, parseOwnSyllables, parseOwnWords, pickRows, readingRouteFor,
   singleSource, toggleOwnSyllable, pickWordGroups, toggleOwnWord, addOwnWords, ownWordsRoute,
+  SENTENCE_MAX_WORDS, ownSentenceEntries, parseOwnSentences, pickSentenceGroups, toggleOwnSentence, addOwnSentences,
 } from '../../js/data/own-reading.js';
+import { SENTENCES, makeSentenceRound, sentenceLetters } from '../../js/data/sentences.js';
 import {
   BLEND_VOWELS, LONG_CONSONANTS, SHORT_CONSONANTS, LADDER_WORDS, ROUND_SIZE, isOwnSource, makeBlendRound, makeLadderRound, makePictureRound, makeSyllableRound, pictureChoices, wordSyllables,
 } from '../../js/data/reading.js';
@@ -68,7 +70,8 @@ describe('own words', () => {
     expect(pools.ladder.map((w) => w.word)).toEqual(['лампа', 'лото', 'кіт']);
     expect(pools.sylwords.map((w) => w.word)).toEqual(['лампа', 'лото']);
     expect(pools.pictures.map((w) => w.word)).toEqual(['лампа', 'кіт']);
-    expect(ownText(own)).toEqual({ syllables: 'ла, ал', words: 'лампа 💡\nлото\nкіт 🐱' });
+    expect(ownText(own)).toEqual({ syllables: 'ла, ал', words: 'лампа 💡\nлото\nкіт 🐱', sentences: '' });
+    expect(pools.sentences).toEqual([]);
   });
 });
 
@@ -240,5 +243,95 @@ describe('«Свої слова»: picking own words', () => {
   it('«Читати» goes by syllables when a word has two or more, else to the ladder', () => {
     expect(ownWordsRoute([{ word: 'кіт' }, { word: 'мама' }])).toBe('#/reading/words');
     expect(ownWordsRoute([{ word: 'кіт' }, { word: 'сом' }])).toBe('#/reading/ladder');
+  });
+});
+
+describe('own sentences', () => {
+  it('are split by lines, and after «.», «!», «?», «…» or a picture when another one follows', () => {
+    expect(ownSentenceEntries('Кіт спить.\n\nМама варить суп! Тато пише? Ми тут… Ось ліс 🌲 Ось сом.'))
+      .toEqual(['Кіт спить.', 'Мама варить суп!', 'Тато пише?', 'Ми тут…', 'Ось ліс 🌲', 'Ось сом.']);
+    // a comma or a full stop inside a sentence followed by a small letter does not split it
+    expect(ownSentenceEntries('Мамо, тато, ось сир.')).toEqual(['Мамо, тато, ось сир.']);
+    expect(ownSentenceEntries('  \n ')).toEqual([]);
+  });
+
+  it('get the capital letter and the full stop when missing, keep «!», «?» and the picture, each once', () => {
+    const { sentences, errors } = parseOwnSentences("кіт спить 😺\nМама варить суп!\nПо-моєму, кіт спить?\nм'яч  у   траві\nКіт спить.\nОсь ліс 🌲🌲");
+    expect(sentences).toEqual([
+      { text: 'Кіт спить.', picture: '😺' },
+      { text: 'Мама варить суп!', picture: '' },
+      { text: 'По-моєму, кіт спить?', picture: '' },
+      { text: 'М’яч у траві.', picture: '' },
+      { text: 'Ось ліс.', picture: '🌲🌲' },
+    ]);
+    expect(errors).toEqual([]);
+  });
+
+  it('only Ukrainian words, from 2 to SENTENCE_MAX_WORDS, not ending in a comma; each refusal with its reason', () => {
+    const long = Array.from({ length: SENTENCE_MAX_WORDS + 1 }, () => 'кіт').join(' ');
+    const eight = Array.from({ length: SENTENCE_MAX_WORDS }, () => 'кіт').join(' ');
+    const { sentences, errors } = parseOwnSentences(`Кіт\n${long}\n${eight}\nЭто кот\nУ мене 2 коти\n«Кіт» спить\nКіт — спить\nКіт спить,\nКіт спить 😺😺😺😺😺😺😺😺😺`);
+    expect(sentences.map((s) => s.text)).toEqual([`К${eight.slice(1)}.`]);
+    expect(errors.map((e) => e.reason)).toEqual([
+      `речення — від 2 до ${SENTENCE_MAX_WORDS} слів`, `речення — від 2 до ${SENTENCE_MAX_WORDS} слів`,
+      'лише українські слова, без цифр і лапок', 'лише українські слова, без цифр і лапок', 'лише українські слова, без цифр і лапок',
+      'лише українські слова, без цифр і лапок', 'речення не закінчується комою', 'після речення — одна картинка-емодзі',
+    ]);
+    expect(errors[0].entry).toBe('Кіт');
+  });
+
+  it(`at most ${OWN_MAX}: the rest is refused, with the reason`, () => {
+    const many = Array.from({ length: OWN_MAX + 2 }, (_, i) => `Кіт ${'а'.repeat(i + 1)}.`).join('\n');
+    const { sentences, errors } = parseOwnSentences(many);
+    expect(sentences).toHaveLength(OWN_MAX);
+    expect(errors).toEqual([{ entry: `Кіт ${'а'.repeat(OWN_MAX + 1)}. Кіт ${'а'.repeat(OWN_MAX + 2)}.`, reason: `не більше ${OWN_MAX} речень` }]);
+  });
+
+  it('every built-in sentence would be taken as it is', () => {
+    expect(parseOwnSentences(SENTENCES.map((s) => `${s.text} ${s.picture}`).join('\n')).sentences).toEqual(SENTENCES);
+  });
+
+  it('are what «Мої» reads in «Речення», and come back as text for the settings', () => {
+    const own = { sentences: parseOwnSentences('Кіт спить. 😺\nМи тут.').sentences };
+    const pools = ownPools(own);
+    expect(pools.sentences.map((s) => s.text)).toEqual(['Кіт спить.', 'Ми тут.']);
+    expect(ownText(own).sentences).toBe('Кіт спить. 😺\nМи тут.');
+    const round = makeSentenceRound({ own: true, ...pools }, seeded(3), null, (all, n) => all.slice(0, n));
+    expect(round.map((s) => s.text)).toEqual(['Ми тут.', 'Кіт спить.']);
+  });
+});
+
+describe('«Свої речення»: picking sentences', () => {
+  it('the built-in ones, each once, by the letters they need: the first ones, then with stage 3, then all', () => {
+    const groups = pickSentenceGroups();
+    expect(groups.map((g) => g.title)).toEqual(['Перші літери', 'Ще й Д З Б Г Ґ Ч Х Ж Ш', 'Усі літери']);
+    expect(groups.flatMap((g) => g.sentences)).toHaveLength(SENTENCES.length);
+    expect(new Set(groups.flatMap((g) => g.sentences.map((s) => s.text))).size).toBe(SENTENCES.length);
+    const first = new Set('аоуиімнвлскпрте');
+    const third = new Set([...first, ...'дзбгґчхжш']);
+    expect(groups[0].sentences.every((s) => sentenceLetters(s.text).every((ch) => first.has(ch)))).toBe(true);
+    expect(groups[1].sentences.every((s) => sentenceLetters(s.text).every((ch) => third.has(ch))
+      && !sentenceLetters(s.text).every((ch) => first.has(ch)))).toBe(true);
+    expect(groups[2].sentences.every((s) => !sentenceLetters(s.text).every((ch) => third.has(ch)))).toBe(true);
+    expect(groups[0].sentences[0]).toEqual({ text: 'Ми на морі.', picture: '🌊' });
+  });
+
+  it('a tap picks a sentence with its picture, a second takes it away; no more than OWN_MAX', () => {
+    const cat = { text: 'Кіт на килимі.', picture: '🐈' };
+    const { list } = toggleOwnSentence([], cat);
+    expect(list).toEqual([cat]);
+    expect(toggleOwnSentence(list, cat)).toEqual({ list: [], full: false });
+    const full = Array.from({ length: OWN_MAX }, (_, i) => ({ text: `Ось ${i}.`, picture: '' }));
+    expect(toggleOwnSentence(full, cat)).toEqual({ list: full, full: true });
+  });
+
+  it('typed ones are added after the picked; a built-in one typed without a picture gets its own', () => {
+    const start = [{ text: 'Кіт на килимі.', picture: '🐈' }];
+    const { list, added, errors } = addOwnSentences(start, 'кіт на килимі\nось торт\nМи тут 🙂\nКіт');
+    expect(list).toEqual([...start, { text: 'Ось торт.', picture: '🎂' }, { text: 'Ми тут.', picture: '🙂' }]);
+    expect(added).toEqual(['Ось торт.', 'Ми тут.']);
+    expect(errors.map((e) => e.entry)).toEqual(['Кіт']);
+    const full = Array.from({ length: OWN_MAX }, (_, i) => ({ text: `Ось ${'а'.repeat(i + 1)}.`, picture: '' }));
+    expect(addOwnSentences(full, 'Ми тут.')).toEqual({ list: full, added: [], errors: [{ entry: 'Ми тут.', reason: `не більше ${OWN_MAX} речень` }] });
   });
 });

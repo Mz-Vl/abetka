@@ -1,7 +1,9 @@
+import { NUSH_LETTER_GROUPS } from './alphabet.js';
+import { SENTENCES, sentenceLetters } from './sentences.js';
 import { BLEND_VOWELS, LADDER_WORDS, LONG_CONSONANTS, SHORT_CONSONANTS, makeSyllable, wordSyllables } from './reading.js';
 
 /**
- * A parent's own syllables and words for the reading exercises («Мої»): typed in the settings, checked here.
+ * A parent's own syllables, words and sentences for the reading exercises («Мої»): typed in the settings, checked here.
  * Pure: the text in, the items and what was not taken (with the reason, in Ukrainian) out.
  */
 
@@ -81,8 +83,9 @@ export function parseOwnWords(text) {
 }
 
 /** What each exercise takes from the own lists (empty — it reads from the learned letters instead). */
-export function ownPools({ syllables = [], words = [] } = {}) {
+export function ownPools({ syllables = [], words = [], sentences = [] } = {}) {
   return {
+    sentences: sentences.slice(),
     syllables: syllables.map(makeSyllable),
     ladder: words.slice(),
     sylwords: words.filter((w) => wordSyllables(w.word).length >= 2),
@@ -91,8 +94,9 @@ export function ownPools({ syllables = [], words = [] } = {}) {
 }
 
 /** The own lists back as text, for the settings fields. */
-export function ownText({ syllables = [], words = [] } = {}) {
+export function ownText({ syllables = [], words = [], sentences = [] } = {}) {
   return {
+    sentences: sentences.map((s) => (s.picture ? `${s.text} ${s.picture}` : s.text)).join('\n'),
     syllables: syllables.join(', '),
     words: words.map((w) => (w.picture ? `${w.word} ${w.picture}` : w.word)).join('\n'),
   };
@@ -224,4 +228,107 @@ export function addOwnWords(list, text) {
 /** Where «Читати» goes with the picked words: by syllables when some have two or more, else the ladder. */
 export function ownWordsRoute(list) {
   return list.some((w) => wordSyllables(w.word).length >= 2) ? '#/reading/words' : '#/reading/ladder';
+}
+
+// ---------------------------------------------------------------------------
+// «Свої речення»: the own sentences, picked from the built-in ones by a tap or typed in.
+// ---------------------------------------------------------------------------
+
+/** An own sentence: at least this many words, and at most SENTENCE_MAX_WORDS. */
+export const SENTENCE_MIN_WORDS = 2;
+export const SENTENCE_MAX_WORDS = 8;
+
+const UA_WORD = '[абвгґдеєжзиіїйклмнопрстуфхцчшщьюя’]+';
+// a word as written in a sentence: «Кіт», «по-моєму», «Мамо,»
+const SENTENCE_TOKEN = new RegExp(`^${UA_WORD}(?:-${UA_WORD})*[,:;]?$`, 'u');
+// the picture after a sentence: emoji (with their joiners and skin tones) and spaces
+const PICTURE_TAIL = /[\s\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f]+$/u;
+
+/**
+ * Splits a text into sentences: by new lines, and after «.», «!», «?», «…» or a picture when another sentence
+ * follows on the same line («Кіт спить. Мама варить суп. 🍲»).
+ */
+export function ownSentenceEntries(text) {
+  return String(text || '')
+    .split(/\n+|(?<=[.!?…])\s+(?=\p{L})|(?<=\p{Extended_Pictographic}\ufe0f?)\s*(?=\p{L})/u)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+/**
+ * Sentences for «Речення»: one per line, with a picture (an emoji) after it if you like — «Кіт спить. 😺».
+ * Ukrainian words only, from SENTENCE_MIN_WORDS to SENTENCE_MAX_WORDS of them; the capital letter at the start
+ * and the full stop at the end are put in when missing. Returns { sentences: [{ text, picture }], errors }.
+ */
+export function parseOwnSentences(text) {
+  const sentences = [];
+  const errors = [];
+  for (const raw of ownSentenceEntries(text)) {
+    const tail = raw.match(PICTURE_TAIL);
+    const picture = tail ? tail[0].replace(/\s+/gu, '') : '';
+    const body = (tail ? raw.slice(0, raw.length - tail[0].length) : raw).replace(/['ʼ`]/gu, '’').trim();
+    const end = (body.match(/[.!?…]+$/u) || [''])[0];
+    const tokens = body.slice(0, body.length - end.length).split(/\s+/u).filter(Boolean);
+    let reason = null;
+    if (!tokens.length || !tokens.every((t) => SENTENCE_TOKEN.test(t.toLowerCase()))) reason = 'лише українські слова, без цифр і лапок';
+    else if (tokens.length < SENTENCE_MIN_WORDS || tokens.length > SENTENCE_MAX_WORDS) reason = `речення — від ${SENTENCE_MIN_WORDS} до ${SENTENCE_MAX_WORDS} слів`;
+    else if (/[,:;]$/u.test(tokens.at(-1))) reason = 'речення не закінчується комою';
+    else if ([...picture].length > 8) reason = 'після речення — одна картинка-емодзі';
+    if (reason) { errors.push({ entry: raw, reason }); continue; }
+    const words = tokens.join(' ');
+    const item = { text: words[0].toUpperCase() + words.slice(1) + (end || '.'), picture };
+    if (!sentences.some((s) => s.text === item.text)) sentences.push(item);
+  }
+  if (sentences.length > OWN_MAX) {
+    errors.push({ entry: sentences.slice(OWN_MAX).map((s) => s.text).join(' '), reason: `не більше ${OWN_MAX} речень` });
+    sentences.length = OWN_MAX;
+  }
+  return { sentences, errors };
+}
+
+/**
+ * The built-in sentences to pick from (each with its picture), by the letters they need: those of NUSH stages 1–2,
+ * then with the letters of stage 3, then with all of them.
+ */
+export function pickSentenceGroups() {
+  const stage = (i) => NUSH_LETTER_GROUPS.slice(0, i + 1).flatMap((g) => g.letters);
+  const groups = [
+    { title: 'Перші літери', letters: stage(1), sentences: [] },
+    { title: `Ще й ${NUSH_LETTER_GROUPS[2].letters.join(' ')}`, letters: stage(2), sentences: [] },
+    { title: 'Усі літери', letters: stage(NUSH_LETTER_GROUPS.length - 1), sentences: [] },
+  ];
+  const sets = groups.map((g) => new Set(g.letters.map((l) => l.toLowerCase())));
+  for (const s of SENTENCES) {
+    const at = sets.findIndex((set) => sentenceLetters(s.text).every((ch) => set.has(ch)));
+    groups[at === -1 ? groups.length - 1 : at].sentences.push({ text: s.text, picture: s.picture });
+  }
+  return groups.map(({ title, sentences }) => ({ title, sentences }));
+}
+
+/** A tap on a built-in sentence: picked → not, not → picked (at the end, with its picture). full — OWN_MAX are picked. */
+export function toggleOwnSentence(list, item) {
+  if (list.some((s) => s.text === item.text)) return { list: list.filter((s) => s.text !== item.text), full: false };
+  if (list.length >= OWN_MAX) return { list: list.slice(), full: true };
+  return { list: [...list, { text: item.text, picture: item.picture || '' }], full: false };
+}
+
+/**
+ * Typed sentences added to the picked ones (checked as in the settings). A built-in sentence typed without a picture
+ * gets its own. added — the new ones; errors — what was not taken and why; one already picked is neither.
+ */
+export function addOwnSentences(list, text) {
+  const { sentences, errors } = parseOwnSentences(text);
+  const out = list.slice();
+  const added = [];
+  const over = [];
+  for (const s of sentences) {
+    if (out.some((o) => o.text === s.text)) continue;
+    if (out.length >= OWN_MAX) { over.push(s.text); continue; }
+    const known = SENTENCES.find((k) => k.text === s.text);
+    const item = { text: s.text, picture: s.picture || (known ? known.picture : '') };
+    out.push(item);
+    added.push(item.text);
+  }
+  if (over.length) errors.push({ entry: over.join(' '), reason: `не більше ${OWN_MAX} речень` });
+  return { list: out, added, errors };
 }

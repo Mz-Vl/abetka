@@ -29,7 +29,7 @@ test.describe('reading: own words picked by a tap or typed in («Свої сло
     await expect(page.getByRole('heading', { name: 'Свої слова' })).toBeVisible();
     await expect(page).toHaveTitle('Свої слова · Абетка · Першачок');
     await expect(page.locator('[data-nav="home"]')).toHaveAttribute('aria-current', 'page');
-    await expect(page.getByRole('navigation', { name: 'Свої склади чи слова' }).getByRole('link', { name: 'Слова' })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('navigation', { name: 'Свої склади, слова чи речення' }).getByRole('link', { name: 'Слова' })).toHaveAttribute('aria-current', 'page');
     // three groups by the number of syllables; each word with its drawing
     await expect(page.locator('#pickw-grid [role="group"]')).toHaveCount(3);
     await expect(page.getByRole('group', { name: 'Один склад' }).getByRole('button', { name: 'кіт', exact: true })).toBeVisible();

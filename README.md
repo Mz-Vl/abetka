@@ -167,14 +167,24 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   sentences of the learned letters (of NUSH stages 1–2 while they make fewer than 3); with one letter — those with it.
   Sentences read are counted on the home screen.
 - **Reading — own words picked by a tap («Свої слова», `#/reading/pick/words`):** «✏️ Свої» on the ladder and
-  «По складах» (and the «Склади / Слова» tabs of «Свої склади») open a screen with all the built-in words, each
+  «По складах» (and the «Склади / Слова / Речення» tabs of the pickers) open a screen with all the built-in words, each
   with its drawing, in three groups — one syllable, two, three or more (`pickWordGroups`). A tap picks a word (with
   its picture) or takes it away; words can be typed in too («лото, море 🌊»): a built-in word typed without a
   picture gets its own, what is not taken is listed with the reason. The list is the own words of the settings
   (`abetka-reading-own-v1`, at most 100), saved at every change. «Читати» switches to «Мої» and opens «По складах»
   (the ladder when all the words are of one syllable). «Показувати картинку, коли слово прочитано» (`wordPictures`)
   turns the picture after a word on the ladder and in «По складах» on or off — to read without the hint of a
-  picture. «Свої склади» and «Свої слова» share one picker (`js/features/own-picker.js`).
+  picture. «Свої склади», «Свої слова» and «Свої речення» share one picker (`js/features/own-picker.js`).
+- **Reading — own sentences («Свої речення», `#/reading/pick/sentences`):** «✏️ Свої» on «Речення» opens a screen with
+  all the built-in sentences, each with its picture, in three groups by the letters they need — the first ones (NUSH
+  stages 1–2), then with Д З Б Г Ґ Ч Х Ж Ш, then all (`pickSentenceGroups`). A tap picks one or takes it away; own
+  ones are typed in, one per line (Enter adds them, Shift+Enter starts a new line), with a picture-emoji if you like
+  («Кіт спить. 😺»), or in the «Речення» field of the settings. `parseOwnSentences` takes 2–8 Ukrainian words
+  (a hyphen and «, : ;» inside are fine, digits, quotes and dashes are not), puts in the capital letter and the full
+  stop when missing and keeps «!», «?», «…»; several sentences on one line are split after «.», «!», «?» or a picture.
+  A built-in sentence typed without a picture gets its own; one without a picture shows none when read. They are kept
+  with the own syllables and words (`sentences` in `abetka-reading-own-v1`, at most 100, checked again on load);
+  «Читати» switches to «Мої» and reads them, shorter first, in rounds of 3.
 - **Reading — pictures:** every word of the reading exercises has its own drawing (`img/words/`, 164 SVG files named
   by the word in Latin letters: «кіт» → `kit.svg`; one style — flat colours, a dark outline, 256×256). The ladder,
   «По складах», «Картинки», «Речення» and «Чистомовки» show the drawing of the item's emoji (`js/data/word-pictures.js`,

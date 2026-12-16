@@ -823,9 +823,10 @@
         <a class="icon-btn" href="#/reading" aria-label="До складів" title="До складів">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
         </a>
-        <nav class="segmented small pick-tabs" aria-label="Свої склади чи слова">
+        <nav class="segmented small pick-tabs" aria-label="Свої склади, слова чи речення">
           <a class="segmented-btn" href="#/reading/pick" aria-current="page">Склади</a>
           <a class="segmented-btn" href="#/reading/pick/words">Слова</a>
+          <a class="segmented-btn" href="#/reading/pick/sentences">Речення</a>
         </nav>
       </div>
       <div class="card pick-card">
@@ -860,9 +861,10 @@
         <a class="icon-btn" href="#/reading/words" aria-label="До читання по складах" title="До читання по складах">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
         </a>
-        <nav class="segmented small pick-tabs" aria-label="Свої склади чи слова">
+        <nav class="segmented small pick-tabs" aria-label="Свої склади, слова чи речення">
           <a class="segmented-btn" href="#/reading/pick">Склади</a>
           <a class="segmented-btn" href="#/reading/pick/words" aria-current="page">Слова</a>
+          <a class="segmented-btn" href="#/reading/pick/sentences">Речення</a>
         </nav>
       </div>
       <div class="card pick-card">
@@ -886,6 +888,44 @@
         <div class="controls-bar pick-controls">
           <span class="controls-spacer"></span>
           <button type="button" class="ctrl-btn btn-next" id="btn-pickw-read" disabled>
+            <span>Читати</span><span class="nudge" aria-hidden="true">➡️</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== ЧИТАННЯ: СВОЇ РЕЧЕННЯ ========== -->
+    <section class="screen" id="screen-picksentences" data-screen="picksentences" hidden aria-labelledby="picks-title">
+      <div class="letter-bar">
+        <a class="icon-btn" href="#/reading/sentences" aria-label="До речень" title="До речень">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+        </a>
+        <nav class="segmented small pick-tabs" aria-label="Свої склади, слова чи речення">
+          <a class="segmented-btn" href="#/reading/pick">Склади</a>
+          <a class="segmented-btn" href="#/reading/pick/words">Слова</a>
+          <a class="segmented-btn" href="#/reading/pick/sentences" aria-current="page">Речення</a>
+        </nav>
+      </div>
+      <div class="card pick-card">
+        <h1 class="screen-title" id="picks-title">Свої речення</h1>
+        <p class="pick-lead">Торкніться речень, які читатимемо, або допишіть свої — кожне з нового рядка, можна з картинкою: «Кіт спить. 😺».</p>
+        <form class="pick-form" id="picks-form">
+          <label class="own-label" for="picks-input">Допиши речення</label>
+          <div class="pick-form-row">
+            <textarea id="picks-input" rows="2" placeholder="Кіт спить. 😺&#10;Мама несе молоко." autocomplete="off" spellcheck="false" enterkeyhint="done"></textarea>
+            <button type="submit" class="ctrl-btn btn-secondary small">Додати</button>
+          </div>
+        </form>
+        <div class="own-status" id="picks-status" role="status" hidden></div>
+        <div class="pick-head">
+          <p class="pick-count" id="picks-count" aria-live="polite">Ще нічого не вибрано</p>
+          <button type="button" class="link-btn pick-clear" id="btn-picks-clear" hidden>Очистити</button>
+        </div>
+        <div class="pick-chosen" id="picks-chosen" role="group" aria-label="Вибрані речення" hidden></div>
+        <div class="pickw-groups" id="picks-grid" aria-label="Готові речення"></div>
+        <div class="controls-bar pick-controls">
+          <span class="controls-spacer"></span>
+          <button type="button" class="ctrl-btn btn-next" id="btn-picks-read" disabled>
             <span>Читати</span><span class="nudge" aria-hidden="true">➡️</span>
           </button>
         </div>
@@ -1054,6 +1094,7 @@
         <div class="trainer-card">
           <div class="trainer-top-bar" data-work-start>
             <h1 class="stage-heading" id="heading-sentences">Прочитай речення</h1>
+            <a class="ctrl-btn btn-secondary small pick-open-btn" href="#/reading/pick/sentences">✏️ Свої</a>
             <span class="ex-streak sent-count" id="sent-count">1 / 3</span>
           </div>
           <p class="blend-note" id="sent-note" hidden></p>
@@ -1114,12 +1155,15 @@
         </div>
 
         <div class="setting-row own-reading">
-          <div class="setting-text"><div class="setting-name">Мої склади і слова</div><div class="setting-hint">Для читання: у вправах оберіть «Мої». Склади — через кому («ла, ло, ал, лак»), слова — кожне з нового рядка, можна з картинкою-емодзі («лампа 💡»).</div></div>
+          <div class="setting-text"><div class="setting-name">Мої склади, слова й речення</div><div class="setting-hint">Для читання: у вправах оберіть «Мої». Склади — через кому («ла, ло, ал, лак»), слова й речення — кожне з нового рядка, можна з картинкою-емодзі («лампа 💡», «Кіт спить. 😺»).</div></div>
           <label class="own-field" for="own-syllables"><span class="own-label">Склади</span>
             <textarea id="own-syllables" rows="2" placeholder="ла, ло, лу, ал, лак" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
           </label>
           <label class="own-field" for="own-words"><span class="own-label">Слова</span>
             <textarea id="own-words" rows="4" placeholder="лампа 💡&#10;лото&#10;малина" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+          </label>
+          <label class="own-field" for="own-sentences"><span class="own-label">Речення</span>
+            <textarea id="own-sentences" rows="3" placeholder="Кіт спить. 😺&#10;Мама несе молоко." autocomplete="off" spellcheck="false"></textarea>
           </label>
           <button type="button" class="ctrl-btn btn-primary small" id="btn-own-save">Зберегти</button>
           <div class="own-status" id="own-status" role="status" hidden></div>
