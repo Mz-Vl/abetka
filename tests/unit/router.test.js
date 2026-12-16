@@ -40,6 +40,7 @@ describe('router', () => {
     ['#/math/examples', { screen: 'examples' }],
     ['#/math/compare', { screen: 'compare' }],
     ['#/math/bonds', { screen: 'bonds' }],
+    ['#/script', { screen: 'scriptfind' }],
     ['#/math/schulte', { screen: 'schulte' }],
     ['#grid=notebook', { screen: 'home' }],
     ['#/щось-невідоме', { screen: 'home' }],
