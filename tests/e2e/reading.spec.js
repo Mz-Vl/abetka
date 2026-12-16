@@ -366,6 +366,43 @@ test.describe('reading: recorded sounds go with the finger', () => {
     expect(await sounds(page)).toEqual(['play м', 'stop м']);
   });
 
+  test('a quick finger does not cut the sounds: «ммм» plays its least before «ааа», and «ааа» plays on after the end', async ({ page }) => {
+    await learn(page, ['М', 'А']);
+    await page.goto('/#/reading');
+    await ready(page, ['м', 'а']);
+    await page.evaluate(() => {
+      window.__times = {};
+      document.addEventListener('slidesound', (e) => { window.__times[`${e.detail.action} ${e.detail.sound}`] = performance.now(); });
+    });
+    // about 0.8 s for the whole path: the finger is on «м» for well under half a second
+    await slide(page, { steps: 10, pause: 80 });
+    await expect(hint(page)).toHaveText('«ма»! Правильно ⭐');
+    await expect.poll(() => sounds(page)).toEqual(['play м', 'stop м', 'play а', 'stop а']);
+    const t = await page.evaluate(() => window.__times);
+    expect(t['play а'] - t['play м']).toBeGreaterThanOrEqual(580);
+    expect(t['stop а'] - t['play а']).toBeGreaterThanOrEqual(480);
+    await expect.poll(() => lastSaid(page)).toBe('ма');
+  });
+
+  test('the last letter is heard even when the finger jumps over it at the end («мак»: «к»)', async ({ page }) => {
+    await page.goto('/#/reading/one/мак');
+    await expect(page.locator('#blend-syl')).toHaveAttribute('aria-label', 'Склад мак');
+    await ready(page, ['м', 'а', 'к']);
+    const box = await page.locator('#blend-track').boundingBox();
+    const y = box.y + box.height / 2;
+    const x = (p) => box.x + 28 + (box.width - 56) * p;
+    await page.mouse.move(x(0), y);
+    await page.mouse.down();
+    // slowly to 0.8 (still on «а»: «к» starts at 6/7 of the path), then straight to the end
+    for (const p of [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 1]) {
+      await page.mouse.move(x(p), y);
+      await page.waitForTimeout(110);
+    }
+    await page.mouse.up();
+    await expect(hint(page)).toHaveText('«мак»! Молодець — прочитано 1 склад ⭐');
+    await expect.poll(() => sounds(page)).toEqual(['play м', 'stop м', 'play а', 'stop а', 'play к', 'stop к']);
+  });
+
   test('a short consonant sounds once, then the vowel; a letter without a recording is silent', async ({ page }) => {
     await learn(page, ['Т', 'Ц', 'А']);
     await page.goto('/#/reading/');

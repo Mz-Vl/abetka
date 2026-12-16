@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { existsSync } from 'node:fs';
 import {
   SlideSound,
-  SHORT_SOUND, SOUND_FILES, TARGET_LEVEL, soundRegion, soundUrl, sustainData,
+  AUDIBLE_LEVEL, MIN_LAST, MIN_LONG, SHORT_SOUND, SOUND_FILES, TARGET_LEVEL, highPass, soundRegion, soundUrl,
+  sustainData,
 } from '../../js/audio/slide-sound.js';
 import { BLEND_VOWELS, LONG_CONSONANTS } from '../../js/data/reading.js';
 
@@ -105,6 +106,39 @@ describe('recorded sounds for the reading path', () => {
     expect(Math.abs(data[data.length - 1])).toBeLessThan(0.01);
   });
 
+  it('a short sound is taken around its burst, not the quiet murmur before it («б», «д»)', () => {
+    // a quiet murmur longer than SHORT_SOUND, then the loud burst, then a fading tail
+    const x = new Float32Array(Math.round(1 * SR));
+    const at = (t) => Math.round(t * SR);
+    for (let i = at(0.1); i < at(0.4); i++) x[i] = 0.1 * Math.sin((2 * Math.PI * 150 * i) / SR);
+    for (let i = at(0.4); i < at(0.45); i++) x[i] = 0.6 * Math.sin((2 * Math.PI * 1200 * i) / SR);
+    for (let i = at(0.45); i < at(0.6); i++) x[i] = 0.1 * Math.sin((2 * Math.PI * 1200 * i) / SR);
+    const { data } = sustainData(x, SR, { long: false });
+    expect(data.length).toBeLessThanOrEqual(Math.round(SHORT_SOUND * SR));
+    // the burst is in it: its loudest part is far louder than the murmur at its start
+    const frame = Math.round(0.01 * SR);
+    const levels = [];
+    for (let i = 0; i + frame <= data.length; i += frame) levels.push(rms(data.subarray(i, i + frame)));
+    const loudest = levels.indexOf(Math.max(...levels));
+    expect(loudest * 0.01).toBeGreaterThan(0.05); // some murmur before the burst is kept
+    expect(Math.max(...levels)).toBeGreaterThan(5 * levels[1]);
+  });
+
+  it('a low sound a phone hardly plays («ммм», «ннн») is made louder; a high one stays at the common level', () => {
+    const low = sustainData(tone({ freq: 250 }), SR).data;
+    const high = sustainData(tone({ freq: 1500 }), SR).data;
+    expect(rms(high)).toBeCloseTo(TARGET_LEVEL, 2);
+    expect(rms(low)).toBeGreaterThan(TARGET_LEVEL * 1.2);
+    expect(rms(highPass(low.subarray(800), SR, 400))).toBeGreaterThanOrEqual(AUDIBLE_LEVEL * 0.95);
+    expect(Math.max(...low.map(Math.abs))).toBeLessThanOrEqual(0.95 + 1e-6);
+  });
+
+  it('the high-pass keeps high sounds and takes away low ones', () => {
+    const level = (freq) => rms(highPass(tone({ before: 0, after: 0, freq, amp: 0.5 }), SR, 400).subarray(400));
+    expect(level(2000)).toBeCloseTo(0.5 / Math.SQRT2, 1);
+    expect(level(60)).toBeLessThan(0.02);
+  });
+
   it('a quiet sound is made as loud as the others, without clipping', () => {
     const quiet = sustainData(tone({ amp: 0.02 }), SR).data;
     const loud = sustainData(tone({ amp: 0.9 }), SR).data;
@@ -132,5 +166,147 @@ describe('SlideSound and the audio of the page', () => {
     const sound = new SlideSound();
     expect(await sound.load('м', true)).toBe(null);
     expect(sound.ctx).toBe(null);
+  });
+});
+
+/** A context that plays nothing; its clock is the (fake) time. */
+function fakeContext() {
+  const param = () => ({ value: 1, setValueAtTime() {}, linearRampToValueAtTime() {}, cancelScheduledValues() {} });
+  return {
+    state: 'running',
+    get currentTime() { return Date.now() / 1000; },
+    destination: {},
+    createBufferSource: () => ({ connect: (g) => g, start() {}, stop() {} }),
+    createGain: () => ({ gain: param(), connect() {} }),
+    suspend() { return Promise.resolve(); },
+    resume() { return Promise.resolve(); },
+  };
+}
+
+/** A SlideSound with ready sounds: м, с, а long; к, б short (0.25 s); it records what starts and stops. */
+function readySound() {
+  const sound = new SlideSound();
+  sound.ctx = fakeContext();
+  const long = { buffer: { duration: 1 }, loopStart: 0.2, loopEnd: 1 };
+  const short = { buffer: { duration: 0.25 }, loopStart: null, loopEnd: null };
+  for (const ch of ['м', 'с', 'а']) sound.ready.set(soundUrl(ch), long);
+  for (const ch of ['к', 'б']) sound.ready.set(soundUrl(ch), short);
+  const log = [];
+  sound.emit = (ch, action) => log.push(`${action} ${ch}`.trim());
+  return { sound, log, played: () => log.filter((l) => l.startsWith('play')).map((l) => l.slice(5)) };
+}
+
+describe('SlideSound: every letter is heard, however quick the finger', () => {
+  beforeEach(() => vi.useFakeTimers({ now: 1_000_000 }));
+  afterEach(() => vi.useRealTimers());
+
+  it('a long sound is not cut when the finger moves on: the next letter waits until it has played MIN_LONG', () => {
+    const { sound, played } = readySound();
+    sound.play('с');
+    vi.advanceTimersByTime(200);
+    sound.play('а'); // the finger is already on «а»
+    sound.play('а');
+    expect(played()).toEqual(['с']);
+    vi.advanceTimersByTime(MIN_LONG * 1000 - 200 - 10);
+    expect(played()).toEqual(['с']);
+    vi.advanceTimersByTime(20);
+    expect(played()).toEqual(['с', 'а']);
+  });
+
+  it('a slow finger is followed at once: a sound that has played its least gives way', () => {
+    const { sound, played } = readySound();
+    sound.play('м');
+    vi.advanceTimersByTime(MIN_LONG * 1000 + 300);
+    sound.play('а');
+    expect(played()).toEqual(['м', 'а']);
+  });
+
+  it('a short sound plays to its end before the vowel', () => {
+    const { sound, played } = readySound();
+    sound.play('б');
+    vi.advanceTimersByTime(50);
+    sound.play('а');
+    vi.advanceTimersByTime(190);
+    expect(played()).toEqual(['б']);
+    vi.advanceTimersByTime(20);
+    expect(played()).toEqual(['б', 'а']);
+  });
+
+  it('no letter is skipped: waiting letters play in order («мак»)', () => {
+    const { sound, played } = readySound();
+    sound.play('м');
+    sound.play('а');
+    sound.play('к');
+    vi.advanceTimersByTime(3000);
+    expect(played()).toEqual(['м', 'а', 'к']);
+  });
+
+  it('at the end of the slide the last sound plays on MIN_LAST, then it is quiet and the voice may speak', async () => {
+    const { sound, log } = readySound();
+    sound.play('м');
+    vi.advanceTimersByTime(MIN_LONG * 1000);
+    sound.play('а');
+    vi.advanceTimersByTime(100);
+    sound.release();
+    const spoken = vi.fn();
+    sound.afterQuiet(spoken);
+    vi.advanceTimersByTime(MIN_LAST * 1000 - 100 - 10);
+    expect(log).not.toContain('stop а');
+    vi.advanceTimersByTime(20);
+    expect(log).toContain('stop а');
+    expect(spoken).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(200);
+    expect(spoken).toHaveBeenCalledOnce();
+  });
+
+  it('a release while letters still wait lets them all play, then ends after the last one', () => {
+    const { sound, log, played } = readySound();
+    sound.play('м');
+    sound.play('а');
+    sound.release();
+    vi.advanceTimersByTime(MIN_LONG * 1000 + 10);
+    expect(played()).toEqual(['м', 'а']);
+    expect(log).not.toContain('stop а');
+    vi.advanceTimersByTime(MIN_LAST * 1000);
+    expect(log).toContain('stop а');
+  });
+
+  it('a short last letter plays to its end, then stops («мак»: «к»)', () => {
+    const { sound, log } = readySound();
+    sound.play('а');
+    vi.advanceTimersByTime(MIN_LONG * 1000);
+    sound.play('к');
+    sound.release();
+    vi.advanceTimersByTime(240);
+    expect(log).not.toContain('stop к');
+    vi.advanceTimersByTime(20);
+    expect(log).toContain('stop к');
+  });
+
+  it('stop() (the finger is lifted, the screen is left) is quiet at once: nothing waiting plays', () => {
+    const { sound, log, played } = readySound();
+    sound.play('м');
+    sound.play('а');
+    sound.stop();
+    expect(log).toContain('stop м');
+    vi.advanceTimersByTime(3000);
+    expect(played()).toEqual(['м']);
+    // the next slide starts afresh: nothing left over from the last one
+    sound.play('с');
+    sound.play('а');
+    vi.advanceTimersByTime(3000);
+    expect(played()).toEqual(['м', 'с', 'а']);
+  });
+
+  it('turning the sound off while the finger moves stops it and what waits', () => {
+    const { sound, played } = readySound();
+    let on = true;
+    sound.enabled = () => on;
+    sound.play('м');
+    sound.play('а');
+    on = false;
+    sound.play('а');
+    vi.advanceTimersByTime(3000);
+    expect(played()).toEqual(['м']);
   });
 });
