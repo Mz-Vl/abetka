@@ -21,6 +21,8 @@ import { BlendTrainer } from './features/blend-trainer.js';
 import { LadderTrainer } from './features/ladder-trainer.js';
 import { SyllableWordTrainer } from './features/syllable-word-trainer.js';
 import { PictureTrainer } from './features/picture-trainer.js';
+import { SentenceTrainer } from './features/sentence-trainer.js';
+import { sentenceLettersFor } from './data/sentences.js';
 import { ladderLetters, pictureLetters, readingLetters, syllableWordLetters } from './data/reading.js';
 import { ownPools, ownText, parseOwnSyllables, parseOwnWords, singleSource } from './data/own-reading.js';
 import { canReadWith, letterSource } from './data/letter-reading.js';
@@ -69,6 +71,7 @@ const blendTrainer = new BlendTrainer();
 const ladderTrainer = new LadderTrainer();
 const syllableWordTrainer = new SyllableWordTrainer();
 const pictureTrainer = new PictureTrainer();
+const sentenceTrainer = new SentenceTrainer();
 const animatedByStep = { upper: upperTrainer, lower: lowerTrainer, words: wordTrainer };
 const panelByStep = {
   upper: $('panel-stage-1'), lower: $('panel-stage-2'), forms: $('panel-stage-3'), game: $('panel-stage-game'), words: $('panel-stage-4'),
@@ -128,7 +131,7 @@ function render() {
   document.querySelectorAll('.screen').forEach((el) => { el.hidden = el.dataset.screen !== route.screen; });
   document.querySelectorAll('[data-nav]').forEach((el) => {
     // The "Letters" tab stays highlighted while a letter is open, "Maths" while a digit is open
-    const current = el.dataset.nav === route.screen || (el.dataset.nav === 'home' && ['letter', 'reading', 'ladder', 'sylwords', 'pictures', 'pick'].includes(route.screen))
+    const current = el.dataset.nav === route.screen || (el.dataset.nav === 'home' && ['letter', 'reading', 'ladder', 'sylwords', 'pictures', 'sentences', 'pick'].includes(route.screen))
       || (el.dataset.nav === 'math' && ['digit', 'numline', 'examples', 'compare', 'bonds'].includes(route.screen));
     if (current) el.setAttribute('aria-current', 'page');
     else el.removeAttribute('aria-current');
@@ -174,12 +177,13 @@ function render() {
       bondsTrainer.ask();
       revealWork('bonds', { smooth: !isFirstRender });
     }
-  } else if (['reading', 'ladder', 'sylwords', 'pictures'].includes(route.screen)) {
+  } else if (['reading', 'ladder', 'sylwords', 'pictures', 'sentences'].includes(route.screen)) {
     const [trainer, title] = {
       reading: [blendTrainer, 'Читання'],
       ladder: [ladderTrainer, 'Драбинка слів'],
       sylwords: [syllableWordTrainer, 'Слово по складах'],
       pictures: [pictureTrainer, 'Знайди картинку'],
+      sentences: [sentenceTrainer, 'Речення'],
     }[route.screen];
     app.screen = route.screen;
     const item = route.screen === 'pictures' ? undefined : route.item;
@@ -240,7 +244,7 @@ function render() {
 const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 function revealWork(step = app.step, { smooth = true, onlyIfHidden = false } = {}) {
   // the maths screens have one task each: the digit or the number line
-  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds', reading: 'panel-reading', ladder: 'panel-ladder', sylwords: 'panel-sylwords', pictures: 'panel-pictures' }[step];
+  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds', reading: 'panel-reading', ladder: 'panel-ladder', sylwords: 'panel-sylwords', pictures: 'panel-pictures', sentences: 'panel-sentences' }[step];
   const panel = single ? $(single) : panelByStep[step];
   if (!panel) return;
   requestAnimationFrame(() => {
@@ -442,8 +446,11 @@ const learnedLetters = () => UKRAINIAN_ALPHABET_ORDER.filter((ch) => ProgressSto
  * The reading tabs: with one letter («Читай з літерою») they keep it, and an exercise with nothing of the letter
  * is not offered; otherwise they lead to the usual exercises.
  */
+/** What each reading exercise takes from the material of one letter. */
+const letterLists = (src) => ({ reading: src.open, ladder: src.ladder, sylwords: src.sylwords, pictures: src.pictures, sentences: src.sentences });
+
 function updateReadingTabs(letterSrc) {
-  const lists = letterSrc && { reading: letterSrc.open, ladder: letterSrc.ladder, sylwords: letterSrc.sylwords, pictures: letterSrc.pictures };
+  const lists = letterSrc && letterLists(letterSrc);
   document.querySelectorAll('.reading-modes a').forEach((a) => {
     if (!a.dataset.href) a.dataset.href = a.getAttribute('href');
     const screen = parseHash(a.dataset.href).screen;
@@ -469,6 +476,7 @@ function applyReadingLetters() {
     ladder: [ladderTrainer, 'ladder-note', ladderLetters, own.ladder, 'слів'],
     sylwords: [syllableWordTrainer, 'sw-note', syllableWordLetters, own.sylwords, 'слів із двох складів і більше'],
     pictures: [pictureTrainer, 'pic-note', pictureLetters, own.pictures, 'слів із картинкою'],
+    sentences: [sentenceTrainer, 'sent-note', sentenceLettersFor, [], null],
   };
   [pairs[app.screen]].filter(Boolean).forEach(([trainer, noteId, lettersOf, ownList, ownWhat]) => {
     const note = $(noteId);
@@ -480,7 +488,7 @@ function applyReadingLetters() {
       back.href = from && from.letter === app.readingLetter ? app.readingReturn : letterHref(app.readingLetter);
       back.className = 'reading-back';
       back.textContent = `↩ До літери ${app.readingLetter}`;
-      const list = { reading: letterSrc.open, ladder: letterSrc.ladder, sylwords: letterSrc.sylwords, pictures: letterSrc.pictures }[app.screen];
+      const list = letterLists(letterSrc)[app.screen];
       note.textContent = list.length
         ? `Читаємо з літерою ${app.readingLetter}. `
         : `Для цієї вправи слів з літерою ${app.readingLetter} ще немає — читаємо з вивчених літер. `;
@@ -509,7 +517,10 @@ function applyReadingLetters() {
     const { letters, fallback } = mode === 'all' ? all : lettersOf(learned);
     note.hidden = !fallback && mode !== 'own';
     note.textContent = fallback ? `Вивчених літер поки замало, тому читаємо з ${letters.join(', ')}.` : '';
-    if (mode === 'own') {
+    if (mode === 'own' && !ownWhat) {
+      // an exercise the own lists have nothing for (sentences)
+      note.textContent = `Своїх речень поки немає — читаємо з ${fallback ? letters.join(', ') : 'вивчених літер'}.`;
+    } else if (mode === 'own') {
       // nothing of the parent's for this exercise yet: read from the learned letters, and say where to add them
       const link = document.createElement('a');
       link.href = '#/settings';
@@ -524,18 +535,22 @@ function applyReadingLetters() {
 function renderReadingCount() {
   const syllables = ReadingProgress.syllablesRead();
   const words = ReadingProgress.wordsRead();
+  const sentences = ReadingProgress.sentencesRead();
   const parts = [];
   if (syllables) parts.push(`${syllables} ${pluralUk(syllables, ['склад', 'склади', 'складів'])}`);
   if (words) parts.push(`${words} ${pluralUk(words, ['слово', 'слова', 'слів'])}`);
+  if (sentences) parts.push(`${sentences} ${pluralUk(sentences, ['речення', 'речення', 'речень'])}`);
   const el = $('reading-count');
   el.hidden = !parts.length;
-  el.textContent = `Прочитано ${parts.join(' і ')} ⭐`;
+  // «2 склади і 1 слово», «2 склади, 1 слово і 3 речення»
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} і ${parts.at(-1)}` : parts.join('');
+  el.textContent = `Прочитано ${list} ⭐`;
 }
 
 document.querySelectorAll('[data-reading-letters]').forEach((btn) => btn.addEventListener('click', () => {
   Settings.set({ readingLetters: btn.dataset.readingLetters });
   applyReadingLetters();
-  ({ ladder: ladderTrainer, sylwords: syllableWordTrainer, pictures: pictureTrainer }[app.screen] || blendTrainer).ask();
+  ({ ladder: ladderTrainer, sylwords: syllableWordTrainer, pictures: pictureTrainer, sentences: sentenceTrainer }[app.screen] || blendTrainer).ask();
 }));
 // «Свої склади»: the picked syllables are the own syllables (the same list as in the settings)
 const syllablePicker = new SyllablePicker({
@@ -550,6 +565,7 @@ blendTrainer.onRead = renderReadingCount;
 ladderTrainer.onRead = renderReadingCount;
 syllableWordTrainer.onRead = renderReadingCount;
 pictureTrainer.onRead = renderReadingCount;
+sentenceTrainer.onRead = renderReadingCount;
 
 function renderHome() {
   const grouping = Settings.get('grouping');

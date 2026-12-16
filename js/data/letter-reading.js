@@ -1,3 +1,4 @@
+import { SENTENCES, sentenceLetters } from './sentences.js';
 import {
   BLEND_VOWELS, LADDER_MAX_LETTERS, LADDER_MIN_WORDS, LADDER_STARTER_LETTERS, LADDER_WORDS, LONG_CONSONANTS,
   SHORT_CONSONANTS, STARTER_LETTERS, blendSyllables, closedSyllables, cvcSyllables, wordSyllables,
@@ -34,9 +35,23 @@ function wordsWith(ch, learned, words) {
   return withIt;
 }
 
+/** The sentences with the letter, widened as the words are (see wordsWith); shorter first. */
+function sentencesWith(ch, learned) {
+  const len = (s) => sentenceLetters(s.text).length;
+  const withIt = SENTENCES.filter((s) => sentenceLetters(s.text).includes(ch)).sort((a, b) => len(a) - len(b));
+  const of = (letters) => {
+    const set = new Set([...lower(letters), ch]);
+    return withIt.filter((s) => sentenceLetters(s.text).every((c) => set.has(c)));
+  };
+  for (const list of [of(learned), of([...learned, ...LADDER_STARTER_LETTERS])]) {
+    if (list.length >= LADDER_MIN_WORDS) return list;
+  }
+  return withIt;
+}
+
 /**
  * The source for reading with the letter: { own: true, letter, open, closed, cvc, syllables, ladder, sylwords,
- * pictures }. Its syllables are made of the learned letters and it (with the starter letters while they make fewer
+ * pictures, sentences }. Its syllables are made of the learned letters and it (with the starter letters while they make fewer
  * than LETTER_MIN_SYLLABLES open ones); its words — see wordsWith.
  */
 export function letterSource(letter, learned = []) {
@@ -50,7 +65,8 @@ export function letterSource(letter, learned = []) {
   const ladder = wordsWith(ch, learned, LADDER_WORDS.filter((w) => [...w.word].length <= LADDER_MAX_LETTERS));
   const sylwords = wordsWith(ch, learned, LADDER_WORDS.filter((w) => wordSyllables(w.word).length >= 2));
   const pictures = wordsWith(ch, learned, LADDER_WORDS.filter((w) => w.picture));
-  return { own: true, letter: ch, open, closed, cvc, syllables: [...open, ...closed, ...cvc], ladder, sylwords, pictures };
+  const sentences = sentencesWith(ch, learned);
+  return { own: true, letter: ch, open, closed, cvc, syllables: [...open, ...closed, ...cvc], ladder, sylwords, pictures, sentences };
 }
 
 /** Whether there is anything to read with the letter (no: й, ь, я, ю, є, ї — not in syllables or the words yet). */

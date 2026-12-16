@@ -118,11 +118,17 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   — «Склади» the syllables (open, then closed, then of three letters), the ladder all the words, «По складах» those
   of two syllables or more, «Картинки» those with a picture (the other two pictures come from the own and built-in
   words). An exercise with nothing of its own reads the learned letters and links to the settings.
+- **Reading — sentences (`#/reading/sentences`):** a short sentence with a picture («Кіт на килимі.», `js/data/sentences.js`,
+  about 70 of them) is read word by word (`js/features/sentence-trainer.js`): the word to read now is marked, the child
+  reads it aloud and taps it — it is said (a check) and turns green; a later word is not taken out of turn. After the
+  last word the whole sentence is said and its picture appears. A round is 3 sentences, from the reading «bag». Only
+  sentences of the learned letters (of NUSH stages 1–2 while they make fewer than 3); with one letter — those with it.
+  Sentences read are counted on the home screen.
 - **Reading — «Читай з літерою» (`#/reading/with/г`):** «📖 Читай з Г» under the steps of a letter opens the reading
   of that letter, as on a page of a primer (`js/data/letter-reading.js`, `letterSource`): «Склади» of its syllables
   only — open («га»), closed («аг») and of three letters («гам»), a round like the usual one — made of the learned
   letters and it (with the first NUSH letters while they make fewer than 3); the ladder, «По складах» and «Картинки»
-  of words with it — first those of the learned letters, then of NUSH stages 1–2, then any. The reading tabs keep
+  of words with it, «Речення» of sentences with it — first those of the learned letters, then of NUSH stages 1–2, then any. The reading tabs keep
   the letter (`#/reading/ladder/with/г`…), an exercise with nothing of it is not offered, «Вивчені / Усі / Мої» are
   hidden, and «↩ До літери Г» leads back to the step it was opened from. No button for й, ь, я, ю, є, ї yet.
 - **Reading — «Свої склади» (`#/reading/pick`):** «✏️ Свої» on «Склади» opens a screen to pick the syllables to read:
