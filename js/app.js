@@ -18,6 +18,9 @@ import { SCHULTE_KEYS, schulteKeyLabel, timeText } from './data/schulte.js';
 import { BondsTrainer } from './features/bonds-trainer.js';
 import { SchulteTrainer } from './features/schulte-trainer.js';
 import { ScriptFindTrainer } from './features/script-find.js';
+import { TongueTrainer } from './features/tongue-trainer.js';
+import { TWISTERS, twisterOf } from './data/tongue-twisters.js';
+import { TongueProgress } from './state/tongue-progress.js';
 import { trickyLetters } from './data/script-find.js';
 import { ScriptProgress } from './state/script-progress.js';
 import { WordTrainer } from './features/word-trainer.js';
@@ -84,6 +87,8 @@ sfTrainer.onMode = ({ caseMode, order }) => {
   Settings.set({ sfCase: caseMode, sfOrder: order });
   revealWork('scriptfind', { onlyIfHidden: true });
 };
+const tongueTrainer = new TongueTrainer();
+tongueTrainer.onOpen = (letter) => { location.hash = `#/say/${encodeURIComponent(letter.toLowerCase())}`; };
 const blendTrainer = new BlendTrainer();
 const ladderTrainer = new LadderTrainer();
 const syllableWordTrainer = new SyllableWordTrainer();
@@ -148,7 +153,7 @@ function render() {
   document.querySelectorAll('.screen').forEach((el) => { el.hidden = el.dataset.screen !== route.screen; });
   document.querySelectorAll('[data-nav]').forEach((el) => {
     // The "Letters" tab stays highlighted while a letter is open, "Maths" while a digit is open
-    const current = el.dataset.nav === route.screen || (el.dataset.nav === 'home' && ['letter', 'reading', 'ladder', 'sylwords', 'pictures', 'sentences', 'pick', 'scriptfind'].includes(route.screen))
+    const current = el.dataset.nav === route.screen || (el.dataset.nav === 'home' && ['letter', 'reading', 'ladder', 'sylwords', 'pictures', 'sentences', 'pick', 'scriptfind', 'tongue'].includes(route.screen))
       || (el.dataset.nav === 'math' && ['digit', 'numline', 'examples', 'compare', 'bonds', 'schulte'].includes(route.screen));
     if (current) el.setAttribute('aria-current', 'page');
     else el.removeAttribute('aria-current');
@@ -194,6 +199,18 @@ function render() {
       bondsTrainer.ask();
       revealWork('bonds', { smooth: !isFirstRender });
     }
+  } else if (route.screen === 'tongue') {
+    // #/say opens the rhyme left last time (or the first one not done)
+    const letter = route.letter || Settings.get('tongueLetter');
+    const changed = screenChanged || tongueTrainer.twister?.letter !== twisterOf(letter)?.letter;
+    app.screen = 'tongue';
+    if (changed) {
+      stopAllExercises();
+      Settings.set({ tongueLetter: tongueTrainer.open(letter) });
+      tongueTrainer.ask();
+      revealWork('tongue', { smooth: !isFirstRender });
+    }
+    document.title = pageTitle('tongue', `Чистомовка на ${tongueTrainer.twister.letter}`);
   } else if (route.screen === 'scriptfind') {
     app.screen = 'scriptfind';
     document.title = pageTitle('scriptfind', 'Писані літери');
@@ -277,7 +294,7 @@ function render() {
 const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 function revealWork(step = app.step, { smooth = true, onlyIfHidden = false } = {}) {
   // the maths screens have one task each: the digit or the number line
-  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds', schulte: 'panel-schulte', scriptfind: 'panel-scriptfind', reading: 'panel-reading', ladder: 'panel-ladder', sylwords: 'panel-sylwords', pictures: 'panel-pictures', sentences: 'panel-sentences' }[step];
+  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds', schulte: 'panel-schulte', scriptfind: 'panel-scriptfind', tongue: 'panel-tongue', reading: 'panel-reading', ladder: 'panel-ladder', sylwords: 'panel-sylwords', pictures: 'panel-pictures', sentences: 'panel-sentences' }[step];
   const panel = single ? $(single) : panelByStep[step];
   if (!panel) return;
   requestAnimationFrame(() => {
@@ -312,6 +329,7 @@ function stopAllExercises() {
   lineTrainer.stopLoop();
   schulteTrainer.stop();
   sfTrainer.stop();
+  tongueTrainer.stop();
 }
 
 function showStep(step, restart) {
@@ -355,6 +373,9 @@ function updateLetterTitles() {
   readBtn.hidden = !canReadWith(ch, learnedLetters());
   readBtn.href = readWithHref(ch);
   readBtn.textContent = `📖 Читай з ${ch}`;
+  const sayBtn = $('btn-say-letter');
+  sayBtn.hidden = !twisterOf(ch);
+  sayBtn.href = `#/say/${encodeURIComponent(ch.toLowerCase())}`;
   upperTrainer.setStageNextLabel(ch === 'Ь' ? 'Далі: малий ь' : `Далі: маленька ${lower}`);
   lowerTrainer.setStageNextLabel('Далі: порівняй');
   updateNextLabels();
@@ -648,6 +669,9 @@ function renderHome() {
 
   renderReadingCount();
   renderScriptFindCount();
+  const said = TongueProgress.count();
+  $('tw-count-home').hidden = !said;
+  $('tw-count-home').textContent = `Повторено чистомовок: ${said} з ${TWISTERS.length} ⭐`;
 
   const lesson = activeLesson();
   $('home-lesson').hidden = !lesson;
@@ -1074,6 +1098,7 @@ $('btn-reset-progress').addEventListener('click', () => {
   MathProgress.reset();
   ReadingProgress.reset();
   ScriptProgress.reset();
+  TongueProgress.reset();
   refreshProgress();
   showToast('Прогрес скинуто');
 });

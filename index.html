@@ -69,6 +69,15 @@
         <div class="letter-chips-row" id="home-lesson-letters"></div>
       </section>
 
+      <section class="card line-card tongue-card" aria-labelledby="tw-card-title">
+        <div class="card-head">
+          <h2 class="card-title" id="tw-card-title">Чистомовки</h2>
+          <a class="ctrl-btn btn-next small" id="btn-open-tw" href="#/say">🗣 Повторювати</a>
+        </div>
+        <p class="line-card-text">Послухай рядок і повтори вголос: <b>Ма-ма-ма — в нас іде зима.</b> Так звуки вимовляються чітко й правильно.</p>
+        <p class="line-card-count" id="tw-count-home" hidden></p>
+      </section>
+
       <section class="card line-card script-find-card" aria-labelledby="sf-card-title">
         <div class="card-head">
           <h2 class="card-title" id="sf-card-title">Писані літери</h2>
@@ -138,6 +147,7 @@
         <a class="step" data-step="words" href="#/"><span class="step-dot" aria-hidden="true">5</span><span class="step-label">Слова</span></a>
       </nav>
       <div class="read-letter-row">
+        <a class="ctrl-btn btn-secondary small read-letter-btn" id="btn-say-letter" href="#/say" hidden>🗣 Чистомовка</a>
         <a class="ctrl-btn btn-secondary small read-letter-btn" id="btn-read-letter" href="#/reading">📖 Читай з літерою</a>
       </div>
 
@@ -575,6 +585,37 @@
             <button type="button" class="ctrl-btn btn-next" id="btn-next-sf" hidden>
               <span>🔁 Ще раз</span>
             </button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ========== ЧИСТОМОВКИ ========== -->
+    <section class="screen" id="screen-tongue" data-screen="tongue" hidden aria-label="Чистомовки">
+      <div class="letter-bar">
+        <a class="icon-btn" href="#/" aria-label="До літер" title="До літер">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+        </a>
+        <span class="line-bar-title">Чистомовки</span>
+      </div>
+
+      <section class="stage-panel active" id="panel-tongue" aria-labelledby="heading-tw">
+        <div class="trainer-card">
+          <div class="trainer-top-bar" data-work-start>
+            <h1 class="stage-heading" id="heading-tw">Повторюй за мною</h1>
+          </div>
+          <div class="tw-chips" id="tw-chips" role="group" aria-label="Чистомовки на різні звуки"></div>
+          <div class="tw-card">
+            <div class="tw-head"><span class="tw-picture" id="tw-picture" aria-hidden="true"></span><span class="tw-title" id="tw-title"></span></div>
+            <ol class="tw-lines" id="tw-lines"></ol>
+          </div>
+          <div class="hint-banner" id="hint-tw">
+            <span class="hint-banner-text" id="hint-text-tw" aria-live="polite"></span>
+          </div>
+          <div class="controls-bar tw-controls" data-work-end>
+            <button type="button" class="ctrl-btn btn-secondary" id="btn-tw-listen"><span>🔊 Послухай</span></button>
+            <button type="button" class="ctrl-btn btn-next" id="btn-tw-repeated"><span>✅ Повторив</span></button>
+            <button type="button" class="ctrl-btn btn-next" id="btn-next-tw"><span>Далі</span><span class="nudge" aria-hidden="true">➡️</span></button>
           </div>
         </div>
       </section>

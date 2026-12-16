@@ -19,6 +19,7 @@
  *   #/reading/with/<letter>, #/reading/ladder/with/<letter>, #/reading/words/with/<letter>,
  *   #/reading/pictures/with/<letter>, #/reading/sentences/with/<letter> — reading with one letter: its syllables and words («Читай з літерою»)
  *   #/script                 — find a script letter among all of them («Знайди писану літеру»)
+ *   #/say, #/say/<letter>     — чистомовки: the voice says a line, the child says it after it
  *   #/lessons                — lessons
  *   #/settings               — settings
  *   #/voice-check            — a parent checks how the device voice says sounds (not in the menu)
@@ -32,6 +33,10 @@ export function parseHash(hash, isKnownLetter = () => true) {
   const parts = path.split('/').filter(Boolean);
   if (parts[0] === 'lessons') return { screen: 'lessons' };
   if (parts[0] === 'script') return { screen: 'scriptfind' };
+  if (parts[0] === 'say') {
+    const letter = (parts[1] || '').toUpperCase();
+    return [...letter].length === 1 && isKnownLetter(letter) ? { screen: 'tongue', letter } : { screen: 'tongue' };
+  }
   if (parts[0] === 'reading') {
     // reading with one letter: #/reading/with/г, #/reading/ladder/with/г…
     const w = parts.indexOf('with');
