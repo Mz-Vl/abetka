@@ -24,6 +24,7 @@ import { PictureTrainer } from './features/picture-trainer.js';
 import { ladderLetters, pictureLetters, readingLetters, syllableWordLetters } from './data/reading.js';
 import { ownPools, ownText, parseOwnSyllables, parseOwnWords, singleSource } from './data/own-reading.js';
 import { OwnReading } from './state/own-reading.js';
+import { SyllablePicker } from './features/syllable-picker.js';
 import { ReadingProgress } from './state/reading-progress.js';
 import { LessonStore, reshuffleLessonWords } from './state/lessons.js';
 import { MathProgress } from './state/math-progress.js';
@@ -126,7 +127,7 @@ function render() {
   document.querySelectorAll('.screen').forEach((el) => { el.hidden = el.dataset.screen !== route.screen; });
   document.querySelectorAll('[data-nav]').forEach((el) => {
     // The "Letters" tab stays highlighted while a letter is open, "Maths" while a digit is open
-    const current = el.dataset.nav === route.screen || (el.dataset.nav === 'home' && ['letter', 'reading', 'ladder', 'sylwords', 'pictures'].includes(route.screen))
+    const current = el.dataset.nav === route.screen || (el.dataset.nav === 'home' && ['letter', 'reading', 'ladder', 'sylwords', 'pictures', 'pick'].includes(route.screen))
       || (el.dataset.nav === 'math' && ['digit', 'numline', 'examples', 'compare', 'bonds'].includes(route.screen));
     if (current) el.setAttribute('aria-current', 'page');
     else el.removeAttribute('aria-current');
@@ -240,9 +241,10 @@ function render() {
     if (route.screen === 'home') renderHome();
     if (route.screen === 'lessons') renderLessonList();
     if (route.screen === 'settings') syncSettingsUI();
+    if (route.screen === 'pick') syllablePicker.open();
     if (route.screen === 'math') renderMath();
     if (route.screen === 'voicecheck') renderVoiceCheck($('voicecheck-groups'), $('voicecheck-voice-name'));
-    document.title = pageTitle(route.screen, { home: 'Літери', lessons: 'Уроки', settings: 'Налаштування', voicecheck: 'Перевірка голосу' }[route.screen]);
+    document.title = pageTitle(route.screen, { home: 'Літери', lessons: 'Уроки', settings: 'Налаштування', voicecheck: 'Перевірка голосу', pick: 'Свої склади' }[route.screen]);
     if (screenChanged) window.scrollTo({ top: 0 });
   }
   showSection(sectionOf(app.screen));
@@ -519,6 +521,15 @@ document.querySelectorAll('[data-reading-letters]').forEach((btn) => btn.addEven
   applyReadingLetters();
   ({ ladder: ladderTrainer, sylwords: syllableWordTrainer, pictures: pictureTrainer }[app.screen] || blendTrainer).ask();
 }));
+// «Свої склади»: the picked syllables are the own syllables (the same list as in the settings)
+const syllablePicker = new SyllablePicker({
+  load: () => OwnReading.get().syllables,
+  save: (syllables) => OwnReading.set({ ...OwnReading.get(), syllables }),
+  onRead: () => {
+    Settings.set({ readingLetters: 'own' });
+    navigate('#/reading');
+  },
+});
 blendTrainer.onRead = renderReadingCount;
 ladderTrainer.onRead = renderReadingCount;
 syllableWordTrainer.onRead = renderReadingCount;

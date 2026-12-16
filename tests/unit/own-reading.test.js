@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  OWN_MAX, ownEntries, ownPools, ownText, parseOwnSyllables, parseOwnWords, readingRouteFor, singleSource,
+  OWN_MAX, addOwnSyllables, ownEntries, ownPools, ownText, parseOwnSyllables, parseOwnWords, pickRows, readingRouteFor,
+  singleSource, toggleOwnSyllable,
 } from '../../js/data/own-reading.js';
 import {
-  LADDER_WORDS, ROUND_SIZE, isOwnSource, makeBlendRound, makeLadderRound, makePictureRound, makeSyllableRound, pictureChoices,
+  BLEND_VOWELS, LONG_CONSONANTS, SHORT_CONSONANTS, LADDER_WORDS, ROUND_SIZE, isOwnSource, makeBlendRound, makeLadderRound, makePictureRound, makeSyllableRound, pictureChoices,
 } from '../../js/data/reading.js';
 
 /** A seeded random: the same sequence every run. */
@@ -144,5 +145,47 @@ describe('«📖 Прочитай» on the «Слова» step: one item in the 
     expect(singleSource('вовк').ladder).toEqual([{ word: 'вовк', picture: '🐺' }]);
     expect(makeLadderRound(singleSource('вовк'), seeded(1)).map((w) => w.word)).toEqual(['вовк']);
     expect(singleSource('яма')).toMatchObject({ syllables: [], pictures: [], sylwords: [{ word: 'яма', picture: '' }] });
+  });
+});
+
+describe('«Свої склади»: picking syllables by a tap or typing them in', () => {
+  it('offers the open syllables of every consonant the slide reads, a row each, in alphabet order', () => {
+    const rows = pickRows();
+    expect(rows.map((r) => r.consonant).join('')).toBe('бвгґджзклмнпрстфхцчшщ');
+    expect(new Set(rows.map((r) => r.consonant))).toEqual(new Set([...LONG_CONSONANTS, ...SHORT_CONSONANTS]));
+    expect(rows.find((r) => r.consonant === 'м').syllables).toEqual(['ма', 'мо', 'му', 'ми', 'мі', 'ме']);
+    // every one is a syllable the slide can read, as if typed in
+    const all = rows.flatMap((r) => r.syllables);
+    expect(all).toHaveLength(rows.length * BLEND_VOWELS.length);
+    for (const row of rows) expect(parseOwnSyllables(row.syllables.join(',')).syllables, row.consonant).toEqual(row.syllables);
+  });
+
+  it('a tap picks a syllable (at the end), a second tap takes it away', () => {
+    expect(toggleOwnSyllable(['ма'], 'са')).toEqual({ list: ['ма', 'са'], full: false });
+    expect(toggleOwnSyllable(['ма', 'са', 'ло'], 'са')).toEqual({ list: ['ма', 'ло'], full: false });
+    const list = ['ма'];
+    toggleOwnSyllable(list, 'са');
+    expect(list).toEqual(['ма']); // the list given is not changed
+  });
+
+  it(`no more than OWN_MAX (${OWN_MAX}) are picked; one can still be taken away`, () => {
+    const full = Array.from({ length: OWN_MAX }, (_, i) => `s${i}`);
+    expect(toggleOwnSyllable(full, 'ма')).toEqual({ list: full, full: true });
+    expect(toggleOwnSyllable(full, 's3').list).toHaveLength(OWN_MAX - 1);
+  });
+
+  it('typed syllables are checked as in the settings and added after the picked ones, without repeats', () => {
+    const { list, added, errors } = addOwnSyllables(['ма', 'сом'], 'Сом, ал;мак  кря\nааа');
+    expect(list).toEqual(['ма', 'сом', 'ал', 'мак']);
+    expect(added).toEqual(['ал', 'мак']);
+    expect(errors.map((e) => e.entry)).toEqual(['кря', 'ааа']);
+  });
+
+  it('typed syllables over OWN_MAX are not added, and that is said', () => {
+    const almost = Array.from({ length: OWN_MAX - 1 }, (_, i) => `s${i}`);
+    const { list, added, errors } = addOwnSyllables(almost, 'ма, мо, му');
+    expect(list).toHaveLength(OWN_MAX);
+    expect(added).toEqual(['ма']);
+    expect(errors).toEqual([{ entry: 'мо, му', reason: `не більше ${OWN_MAX} складів` }]);
   });
 });
