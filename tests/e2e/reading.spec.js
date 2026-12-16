@@ -229,7 +229,7 @@ test.describe('reading: recorded sounds go with the finger', () => {
     await page.mouse.up();
   });
 
-  test('«ля»: the soft «л» is green, «ааа» is heard under «я»; «ям»: the sound of «я» itself', async ({ page }) => {
+  test('«ля»: the soft «л» is green, the sound of «я» (not «а») is heard under it; «ям» too', async ({ page }) => {
     await page.addInitScript(() => {
       if (sessionStorage.getItem('own-seeded')) return;
       sessionStorage.setItem('own-seeded', '1');
@@ -237,7 +237,7 @@ test.describe('reading: recorded sounds go with the finger', () => {
       localStorage.setItem('abetka-settings-v1', JSON.stringify({ readingLetters: 'own' }));
     });
     await page.goto('/#/reading');
-    await ready(page, ['л', 'а']);
+    await ready(page, ['л', 'я']);
     await expect(page.locator('#blend-syl')).toHaveAttribute('aria-label', 'Склад ля');
     const letters = page.locator('#blend-syl .blend-letter');
     await expect(letters).toHaveText(['л', 'я']);
@@ -247,13 +247,13 @@ test.describe('reading: recorded sounds go with the finger', () => {
     await expect(page.locator('#blend-stretch span')).toHaveText([...'ллляяя']);
     await expect(hint(page)).toHaveText('«я» робить «л» м’яким. Веди пальцем і тягни: «ллляяя».');
     await page.evaluate(() => { window.__sounds = []; });
-    // the finger under «я», not at the end yet: «ааа» is heard there
+    // the finger under «я», not at the end yet: the sound of «я» is heard there, not a plain «ааа» («ла»)
     await slide(page, { to: 0.85, steps: 14, pause: 85, release: false });
-    await expect.poll(() => sounds(page).then((l) => l.filter((x) => x.startsWith('play')))).toEqual(['play л', 'play а']);
+    await expect.poll(() => sounds(page).then((l) => l.filter((x) => x.startsWith('play')))).toEqual(['play л', 'play я']);
     await page.mouse.up();
     await slide(page, { steps: 14, pause: 85 });
     await expect(hint(page)).toHaveText('«ля»! Правильно ⭐');
-    expect((await sounds(page)).filter((x) => x.startsWith('play'))).not.toContain('play я');
+    expect((await sounds(page)).filter((x) => x.startsWith('play'))).not.toContain('play а');
     await expect.poll(() => lastSaid(page)).toBe('ля');
 
     // «ям»: the recording of «я» ([йа]) under it

@@ -11,11 +11,12 @@ import { NUSH_LETTER_GROUPS } from './alphabet.js';
 export const BLEND_VOWELS = ['а', 'о', 'у', 'и', 'і', 'е'];
 
 /**
- * я, ю, є, ї: at the start of a syllable (or after a vowel) two sounds — «я» = [йа], the recording of the letter;
- * after a consonant я, ю, є make it soft and sound as а, у, е — «ля» = [л’а]. ї never follows a consonant.
+ * я, ю, є, ї: at the start of a syllable (or after a vowel) two sounds — «я» = [йа]; after a consonant я, ю, є make
+ * it soft — «ля» = [л’а]. ї never follows a consonant. The slide plays the recording of the letter under it either
+ * way: after the hard «ллл» its [й] start is what makes «ля» heard (a plain «ааа» there was heard as «ла»).
  */
 export const IOTATED_VOWELS = ['я', 'ю', 'є', 'ї'];
-/** The vowels that soften a consonant before them, and the vowel sound each has then. */
+/** The vowels that soften a consonant before them, and the vowel sound each has then (as in a sound scheme). */
 export const SOFT_VOWEL_SOUND = { я: 'а', ю: 'у', є: 'е' };
 export const SOFT_VOWELS = Object.keys(SOFT_VOWEL_SOUND);
 /**
@@ -49,7 +50,7 @@ export const SYLLABLE_BLOCKLIST = ['кал', 'сук', 'хер', 'лох', 'пу
  * A syllable from its letters (lowercase; no й, ь or apostrophe). kind — open «ма», soft «ля» (a consonant made soft
  * by я, ю, є), closed «ам», «ям», «cvc» «мак», «vcv» «ама» (a vowel, a consonant, a vowel) or «cluster» — two
  * consonants together, «сто», «ост». parts — its letters in order: { ch, vowel, long, units, sound, soft }:
- * sound — the letter whose recording is heard under it (я after a consonant — «а»), soft — a consonant made soft.
+ * sound — the letter whose recording is heard under it, soft — a consonant made soft.
  * consonant / vowel — its first consonant and its vowel; long — no short consonant in it.
  */
 export function makeSyllable(text) {
@@ -57,8 +58,8 @@ export function makeSyllable(text) {
   const parts = letters.map((ch, i) => {
     const vowel = isVowelLetter(ch);
     const long = vowel || isLongConsonant(ch);
-    const afterConsonant = i > 0 && !isVowelLetter(letters[i - 1]);
-    const sound = vowel && afterConsonant && SOFT_VOWEL_SOUND[ch] ? SOFT_VOWEL_SOUND[ch] : ch;
+    // the recording heard under the letter: its own (see IOTATED_VOWELS; no soft consonants are recorded yet)
+    const sound = ch;
     const soft = !vowel && Boolean(SOFT_VOWEL_SOUND[letters[i + 1]]);
     return { ch, vowel, long, units: vowel ? UNITS.vowel : long ? UNITS.long : UNITS.short, sound, soft };
   });
