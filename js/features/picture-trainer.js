@@ -5,6 +5,7 @@ import {
 } from '../data/reading.js';
 import { ReadingProgress } from '../state/reading-progress.js';
 import { ReadingBag } from '../state/reading-bag.js';
+import { showPicture } from '../ui/picture.js';
 
 /** Scrolls the page just enough for `el` to be seen above the tab bar. */
 function keepVisible(el) {
@@ -70,7 +71,7 @@ export class PictureTrainer {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'pic-option';
-      btn.textContent = choice.picture;
+      showPicture(btn, choice.picture);
       btn.dataset.word = choice.word;
       btn.setAttribute('aria-label', `Картинка ${i + 1}`);
       btn.addEventListener('click', () => this.choose(btn, choice));

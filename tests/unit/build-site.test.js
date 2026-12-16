@@ -33,13 +33,17 @@ describe('buildSite on the real project', () => {
   const walk = (d) => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]));
 
   it('contains only the app files', () => {
-    expect(readdirSync(out).sort()).toEqual(['css', 'icon.svg', 'index.html', 'js', 'sounds']);
+    expect(readdirSync(out).sort()).toEqual(['css', 'icon.svg', 'img', 'index.html', 'js', 'sounds']);
   });
 
   it('copies every recorded sound, but not the README about them', () => {
     const sounds = readdirSync(join(out, 'sounds'));
     expect(sounds).not.toContain('README.md');
     expect(sounds.sort()).toEqual(readdirSync(join(import.meta.dirname, '../../sounds')).filter((f) => f.endsWith('.mp3')).sort());
+  });
+
+  it('copies every word picture', () => {
+    expect(readdirSync(join(out, 'img', 'words')).sort()).toEqual(readdirSync(join(import.meta.dirname, '../../img/words')).sort());
   });
 
   it('versions styles.css and app.js in index.html', () => {

@@ -3,6 +3,7 @@ import { VOWEL_LETTERS } from '../data/alphabet.js';
 import { LADDER_TASK, LADDER_TASK_SPEECH, ladderSteps, makeLadderRound } from '../data/reading.js';
 import { ReadingProgress } from '../state/reading-progress.js';
 import { ReadingBag } from '../state/reading-bag.js';
+import { showPicture } from '../ui/picture.js';
 
 /**
  * Reading, stage 2 — the word ladder: «м → ма → мам → мама». The rungs appear one by one, each with one
@@ -122,7 +123,7 @@ export class LadderTrainer {
     const pic = document.createElement('span');
     pic.className = 'ladder-picture';
     pic.setAttribute('aria-hidden', 'true');
-    pic.textContent = picture;
+    showPicture(pic, picture);
     el.parentElement.appendChild(pic);
     el.parentElement.classList.add('word');
     ReadingProgress.readWord();

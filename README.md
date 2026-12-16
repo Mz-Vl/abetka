@@ -166,6 +166,12 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   last word that word is said, then the whole sentence, and its picture appears. A round is 3 sentences, from the reading «bag». Only
   sentences of the learned letters (of NUSH stages 1–2 while they make fewer than 3); with one letter — those with it.
   Sentences read are counted on the home screen.
+- **Reading — pictures:** every word of the reading exercises has its own drawing (`img/words/`, 164 SVG files named
+  by the word in Latin letters: «кіт» → `kit.svg`; one style — flat colours, a dark outline, 256×256). The ladder,
+  «По складах», «Картинки», «Речення» and «Чистомовки» show the drawing of the item's emoji (`js/data/word-pictures.js`,
+  `js/ui/picture.js`), so a sentence or an own word with the same emoji gets the same drawing; an emoji with no drawing
+  (or a drawing that does not load) is shown as the emoji. The drawings are decorative (`alt=""`): the picture options
+  stay «Картинка 1–3», so a screen reader does not give the word away. The emoji stays in `data-picture`.
 - **Reading — «Читай з літерою» (`#/reading/with/г`):** «📖 Читай з Г» under the steps of a letter opens the reading
   of that letter, as on a page of a primer (`js/data/letter-reading.js`, `letterSource`): «Склади» of its syllables
   only — open («га»), closed («аг») and of three letters («гам»), a round like the usual one — made of the learned
@@ -193,6 +199,7 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
 - **Progress:** each letter chip shows how many times the letter was written in both forms (at most «99+»;
   the exact number is in the hint and in the letter's info sheet — tap the letter title on the letter screen,
   it shows each form and the game separately). The ring in the
+img/words/            drawings of the reading words (SVG, one per word)
   header counts learned letters (both forms traced and all 4 pairs found in the game); tapping it opens a sheet
   that explains the marks on the chips and leads to the next started or new letter.
 
@@ -209,8 +216,8 @@ js/state/             progress, maths progress, lessons, settings (localStorage)
 js/features/          exercises: letter trainer (letters and digits), tracing, forms & game, words, number line, examples, comparing, number bonds, Schulte table, finding script letters, чистомовки, lesson editor
 js/ui/                router, header sections and DOM helpers
 js/utils/             small helpers (Ukrainian plural forms)
-tests/unit/           Vitest: geometry baseline, words and syllables (their kinds and rounds), digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, comparing, number bonds, the Schulte table, finding script letters, чистомовки, speech text, router, site build, CI config
-tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, reading (where the syllables come from, picked letters, kinds), counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, Schulte table), script letters, чистомовки, settings, accessibility (axe)
+tests/unit/           Vitest: geometry baseline, words and syllables (their kinds and rounds), digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, comparing, number bonds, the Schulte table, finding script letters, чистомовки, word pictures (a drawing for every word), speech text, router, site build, CI config
+tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, reading (where the syllables come from, picked letters, kinds), counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, Schulte table), script letters, чистомовки, word pictures (load, fall back to the emoji), settings, accessibility (axe)
 tests/golden/         geometry baseline captured from the old single-file version
 ```
 

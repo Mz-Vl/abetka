@@ -3,6 +3,7 @@ import { makeSentenceRound, sentenceWords } from '../data/sentences.js';
 import { ReadingProgress } from '../state/reading-progress.js';
 import { ReadingBag } from '../state/reading-bag.js';
 import { pluralUk } from '../utils/plural.js';
+import { showPicture } from '../ui/picture.js';
 
 export const SENTENCE_TASK = 'Читай слово вголос і натискай на нього — перевір себе 🔊 Так до кінця речення.';
 export const SENTENCE_TASK_SPEECH = 'Читай речення по словах.';
@@ -125,7 +126,7 @@ export class SentenceTrainer {
     const { text, picture } = this.item;
     this.done = true;
     this.mark();
-    this.pictureEl.textContent = picture;
+    showPicture(this.pictureEl, picture);
     this.pictureEl.hidden = false;
     ReadingProgress.readSentence();
     if (typeof this.onRead === 'function') this.onRead();
