@@ -25,6 +25,8 @@ const pages = [
   ['reading', '/#/reading'],
   ['word ladder', '/#/reading/ladder'],
   ['word by syllables', '/#/reading/words'],
+  ['own syllables', '/#/reading/pick'],
+  ['own words', '/#/reading/pick/words'],
   // random tasks: pin the rare states so they are checked on every run, not only when they happen to come up
   ['compare with zero («нічого»)', '/#/math/compare', 0],
 ];

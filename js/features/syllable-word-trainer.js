@@ -31,6 +31,8 @@ function keepVisible(el) {
  */
 export class SyllableWordTrainer {
   constructor({ rnd = Math.random } = {}) {
+    /** Whether a word read shows its picture (set by the app from the settings). */
+    this.withPictures = () => true;
     this.wordEl = document.getElementById('sw-word');
     this.wholeEl = document.getElementById('sw-whole');
     this.wholeWordEl = document.getElementById('sw-whole-word');
@@ -160,14 +162,17 @@ export class SyllableWordTrainer {
       return;
     }
     this.done = true;
-    showPicture(this.pictureEl, picture);
-    this.pictureEl.hidden = false;
+    // the picture after the word — unless it is turned off («Свої слова»)
+    const shown = this.withPictures() && picture ? picture : '';
+    if (shown) showPicture(this.pictureEl, shown);
+    this.pictureEl.hidden = !shown;
     this.wholeEl.classList.add('done');
     ReadingProgress.readWord();
     if (typeof this.onRead === 'function') this.onRead();
     const n = this.round.length;
     const words = n === 1 ? 'слово' : n < 5 ? 'слова' : 'слів';
-    const text = last ? `«${word}» ${picture} Молодець — прочитано ${n} ${words} ⭐` : `«${word}» ${picture} Правильно ⭐`;
+    const said = shown ? `«${word}» ${shown}` : `«${word}»`;
+    const text = last ? `${said} Молодець — прочитано ${n} ${words} ⭐` : `${said} Правильно ⭐`;
     this.setHint(text, word, true);
     speechManager.speak(last ? `${word}. Молодець!` : word, this.checkBtn, true);
     this.nextBtn.classList.add('ready');

@@ -13,6 +13,8 @@ import { showPicture } from '../ui/picture.js';
  */
 export class LadderTrainer {
   constructor({ rnd = Math.random } = {}) {
+    /** Whether a word read shows its picture (set by the app from the settings). */
+    this.withPictures = () => true;
     this.rungsEl = document.getElementById('ladder-rungs');
     this.countEl = document.getElementById('ladder-count');
     this.hintEl = document.getElementById('hint-ladder');
@@ -120,18 +122,23 @@ export class LadderTrainer {
     const { word, picture } = this.item;
     this.done = true;
     this.reached = this.steps.length;
-    const pic = document.createElement('span');
-    pic.className = 'ladder-picture';
-    pic.setAttribute('aria-hidden', 'true');
-    showPicture(pic, picture);
-    el.parentElement.appendChild(pic);
+    // the picture after the word — unless it is turned off («Свої слова»)
+    const shown = this.withPictures() && picture ? picture : '';
+    if (shown) {
+      const pic = document.createElement('span');
+      pic.className = 'ladder-picture';
+      pic.setAttribute('aria-hidden', 'true');
+      showPicture(pic, shown);
+      el.parentElement.appendChild(pic);
+    }
     el.parentElement.classList.add('word');
     ReadingProgress.readWord();
     if (typeof this.onRead === 'function') this.onRead();
     const last = this.index === this.round.length - 1;
     const n = this.round.length;
     const words = n === 1 ? 'слово' : n < 5 ? 'слова' : 'слів';
-    const text = last ? `«${word}» ${picture} Молодець — прочитано ${n} ${words} ⭐` : `«${word}» ${picture} Правильно ⭐`;
+    const said = shown ? `«${word}» ${shown}` : `«${word}»`;
+    const text = last ? `${said} Молодець — прочитано ${n} ${words} ⭐` : `${said} Правильно ⭐`;
     const speech = last ? `${word}. Молодець!` : word;
     this.setHint(text, word, true);
     speechManager.speak(speech, el, true);

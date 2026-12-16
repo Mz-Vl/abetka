@@ -171,3 +171,57 @@ export function addOwnSyllables(list, text) {
   if (over.length) errors.push({ entry: over.join(', '), reason: `не більше ${OWN_MAX} складів` });
   return { list: out, added, errors };
 }
+
+// ---------------------------------------------------------------------------
+// «Свої слова» on the reading screens: the own words picked from the built-in ones by a tap or typed in.
+// ---------------------------------------------------------------------------
+
+const byWord = (a, b) => a.word.localeCompare(b.word, 'uk');
+
+/**
+ * The built-in words to pick from (each with its picture), by the number of syllables, in alphabet order:
+ * one («кіт»), two («ма‿ма»), three or more («мо‿ло‿ко»).
+ */
+export function pickWordGroups() {
+  const groups = [
+    { syllables: 1, title: 'Один склад', words: [] },
+    { syllables: 2, title: 'Два склади', words: [] },
+    { syllables: 3, title: 'Три склади і більше', words: [] },
+  ];
+  for (const w of LADDER_WORDS) groups[Math.min(wordSyllables(w.word).length, 3) - 1].words.push({ word: w.word, picture: w.picture });
+  for (const g of groups) g.words.sort(byWord);
+  return groups;
+}
+
+/** A tap on a built-in word: picked → not, not → picked (at the end, with its picture). full — OWN_MAX are picked. */
+export function toggleOwnWord(list, item) {
+  if (list.some((w) => w.word === item.word)) return { list: list.filter((w) => w.word !== item.word), full: false };
+  if (list.length >= OWN_MAX) return { list: list.slice(), full: true };
+  return { list: [...list, { word: item.word, picture: item.picture || '' }], full: false };
+}
+
+/**
+ * Typed words added to the picked ones (checked as in the settings). A built-in word typed without a picture gets
+ * its own («кіт» → 🐱). added — the new words; errors — what was not taken and why; one already picked is neither.
+ */
+export function addOwnWords(list, text) {
+  const { words, errors } = parseOwnWords(text);
+  const out = list.slice();
+  const added = [];
+  const over = [];
+  for (const w of words) {
+    if (out.some((o) => o.word === w.word)) continue;
+    if (out.length >= OWN_MAX) { over.push(w.word); continue; }
+    const known = LADDER_WORDS.find((k) => k.word === w.word);
+    const item = { word: w.word, picture: w.picture || (known ? known.picture : '') };
+    out.push(item);
+    added.push(item.word);
+  }
+  if (over.length) errors.push({ entry: over.join(', '), reason: `не більше ${OWN_MAX} слів` });
+  return { list: out, added, errors };
+}
+
+/** Where «Читати» goes with the picked words: by syllables when some have two or more, else the ladder. */
+export function ownWordsRoute(list) {
+  return list.some((w) => wordSyllables(w.word).length >= 2) ? '#/reading/words' : '#/reading/ladder';
+}

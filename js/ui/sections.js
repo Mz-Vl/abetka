@@ -11,7 +11,7 @@ export const SECTIONS = {
 };
 
 const SCREEN_SECTION = {
-  home: 'letters', letter: 'letters', lessons: 'letters', reading: 'letters', ladder: 'letters', sylwords: 'letters', pictures: 'letters', sentences: 'letters', pick: 'letters', scriptfind: 'letters', tongue: 'letters',
+  home: 'letters', letter: 'letters', lessons: 'letters', reading: 'letters', ladder: 'letters', sylwords: 'letters', pictures: 'letters', sentences: 'letters', pick: 'letters', pickwords: 'letters', scriptfind: 'letters', tongue: 'letters',
   math: 'math', digit: 'math', numline: 'math', examples: 'math', compare: 'math', bonds: 'math', schulte: 'math',
 };
 

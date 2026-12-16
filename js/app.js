@@ -35,10 +35,11 @@ import {
   BLEND_KINDS, BLEND_KIND_NAME, BLEND_VOWELS, LONG_CONSONANTS, SHORT_CONSONANTS, hasBlendKind, ladderLetters, pictureLetters, readingLetters,
   syllableWordLetters,
 } from './data/reading.js';
-import { ownPools, ownText, parseOwnSyllables, parseOwnWords, singleSource } from './data/own-reading.js';
+import { ownPools, ownText, ownWordsRoute, parseOwnSyllables, parseOwnWords, singleSource } from './data/own-reading.js';
 import { canReadWith, letterSource } from './data/letter-reading.js';
 import { OwnReading } from './state/own-reading.js';
 import { SyllablePicker } from './features/syllable-picker.js';
+import { WordPicker } from './features/word-picker.js';
 import { ReadingProgress } from './state/reading-progress.js';
 import { LessonStore, reshuffleLessonWords } from './state/lessons.js';
 import { MathProgress } from './state/math-progress.js';
@@ -156,7 +157,7 @@ function render() {
   document.querySelectorAll('.screen').forEach((el) => { el.hidden = el.dataset.screen !== route.screen; });
   document.querySelectorAll('[data-nav]').forEach((el) => {
     // The "Letters" tab stays highlighted while a letter is open, "Maths" while a digit is open
-    const current = el.dataset.nav === route.screen || (el.dataset.nav === 'home' && ['letter', 'reading', 'ladder', 'sylwords', 'pictures', 'sentences', 'pick', 'scriptfind', 'tongue'].includes(route.screen))
+    const current = el.dataset.nav === route.screen || (el.dataset.nav === 'home' && ['letter', 'reading', 'ladder', 'sylwords', 'pictures', 'sentences', 'pick', 'pickwords', 'scriptfind', 'tongue'].includes(route.screen))
       || (el.dataset.nav === 'math' && ['digit', 'numline', 'examples', 'compare', 'bonds', 'schulte'].includes(route.screen));
     if (current) el.setAttribute('aria-current', 'page');
     else el.removeAttribute('aria-current');
@@ -276,9 +277,10 @@ function render() {
     if (route.screen === 'lessons') renderLessonList();
     if (route.screen === 'settings') syncSettingsUI();
     if (route.screen === 'pick') syllablePicker.open();
+    if (route.screen === 'pickwords') wordPicker.open();
     if (route.screen === 'math') renderMath();
     if (route.screen === 'voicecheck') renderVoiceCheck($('voicecheck-groups'), $('voicecheck-voice-name'));
-    document.title = pageTitle(route.screen, { home: 'Літери', lessons: 'Уроки', settings: 'Налаштування', voicecheck: 'Перевірка голосу', pick: 'Свої склади' }[route.screen]);
+    document.title = pageTitle(route.screen, { home: 'Літери', lessons: 'Уроки', settings: 'Налаштування', voicecheck: 'Перевірка голосу', pick: 'Свої склади', pickwords: 'Свої слова' }[route.screen]);
     if (screenChanged) window.scrollTo({ top: 0 });
   }
   showSection(sectionOf(app.screen));
@@ -717,6 +719,19 @@ const syllablePicker = new SyllablePicker({
     navigate('#/reading');
   },
 });
+// «Свої слова»: the picked words are the own words (the same list as in the settings)
+const wordPictures = { get: () => Settings.get('wordPictures') !== false, set: (on) => Settings.set({ wordPictures: on }) };
+const wordPicker = new WordPicker({
+  load: () => OwnReading.get().words,
+  save: (words) => OwnReading.set({ ...OwnReading.get(), words }),
+  onRead: (words) => {
+    Settings.set({ readingLetters: 'own' });
+    navigate(ownWordsRoute(words));
+  },
+  pictures: wordPictures,
+});
+ladderTrainer.withPictures = wordPictures.get;
+syllableWordTrainer.withPictures = wordPictures.get;
 blendTrainer.onRead = renderReadingCount;
 $('btn-blend-edit').addEventListener('click', () => {
   blendEditorOpen = !blendEditorOpen;
