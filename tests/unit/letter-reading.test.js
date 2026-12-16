@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest';
+import { LETTER_MIN_SYLLABLES, canReadWith, letterSource } from '../../js/data/letter-reading.js';
+import { LADDER_MIN_WORDS, ROUND_SIZE, SYLLABLE_BLOCKLIST, makeBlendRound, wordSyllables } from '../../js/data/reading.js';
+
+const LEARNED = ['А', 'О', 'У', 'И', 'І', 'М', 'Н', 'Л', 'С', 'В', 'Р'];
+const texts = (list) => list.map((s) => s.text);
+const words = (list) => list.map((w) => w.word);
+/** A seeded random: the same sequence every run. */
+const seeded = (seed) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
+describe('«Читай з літерою»: the syllables and words of one letter', () => {
+  it('its syllables: open, closed and of three letters, each with the letter, made of the learned letters and it', () => {
+    const s = letterSource('Г', LEARNED);
+    expect(s.letter).toBe('г');
+    expect(texts(s.open)).toEqual(['га', 'го', 'гу', 'ги', 'гі']);
+    expect(texts(s.closed)).toEqual(['аг', 'ог', 'уг', 'иг', 'іг']);
+    expect(s.cvc.length).toBeGreaterThan(10);
+    const allowed = new Set([...LEARNED.map((c) => c.toLowerCase()), 'г']);
+    for (const syl of [...s.open, ...s.closed, ...s.cvc]) {
+      expect(syl.text, syl.text).toContain('г');
+      expect([...syl.text].every((c) => allowed.has(c)), syl.text).toBe(true);
+      expect(SYLLABLE_BLOCKLIST).not.toContain(syl.text);
+    }
+    expect(texts(s.syllables)).toEqual([...texts(s.open), ...texts(s.closed), ...texts(s.cvc)]);
+  });
+
+  it('a vowel letter: its syllables with every learned consonant', () => {
+    const s = letterSource('О', LEARNED);
+    expect(texts(s.open)).toEqual(['мо', 'но', 'ло', 'со', 'во', 'ро']);
+    expect(texts(s.closed)).toEqual(['ом', 'он', 'ол', 'ос', 'ов', 'ор']);
+  });
+
+  it(`with too few learned letters (fewer than ${LETTER_MIN_SYLLABLES} open syllables) the first NUSH letters are added`, () => {
+    expect(texts(letterSource('Г', []).open)).toEqual(['га', 'го', 'гу', 'ги', 'гі']);
+    expect(texts(letterSource('Г', ['Г', 'А']).open)).toEqual(['га', 'го', 'гу', 'ги', 'гі']);
+    // enough learned: only them
+    expect(texts(letterSource('Г', ['Г', 'А', 'О', 'У']).open)).toEqual(['га', 'го', 'гу']);
+  });
+
+  it('a round with the letter is like the usual one: open syllables, then a closed one, then one of three letters', () => {
+    const s = letterSource('Г', LEARNED);
+    const round = makeBlendRound(s, seeded(7));
+    expect(round).toHaveLength(ROUND_SIZE);
+    expect(round.map((x) => x.kind)).toEqual(['open', 'open', 'open', 'closed', 'cvc']);
+    for (const x of round) expect(x.text).toContain('г');
+  });
+
+  it('its words have the letter: first those the child can read with the learned letters', () => {
+    const s = letterSource('Л', LEARNED);
+    const allowed = new Set([...LEARNED.map((c) => c.toLowerCase()), 'л']);
+    for (const list of [s.ladder, s.sylwords, s.pictures]) {
+      expect(list.length).toBeGreaterThanOrEqual(LADDER_MIN_WORDS);
+      for (const w of list) {
+        expect(w.word).toContain('л');
+        expect([...w.word].every((c) => allowed.has(c)), w.word).toBe(true);
+      }
+    }
+    expect(s.ladder.every((w) => [...w.word].length <= 6)).toBe(true);
+    expect(s.sylwords.every((w) => wordSyllables(w.word).length >= 2)).toBe(true);
+    expect(s.pictures.every((w) => w.picture)).toBe(true);
+    // fewer syllables first, then shorter
+    const key = (w) => wordSyllables(w.word).length * 100 + [...w.word].length;
+    const k = s.ladder.map(key);
+    expect(k).toEqual(k.slice().sort((a, b) => a - b));
+  });
+
+  it(`too few readable words (fewer than ${LADDER_MIN_WORDS}): more are taken, all still with the letter`, () => {
+    // with nothing learned there are still words with «г» (of the first NUSH letters, then any)
+    const s = letterSource('Г', []);
+    expect(s.ladder.length).toBeGreaterThanOrEqual(LADDER_MIN_WORDS);
+    expect(words(s.ladder).every((w) => w.includes('г'))).toBe(true);
+    // «ґ» has no words: none, and no others instead
+    expect(letterSource('Ґ', LEARNED).ladder).toEqual([]);
+  });
+
+  it('there is something to read with every letter of the syllables; not with й, ь, я, ю, є, ї', () => {
+    for (const ch of 'АБВГҐДЕЖЗИІКЛМНОПРСТУФХЦЧШЩ') expect(canReadWith(ch, LEARNED), ch).toBe(true);
+    for (const ch of 'ЙЬЯЮЄЇ') expect(canReadWith(ch, LEARNED), ch).toBe(false);
+  });
+});

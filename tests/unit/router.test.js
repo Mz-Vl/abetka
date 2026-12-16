@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { digitHref, letterHref, parseHash, screenHref, STEPS } from '../../js/ui/router.js';
+import { digitHref, letterHref, parseHash, readWithHref, screenHref, STEPS } from '../../js/ui/router.js';
 
 const known = (ch) => 'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ'.includes(ch);
 
@@ -16,6 +16,12 @@ describe('router', () => {
     ['#/reading/words', { screen: 'sylwords' }],
     ['#/reading/pictures', { screen: 'pictures' }],
     ['#/reading/pick', { screen: 'pick' }],
+    ['#/reading/with/г', { screen: 'reading', letter: 'Г' }],
+    ['#/reading/ladder/with/%D0%B3', { screen: 'ladder', letter: 'Г' }],
+    ['#/reading/words/with/Г', { screen: 'sylwords', letter: 'Г' }],
+    ['#/reading/pictures/with/г', { screen: 'pictures', letter: 'Г' }],
+    ['#/reading/with/гг', { screen: 'reading' }],
+    ['#/reading/ladder/with/', { screen: 'ladder' }],
     ['#/reading/one/ма', { screen: 'reading', item: 'ма' }],
     ['#/reading/one', { screen: 'reading' }],
     [`#/reading/words/${encodeURIComponent('мама')}`, { screen: 'sylwords', item: 'мама' }],
@@ -61,5 +67,17 @@ describe('router', () => {
     expect(screenHref('math')).toBe('#/math');
     expect(digitHref('3')).toBe('#/math/3');
     expect(parseHash(digitHref('3'), known)).toEqual({ screen: 'digit', digit: '3' });
+  });
+});
+
+describe('reading with a letter: the links', () => {
+  it('lead to each exercise with the letter (small, encoded)', () => {
+    expect(readWithHref('Г')).toBe('#/reading/with/%D0%B3');
+    expect(readWithHref('Г', 'ladder')).toBe('#/reading/ladder/with/%D0%B3');
+    expect(readWithHref('Г', 'sylwords')).toBe('#/reading/words/with/%D0%B3');
+    expect(readWithHref('Г', 'pictures')).toBe('#/reading/pictures/with/%D0%B3');
+    for (const screen of ['reading', 'ladder', 'sylwords', 'pictures']) {
+      expect(parseHash(readWithHref('Г', screen))).toEqual({ screen, letter: 'Г' });
+    }
   });
 });

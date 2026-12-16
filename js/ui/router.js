@@ -14,6 +14,8 @@
  *   #/reading/pictures       — reading: read a word on your own and find its picture among three
  *   #/reading/one/<syllable>, #/reading/words/<word>, #/reading/ladder/<word> — read one item of a lesson
  *   #/reading/pick           — reading: pick own syllables by a tap or type them in («Свої склади»)
+ *   #/reading/with/<letter>, #/reading/ladder/with/<letter>, #/reading/words/with/<letter>,
+ *   #/reading/pictures/with/<letter> — reading with one letter: its syllables and words («Читай з літерою»)
  *   #/lessons                — lessons
  *   #/settings               — settings
  *   #/voice-check            — a parent checks how the device voice says sounds (not in the menu)
@@ -27,6 +29,14 @@ export function parseHash(hash, isKnownLetter = () => true) {
   const parts = path.split('/').filter(Boolean);
   if (parts[0] === 'lessons') return { screen: 'lessons' };
   if (parts[0] === 'reading') {
+    // reading with one letter: #/reading/with/г, #/reading/ladder/with/г…
+    const w = parts.indexOf('with');
+    if (w === 1 || w === 2) {
+      const letter = (parts[w + 1] || '').toUpperCase();
+      const screen = { 1: 'reading', 2: { ladder: 'ladder', words: 'sylwords', pictures: 'pictures' }[parts[1]] }[w];
+      if (screen && [...letter].length === 1 && isKnownLetter(letter)) return { screen, letter };
+      return { screen: screen || 'reading' };
+    }
     // a word or syllable of a lesson to read: #/reading/one/ма, #/reading/words/мама, #/reading/ladder/вовк
     const item = parts[2] ? { item: parts[2] } : {};
     if (parts[1] === 'ladder') return { screen: 'ladder', ...item };
@@ -61,6 +71,12 @@ export function letterHref(letter, step = 'upper') {
 
 export function digitHref(digit) {
   return `#/math/${digit}`;
+}
+
+/** Reading with one letter, in the given exercise (reading — «Склади», ladder, sylwords, pictures). */
+export function readWithHref(letter, screen = 'reading') {
+  const path = { reading: 'reading', ladder: 'reading/ladder', sylwords: 'reading/words', pictures: 'reading/pictures' }[screen];
+  return `#/${path}/with/${encodeURIComponent(String(letter).toLowerCase())}`;
 }
 
 export function screenHref(screen) {
