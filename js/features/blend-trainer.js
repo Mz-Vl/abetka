@@ -21,7 +21,8 @@ const THUMB = 56;
  * Reading, stage 1 — blending: a syllable («ма», «ам» or «мак») and a path under it. The child slides a finger
  * along the path in one go and stretches the sound aloud; the letters fill with colour as the finger passes them
  * («ммм» first, then «ааа»). At the end the voice says the syllable, so the child can compare. A slide that stops
- * halfway or is too fast to stretch the sound starts again. A round is ROUND_SIZE syllables.
+ * halfway or is too fast to stretch the sound starts again. A round is ROUND_SIZE syllables, shown in a row
+ * (read ✓, the one now, those to come); a kind (BLEND_KINDS) makes the round of one kind of syllables.
  * Recorded sounds go with the finger: «ммм» while it is under «м», then «ааа» (see audio/slide-sound.js).
  */
 export class BlendTrainer {
@@ -32,6 +33,7 @@ export class BlendTrainer {
     this.fillEl = document.getElementById('blend-fill');
     this.thumbEl = document.getElementById('blend-thumb');
     this.countEl = document.getElementById('blend-count');
+    this.roundEl = document.getElementById('blend-round');
     this.hintEl = document.getElementById('hint-reading');
     this.hintTextEl = document.getElementById('hint-text-reading');
     this.speakBtn = document.getElementById('btn-speak-reading');
@@ -63,18 +65,22 @@ export class BlendTrainer {
 
   get syllable() { return this.round[this.index]; }
 
-  /** Letters to read with, or the parent's own lists ({ own: true, … }); a new round starts when they change. */
-  setLetters(letters) {
-    const key = JSON.stringify(letters);
+  /**
+   * Letters to read with, or the parent's own lists ({ own: true, … }), and the kind of syllables (see BLEND_KINDS);
+   * a new round starts when they change.
+   */
+  setLetters(letters, kind = 'mix') {
+    const key = JSON.stringify([letters, kind]);
     if (key === this.lettersKey && this.round.length) return;
     this.lettersKey = key;
     this.letters = Array.isArray(letters) ? [...letters] : letters;
+    this.kind = kind;
     this.newRound();
   }
 
   newRound() {
     const last = this.round[this.round.length - 1];
-    this.round = makeBlendRound(this.letters, this.rnd, last && last.text, this.pick);
+    this.round = makeBlendRound(this.letters, this.rnd, last && last.text, this.pick, this.kind);
     // load the sounds of the whole round now: they are ready when the child gets to them
     this.sound.prepare(roundSounds(this.round));
     this.index = 0;
@@ -111,10 +117,26 @@ export class BlendTrainer {
       }
     });
     this.countEl.textContent = `${this.index + 1} / ${this.round.length}`;
+    this.renderRound();
     this.sound.stop();
     this.setHint(blendTask(s), BLEND_TASK_SPEECH);
     this.nextBtn.classList.remove('ready');
     this.setProgress(0);
+  }
+
+  /** The syllables of the round in a row: read (✓), the one to read now, and those still to come. */
+  renderRound() {
+    this.roundEl.innerHTML = '';
+    this.round.forEach((s, i) => {
+      const li = document.createElement('li');
+      const state = i < this.index || (i === this.index && this.done) ? 'read' : i === this.index ? 'now' : 'later';
+      li.className = `blend-round-item ${state}`;
+      li.textContent = s.text;
+      const say = { read: 'прочитано', now: 'читаємо зараз', later: 'попереду' }[state];
+      li.setAttribute('aria-label', `${s.text} — ${say}`);
+      if (state === 'now') li.setAttribute('aria-current', 'step');
+      this.roundEl.append(li);
+    });
   }
 
   /** Moves the slider and fills the letters (0…1). */
@@ -221,6 +243,7 @@ export class BlendTrainer {
     ReadingProgress.readSyllable();
     if (typeof this.onRead === 'function') this.onRead();
     const s = this.syllable;
+    this.renderRound();
     this.sylEl.classList.add('read');
     const last = this.index === this.round.length - 1;
     const text = last ? `«${s.text}»! Молодець — прочитано ${this.round.length} ${pluralUk(this.round.length, ['склад', 'склади', 'складів'])} ⭐` : `«${s.text}»! Правильно ⭐`;

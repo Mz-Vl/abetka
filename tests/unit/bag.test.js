@@ -92,7 +92,8 @@ describe('the reading bag: every item comes out once before any comes back', () 
       return out.picked.map((t) => items.find((s) => s.text === t));
     };
     const shown = new Set();
-    for (let r = 0; r < Math.ceil(all.length / 3); r++) {
+    const perRound = makeBlendRound(letters, seeded(1)).filter((s) => s.kind === 'open').length;
+    for (let r = 0; r < Math.ceil(all.length / perRound); r++) {
       const round = makeBlendRound(letters, seeded(r + 1), null, pick);
       expect(round).toHaveLength(ROUND_SIZE);
       const kinds = round.filter((s) => s.kind === 'open').map((s) => s.long);

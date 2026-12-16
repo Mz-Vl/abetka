@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ROUND_CLOSED, ROUND_CVC, SYLLABLE_BLOCKLIST, closedSyllables, cvcSyllables, makeSyllable, minSlideMs, partAt, partEnds, roundSounds,
+  MIX_KINDS, MIX_OTHERS, SYLLABLE_BLOCKLIST, closedSyllables, cvcSyllables, makeSyllable, minSlideMs, partAt, partEnds, roundSounds,
   BLEND_TASK_SPEECH, BLEND_VOWELS, LONG_CONSONANTS, ROUND_SIZE, SHORT_CONSONANTS, STARTER_LETTERS,
   blendSyllables, blendTask, consonantShare, letterFill, makeBlendRound, readingLetters, stretchOf,
   LADDER_MIN_WORDS, LADDER_ROUND_SIZE, LADDER_STARTER_LETTERS, LADDER_WORDS,
@@ -77,7 +77,7 @@ describe('a round', () => {
   it('never has the same consonant twice in a row when other consonants are there', () => {
     for (let seed = 1; seed < 60; seed++) {
       const round = makeBlendRound(['М', 'Н', 'Л', 'А', 'О', 'У'], seeded(seed)).filter((s) => s.kind === 'open');
-      expect(round).toHaveLength(ROUND_SIZE - ROUND_CLOSED - ROUND_CVC);
+      expect(round).toHaveLength(ROUND_SIZE - MIX_OTHERS);
       for (let i = 1; i < round.length; i++) expect(round[i].consonant).not.toBe(round[i - 1].consonant);
     }
   });
@@ -93,7 +93,7 @@ describe('a round', () => {
     const round = makeBlendRound(['М', 'А', 'О'], seeded(3));
     expect(round).toHaveLength(ROUND_SIZE);
     for (let i = 1; i < round.length; i++) expect(round[i].text).not.toBe(round[i - 1].text);
-    expect(makeBlendRound(['М', 'А'], seeded(3)).map((s) => s.text)).toEqual(['ма', 'ма', 'ма', 'ам', 'мам']);
+    expect(makeBlendRound(['М', 'А'], seeded(3)).map((s) => s.text)).toEqual(['ма', 'ма', 'ам', 'мам', 'ама']);
   });
 
   it('the last syllable of a round does not open the next one', () => {
@@ -418,11 +418,11 @@ describe('closed syllables («ам») and syllables of three letters («мак»
     expect(minSlideMs(makeSyllable('сом'))).toBeGreaterThan(minSlideMs(makeSyllable('мак')));
   });
 
-  it('a round: open syllables first, then one closed and one of three letters, all from the given letters', () => {
+  it('a round: open syllables first, then one of each other kind (closed, three letters, «ама»), all from the given letters', () => {
     for (let seed = 1; seed <= 60; seed++) {
       const round = makeBlendRound(STARTER_LETTERS, seeded(seed));
       expect(round).toHaveLength(ROUND_SIZE);
-      expect(round.map((s) => s.kind)).toEqual(['open', 'open', 'open', 'closed', 'cvc']);
+      expect(round.map((s) => s.kind)).toEqual(['open', 'open', 'closed', 'cvc', 'vcv']);
       const set = new Set(STARTER_LETTERS.map((c) => c.toLowerCase()));
       for (const s of round) for (const ch of s.text) expect(set.has(ch)).toBe(true);
     }
@@ -431,8 +431,8 @@ describe('closed syllables («ам») and syllables of three letters («мак»
     const cvc = new Set();
     for (let seed = 1; seed <= 40; seed++) {
       const round = makeBlendRound(STARTER_LETTERS, seeded(seed));
-      closed.add(round[3].text);
-      cvc.add(round[4].text);
+      closed.add(round[2].text);
+      cvc.add(round[3].text);
     }
     expect(closed.size).toBeGreaterThan(5);
     expect(cvc.size).toBeGreaterThan(10);

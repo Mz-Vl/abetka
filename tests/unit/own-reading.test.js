@@ -18,15 +18,17 @@ describe('own syllables', () => {
   });
 
   it('only those the slide can read, each refusal with its reason', () => {
-    const { syllables, errors } = parseOwnSyllables('ма, ля, мй, mа, мма, а, мамам, кіт, ам');
-    expect(syllables).toEqual(['ма', 'кіт', 'ам']);
+    const { syllables, errors } = parseOwnSyllables('ма, ля, мй, mа, мма, а, мамам, кіт, ам, сто, ост, стра, страх, ама, маа, мама');
+    expect(syllables).toEqual(['ма', 'мма', 'кіт', 'ам', 'сто', 'ост', 'стра', 'ама']);
     expect(errors).toEqual([
       { entry: 'ля', reason: 'літер я, ю, є, ї, й, ь і апострофа в складах ще немає' },
       { entry: 'мй', reason: 'літер я, ю, є, ї, й, ь і апострофа в складах ще немає' },
       { entry: 'mа', reason: 'лише українські літери' },
-      { entry: 'мма', reason: 'у складі з трьох літер голосна посередині' },
-      { entry: 'а', reason: 'склад — це 2 або 3 літери' },
-      { entry: 'мамам', reason: 'у складі має бути одна голосна' },
+      { entry: 'а', reason: 'склад — це від 2 до 4 літер' },
+      { entry: 'мамам', reason: 'склад — це від 2 до 4 літер' },
+      { entry: 'страх', reason: 'склад — це від 2 до 4 літер' },
+      { entry: 'маа', reason: 'у складі має бути одна голосна (або так, як «ама»)' },
+      { entry: 'мама', reason: 'у складі має бути одна голосна (або так, як «ама»)' },
     ]);
   });
 
@@ -128,6 +130,7 @@ describe('«📖 Прочитай» on the «Слова» step: one item in the 
     expect(readingRouteFor('мама')).toBe(`#/reading/words/${encodeURIComponent('мама')}`);
     expect(readingRouteFor('яма')).toBe(`#/reading/words/${encodeURIComponent('яма')}`);
     expect(readingRouteFor('вовк')).toBe(`#/reading/ladder/${encodeURIComponent('вовк')}`);
+    expect(readingRouteFor('сто')).toBe(`#/reading/ladder/${encodeURIComponent('сто')}`);
     expect(readingRouteFor('мій')).toBe(`#/reading/ladder/${encodeURIComponent('мій')}`);
     expect(readingRouteFor("м'яч")).toBe(`#/reading/ladder/${encodeURIComponent('м’яч')}`);
     expect(readingRouteFor('')).toBe(null);

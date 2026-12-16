@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LETTER_MIN_SYLLABLES, canReadWith, letterSource } from '../../js/data/letter-reading.js';
-import { LADDER_MIN_WORDS, ROUND_SIZE, SYLLABLE_BLOCKLIST, makeBlendRound, wordSyllables } from '../../js/data/reading.js';
+import { LADDER_MIN_WORDS, MIX_KINDS, ROUND_SIZE, SYLLABLE_BLOCKLIST, makeBlendRound, wordSyllables } from '../../js/data/reading.js';
 
 const LEARNED = ['А', 'О', 'У', 'И', 'І', 'М', 'Н', 'Л', 'С', 'В', 'Р'];
 const texts = (list) => list.map((s) => s.text);
@@ -21,7 +21,9 @@ describe('«Читай з літерою»: the syllables and words of one lette
       expect([...syl.text].every((c) => allowed.has(c)), syl.text).toBe(true);
       expect(SYLLABLE_BLOCKLIST).not.toContain(syl.text);
     }
-    expect(texts(s.syllables)).toEqual([...texts(s.open), ...texts(s.closed), ...texts(s.cvc)]);
+    expect(texts(s.cluster)).toEqual(['гра', 'гро', 'гру', 'гри', 'грі', 'гла', 'гло', 'глу', 'гли', 'глі'].filter((t) => [...t].every((c) => allowed.has(c))));
+    expect(s.vcv.every((x) => x.kind === 'vcv' && x.text[1] === 'г')).toBe(true);
+    expect(texts(s.syllables)).toEqual([...texts(s.open), ...texts(s.closed), ...texts(s.cvc), ...texts(s.vcv), ...texts(s.cluster)]);
   });
 
   it('a vowel letter: its syllables with every learned consonant', () => {
@@ -37,11 +39,16 @@ describe('«Читай з літерою»: the syllables and words of one lette
     expect(texts(letterSource('Г', ['Г', 'А', 'О', 'У']).open)).toEqual(['га', 'го', 'гу']);
   });
 
-  it('a round with the letter is like the usual one: open syllables, then a closed one, then one of three letters', () => {
+  it('a round with the letter is like the usual one: open syllables, then the other kinds', () => {
     const s = letterSource('Г', LEARNED);
     const round = makeBlendRound(s, seeded(7));
     expect(round).toHaveLength(ROUND_SIZE);
-    expect(round.map((x) => x.kind)).toEqual(['open', 'open', 'open', 'closed', 'cvc']);
+    // two open ones, then three other kinds of the four, each once, in the order of MIX_KINDS
+    const kinds = round.map((x) => x.kind);
+    expect(kinds.slice(0, 2)).toEqual(['open', 'open']);
+    const rest = kinds.slice(2);
+    expect(rest).toEqual(MIX_KINDS.filter((k) => rest.includes(k)));
+    expect(new Set(rest).size).toBe(3);
     for (const x of round) expect(x.text).toContain('г');
   });
 
