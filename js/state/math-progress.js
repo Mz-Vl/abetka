@@ -3,18 +3,20 @@
  * { digits: { "3": { stars: 3, times: 2 } }, line: 5 } — best stars and how many times each digit was traced,
  * how many number-line examples the child solved («Спробуй»), and the tasks with an answer to pick —
  * examples («Приклади»), comparisons («Порівняння») and number bonds («Склад числа»): { solved, firstTry, best } — solved,
- * solved without a mistake, the longest run without mistakes.
+ * solved without a mistake, the longest run without mistakes; the Schulte tables («Таблиця Шульте»):
+ * { "3": { done, best }, "4": … } — tables done of each size and the best time in ms (0 — none yet).
  */
 const TASKS = ['examples', 'compare', 'bonds'];
 const freshTask = () => ({ solved: 0, firstTry: 0, best: 0 });
 export const MathProgress = (() => {
   const KEY = 'abetka-math-v1';
-  const fresh = () => ({ digits: {}, line: 0, ...Object.fromEntries(TASKS.map((t) => [t, freshTask()])) });
+  const fresh = () => ({ digits: {}, line: 0, schulte: {}, ...Object.fromEntries(TASKS.map((t) => [t, freshTask()])) });
   let data = fresh();
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
     if (saved && typeof saved.digits === 'object' && saved.digits) data.digits = saved.digits;
     if (saved && Number.isSafeInteger(saved.line) && saved.line >= 0) data.line = saved.line;
+    if (saved && saved.schulte && typeof saved.schulte === 'object') data.schulte = saved.schulte;
     for (const t of TASKS) {
       if (!saved || !saved[t] || typeof saved[t] !== 'object') continue;
       for (const k of Object.keys(freshTask())) {
@@ -53,6 +55,17 @@ export const MathProgress = (() => {
     task: (task) => ({ ...data[task] }),
     solveExample: (firstTry, run) => api.solveTask('examples', firstTry, run),
     examples: () => api.task('examples'),
+    /** A Schulte table of this size done in ms: counted, the best time kept. */
+    finishSchulte(size, ms) {
+      const e = api.schulte(size);
+      const t = Math.max(1, Math.round(ms));
+      data.schulte[size] = { done: e.done + 1, best: e.best ? Math.min(e.best, t) : t };
+      save();
+    },
+    schulte: (size) => {
+      const e = data.schulte[size] || {};
+      return { done: sane(e.done), best: sane(e.best) };
+    },
     reset() { data = fresh(); save(); },
   };
   return api;
