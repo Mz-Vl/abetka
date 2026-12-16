@@ -300,6 +300,8 @@ npm test             # both
   re-capture it: `npm run golden:capture -- <path to the index.html to capture from>`.
 - **E2E tests** stub `speechSynthesis`, so they assert *what exactly* the voice would say.
 - **Accessibility**: axe-core (WCAG 2.1 AA) on every screen; every icon button must have an `aria-label`.
+- **CI** (`.github/workflows/ci.yml`): unit tests in one job; the e2e suite in two parallel shards
+  (`--shard=1/2`, `--shard=2/2`), so neither runs into its time limit. Locally: `npx playwright test --shard=1/2`.
 
 ## Deployment
 
