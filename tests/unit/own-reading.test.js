@@ -6,7 +6,7 @@ import {
 } from '../../js/data/own-reading.js';
 import { SENTENCES, makeSentenceRound, sentenceLetters } from '../../js/data/sentences.js';
 import {
-  BLEND_VOWELS, LONG_CONSONANTS, SHORT_CONSONANTS, LADDER_WORDS, ROUND_SIZE, isOwnSource, makeBlendRound, makeLadderRound, makePictureRound, makeSyllableRound, pictureChoices, wordSyllables,
+  BLEND_VOWELS, LONG_CONSONANTS, SHORT_CONSONANTS, SOFT_CONSONANTS, LADDER_WORDS, ROUND_SIZE, isOwnSource, makeBlendRound, makeLadderRound, makePictureRound, makeSyllableRound, pictureChoices, wordSyllables,
 } from '../../js/data/reading.js';
 
 /** A seeded random: the same sequence every run. */
@@ -21,10 +21,9 @@ describe('own syllables', () => {
 
   it('only those the slide can read, each refusal with its reason', () => {
     const { syllables, errors } = parseOwnSyllables('ма, ля, мй, mа, мма, а, мамам, кіт, ам, сто, ост, стра, страх, ама, маа, мама');
-    expect(syllables).toEqual(['ма', 'мма', 'кіт', 'ам', 'сто', 'ост', 'стра', 'ама']);
+    expect(syllables).toEqual(['ма', 'ля', 'мма', 'кіт', 'ам', 'сто', 'ост', 'стра', 'ама']);
     expect(errors).toEqual([
-      { entry: 'ля', reason: 'літер я, ю, є, ї, й, ь і апострофа в складах ще немає' },
-      { entry: 'мй', reason: 'літер я, ю, є, ї, й, ь і апострофа в складах ще немає' },
+      { entry: 'мй', reason: 'літер й, ь і апострофа в складах ще немає' },
       { entry: 'mа', reason: 'лише українські літери' },
       { entry: 'а', reason: 'склад — це від 2 до 4 літер' },
       { entry: 'мамам', reason: 'склад — це від 2 до 4 літер' },
@@ -150,19 +149,21 @@ describe('«📖 Прочитай» on the «Слова» step: one item in the 
     expect(makeSyllableRound(sova, seeded(1)).map((w) => w.word)).toEqual(['сова']);
     expect(singleSource('вовк').ladder).toEqual([{ word: 'вовк', picture: '🐺' }]);
     expect(makeLadderRound(singleSource('вовк'), seeded(1)).map((w) => w.word)).toEqual(['вовк']);
-    expect(singleSource('яма')).toMatchObject({ syllables: [], pictures: [], sylwords: [{ word: 'яма', picture: '' }] });
+    expect(singleSource('яма')).toMatchObject({ pictures: [], sylwords: [{ word: 'яма', picture: '' }] });
+    expect(singleSource('яма').syllables.map((s) => s.kind)).toEqual(['vcv']);
   });
 });
 
 describe('«Свої склади»: picking syllables by a tap or typing them in', () => {
-  it('offers the open syllables of every consonant the slide reads, a row each, in alphabet order', () => {
+  it('offers the open syllables of every consonant the slide reads (and the soft ones), a row each, in alphabet order', () => {
     const rows = pickRows();
     expect(rows.map((r) => r.consonant).join('')).toBe('бвгґджзклмнпрстфхцчшщ');
     expect(new Set(rows.map((r) => r.consonant))).toEqual(new Set([...LONG_CONSONANTS, ...SHORT_CONSONANTS]));
     expect(rows.find((r) => r.consonant === 'м').syllables).toEqual(['ма', 'мо', 'му', 'ми', 'мі', 'ме']);
     // every one is a syllable the slide can read, as if typed in
     const all = rows.flatMap((r) => r.syllables);
-    expect(all).toHaveLength(rows.length * BLEND_VOWELS.length);
+    expect(rows.find((r) => r.consonant === 'л').syllables).toEqual(['ла', 'ло', 'лу', 'ли', 'лі', 'ле', 'ля', 'лю', 'лє']);
+    expect(all).toHaveLength(rows.length * BLEND_VOWELS.length + SOFT_CONSONANTS.length * 3);
     for (const row of rows) expect(parseOwnSyllables(row.syllables.join(',')).syllables, row.consonant).toEqual(row.syllables);
   });
 
@@ -182,9 +183,9 @@ describe('«Свої склади»: picking syllables by a tap or typing them i
 
   it('typed syllables are checked as in the settings and added after the picked ones, without repeats', () => {
     const { list, added, errors } = addOwnSyllables(['ма', 'сом'], 'Сом, ал;мак  кря\nааа');
-    expect(list).toEqual(['ма', 'сом', 'ал', 'мак']);
-    expect(added).toEqual(['ал', 'мак']);
-    expect(errors.map((e) => e.entry)).toEqual(['кря', 'ааа']);
+    expect(list).toEqual(['ма', 'сом', 'ал', 'мак', 'кря']);
+    expect(added).toEqual(['ал', 'мак', 'кря']);
+    expect(errors.map((e) => e.entry)).toEqual(['ааа']);
   });
 
   it('typed syllables over OWN_MAX are not added, and that is said', () => {
@@ -333,5 +334,26 @@ describe('«Свої речення»: picking sentences', () => {
     expect(errors.map((e) => e.entry)).toEqual(['Кіт']);
     const full = Array.from({ length: OWN_MAX }, (_, i) => ({ text: `Ось ${'а'.repeat(i + 1)}.`, picture: '' }));
     expect(addOwnSentences(full, 'Ми тут.')).toEqual({ list: full, added: [], errors: [{ entry: 'Ми тут.', reason: `не більше ${OWN_MAX} речень` }] });
+  });
+});
+
+describe('own syllables with я, ю, є, ї', () => {
+  it('я, ю, є after a soft consonant («ля»), any of them at the start or after a vowel («ям», «юла»)', () => {
+    const { syllables, errors } = parseOwnSyllables('ля, тю, нє, ця, ря, ям, юн, їж, єм, юла, ряд, мя, жю, бє, лї, сья');
+    expect(syllables).toEqual(['ля', 'тю', 'нє', 'ця', 'ря', 'ям', 'юн', 'їж', 'єм', 'юла', 'ряд']);
+    const soft = 'я, ю, є після приголосного — лише в складах на зразок «ля», «ню», «тє»';
+    expect(errors).toEqual([
+      { entry: 'мя', reason: soft },
+      { entry: 'жю', reason: soft },
+      { entry: 'бє', reason: soft },
+      { entry: 'лї', reason: 'ї після приголосного не пишемо' },
+      { entry: 'сья', reason: 'літер й, ь і апострофа в складах ще немає' },
+    ]);
+  });
+
+  it('are read as their kind: «ля» soft, «ям» closed, «ряд» three letters', () => {
+    const own = ownPools({ syllables: ['ля', 'ям', 'ряд'] });
+    expect(own.syllables.map((s) => s.kind)).toEqual(['soft', 'closed', 'cvc']);
+    expect(new Set(makeBlendRound({ own: true, ...own }, seeded(2), null, null, 'soft').map((s) => s.text))).toEqual(new Set(['ля']));
   });
 });

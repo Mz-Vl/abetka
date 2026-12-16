@@ -7,9 +7,13 @@
  * The device voice still says the whole syllable at the end: it cannot say a single sound («ем» for «м»).
  */
 
-/** The recorded sound for each letter (the file name in sounds/). ц, ч, щ have no recording yet. */
+/**
+ * The recorded sound for each letter (the file name in sounds/). я, ю, є, ї are their two sounds ([йа]), as at the
+ * start of a syllable; after a consonant the syllable plays «а», «у», «е» instead (see makeSyllable). There are no
+ * soft consonants yet: «л» in «ля» is the hard recording.
+ */
 export const SOUND_FILES = {
-  а: 'a', о: 'o', у: 'u', и: 'y', і: 'i', е: 'e',
+  а: 'a', о: 'o', у: 'u', и: 'y', і: 'i', е: 'e', я: 'ya', ю: 'yu', є: 'ye', ї: 'yi',
   м: 'm', н: 'n', л: 'l', с: 's', в: 'v', з: 'z', ш: 'sh', ж: 'zh', р: 'r', ф: 'f', х: 'kh', г: 'h',
   т: 't', к: 'k', п: 'p', д: 'd', б: 'b', ґ: 'g', ц: 'ts', ч: 'ch', щ: 'shch',
 };

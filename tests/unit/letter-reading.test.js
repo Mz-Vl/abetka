@@ -80,8 +80,24 @@ describe('«Читай з літерою»: the syllables and words of one lette
     expect(letterSource('Ґ', LEARNED).ladder).toEqual([]);
   });
 
-  it('there is something to read with every letter of the syllables; not with й, ь, я, ю, є, ї', () => {
-    for (const ch of 'АБВГҐДЕЖЗИІКЛМНОПРСТУФХЦЧШЩ') expect(canReadWith(ch, LEARNED), ch).toBe(true);
-    for (const ch of 'ЙЬЯЮЄЇ') expect(canReadWith(ch, LEARNED), ch).toBe(false);
+  it('я, ю, є: its soft syllables first («ля»), then «ям»; ї: «їм»; a consonant gets its soft ones when я is learned', () => {
+    const ya = letterSource('Я', LEARNED);
+    expect(texts(ya.open)).toEqual(['ня', 'ля', 'ся', 'ря']);
+    expect(ya.open.every((s) => s.kind === 'soft')).toBe(true);
+    expect(texts(ya.closed).slice(0, 3)).toEqual(['ям', 'ян', 'ял']);
+    expect(ya.soft).toEqual([]);
+    const yi = letterSource('Ї', LEARNED);
+    expect(texts(yi.open)).toEqual(['їм', 'їн', 'їл', 'їс', 'їв', 'їр']);
+    expect(yi.closed).toEqual([]);
+    expect(makeBlendRound(yi, seeded(1)).every((s) => s.text.startsWith('ї'))).toBe(true);
+    // nothing learned: the letters of NUSH stages 1–2 come in
+    expect(texts(letterSource('Ю', []).open)).toEqual(['ню', 'лю', 'сю', 'рю', 'тю']);
+    expect(texts(letterSource('Л', [...LEARNED, 'Я']).soft)).toEqual(['ля']);
+    expect(letterSource('Л', LEARNED).soft).toEqual([]);
+  });
+
+  it('there is something to read with every letter of the syllables, я, ю, є, ї included; not with й, ь', () => {
+    for (const ch of 'АБВГҐДЕЖЗИІКЛМНОПРСТУФХЦЧШЩЯЮЄЇ') expect(canReadWith(ch, LEARNED), ch).toBe(true);
+    for (const ch of 'ЙЬ') expect(canReadWith(ch, LEARNED), ch).toBe(false);
   });
 });

@@ -229,6 +229,45 @@ test.describe('reading: recorded sounds go with the finger', () => {
     await page.mouse.up();
   });
 
+  test('«ля»: the soft «л» is green, «ааа» is heard under «я»; «ям»: the sound of «я» itself', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('own-seeded')) return;
+      sessionStorage.setItem('own-seeded', '1');
+      localStorage.setItem('abetka-reading-own-v1', JSON.stringify({ syllables: ['ля'] }));
+      localStorage.setItem('abetka-settings-v1', JSON.stringify({ readingLetters: 'own' }));
+    });
+    await page.goto('/#/reading');
+    await ready(page, ['л', 'а']);
+    await expect(page.locator('#blend-syl')).toHaveAttribute('aria-label', 'Склад ля');
+    const letters = page.locator('#blend-syl .blend-letter');
+    await expect(letters).toHaveText(['л', 'я']);
+    await expect(letters.first()).toHaveClass(/is-soft/);
+    await expect(letters.nth(1)).toHaveClass(/is-vowel/);
+    expect(await letters.first().evaluate((el) => getComputedStyle(el).getPropertyValue('--ink').trim())).toBe('#1f8a4c');
+    await expect(page.locator('#blend-stretch span')).toHaveText([...'ллляяя']);
+    await expect(hint(page)).toHaveText('«я» робить «л» м’яким. Веди пальцем і тягни: «ллляяя».');
+    await page.evaluate(() => { window.__sounds = []; });
+    // the finger under «я», not at the end yet: «ааа» is heard there
+    await slide(page, { to: 0.85, steps: 14, pause: 85, release: false });
+    await expect.poll(() => sounds(page).then((l) => l.filter((x) => x.startsWith('play')))).toEqual(['play л', 'play а']);
+    await page.mouse.up();
+    await slide(page, { steps: 14, pause: 85 });
+    await expect(hint(page)).toHaveText('«ля»! Правильно ⭐');
+    expect((await sounds(page)).filter((x) => x.startsWith('play'))).not.toContain('play я');
+    await expect.poll(() => lastSaid(page)).toBe('ля');
+
+    // «ям»: the recording of «я» ([йа]) under it
+    await page.evaluate(() => localStorage.setItem('abetka-reading-own-v1', JSON.stringify({ syllables: ['ям'] })));
+    await page.reload();
+    await ready(page, ['я', 'м']);
+    await expect(page.locator('#blend-syl')).toHaveAttribute('aria-label', 'Склад ям');
+    await expect(page.locator('#blend-syl .is-soft')).toHaveCount(0);
+    await page.evaluate(() => { window.__sounds = []; });
+    await slide(page, { to: 0.3, release: false });
+    await expect.poll(() => sounds(page)).toEqual(['play я']);
+    await page.mouse.up();
+  });
+
   test('«ммм» under «м», then «ааа» under «а»; the voice says the syllable after the sound stops', async ({ page }) => {
     await learn(page, ['М', 'А']);
     await page.goto('/#/reading');

@@ -7,6 +7,9 @@ import { ReadingProgress } from '../state/reading-progress.js';
 import { ReadingBag } from '../state/reading-bag.js';
 import { pluralUk } from '../utils/plural.js';
 
+/** The colour of a letter, as in the sound schemes of a primer: a vowel red, a consonant blue, a soft one green. */
+const letterClass = (p) => (p.vowel ? 'is-vowel' : p.soft ? 'is-consonant is-soft' : 'is-consonant');
+
 /** A finger may not jump ahead of the slider more than this part of the path. */
 const MAX_JUMP = 0.25;
 /** Where a slide may start: no further than this from the slider. */
@@ -98,7 +101,7 @@ export class BlendTrainer {
     this.sylEl.innerHTML = '';
     this.letterEls = s.parts.map((p) => {
       const span = document.createElement('span');
-      span.className = `blend-letter ${p.vowel ? 'is-vowel' : 'is-consonant'}`;
+      span.className = `blend-letter ${letterClass(p)}`;
       span.setAttribute('aria-hidden', 'true');
       span.textContent = p.ch;
       this.sylEl.appendChild(span);
@@ -112,7 +115,7 @@ export class BlendTrainer {
       for (let i = 0; i < p.units; i++) {
         const span = document.createElement('span');
         span.textContent = p.ch;
-        span.className = p.vowel ? 'is-vowel' : 'is-consonant';
+        span.className = letterClass(p);
         this.stretchEl.appendChild(span);
       }
     });
@@ -191,7 +194,7 @@ export class BlendTrainer {
       return;
     }
     // the sound of the letter the finger is under
-    this.sound.play(this.syllable.parts[partAt(this.syllable, this.progress)].ch);
+    this.sound.play(this.syllable.parts[partAt(this.syllable, this.progress)].sound);
   }
 
   /** Stops the recorded sound (leaving the screen); nothing waits to be said. */
@@ -237,7 +240,7 @@ export class BlendTrainer {
     this.dragging = null;
     this.done = true;
     // the last letter is heard even if the finger jumped over it; what still waits plays to the end
-    if (byFinger) this.sound.play(this.syllable.parts[this.syllable.parts.length - 1].ch);
+    if (byFinger) this.sound.play(this.syllable.parts[this.syllable.parts.length - 1].sound);
     this.sound.release();
     this.setProgress(1);
     ReadingProgress.readSyllable();

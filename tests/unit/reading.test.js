@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  MIX_KINDS, MIX_OTHERS, SYLLABLE_BLOCKLIST, closedSyllables, cvcSyllables, makeSyllable, minSlideMs, partAt, partEnds, roundSounds,
+  MIX_KINDS, MIX_OTHERS, SYLLABLE_BLOCKLIST, BLEND_KINDS, BLEND_KIND_NAME, SOFT_CONSONANTS, blendLists, softSyllables, closedSyllables, cvcSyllables, makeSyllable, minSlideMs, partAt, partEnds, roundSounds,
   BLEND_TASK_SPEECH, BLEND_VOWELS, LONG_CONSONANTS, ROUND_SIZE, SHORT_CONSONANTS, STARTER_LETTERS,
   blendSyllables, blendTask, consonantShare, letterFill, makeBlendRound, readingLetters, stretchOf,
   LADDER_MIN_WORDS, LADDER_ROUND_SIZE, LADDER_STARTER_LETTERS, LADDER_WORDS,
@@ -20,13 +20,13 @@ describe('syllables for blending', () => {
     expect(list[0]).toEqual({
       text: 'ма',
       kind: 'open',
-      parts: [{ ch: 'м', vowel: false, long: true, units: 3 }, { ch: 'а', vowel: true, long: true, units: 3 }],
+      parts: [{ ch: 'м', vowel: false, long: true, units: 3, sound: 'м', soft: false }, { ch: 'а', vowel: true, long: true, units: 3, sound: 'а', soft: false }],
       consonant: 'м',
       vowel: 'а',
       long: true,
     });
     expect(list[1].long).toBe(false);
-    expect(list[1].parts[0]).toEqual({ ch: 'т', vowel: false, long: false, units: 1 });
+    expect(list[1].parts[0]).toEqual({ ch: 'т', vowel: false, long: false, units: 1, sound: 'т', soft: false });
   });
 
   it('long consonants come first, then the short ones', () => {
@@ -436,5 +436,64 @@ describe('closed syllables («ам») and syllables of three letters («мак»
     }
     expect(closed.size).toBeGreaterThan(5);
     expect(cvc.size).toBeGreaterThan(10);
+  });
+});
+
+const texts = (list) => list.map((s) => s.text);
+
+describe('syllables with я, ю, є, ї', () => {
+  it('a consonant before я, ю, є is soft, and the vowel sounds as а, у, е («ля» = [л’а]); the letters stay as written', () => {
+    const lya = makeSyllable('ля');
+    expect(lya.kind).toBe('soft');
+    expect(lya.parts).toEqual([
+      { ch: 'л', vowel: false, long: true, units: 3, sound: 'л', soft: true },
+      { ch: 'я', vowel: true, long: true, units: 3, sound: 'а', soft: false },
+    ]);
+    expect(makeSyllable('тю').parts.map((p) => p.sound)).toEqual(['т', 'у']);
+    expect(makeSyllable('нє').parts.map((p) => p.sound)).toEqual(['н', 'е']);
+    expect(stretchOf(lya)).toBe('ллляяя');
+    expect(blendTask(lya)).toBe('«я» робить «л» м’яким. Веди пальцем і тягни: «ллляяя».');
+    // «ряд»: soft «р», then «а», then «д»
+    expect(makeSyllable('ряд').parts.map((p) => [p.sound, p.soft])).toEqual([['р', true], ['а', false], ['д', false]]);
+  });
+
+  it('я, ю, є, ї at the start are their own two sounds: «ям» = [йам], heard from the recording of «я»', () => {
+    const yam = makeSyllable('ям');
+    expect(yam.kind).toBe('closed');
+    expect(yam.parts.map((p) => [p.ch, p.sound, p.vowel, p.soft])).toEqual([['я', 'я', true, false], ['м', 'м', false, false]]);
+    expect(blendTask(yam)).toBe('Тягни «яяя» і переходь у «ммм»: «яяяммм».');
+    // after a vowel too: «юла»
+    expect(makeSyllable('юла').parts.map((p) => p.sound)).toEqual(['ю', 'л', 'а']);
+  });
+
+  it('soft syllables: SOFT_CONSONANTS with я, ю, є only, from the given letters; ї never', () => {
+    expect(texts(softSyllables(['Л', 'М', 'Б', 'Т', 'Я', 'Ю', 'Ї', 'А']))).toEqual(['ля', 'лю', 'тя', 'тю']);
+    expect(softSyllables(['л', 'а', 'о'])).toEqual([]);
+    expect(SOFT_CONSONANTS.every((c) => !['б', 'п', 'в', 'м', 'ф', 'ж', 'ш', 'ч', 'щ'].includes(c))).toBe(true);
+    expect(blendLists(['л', 'я']).soft.map((s) => s.text)).toEqual(['ля']);
+  });
+
+  it('closed syllables start with я, ю, є, ї too («ям», «їж»), never a rude one', () => {
+    expect(texts(closedSyllables(['м', 'а', 'я', 'ї']))).toEqual(['ам', 'ям', 'їм']);
+    expect(SYLLABLE_BLOCKLIST).toEqual(expect.arrayContaining(['єб', 'їб']));
+    expect(texts(closedSyllables(['б', 'є', 'ї']))).toEqual([]);
+    // the open syllables stay hard
+    expect(texts(blendSyllables(['л', 'а', 'я']))).toEqual(['ла']);
+  });
+
+  it('a round plays «а» under «я» after a consonant, and the recording of «я» at the start', () => {
+    expect(roundSounds([makeSyllable('ля'), makeSyllable('ям')])).toEqual([
+      { ch: 'л', long: true }, { ch: 'а', long: true }, { ch: 'я', long: true }, { ch: 'м', long: true },
+    ]);
+  });
+
+  it('«М’який приголосний» is a kind of its own, and one of the mix', () => {
+    expect(BLEND_KINDS).toContain('soft');
+    expect(MIX_KINDS).toContain('soft');
+    expect(BLEND_KIND_NAME.soft).toBe('М’який приголосний: + я, ю, є (ля, ню)');
+    const letters = ['л', 'н', 'а', 'о', 'я', 'ю'];
+    const round = makeBlendRound(letters, seeded(4), null, null, 'soft');
+    expect(round).toHaveLength(ROUND_SIZE);
+    expect(round.every((s) => s.kind === 'soft')).toBe(true);
   });
 });

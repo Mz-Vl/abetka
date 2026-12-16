@@ -7,8 +7,23 @@ import { NUSH_LETTER_GROUPS } from './alphabet.js';
  * on real devices it says the letter name («ем») or adds a vowel («мммеа»).
  */
 
-/** Vowels a first syllable is made with (я, ю, є, ї soften the consonant — later). */
+/** Vowels a first syllable is made with. */
 export const BLEND_VOWELS = ['а', 'о', 'у', 'и', 'і', 'е'];
+
+/**
+ * я, ю, є, ї: at the start of a syllable (or after a vowel) two sounds — «я» = [йа], the recording of the letter;
+ * after a consonant я, ю, є make it soft and sound as а, у, е — «ля» = [л’а]. ї never follows a consonant.
+ */
+export const IOTATED_VOWELS = ['я', 'ю', 'є', 'ї'];
+/** The vowels that soften a consonant before them, and the vowel sound each has then. */
+export const SOFT_VOWEL_SOUND = { я: 'а', ю: 'у', є: 'е' };
+export const SOFT_VOWELS = Object.keys(SOFT_VOWEL_SOUND);
+/**
+ * Consonants a first reader meets soft before я, ю, є: «ля», «ня», «тю», «ця». (After б, п, в, м, ф an apostrophe
+ * comes first — «м’ята»; after ж, ш, ч, щ, г, к, х such syllables are hardly found.)
+ */
+export const SOFT_CONSONANTS = ['л', 'н', 'с', 'з', 'т', 'д', 'ц', 'р'];
+const isVowelLetter = (ch) => BLEND_VOWELS.includes(ch) || IOTATED_VOWELS.includes(ch);
 
 /** Consonants whose sound can be stretched («ммм»): syllables with them are read first. */
 export const LONG_CONSONANTS = ['м', 'н', 'л', 'с', 'в', 'з', 'ш', 'ж', 'р', 'ф', 'х', 'г'];
@@ -28,23 +43,30 @@ export const isLongConsonant = (c) => LONG_CONSONANTS.includes(c);
 const UNITS = { vowel: 3, long: 3, short: 1 };
 
 /** Syllables that would read as a rude word: never made. */
-export const SYLLABLE_BLOCKLIST = ['кал', 'сук', 'хер', 'лох', 'пук', 'срак', 'дуп'];
+export const SYLLABLE_BLOCKLIST = ['кал', 'сук', 'хер', 'лох', 'пук', 'срак', 'дуп', 'єб', 'їб'];
 
 /**
- * A syllable from its letters (lowercase, hard vowels and consonants only). kind — open «ма», closed «ам»,
- * «cvc» «мак», «vcv» «ама» (a vowel, a consonant, a vowel) or «cluster» — two consonants together, «сто», «ост». parts — its letters in order: { ch, vowel, long, units }. consonant / vowel — its first consonant
- * and its vowel; long — no short consonant in it.
+ * A syllable from its letters (lowercase; no й, ь or apostrophe). kind — open «ма», soft «ля» (a consonant made soft
+ * by я, ю, є), closed «ам», «ям», «cvc» «мак», «vcv» «ама» (a vowel, a consonant, a vowel) or «cluster» — two
+ * consonants together, «сто», «ост». parts — its letters in order: { ch, vowel, long, units, sound, soft }:
+ * sound — the letter whose recording is heard under it (я after a consonant — «а»), soft — a consonant made soft.
+ * consonant / vowel — its first consonant and its vowel; long — no short consonant in it.
  */
 export function makeSyllable(text) {
-  const parts = [...text].map((ch) => {
-    const vowel = BLEND_VOWELS.includes(ch);
+  const letters = [...text];
+  const parts = letters.map((ch, i) => {
+    const vowel = isVowelLetter(ch);
     const long = vowel || isLongConsonant(ch);
-    return { ch, vowel, long, units: vowel ? UNITS.vowel : long ? UNITS.long : UNITS.short };
+    const afterConsonant = i > 0 && !isVowelLetter(letters[i - 1]);
+    const sound = vowel && afterConsonant && SOFT_VOWEL_SOUND[ch] ? SOFT_VOWEL_SOUND[ch] : ch;
+    const soft = !vowel && Boolean(SOFT_VOWEL_SOUND[letters[i + 1]]);
+    return { ch, vowel, long, units: vowel ? UNITS.vowel : long ? UNITS.long : UNITS.short, sound, soft };
   });
   const v = parts.findIndex((p) => p.vowel);
   const together = parts.some((p, i) => i > 0 && !p.vowel && !parts[i - 1].vowel);
   const vowels = parts.filter((p) => p.vowel).length;
-  const kind = vowels > 1 ? 'vcv' : together ? 'cluster' : parts.length === 3 ? 'cvc' : v === 0 ? 'closed' : 'open';
+  const kind = vowels > 1 ? 'vcv' : together ? 'cluster' : parts.length === 3 ? 'cvc' : v === 0 ? 'closed'
+    : parts[0].soft ? 'soft' : 'open';
   return {
     text,
     kind,
@@ -69,11 +91,20 @@ export function blendSyllables(letters) {
   return [...make(LONG_CONSONANTS), ...make(SHORT_CONSONANTS)];
 }
 
-/** Closed syllables «vowel + consonant» («ам», «от»), long consonants first. */
+/** Soft syllables «consonant + я, ю, є» («ля», «ню», «тє»): SOFT_CONSONANTS only, long consonants first. */
+export function softSyllables(letters) {
+  const set = lettersSet(letters);
+  const vowels = SOFT_VOWELS.filter((v) => set.has(v));
+  return consonantsOf(set).filter((c) => SOFT_CONSONANTS.includes(c)).flatMap((c) => vowels.map((v) => makeSyllable(c + v)));
+}
+
+/** Closed syllables «vowel + consonant» («ам», «от»; then «ям», «юн», «їж»), long consonants first. */
 export function closedSyllables(letters) {
   const set = lettersSet(letters);
-  const vowels = BLEND_VOWELS.filter((v) => set.has(v));
-  return consonantsOf(set).flatMap((c) => vowels.map((v) => makeSyllable(v + c)));
+  const vowels = [...BLEND_VOWELS, ...IOTATED_VOWELS].filter((v) => set.has(v));
+  return consonantsOf(set).flatMap((c) => vowels.map((v) => v + c))
+    .filter((t) => !SYLLABLE_BLOCKLIST.includes(t))
+    .map(makeSyllable);
 }
 
 /** Syllables «consonant + vowel + consonant» («мак», «сом»), without the ones in SYLLABLE_BLOCKLIST. */
@@ -113,22 +144,24 @@ export function vcvSyllables(letters) {
 }
 
 /** Which syllables a round is made of: a mix of all the kinds, or one. */
-export const BLEND_KINDS = ['mix', 'open', 'closed', 'cvc', 'vcv', 'cluster'];
+export const BLEND_KINDS = ['mix', 'open', 'soft', 'closed', 'cvc', 'vcv', 'cluster'];
 
 /** A kind in words, for the parent. */
 export const BLEND_KIND_NAME = {
   mix: 'Мікс: усі види складів у колі',
   open: 'Злиття: приголосний + голосний (ма)',
+  soft: 'М’який приголосний: + я, ю, є (ля, ню)',
   closed: 'Голосний + приголосний (ам)',
   cvc: 'Закритий склад із трьох літер (мак)',
   vcv: 'Голосний + приголосний + голосний (ама)',
   cluster: 'Збіг приголосних (сто, кра)',
 };
 
-/** The syllables of each kind the letters make: { open, closed, cvc, vcv, cluster }. */
+/** The syllables of each kind the letters make: { open, soft, closed, cvc, vcv, cluster }. */
 export function blendLists(letters) {
   return {
     open: blendSyllables(letters),
+    soft: softSyllables(letters),
     closed: closedSyllables(letters),
     cvc: cvcSyllables(letters),
     vcv: vcvSyllables(letters),
@@ -153,7 +186,7 @@ export function readingLetters(learned) {
 export const isOwnSource = (source) => Boolean(source && !Array.isArray(source) && source.own);
 
 /** A mixed round: the open syllables, then one of each of these kinds the letters make — from easy to harder. */
-export const MIX_KINDS = ['closed', 'cvc', 'vcv', 'cluster'];
+export const MIX_KINDS = ['closed', 'soft', 'cvc', 'vcv', 'cluster'];
 /** …at most this many of them: a mixed round always has at least ROUND_SIZE − MIX_OTHERS open ones. */
 export const MIX_OTHERS = 3;
 
@@ -250,7 +283,7 @@ function sequence(list, n, rnd, avoidFirst, pick) {
 export function makeOwnBlendRound(syllables, rnd = Math.random, avoidFirst = null, pick = null) {
   if (!syllables.length) return [];
   const choose = pick || randomPick(rnd);
-  const rank = { open: 0, closed: 1, cvc: 2, vcv: 3, cluster: 4 };
+  const rank = { open: 0, closed: 1, soft: 2, cvc: 3, vcv: 4, cluster: 5 };
   const picked = [];
   while (picked.length < ROUND_SIZE) {
     const prev = picked.length ? picked[picked.length - 1].text : avoidFirst;
@@ -287,7 +320,7 @@ export function consonantShare(syllable) {
 /** The recorded sounds a round needs: each letter once, a consonant as long or short as it is read. */
 export function roundSounds(round) {
   const seen = new Map();
-  round.forEach((s) => s.parts.forEach((p) => { if (!seen.has(p.ch)) seen.set(p.ch, { ch: p.ch, long: p.long }); }));
+  round.forEach((s) => s.parts.forEach((p) => { if (!seen.has(p.sound)) seen.set(p.sound, { ch: p.sound, long: p.long }); }));
   return [...seen.values()];
 }
 
@@ -316,6 +349,10 @@ export function blendTask(syllable) {
     return syllable.long
       ? `Веди пальцем і тягни голосом: «${stretch}».`
       : `«${syllable.consonant}» — коротко, і одразу тягни «${syllable.vowel.repeat(3)}».`;
+  }
+  if (kind === 'soft') {
+    const [c, v] = parts;
+    return `«${v.ch}» робить «${c.ch}» м’яким. Веди пальцем і тягни: «${stretch}».`;
   }
   if (kind === 'closed') {
     const [v, c] = parts;

@@ -36,11 +36,11 @@ test.describe('reading: own syllables picked on the «Склади» screen («�
   test('typed syllables are added after the picked ones; what is not taken is told, with the reason', async ({ page }) => {
     await page.goto('/#/reading/pick');
     await syl(page, 'ло').click();
-    await page.getByRole('textbox', { name: 'Допиши склади' }).fill('Сом, ал, ло, кря, ааа');
+    await page.getByRole('textbox', { name: 'Допиши склади' }).fill('Сом, ал, ло, мя, ааа');
     await page.getByRole('textbox', { name: 'Допиши склади' }).press('Enter');
     await expect(status(page).locator('.own-ok')).toHaveText('Додано: сом, ал.');
     await expect(status(page).getByRole('listitem')).toHaveText([
-      '«кря» — літер я, ю, є, ї, й, ь і апострофа в складах ще немає',
+      '«мя» — я, ю, є після приголосного — лише в складах на зразок «ля», «ню», «тє»',
       '«ааа» — у складі має бути одна голосна (або так, як «ама»)',
     ]);
     await expect(page.getByRole('textbox', { name: 'Допиши склади' })).toHaveValue('');

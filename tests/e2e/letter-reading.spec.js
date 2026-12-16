@@ -86,10 +86,15 @@ test.describe('reading with one letter («Читай з літерою»)', () =
     await expect(page.locator('#ladder-note')).toHaveText('Для цієї вправи слів з літерою Ґ ще немає — читаємо з вивчених літер. ↩ До літери Ґ');
   });
 
-  test('no button for letters not read yet (я, ь)', async ({ page }) => {
-    await page.goto('/#/letter/Я/upper');
+  test('no button for letters not read yet (й, ь); «я» reads its soft syllables', async ({ page }) => {
+    await page.goto('/#/letter/Й/upper');
     await expect(page.locator('#screen-letter h1').first()).toBeVisible();
     await expect(page.locator('#btn-read-letter')).toBeHidden();
+    await page.goto('/#/letter/Я/upper');
+    await page.getByRole('link', { name: '📖 Читай з Я' }).click();
+    await expect(page).toHaveURL(/#\/reading\/with\/%D1%8F$|#\/reading\/with\/я$/u);
+    await expect(page.locator('#blend-syl .blend-letter').nth(1)).toHaveText('я');
+    await expect(page.locator('#blend-syl .blend-letter').first()).toHaveClass(/is-soft/);
     await page.goto('/#/letter/Ь/upper');
     await expect(page.locator('#btn-read-letter')).toBeHidden();
     await page.goto('/#/letter/Б/upper');
