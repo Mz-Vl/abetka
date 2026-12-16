@@ -730,6 +730,42 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .schulte-cell.nudge { box-shadow: 0 0 0 3px var(--accent); animation: bondPulse 1s ease-in-out 3; }
 .schulte-grid.solved .schulte-cell { background: #34c759; }
 
+/* 9h. LETTERS: «Знайди писану літеру» — the whole script alphabet in a table; the asked letter stays in sight */
+.sf-modes { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 8px; margin: 8px 0 6px; }
+.sf-modes .segmented-btn { padding: 5px 12px; }
+.sf-task {
+  position: sticky; top: 60px; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 10px;
+  margin: 0 -8px 10px; padding: 8px; border-radius: 16px; background: rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); font-weight: 700;
+}
+.sf-find { font-size: 20px; }
+.sf-target { display: inline-block; min-width: 1.6em; padding: 0 12px; border-radius: 12px; color: #fff; background: var(--primary, #007aff); font-size: 32px; line-height: 1.3; text-align: center; }
+.sf-task .speak-btn { width: 40px; height: 40px; }
+.sf-count { font-size: 15px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.sf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 8px; width: 100%; max-width: 900px; margin: 0 auto 12px; }
+.sf-grid[data-case="both"] { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
+.sf-tile {
+  display: flex; align-items: center; justify-content: center; gap: 0; padding: 4px; aspect-ratio: 1;
+  border: 2px solid transparent; border-radius: 14px; background: #f4f7ff; cursor: pointer;
+  transition: transform 0.15s var(--ease-spring), background 0.2s ease, border-color 0.2s ease;
+}
+.sf-grid[data-case="both"] .sf-tile { aspect-ratio: 1.45; padding: 2px 0; }
+.sf-tile:active { transform: scale(0.94); }
+.sf-tile:focus-visible { outline: 3px solid var(--primary-bright); outline-offset: 2px; }
+.sf-letter { width: 100%; height: 100%; min-width: 0; overflow: visible; }
+.sf-grid[data-case="both"] .sf-letter { width: 50%; }
+.sf-tile.right { background: #dff5e4; border-color: #34c759; }
+.sf-tile.wrong { background: #fff1f0; }
+.sf-tile.printed { border-color: #c7cdd6; }
+.sf-tile.shake { animation: shakeWrong 0.4s ease; }
+/* asked twice in vain: the right letter calls */
+.sf-tile.nudge { border-color: var(--accent); animation: bondPulse 1s ease-in-out 3; }
+@media (max-width: 380px) {
+  .sf-grid { grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; }
+  .sf-grid[data-case="both"] { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+  .sf-target { font-size: 28px; }
+}
+
 /* 10. LESSONS & SETTINGS — inset grouped lists */
 .lesson-list { display: flex; flex-direction: column; gap: 10px; }
 .lesson-item { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 12px; padding: 14px 16px; }
@@ -1068,6 +1104,8 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
   /* the Schulte table: the grid on the left, what to find, the clock and the hint on the right */
   #panel-schulte .trainer-card > .schulte-grid { grid-column: 1; grid-row: 1 / span 12; width: min(100%, 500px, calc(100vh - 340px)); min-width: 280px; margin-bottom: 0; justify-self: center; }
   #panel-schulte .trainer-card > .schulte-status { justify-content: flex-start; }
+  /* the script letters: the table takes the whole card */
+  #panel-scriptfind .trainer-card { display: block; }
 }
 
 @media (prefers-reduced-motion: reduce) {

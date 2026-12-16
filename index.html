@@ -69,6 +69,15 @@
         <div class="letter-chips-row" id="home-lesson-letters"></div>
       </section>
 
+      <section class="card line-card script-find-card" aria-labelledby="sf-card-title">
+        <div class="card-head">
+          <h2 class="card-title" id="sf-card-title">Писані літери</h2>
+          <a class="ctrl-btn btn-next small" id="btn-open-sf" href="#/script">🔎 Шукати</a>
+        </div>
+        <p class="line-card-text">Уся писана абетка в одній таблиці. Почуй літеру — знайди її серед писаних. Помилився? Літера покаже, яка вона друкована.</p>
+        <p class="line-card-count" id="sf-count-home" hidden></p>
+      </section>
+
       <section class="card line-card reading-card" aria-labelledby="reading-card-title">
         <div class="card-head">
           <h2 class="card-title" id="reading-card-title">Читання</h2>
@@ -521,6 +530,50 @@
             <span class="controls-spacer"></span>
             <button type="button" class="ctrl-btn btn-next" id="btn-next-schulte">
               <span>🔀 Нова таблиця</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ========== ЗНАЙДИ ПИСАНУ ЛІТЕРУ ========== -->
+    <section class="screen" id="screen-scriptfind" data-screen="scriptfind" hidden aria-label="Знайди писану літеру">
+      <div class="letter-bar">
+        <a class="icon-btn" href="#/" aria-label="До літер" title="До літер">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+        </a>
+        <span class="line-bar-title">Писані літери</span>
+      </div>
+
+      <section class="stage-panel active" id="panel-scriptfind" aria-labelledby="heading-sf">
+        <div class="trainer-card">
+          <div class="trainer-top-bar" data-work-start>
+            <h1 class="stage-heading" id="heading-sf">Знайди писану літеру</h1>
+          </div>
+          <div class="sf-modes">
+            <div class="segmented small" role="group" aria-label="Які літери">
+              <button type="button" class="segmented-btn" data-sf-case="both" aria-pressed="true">Аа</button>
+              <button type="button" class="segmented-btn" data-sf-case="upper" aria-pressed="false">А</button>
+              <button type="button" class="segmented-btn" data-sf-case="lower" aria-pressed="false">а</button>
+            </div>
+            <div class="segmented small" role="group" aria-label="Порядок літер">
+              <button type="button" class="segmented-btn" data-sf-order="alpha" aria-pressed="true">А–Я</button>
+              <button type="button" class="segmented-btn" data-sf-order="mixed" aria-pressed="false">🔀 Перемішати</button>
+            </div>
+          </div>
+          <div class="sf-task">
+            <span class="sf-find">Знайди: <b class="sf-target" id="sf-target" role="status">А</b></span>
+            <button type="button" class="icon-btn speak-btn" id="btn-speak-sf" aria-label="Послухати ще раз" title="Послухати"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg></button>
+            <span class="sf-count" id="sf-count" aria-label="Знайдено">0 / 33</span>
+          </div>
+          <div class="sf-grid" id="sf-grid" role="group" aria-label="Писані літери"></div>
+          <div class="hint-banner" id="hint-sf">
+            <span class="hint-banner-text" id="hint-text-sf" aria-live="polite"></span>
+          </div>
+          <div class="controls-bar" data-work-end>
+            <span class="controls-spacer"></span>
+            <button type="button" class="ctrl-btn btn-next" id="btn-next-sf" hidden>
+              <span>🔁 Ще раз</span>
             </button>
           </div>
         </div>

@@ -17,6 +17,9 @@ import { CompareTrainer } from './features/compare-trainer.js';
 import { SCHULTE_KEYS, schulteKeyLabel, timeText } from './data/schulte.js';
 import { BondsTrainer } from './features/bonds-trainer.js';
 import { SchulteTrainer } from './features/schulte-trainer.js';
+import { ScriptFindTrainer } from './features/script-find.js';
+import { trickyLetters } from './data/script-find.js';
+import { ScriptProgress } from './state/script-progress.js';
 import { WordTrainer } from './features/word-trainer.js';
 import { renderVoiceCheck } from './features/voice-check.js';
 import { BlendTrainer } from './features/blend-trainer.js';
@@ -75,6 +78,11 @@ const schulteTrainer = new SchulteTrainer({
 schulteTrainer.onMode = ({ size, order, step }) => {
   Settings.set({ schulteSize: size, schulteOrder: order, schulteStep: step });
   revealWork('schulte', { onlyIfHidden: true });
+};
+const sfTrainer = new ScriptFindTrainer({ caseMode: Settings.get('sfCase'), order: Settings.get('sfOrder') });
+sfTrainer.onMode = ({ caseMode, order }) => {
+  Settings.set({ sfCase: caseMode, sfOrder: order });
+  revealWork('scriptfind', { onlyIfHidden: true });
 };
 const blendTrainer = new BlendTrainer();
 const ladderTrainer = new LadderTrainer();
@@ -140,7 +148,7 @@ function render() {
   document.querySelectorAll('.screen').forEach((el) => { el.hidden = el.dataset.screen !== route.screen; });
   document.querySelectorAll('[data-nav]').forEach((el) => {
     // The "Letters" tab stays highlighted while a letter is open, "Maths" while a digit is open
-    const current = el.dataset.nav === route.screen || (el.dataset.nav === 'home' && ['letter', 'reading', 'ladder', 'sylwords', 'pictures', 'sentences', 'pick'].includes(route.screen))
+    const current = el.dataset.nav === route.screen || (el.dataset.nav === 'home' && ['letter', 'reading', 'ladder', 'sylwords', 'pictures', 'sentences', 'pick', 'scriptfind'].includes(route.screen))
       || (el.dataset.nav === 'math' && ['digit', 'numline', 'examples', 'compare', 'bonds', 'schulte'].includes(route.screen));
     if (current) el.setAttribute('aria-current', 'page');
     else el.removeAttribute('aria-current');
@@ -185,6 +193,14 @@ function render() {
       stopAllExercises();
       bondsTrainer.ask();
       revealWork('bonds', { smooth: !isFirstRender });
+    }
+  } else if (route.screen === 'scriptfind') {
+    app.screen = 'scriptfind';
+    document.title = pageTitle('scriptfind', 'Писані літери');
+    if (screenChanged) {
+      stopAllExercises();
+      sfTrainer.ask();
+      revealWork('scriptfind', { smooth: !isFirstRender });
     }
   } else if (route.screen === 'schulte') {
     app.screen = 'schulte';
@@ -261,7 +277,7 @@ function render() {
 const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 function revealWork(step = app.step, { smooth = true, onlyIfHidden = false } = {}) {
   // the maths screens have one task each: the digit or the number line
-  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds', schulte: 'panel-schulte', reading: 'panel-reading', ladder: 'panel-ladder', sylwords: 'panel-sylwords', pictures: 'panel-pictures', sentences: 'panel-sentences' }[step];
+  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds', schulte: 'panel-schulte', scriptfind: 'panel-scriptfind', reading: 'panel-reading', ladder: 'panel-ladder', sylwords: 'panel-sylwords', pictures: 'panel-pictures', sentences: 'panel-sentences' }[step];
   const panel = single ? $(single) : panelByStep[step];
   if (!panel) return;
   requestAnimationFrame(() => {
@@ -295,6 +311,7 @@ function stopAllExercises() {
   digitTrainer.stopLoop();
   lineTrainer.stopLoop();
   schulteTrainer.stop();
+  sfTrainer.stop();
 }
 
 function showStep(step, restart) {
@@ -585,6 +602,18 @@ syllableWordTrainer.onRead = renderReadingCount;
 pictureTrainer.onRead = renderReadingCount;
 sentenceTrainer.onRead = renderReadingCount;
 
+/** «Писані літери» on the home screen: letters found at the first try and the ones mixed up most. */
+function renderScriptFindCount() {
+  const found = ScriptProgress.found();
+  const tricky = trickyLetters(ScriptProgress.stats());
+  const el = $('sf-count-home');
+  el.hidden = !found && !tricky.length;
+  el.textContent = [
+    `Знайдено з першого разу: ${found.toLocaleString('uk-UA')} ⭐`,
+    tricky.length ? `важче впізнати: ${tricky.join(', ')}` : '',
+  ].filter(Boolean).join(' · ');
+}
+
 function renderHome() {
   const grouping = Settings.get('grouping');
   setPressed(document.querySelectorAll('[data-grouping]'), (b) => b.dataset.grouping === grouping);
@@ -618,6 +647,7 @@ function renderHome() {
   }
 
   renderReadingCount();
+  renderScriptFindCount();
 
   const lesson = activeLesson();
   $('home-lesson').hidden = !lesson;
@@ -1043,6 +1073,7 @@ $('btn-reset-progress').addEventListener('click', () => {
   ProgressStore.reset();
   MathProgress.reset();
   ReadingProgress.reset();
+  ScriptProgress.reset();
   refreshProgress();
   showToast('Прогрес скинуто');
 });
