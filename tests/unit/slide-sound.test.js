@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { existsSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import {
   SlideSound,
   AUDIBLE_LEVEL, MIN_LAST, MIN_LONG, SHORT_SOUND, SOUND_FILES, TARGET_LEVEL, highPass, soundRegion, soundUrl,
   sustainData,
 } from '../../js/audio/slide-sound.js';
-import { BLEND_VOWELS, LONG_CONSONANTS } from '../../js/data/reading.js';
+import { BLEND_VOWELS, LONG_CONSONANTS, SHORT_CONSONANTS } from '../../js/data/reading.js';
 
 const SR = 8000;
 /** silence, then a sine of `freq` Hz, then silence (seconds). */
@@ -20,8 +20,8 @@ const rms = (x) => Math.sqrt(x.reduce((a, v) => a + v * v, 0) / x.length);
 const crossings = (x) => { let n = 0; for (let i = 1; i < x.length; i++) if ((x[i - 1] < 0) !== (x[i] < 0)) n++; return n / (x.length / SR); };
 
 describe('recorded sounds for the reading path', () => {
-  it('every long consonant and every vowel of the syllables has a recording in sounds/', () => {
-    for (const ch of [...LONG_CONSONANTS, ...BLEND_VOWELS]) {
+  it('every consonant (long and short) and every vowel of the syllables has a recording in sounds/', () => {
+    for (const ch of [...LONG_CONSONANTS, ...SHORT_CONSONANTS, ...BLEND_VOWELS]) {
       const url = soundUrl(ch);
       expect(url, ch).toMatch(/^sounds\/[a-z]+\.mp3$/);
       expect(existsSync(new URL(`../../${url}`, import.meta.url)), url).toBe(true);
@@ -33,7 +33,10 @@ describe('recorded sounds for the reading path', () => {
     expect(soundUrl('М')).toBe('sounds/m.mp3');
     expect(soundUrl('г')).toBe('sounds/h.mp3');
     expect(soundUrl('ґ')).toBe('sounds/g.mp3');
-    expect(soundUrl('ц')).toBeNull();
+    expect(soundUrl('ч')).toBe('sounds/ch.mp3');
+    expect(soundUrl('ц')).toBe('sounds/ts.mp3');
+    expect(soundUrl('Щ')).toBe('sounds/shch.mp3');
+    expect(soundUrl('ь')).toBeNull();
   });
 
   it('finds where the sound is between the silences', () => {
@@ -122,6 +125,25 @@ describe('recorded sounds for the reading path', () => {
     const loudest = levels.indexOf(Math.max(...levels));
     expect(loudest * 0.01).toBeGreaterThan(0.05); // some murmur before the burst is kept
     expect(Math.max(...levels)).toBeGreaterThan(5 * levels[1]);
+  });
+
+  it('a short sound that fits in SHORT_SOUND is played whole, even with its burst at the end («щ» = «ш» + «ч»)', () => {
+    const x = new Float32Array(Math.round(0.6 * SR));
+    const at = (t) => Math.round(t * SR);
+    for (let i = at(0.1); i < at(0.28); i++) x[i] = 0.1 * Math.sin((2 * Math.PI * 1800 * i) / SR); // «ш»
+    for (let i = at(0.28); i < at(0.31); i++) x[i] = 0.5 * Math.sin((2 * Math.PI * 1200 * i) / SR); // «ч»
+    const { start, end } = soundRegion(x, SR);
+    const { data } = sustainData(x, SR, { long: false });
+    expect(end - start).toBeLessThan(SHORT_SOUND);
+    expect(data.length).toBe(Math.round(end * SR) - Math.round(start * SR));
+  });
+
+  it('the recordings of «ч», «ц», «щ» are the consonant only: no vowel (a voiced low sound) after it', () => {
+    // checked by the sound files' length: trimmed recordings are a quarter of a second at most, a vowel adds more
+    for (const ch of ['ч', 'ц', 'щ']) {
+      const size = statSync(new URL(`../../${soundUrl(ch)}`, import.meta.url)).size;
+      expect(size, ch).toBeLessThan(8000);
+    }
   });
 
   it('a low sound a phone hardly plays («ммм», «ннн») is made louder; a high one stays at the common level', () => {
