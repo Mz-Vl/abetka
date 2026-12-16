@@ -154,6 +154,14 @@ function turnPoint(x, from, to) {
 }
 
 /**
+ * я, ю, є, ї: recordings of two sounds, [й] and the vowel. They are short — the vowel lasts a tenth of a second —
+ * and any way of holding them longer was heard as «я-я-я» or a strange sound at the end on a real phone. So each is
+ * played once, whole, as recorded (see sustainData); a finger that stays longer hears silence after it.
+ */
+export const IOTATED_SOUNDS = ['я', 'ю', 'є', 'ї'];
+
+
+/**
  * Builds the samples to play: { data, loopStart, loopEnd } (loop points in seconds, null for a short sound).
  *
  * A long sound plays as recorded up to its last quarter, which is never played (a release like «мммə»).
@@ -163,11 +171,12 @@ function turnPoint(x, from, to) {
  * waves («м-м-м») as with a plain loop. The turns are at peaks of the waveform, so it runs on smoothly there.
  * The loudness is evened out over the middle, so it does not swell either.
  *
+ * iotated — a recording of я, ю, є, ї: played once, the whole sound as recorded, with a quick fade out; not held.
  * A short sound: SHORT_SOUND seconds around its burst, with a quick fade out.
  * The whole sound is brought to TARGET_LEVEL, and louder if a phone would play it quieter than AUDIBLE_LEVEL
  * (the peak is kept under 0.95).
  */
-export function sustainData(samples, sampleRate, { long = true } = {}) {
+export function sustainData(samples, sampleRate, { long = true, iotated = false } = {}) {
   const { start, end } = soundRegion(samples, sampleRate);
   const at = (t) => Math.max(0, Math.min(samples.length, Math.round(t * sampleRate)));
   const s = at(start);
@@ -177,7 +186,11 @@ export function sustainData(samples, sampleRate, { long = true } = {}) {
   let loopEnd = null;
   const q = Math.round((e - s) / 4);
   const search = Math.round(0.012 * sampleRate); // a period of a low voice: there is always a peak in it
-  if (long && q > 2 * search) {
+  if (iotated) {
+    data = Float32Array.from(samples.subarray(s, e));
+    const out = Math.min(data.length, Math.round(0.03 * sampleRate));
+    for (let i = 0; i < out; i++) data[data.length - out + i] *= 1 - (i + 1) / out;
+  } else if (long && q > 2 * search) {
     const x = Float32Array.from(samples.subarray(s, e - q));
     evenLevel(x, q, sampleRate);
     const a = turnPoint(x, q, q + search);
@@ -328,7 +341,8 @@ export class SlideSound {
       .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
       .then((bytes) => new Promise((resolve, reject) => ctx.decodeAudioData(bytes, resolve, reject)))
       .then((decoded) => {
-        const { data, loopStart, loopEnd } = sustainData(decoded.getChannelData(0), decoded.sampleRate, { long });
+        const iotated = IOTATED_SOUNDS.includes(String(ch).toLowerCase());
+        const { data, loopStart, loopEnd } = sustainData(decoded.getChannelData(0), decoded.sampleRate, { long, iotated });
         const item = { buffer: this.makeBuffer(data, decoded.sampleRate), loopStart, loopEnd };
         this.ready.set(url, item);
         this.emit(ch, 'ready');

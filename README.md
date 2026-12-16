@@ -135,7 +135,8 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
 - **Reading — я, ю, є, ї in syllables:** once the letter is learned (or picked), «ля» is a kind of its own — «М’який
   приголосний» (`soft`): one of `SOFT_CONSONANTS` (л, н, с, з, т, д, ц, р) + я, ю, є. Its consonant is green, as in the
   sound schemes of a primer, and under «я» the slide plays the recording of «я» itself (`parts[i].sound`): after the
-  hard «ллл» its [й] start is what makes «ля» heard — a plain «ааа» there was heard as «ла» on a real phone; the task
+  hard «ллл» its [й] start is what makes «ля» heard — a plain «ааа» there was heard as «ла» on a real phone. That recording is short, so it is
+  played once, whole, and never held (held, it was «я-я-я», see `sounds/README.md`); the task
   says «я» робить «л» м’яким. At the start of a syllable я, ю, є, ї are their two sounds:
   closed «ям», «юн», «їж» play the recording of the letter ([йа]). ї never follows a consonant; after б, п, в, м, ф
   (an apostrophe first) and ж, ш, ч, щ, г, к, х soft syllables are not made. Own syllables follow the same rules
