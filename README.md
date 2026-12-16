@@ -144,7 +144,7 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
 - **Reading — sentences (`#/reading/sentences`):** a short sentence with a picture («Кіт на килимі.», `js/data/sentences.js`,
   about 70 of them) is read word by word (`js/features/sentence-trainer.js`): the word to read now is marked, the child
   reads it aloud and taps it — it is said (a check) and turns green; a later word is not taken out of turn. After the
-  last word the whole sentence is said and its picture appears. A round is 3 sentences, from the reading «bag». Only
+  last word that word is said, then the whole sentence, and its picture appears. A round is 3 sentences, from the reading «bag». Only
   sentences of the learned letters (of NUSH stages 1–2 while they make fewer than 3); with one letter — those with it.
   Sentences read are counted on the home screen.
 - **Reading — «Читай з літерою» (`#/reading/with/г`):** «📖 Читай з Г» under the steps of a letter opens the reading
