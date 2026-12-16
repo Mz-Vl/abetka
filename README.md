@@ -166,6 +166,15 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   last word that word is said, then the whole sentence, and its picture appears. A round is 3 sentences, from the reading «bag». Only
   sentences of the learned letters (of NUSH stages 1–2 while they make fewer than 3); with one letter — those with it.
   Sentences read are counted on the home screen.
+- **Reading — own words picked by a tap («Свої слова», `#/reading/pick/words`):** «✏️ Свої» on the ladder and
+  «По складах» (and the «Склади / Слова» tabs of «Свої склади») open a screen with all the built-in words, each
+  with its drawing, in three groups — one syllable, two, three or more (`pickWordGroups`). A tap picks a word (with
+  its picture) or takes it away; words can be typed in too («лото, море 🌊»): a built-in word typed without a
+  picture gets its own, what is not taken is listed with the reason. The list is the own words of the settings
+  (`abetka-reading-own-v1`, at most 100), saved at every change. «Читати» switches to «Мої» and opens «По складах»
+  (the ladder when all the words are of one syllable). «Показувати картинку, коли слово прочитано» (`wordPictures`)
+  turns the picture after a word on the ladder and in «По складах» on or off — to read without the hint of a
+  picture. «Свої склади» and «Свої слова» share one picker (`js/features/own-picker.js`).
 - **Reading — pictures:** every word of the reading exercises has its own drawing (`img/words/`, 164 SVG files named
   by the word in Latin letters: «кіт» → `kit.svg`; one style — flat colours, a dark outline, 256×256). The ladder,
   «По складах», «Картинки», «Речення» and «Чистомовки» show the drawing of the item's emoji (`js/data/word-pictures.js`,
@@ -217,7 +226,7 @@ js/features/          exercises: letter trainer (letters and digits), tracing, f
 js/ui/                router, header sections and DOM helpers
 js/utils/             small helpers (Ukrainian plural forms)
 tests/unit/           Vitest: geometry baseline, words and syllables (their kinds and rounds), digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, comparing, number bonds, the Schulte table, finding script letters, чистомовки, word pictures (a drawing for every word), speech text, router, site build, CI config
-tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, reading (where the syllables come from, picked letters, kinds), counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, Schulte table), script letters, чистомовки, word pictures (load, fall back to the emoji), settings, accessibility (axe)
+tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, reading (where the syllables come from, picked letters, kinds), counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, Schulte table), script letters, чистомовки, word pictures (load, fall back to the emoji), own words (pick, type, read, the picture switch), settings, accessibility (axe)
 tests/golden/         geometry baseline captured from the old single-file version
 ```
 

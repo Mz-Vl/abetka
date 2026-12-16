@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   OWN_MAX, addOwnSyllables, ownEntries, ownPools, ownText, parseOwnSyllables, parseOwnWords, pickRows, readingRouteFor,
-  singleSource, toggleOwnSyllable,
+  singleSource, toggleOwnSyllable, pickWordGroups, toggleOwnWord, addOwnWords, ownWordsRoute,
 } from '../../js/data/own-reading.js';
 import {
-  BLEND_VOWELS, LONG_CONSONANTS, SHORT_CONSONANTS, LADDER_WORDS, ROUND_SIZE, isOwnSource, makeBlendRound, makeLadderRound, makePictureRound, makeSyllableRound, pictureChoices,
+  BLEND_VOWELS, LONG_CONSONANTS, SHORT_CONSONANTS, LADDER_WORDS, ROUND_SIZE, isOwnSource, makeBlendRound, makeLadderRound, makePictureRound, makeSyllableRound, pictureChoices, wordSyllables,
 } from '../../js/data/reading.js';
 
 /** A seeded random: the same sequence every run. */
@@ -190,5 +190,55 @@ describe('«Свої склади»: picking syllables by a tap or typing them i
     expect(list).toHaveLength(OWN_MAX);
     expect(added).toEqual(['ма']);
     expect(errors).toEqual([{ entry: 'мо, му', reason: `не більше ${OWN_MAX} складів` }]);
+  });
+});
+
+describe('«Свої слова»: picking own words', () => {
+  it('offers every built-in word once, with its picture, by syllables, in alphabet order', () => {
+    const groups = pickWordGroups();
+    expect(groups.map((g) => g.title)).toEqual(['Один склад', 'Два склади', 'Три склади і більше']);
+    const all = groups.flatMap((g) => g.words);
+    expect(all).toHaveLength(LADDER_WORDS.length);
+    expect(new Set(all.map((w) => w.word)).size).toBe(LADDER_WORDS.length);
+    expect(groups[0].words).toContainEqual({ word: 'кіт', picture: '🐱' });
+    expect(groups[1].words).toContainEqual({ word: 'мама', picture: '👩' });
+    expect(groups[2].words).toContainEqual({ word: 'молоко', picture: '🥛' });
+    for (const g of groups) {
+      expect(g.words.map((w) => w.word)).toEqual(g.words.map((w) => w.word).sort((a, b) => a.localeCompare(b, 'uk')));
+      for (const w of g.words) expect(Math.min(wordSyllables(w.word).length, 3)).toBe(g.syllables);
+    }
+  });
+
+  it('a tap picks a word with its picture (at the end) and a second tap takes it away', () => {
+    const one = toggleOwnWord([], { word: 'кіт', picture: '🐱' });
+    expect(one).toEqual({ list: [{ word: 'кіт', picture: '🐱' }], full: false });
+    const two = toggleOwnWord(one.list, { word: 'мама', picture: '👩' });
+    expect(two.list.map((w) => w.word)).toEqual(['кіт', 'мама']);
+    expect(toggleOwnWord(two.list, { word: 'кіт', picture: '🐱' }).list).toEqual([{ word: 'мама', picture: '👩' }]);
+  });
+
+  it(`no more than ${OWN_MAX} words`, () => {
+    const full = Array.from({ length: OWN_MAX }, (_, i) => ({ word: `слово${i}`, picture: '' }));
+    const r = toggleOwnWord(full, { word: 'кіт', picture: '🐱' });
+    expect(r.full).toBe(true);
+    expect(r.list).toHaveLength(OWN_MAX);
+    const typed = addOwnWords(full.slice(0, OWN_MAX - 1), 'кіт, сова');
+    expect(typed.added).toEqual(['кіт']);
+    expect(typed.errors).toEqual([{ entry: 'сова', reason: `не більше ${OWN_MAX} слів` }]);
+  });
+
+  it('typed words: a built-in one gets its picture, an own emoji is kept, one already picked is skipped', () => {
+    const r = addOwnWords([{ word: 'кіт', picture: '🐱' }], 'Сова, море 🌊, лото, кіт, кит 🐟, ааа1');
+    expect(r.added).toEqual(['сова', 'море', 'лото', 'кит']);
+    expect(r.list).toEqual([
+      { word: 'кіт', picture: '🐱' }, { word: 'сова', picture: '🦉' }, { word: 'море', picture: '🌊' },
+      { word: 'лото', picture: '' }, { word: 'кит', picture: '🐟' },
+    ]);
+    expect(r.errors).toEqual([{ entry: 'ааа1', reason: 'лише українські літери, одне слово' }]);
+  });
+
+  it('«Читати» goes by syllables when a word has two or more, else to the ladder', () => {
+    expect(ownWordsRoute([{ word: 'кіт' }, { word: 'мама' }])).toBe('#/reading/words');
+    expect(ownWordsRoute([{ word: 'кіт' }, { word: 'сом' }])).toBe('#/reading/ladder');
   });
 });

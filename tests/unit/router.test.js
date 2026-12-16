@@ -16,6 +16,7 @@ describe('router', () => {
     ['#/reading/words', { screen: 'sylwords' }],
     ['#/reading/pictures', { screen: 'pictures' }],
     ['#/reading/pick', { screen: 'pick' }],
+    ['#/reading/pick/words', { screen: 'pickwords' }],
     ['#/reading/sentences', { screen: 'sentences' }],
     ['#/reading/sentences/with/с', { screen: 'sentences', letter: 'С' }],
     ['#/reading/with/г', { screen: 'reading', letter: 'Г' }],
