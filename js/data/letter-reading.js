@@ -1,7 +1,8 @@
 import { SENTENCES, sentenceLetters } from './sentences.js';
 import {
-  BLEND_VOWELS, LADDER_MAX_LETTERS, LADDER_MIN_WORDS, LADDER_STARTER_LETTERS, LADDER_WORDS, LONG_CONSONANTS,
-  SHORT_CONSONANTS, STARTER_LETTERS, blendSyllables, closedSyllables, clusterSyllables, cvcSyllables, vcvSyllables, wordSyllables,
+  BLEND_VOWELS, IOTATED_VOWELS, LADDER_MAX_LETTERS, LADDER_MIN_WORDS, LADDER_STARTER_LETTERS, LADDER_WORDS, LONG_CONSONANTS,
+  SHORT_CONSONANTS, STARTER_LETTERS, blendSyllables, closedSyllables, clusterSyllables, cvcSyllables, softSyllables, vcvSyllables,
+  wordSyllables,
 } from './reading.js';
 
 /**
@@ -10,7 +11,7 @@ import {
  * a round source for the reading exercises out (the shape of the own lists, see own-reading.js).
  */
 
-const SLIDE_LETTERS = new Set([...BLEND_VOWELS, ...LONG_CONSONANTS, ...SHORT_CONSONANTS]);
+const SLIDE_LETTERS = new Set([...BLEND_VOWELS, ...IOTATED_VOWELS, ...LONG_CONSONANTS, ...SHORT_CONSONANTS]);
 
 /** Fewer open syllables of the letter than this from the learned letters: the starter letters are added. */
 export const LETTER_MIN_SYLLABLES = 3;
@@ -50,17 +51,27 @@ function sentencesWith(ch, learned) {
 }
 
 /**
- * The source for reading with the letter: { own: true, letter, open, closed, cvc, vcv, cluster, syllables, ladder, sylwords,
- * pictures, sentences }. Its syllables are made of the learned letters and it (with the starter letters while they make fewer
- * than LETTER_MIN_SYLLABLES open ones); its words — see wordsWith.
+ * The source for reading with the letter: { own: true, letter, open, soft, closed, cvc, vcv, cluster, syllables, ladder,
+ * sylwords, pictures, sentences }. Its syllables are made of the learned letters and it (with the starter letters while
+ * they make fewer than LETTER_MIN_SYLLABLES open ones); its words — see wordsWith.
+ * я, ю, є read first in soft syllables («ля», «ню»: those are its «open» ones), ї — in «їм», «їж».
  */
 export function letterSource(letter, learned = []) {
   const ch = String(letter).toLowerCase();
+  const iotated = IOTATED_VOWELS.includes(ch);
+  // the syllables a round starts with: the open ones, or for я, ю, є, ї the soft (or closed) ones
+  const firstOf = (letters) => {
+    if (!iotated) return blendSyllables(letters).filter(has(ch));
+    const soft = softSyllables(letters).filter(has(ch));
+    return soft.length ? soft : closedSyllables(letters).filter(has(ch));
+  };
   let base = [...lower(learned), ch];
-  if (blendSyllables(base).filter(has(ch)).length < LETTER_MIN_SYLLABLES) base = [...base, ...lower(STARTER_LETTERS)];
+  if (firstOf(base).length < LETTER_MIN_SYLLABLES) base = [...base, ...lower(iotated ? LADDER_STARTER_LETTERS : STARTER_LETTERS)];
   const slide = SLIDE_LETTERS.has(ch);
-  const open = slide ? blendSyllables(base).filter(has(ch)) : [];
-  const closed = slide ? closedSyllables(base).filter(has(ch)) : [];
+  const open = slide ? firstOf(base) : [];
+  // a consonant: also its soft syllables when я, ю or є is learned («ля» for «л»)
+  const soft = slide && !iotated ? softSyllables(base).filter(has(ch)) : [];
+  const closed = slide && !(iotated && open[0] && open[0].kind === 'closed') ? closedSyllables(base).filter(has(ch)) : [];
   const cvc = slide ? cvcSyllables(base).filter(has(ch)) : [];
   const vcv = slide ? vcvSyllables(base).filter(has(ch)) : [];
   const cluster = slide ? clusterSyllables(base).filter(has(ch)) : [];
@@ -68,10 +79,10 @@ export function letterSource(letter, learned = []) {
   const sylwords = wordsWith(ch, learned, LADDER_WORDS.filter((w) => wordSyllables(w.word).length >= 2));
   const pictures = wordsWith(ch, learned, LADDER_WORDS.filter((w) => w.picture));
   const sentences = sentencesWith(ch, learned);
-  return { own: true, letter: ch, open, closed, cvc, vcv, cluster, syllables: [...open, ...closed, ...cvc, ...vcv, ...cluster], ladder, sylwords, pictures, sentences };
+  return { own: true, letter: ch, open, soft, closed, cvc, vcv, cluster, syllables: [...open, ...soft, ...closed, ...cvc, ...vcv, ...cluster], ladder, sylwords, pictures, sentences };
 }
 
-/** Whether there is anything to read with the letter (no: й, ь, я, ю, є, ї — not in syllables or the words yet). */
+/** Whether there is anything to read with the letter (no: й, ь — not in syllables or the words yet). */
 export function canReadWith(letter, learned = []) {
   const s = letterSource(letter, learned);
   return s.open.length > 0 || s.ladder.length > 0;

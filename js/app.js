@@ -32,7 +32,7 @@ import { PictureTrainer } from './features/picture-trainer.js';
 import { SentenceTrainer } from './features/sentence-trainer.js';
 import { sentenceLettersFor } from './data/sentences.js';
 import {
-  BLEND_KINDS, BLEND_KIND_NAME, BLEND_VOWELS, LONG_CONSONANTS, SHORT_CONSONANTS, hasBlendKind, ladderLetters, pictureLetters, readingLetters,
+  BLEND_KINDS, BLEND_KIND_NAME, BLEND_VOWELS, IOTATED_VOWELS, LONG_CONSONANTS, SHORT_CONSONANTS, hasBlendKind, ladderLetters, pictureLetters, readingLetters,
   syllableWordLetters,
 } from './data/reading.js';
 import { ownPools, ownText, ownWordsRoute, parseOwnSentences, parseOwnSyllables, parseOwnWords, singleSource } from './data/own-reading.js';
@@ -525,8 +525,8 @@ function updateReadingTabs(letterSrc) {
 }
 
 /** The letters the «Склади» slide reads, in alphabet order: those that can be picked for it. */
-const SLIDE_LETTERS = UKRAINIAN_ALPHABET_ORDER.filter((ch) => [...BLEND_VOWELS, ...LONG_CONSONANTS, ...SHORT_CONSONANTS].includes(ch.toLowerCase()));
-const isVowelLetter = (ch) => BLEND_VOWELS.includes(ch.toLowerCase());
+const SLIDE_LETTERS = UKRAINIAN_ALPHABET_ORDER.filter((ch) => [...BLEND_VOWELS, ...IOTATED_VOWELS, ...LONG_CONSONANTS, ...SHORT_CONSONANTS].includes(ch.toLowerCase()));
+const isVowelLetter = (ch) => [...BLEND_VOWELS, ...IOTATED_VOWELS].includes(ch.toLowerCase());
 /** The letters picked by a tap («Вибрані»), in alphabet order. */
 const chosenLetters = () => {
   const saved = Settings.get('readingChosen');

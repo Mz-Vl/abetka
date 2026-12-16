@@ -1,6 +1,9 @@
 import { NUSH_LETTER_GROUPS } from './alphabet.js';
 import { SENTENCES, sentenceLetters } from './sentences.js';
-import { BLEND_VOWELS, LADDER_WORDS, LONG_CONSONANTS, SHORT_CONSONANTS, makeSyllable, wordSyllables } from './reading.js';
+import {
+  BLEND_VOWELS, IOTATED_VOWELS, LADDER_WORDS, LONG_CONSONANTS, SHORT_CONSONANTS, SOFT_CONSONANTS, SOFT_VOWELS,
+  makeSyllable, wordSyllables,
+} from './reading.js';
 
 /**
  * A parent's own syllables, words and sentences for the reading exercises («Мої»): typed in the settings, checked here.
@@ -12,7 +15,8 @@ export const OWN_MAX = 100;
 
 const UA_LETTERS = /^[абвгґдеєжзиіїйклмнопрстуфхцчшщьюя’]+$/u;
 const VOWELS = /[аеєиіїоуюя]/gu;
-const SLIDE_LETTERS = new Set([...BLEND_VOWELS, ...LONG_CONSONANTS, ...SHORT_CONSONANTS]);
+const SLIDE_LETTERS = new Set([...BLEND_VOWELS, ...IOTATED_VOWELS, ...LONG_CONSONANTS, ...SHORT_CONSONANTS]);
+const isVowel = (ch) => BLEND_VOWELS.includes(ch) || IOTATED_VOWELS.includes(ch);
 const PICTURE = /\p{Extended_Pictographic}/u;
 
 /** Lowercase, the apostrophes made one (’), «ʼ'`» → «’». */
@@ -30,9 +34,25 @@ export function ownEntries(text) {
 }
 
 /**
- * Syllables for the «Склади» slide: two to four letters with one vowel — «ма», «ам», «мак», «сто», «ост», «стра» —
- * or «vowel + consonant + vowel» («ама»).
- * Only the letters the slide can stretch: no я, ю, є, ї, й, ь or apostrophe yet. Each entry may hold several,
+ * Why я, ю, є, ї cannot stand where they are in a syllable (null — they can): after a consonant only я, ю, є, and only
+ * after one of SOFT_CONSONANTS («ля», «тю»); ї never after a consonant.
+ */
+function iotatedReason(t) {
+  const letters = [...t];
+  for (let i = 1; i < letters.length; i++) {
+    const ch = letters[i];
+    const prev = letters[i - 1];
+    if (!IOTATED_VOWELS.includes(ch) || isVowel(prev)) continue;
+    if (ch === 'ї') return 'ї після приголосного не пишемо';
+    if (!SOFT_CONSONANTS.includes(prev)) return `${SOFT_VOWELS.join(', ')} після приголосного — лише в складах на зразок «ля», «ню», «тє»`;
+  }
+  return null;
+}
+
+/**
+ * Syllables for the «Склади» slide: two to four letters with one vowel — «ма», «ам», «мак», «сто», «ост», «стра»,
+ * «ля», «ям» — or «vowel + consonant + vowel» («ама»).
+ * Only the letters the slide can read: no й, ь or apostrophe yet. Each entry may hold several,
  * separated by spaces. Returns { syllables: [text], errors: [{ entry, reason }] }.
  */
 export function parseOwnSyllables(text) {
@@ -43,9 +63,10 @@ export function parseOwnSyllables(text) {
     const entry = tidy(raw);
     let reason = null;
     if (!UA_LETTERS.test(entry)) reason = 'лише українські літери';
-    else if (![...entry].every((ch) => SLIDE_LETTERS.has(ch))) reason = 'літер я, ю, є, ї, й, ь і апострофа в складах ще немає';
+    else if (![...entry].every((ch) => SLIDE_LETTERS.has(ch))) reason = 'літер й, ь і апострофа в складах ще немає';
     else if ([...entry].length < 2 || [...entry].length > 4) reason = 'склад — це від 2 до 4 літер';
     else if (!isSlideSyllable(entry)) reason = 'у складі має бути одна голосна (або так, як «ама»)';
+    else if (iotatedReason(entry)) reason = iotatedReason(entry);
     if (reason) errors.push({ entry: raw, reason });
     else if (!syllables.includes(entry)) syllables.push(entry);
   }
@@ -143,11 +164,17 @@ export function singleSource(item) {
 
 const CONSONANT_ORDER = 'бвгґджзклмнпрстфхцчшщ';
 
-/** The syllables to pick from: open ones, a row for each consonant the slide can read, in alphabet order. */
+/**
+ * The syllables to pick from: open ones, a row for each consonant the slide can read, in alphabet order; a consonant
+ * that is soft before я, ю, є has its soft ones too («ля», «лю», «лє»).
+ */
 export function pickRows() {
   return [...CONSONANT_ORDER]
     .filter((c) => LONG_CONSONANTS.includes(c) || SHORT_CONSONANTS.includes(c))
-    .map((consonant) => ({ consonant, syllables: BLEND_VOWELS.map((v) => consonant + v) }));
+    .map((consonant) => ({
+      consonant,
+      syllables: [...BLEND_VOWELS, ...(SOFT_CONSONANTS.includes(consonant) ? SOFT_VOWELS : [])].map((v) => consonant + v),
+    }));
 }
 
 /** A tap on a syllable: picked → not, not → picked (at the end). full — not added, OWN_MAX are picked already. */

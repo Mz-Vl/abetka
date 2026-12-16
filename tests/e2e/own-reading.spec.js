@@ -16,13 +16,13 @@ test.describe('reading: own syllables and words («Мої»)', () => {
 
   test('the settings save what is right and say what was not taken, and why', async ({ page }) => {
     await page.goto('/#/settings');
-    await page.getByRole('textbox', { name: 'Склади' }).fill('ла, ЛО лу; ал, лак, ля');
+    await page.getByRole('textbox', { name: 'Склади' }).fill('ла, ЛО лу; ал, лак, ль');
     await page.getByRole('textbox', { name: 'Слова' }).fill('лампа 💡\nлото\nкіт cat');
     await page.getByRole('button', { name: 'Зберегти' }).click();
     const status = page.getByRole('status');
     await expect(status.locator('.own-ok')).toHaveText('Збережено: 5 складів, 2 слова, 0 речень. У вправах читання оберіть «Мої».');
     await expect(status.getByRole('listitem')).toHaveText([
-      '«ля» — літер я, ю, є, ї, й, ь і апострофа в складах ще немає',
+      '«ль» — літер й, ь і апострофа в складах ще немає',
       '«кіт cat» — після слова — лише картинка-емодзі',
     ]);
     // opened again: the saved lists, tidied
@@ -102,7 +102,7 @@ test.describe('reading: own syllables and words («Мої»)', () => {
   });
 
   test('a stored value that is broken or hand-edited is checked again: the exercises still open', async ({ page }) => {
-    await own(page, '{"syllables": ["ма", "ля", 5], "words": [{"word": "Кіт", "picture": "🐱"}, {"word": "cat"}, null]}');
+    await own(page, '{"syllables": ["ма", "ль", 5], "words": [{"word": "Кіт", "picture": "🐱"}, {"word": "cat"}, null]}');
     await page.goto('/#/reading');
     await expect(page.locator('#blend-syl')).toHaveAttribute('aria-label', 'Склад ма');
     await page.goto('/#/reading/pictures');

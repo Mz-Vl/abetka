@@ -31,6 +31,23 @@ async function readOne(page) {
 test.describe('«Склади»: where the syllables come from', () => {
   test.beforeEach(async ({ page }) => { await stubSpeech(page); });
 
+  test('«ля»: soft syllables once я, ю or є is learned; without them the kind says it is not made', async ({ page }) => {
+    await seed(page, { letters: ['М', 'Н', 'Л', 'А', 'О', 'Я', 'Ю'], settings: { blendKind: 'soft' } });
+    await page.goto('/#/reading');
+    await expect(chips(page)).toHaveText(['А', 'Л', 'М', 'Н', 'О', 'Ю', 'Я']);
+    await expect(page.locator('#blend-from-letters .is-vowel')).toHaveText(['А', 'О', 'Ю', 'Я']);
+    const texts = await roundTexts(page);
+    expect(texts).toHaveLength(5);
+    for (const t of texts) expect(['ля', 'лю', 'ня', 'ню']).toContain(t);
+    await expect(note(page)).toBeHidden();
+    // «Я» and «Ю» taken away: no soft syllables — a mix, and that is said
+    await edit(page).click();
+    await expect(kindBtn(page, 'ля')).toHaveAttribute('aria-pressed', 'true');
+    await pickLetter(page, 'Я').click();
+    await pickLetter(page, 'Ю').click();
+    await expect(note(page)).toContainText('Складів на зразок «ля» з цих літер не виходить — читаємо мікс.');
+  });
+
   test('the letters read with are shown, vowels and consonants by colour', async ({ page }) => {
     await seed(page, { letters: ['М', 'Н', 'А', 'О', 'У', 'И', 'Л'] });
     await page.goto('/#/reading');
@@ -69,8 +86,11 @@ test.describe('«Склади»: where the syllables come from', () => {
     // the letters read with now are pressed
     await expect(pickLetter(page, 'М')).toHaveAttribute('aria-pressed', 'true');
     await expect(pickLetter(page, 'Ф')).toHaveAttribute('aria-pressed', 'false');
-    // no я, ю, є, ї, й, ь: the slide does not read them
-    await expect(pickLetter(page, 'Я')).toHaveCount(0);
+    // я, ю, є, ї can be picked (vowels, red); й, ь cannot: the slide does not read them
+    await expect(pickLetter(page, 'Я')).toHaveClass(/is-vowel/);
+    await expect(pickLetter(page, 'Ї')).toHaveCount(1);
+    await expect(pickLetter(page, 'Й')).toHaveCount(0);
+    await expect(pickLetter(page, 'Ь')).toHaveCount(0);
     await pickLetter(page, 'Ф').click();
     await pickLetter(page, 'М').click();
     await pickLetter(page, 'Н').click();

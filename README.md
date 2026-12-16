@@ -22,7 +22,7 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
 | Comparing | `#/math/compare` | comparing two numbers within 10 or 20 with objects: pick «>», «<» or «=» |
 | Number bonds | `#/math/bonds` | number bonds within 10 («будиночок»): 7 is 5 and ? — pick the missing part |
 | Schulte table | `#/math/schulte` | 1–9 or 1–16 scattered over a 3×3 / 4×4 grid — tap them in order (or backwards, by tens or hundreds) against the clock |
-| Reading | `#/reading` | blending sounds into a syllable («м» + «а» → «ма», then «ам», «мак», «ама», «сто»): slide a finger under it and stretch the sound aloud; the letters and the kind of syllables can be picked |
+| Reading | `#/reading` | blending sounds into a syllable («м» + «а» → «ма», then «ам», «ля», «мак», «ама», «сто»): slide a finger under it and stretch the sound aloud; the letters and the kind of syllables can be picked |
 | Word ladder | `#/reading/ladder` | a word built up one letter per rung («м → ма → мам → мама»), with a picture at the end |
 | Word by syllables | `#/reading/words` | a word under syllable arcs («со‿ва»): read syllable by syllable, then the whole word, and check yourself |
 | Find the picture | `#/reading/pictures` | read a word on your own (the voice does not say it first) and tap its picture among three look-alikes («кіт» 🐱 / «кит» 🐳); a miss shows the word by syllables |
@@ -132,6 +132,15 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   the letters make — «ам» always, at most 3 others, so at least 2 open ones; one kind makes the whole round of it (when
   the letters make none of it: a mix, and the note says so). Each letter's part of the path is as long as its sound: a
   vowel or a long consonant 3 units, a short consonant 1; a longer syllable needs a slower slide.
+- **Reading — я, ю, є, ї in syllables:** once the letter is learned (or picked), «ля» is a kind of its own — «М’який
+  приголосний» (`soft`): one of `SOFT_CONSONANTS` (л, н, с, з, т, д, ц, р) + я, ю, є. Its consonant is green, as in the
+  sound schemes of a primer, and under «я» the slide plays «ааа» (after a consonant я sounds [а] and makes it soft;
+  `parts[i].sound`); the task says «я» робить «л» м’яким. At the start of a syllable я, ю, є, ї are their two sounds:
+  closed «ям», «юн», «їж» play the recording of the letter ([йа]). ї never follows a consonant; after б, п, в, м, ф
+  (an apostrophe first) and ж, ш, ч, щ, г, к, х soft syllables are not made. Own syllables follow the same rules
+  («ля», «ям», «юла», «ряд» are taken, «мя», «лї» are refused with the reason), the «Свої склади» grid has «ля лю лє»
+  in the rows of the soft consonants, and «📖 Читай з Я» reads its soft syllables («ля», «ня»), «Читай з Ї» — «їм».
+  There are no soft consonant recordings yet: «л» in «ля» is the hard one (see `sounds/README.md`).
 - **Reading — where the syllables come from:** above the syllable (on a wide screen — on the left) the letters read
   with are shown, vowels red and consonants blue («Склади з вивчених літер: А М Н О У»), or «Мої склади: N», or
   «Склади з літерою Г». «✏️ Змінити» opens a panel: every letter the slide reads, a tap adds or takes one away —
@@ -152,8 +161,8 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   split between the syllables («го‿дин‿ник»).
 - **Reading — own syllables and words («Мої»):** in the settings a parent types their own syllables («ла, ло, ал,
   лак») and words, one per line, with an emoji picture if they like («лампа 💡»). Each entry is checked
-  (`js/data/own-reading.js`): syllables are 2–3 letters with one vowel, made only of the letters the slide can stretch
-  (no я, ю, є, ї, й, ь or apostrophe yet); words are one Ukrainian word of 2–12 letters, and a picture must be an emoji.
+  (`js/data/own-reading.js`): syllables are 2–3 letters with one vowel, made only of the letters the slide can read
+  (no й, ь or apostrophe yet; я, ю, є, ї — see above); words are one Ukrainian word of 2–12 letters, and a picture must be an emoji.
   What is not taken is listed with the reason. The lists are stored in `abetka-reading-own-v1` (at most 100 of each)
   and checked again on load. Own syllables are 2–4 letters with one vowel («ма», «сто», «стра») or «ама».
   «Вивчені / Усі / Вибрані / Мої» in the reading exercises: «Вибрані» — the letters picked on «Склади»; with «Мої» each
@@ -197,7 +206,7 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   letters and it (with the first NUSH letters while they make fewer than 3); the ladder, «По складах» and «Картинки»
   of words with it, «Речення» of sentences with it — first those of the learned letters, then of NUSH stages 1–2, then any. The reading tabs keep
   the letter (`#/reading/ladder/with/г`…), an exercise with nothing of it is not offered, «Вивчені / Усі / Мої» are
-  hidden, and «↩ До літери Г» leads back to the step it was opened from. No button for й, ь, я, ю, є, ї yet.
+  hidden, and «↩ До літери Г» leads back to the step it was opened from. No button for й and ь yet.
 - **Reading — «Свої склади» (`#/reading/pick`):** «✏️ Свої» on «Склади» opens a screen to pick the syllables to read:
   a tap on the grid (the open syllables of every consonant, a row each: «ма мо му ми мі ме») picks one, a second tap
   or its × above the grid takes it away; others («сом», «ал») are typed in and checked as in the settings. It is the

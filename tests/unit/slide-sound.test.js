@@ -21,7 +21,7 @@ const crossings = (x) => { let n = 0; for (let i = 1; i < x.length; i++) if ((x[
 
 describe('recorded sounds for the reading path', () => {
   it('every consonant (long and short) and every vowel of the syllables has a recording in sounds/', () => {
-    for (const ch of [...LONG_CONSONANTS, ...SHORT_CONSONANTS, ...BLEND_VOWELS]) {
+    for (const ch of [...LONG_CONSONANTS, ...SHORT_CONSONANTS, ...BLEND_VOWELS, 'я', 'ю', 'є', 'ї']) {
       const url = soundUrl(ch);
       expect(url, ch).toMatch(/^sounds\/[a-z]+\.mp3$/);
       expect(existsSync(new URL(`../../${url}`, import.meta.url)), url).toBe(true);
@@ -36,6 +36,8 @@ describe('recorded sounds for the reading path', () => {
     expect(soundUrl('ч')).toBe('sounds/ch.mp3');
     expect(soundUrl('ц')).toBe('sounds/ts.mp3');
     expect(soundUrl('Щ')).toBe('sounds/shch.mp3');
+    expect(soundUrl('Я')).toBe('sounds/ya.mp3');
+    expect(soundUrl('є')).toBe('sounds/ye.mp3');
     expect(soundUrl('ь')).toBeNull();
   });
 
