@@ -22,9 +22,9 @@ The «Склади» trainer plays them under the finger (`js/audio/slide-sound.
 |  |  |  |  | `shch.mp3` | щ |
 
 `ya.mp3`, `yu.mp3`, `ye.mp3`, `yi.mp3` are the two sounds of the letter ([йа], [йу], [йе], [йі]): they are heard under
-«я» at the start of a syllable («ям»). After a consonant я, ю, є sound as а, у, е and make the consonant soft
-(«ля» = [л’а]): the slide plays `a.mp3`, `u.mp3`, `e.mp3` under them. There are no soft consonants recorded yet, so
-«л» in «ля» is the hard `l.mp3`; the device voice says the whole soft syllable after the slide.
+the letter at the start of a syllable («ям») and after a consonant too («ля»). There are no soft consonants recorded
+yet, so «л» in «ля» is the hard `l.mp3`, and the [й] start of `ya.mp3` after it is what makes the syllable heard as
+«ля»: a plain `a.mp3` there was heard as «ла». The device voice says the whole soft syllable after the slide.
 
 File names are Latin letters only (г → `h`, ґ → `g`, и → `y`, і → `i`, х → `kh`, ц → `ts`, ч → `ch`, щ → `shch`), with no spaces: they are
 loaded by URL on GitHub Pages, and Cyrillic or decomposed letters (й, ї) in a file name break that.

@@ -442,19 +442,19 @@ describe('closed syllables («ам») and syllables of three letters («мак»
 const texts = (list) => list.map((s) => s.text);
 
 describe('syllables with я, ю, є, ї', () => {
-  it('a consonant before я, ю, є is soft, and the vowel sounds as а, у, е («ля» = [л’а]); the letters stay as written', () => {
+  it('a consonant before я, ю, є is soft; the recording of the vowel letter itself is heard under it (not a plain «а»)', () => {
     const lya = makeSyllable('ля');
     expect(lya.kind).toBe('soft');
     expect(lya.parts).toEqual([
       { ch: 'л', vowel: false, long: true, units: 3, sound: 'л', soft: true },
-      { ch: 'я', vowel: true, long: true, units: 3, sound: 'а', soft: false },
+      { ch: 'я', vowel: true, long: true, units: 3, sound: 'я', soft: false },
     ]);
-    expect(makeSyllable('тю').parts.map((p) => p.sound)).toEqual(['т', 'у']);
-    expect(makeSyllable('нє').parts.map((p) => p.sound)).toEqual(['н', 'е']);
+    expect(makeSyllable('тю').parts.map((p) => p.sound)).toEqual(['т', 'ю']);
+    expect(makeSyllable('нє').parts.map((p) => p.sound)).toEqual(['н', 'є']);
     expect(stretchOf(lya)).toBe('ллляяя');
     expect(blendTask(lya)).toBe('«я» робить «л» м’яким. Веди пальцем і тягни: «ллляяя».');
     // «ряд»: soft «р», then «а», then «д»
-    expect(makeSyllable('ряд').parts.map((p) => [p.sound, p.soft])).toEqual([['р', true], ['а', false], ['д', false]]);
+    expect(makeSyllable('ряд').parts.map((p) => [p.sound, p.soft])).toEqual([['р', true], ['я', false], ['д', false]]);
   });
 
   it('я, ю, є, ї at the start are their own two sounds: «ям» = [йам], heard from the recording of «я»', () => {
@@ -481,9 +481,9 @@ describe('syllables with я, ю, є, ї', () => {
     expect(texts(blendSyllables(['л', 'а', 'я']))).toEqual(['ла']);
   });
 
-  it('a round plays «а» under «я» after a consonant, and the recording of «я» at the start', () => {
+  it('a round plays the recording of «я» under it, after a consonant and at the start', () => {
     expect(roundSounds([makeSyllable('ля'), makeSyllable('ям')])).toEqual([
-      { ch: 'л', long: true }, { ch: 'а', long: true }, { ch: 'я', long: true }, { ch: 'м', long: true },
+      { ch: 'л', long: true }, { ch: 'я', long: true }, { ch: 'м', long: true },
     ]);
   });
 
