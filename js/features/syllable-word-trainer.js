@@ -3,6 +3,7 @@ import { VOWEL_LETTERS } from '../data/alphabet.js';
 import { SYLLABLE_TASK, SYLLABLE_TASK_SPEECH, makeSyllableRound, wordSyllables } from '../data/reading.js';
 import { ReadingProgress } from '../state/reading-progress.js';
 import { ReadingBag } from '../state/reading-bag.js';
+import { showPicture } from '../ui/picture.js';
 
 /** Fills an element with the letters of `text`, coloured as vowels and consonants. */
 function letters(el, text) {
@@ -159,7 +160,7 @@ export class SyllableWordTrainer {
       return;
     }
     this.done = true;
-    this.pictureEl.textContent = picture;
+    showPicture(this.pictureEl, picture);
     this.pictureEl.hidden = false;
     this.wholeEl.classList.add('done');
     ReadingProgress.readWord();

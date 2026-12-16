@@ -84,7 +84,7 @@ test.describe('reading: a word by syllables', () => {
 
     await page.getByRole('button', { name: '🔊 Перевір себе' }).click();
     await expect.poll(() => lastSaid(page)).toBe(word);
-    await expect(page.locator('#sw-picture')).toHaveText(PICTURES[word]);
+    await expect(page.locator('#sw-picture')).toHaveAttribute('data-picture', PICTURES[word]);
     await expect(hint(page)).toHaveText(`«${word}» ${PICTURES[word]} Правильно ⭐`);
     await expect(page.getByRole('button', { name: 'Далі' })).toBeInViewport();
 

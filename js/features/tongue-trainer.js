@@ -1,6 +1,7 @@
 import { speechManager } from '../audio/speech.js';
 import { TWISTERS, lineSpeech, markLetter, nextTwister, twisterOf, wholeSpeech } from '../data/tongue-twisters.js';
 import { TongueProgress } from '../state/tongue-progress.js';
+import { showPicture } from '../ui/picture.js';
 
 /** A little slower than usual: the child is to say it after the voice. */
 export const TONGUE_RATE = 0.82;
@@ -63,7 +64,7 @@ export class TongueTrainer {
     this.twister = twisterOf(letter) || nextTwister(null, (l) => TongueProgress.isDone(l)) || TWISTERS[0];
     this.step = 0; // the line to say; lines.length — the whole rhyme; lines.length + 1 — done
     const t = this.twister;
-    this.pictureEl.textContent = t.picture;
+    showPicture(this.pictureEl, t.picture);
     this.titleEl.textContent = `${t.letter}${t.letter.toLowerCase()}`;
     this.linesEl.innerHTML = '';
     t.lines.forEach((line) => {

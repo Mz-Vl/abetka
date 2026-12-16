@@ -36,7 +36,8 @@ test.describe('«📖 Прочитай» on the «Слова» step', () => {
     await expect(page.locator('#sw-word .sw-syl')).toHaveText(['мо', 'ло', 'ко']);
     for (let i = 0; i < 3; i++) await page.locator('#sw-word .sw-syl').nth(i).click();
     await page.getByRole('button', { name: '🔊 Перевір себе' }).click();
-    await expect(page.locator('#sw-picture')).toHaveText('🥛');
+    await expect(page.locator('#sw-picture')).toHaveAttribute('data-picture', '🥛');
+    await expect(page.locator('#sw-picture img')).toHaveAttribute('src', 'img/words/moloko.svg');
 
     // a one-syllable word the slide cannot read («й»): on the ladder
     await page.getByRole('link', { name: '↩ Назад до слова' }).click();

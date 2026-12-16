@@ -39,7 +39,9 @@ test.describe('reading: find the picture', () => {
     await expect(right(page, word)).toHaveCount(1);
     await expect(page.locator('#pic-word')).toHaveAttribute('aria-label', `Слово: ${word}`);
     // the pictures are not named: their names would read the word for the child
-    await expect(page.getByRole('group', { name: 'Картинки' }).getByRole('button')).toHaveText([/./u, /./u, /./u]);
+    const pictures = page.getByRole('group', { name: 'Картинки' }).getByRole('button');
+    await expect(pictures).toHaveCount(3);
+    for (let i = 0; i < 3; i++) await expect(pictures.nth(i)).toHaveAttribute('data-picture', /./u);
     for (let i = 0; i < 3; i++) await expect(options(page).nth(i)).toHaveAccessibleName(`Картинка ${i + 1}`);
     await expect(hint(page)).toHaveText('Прочитай слово сам і натисни на його картинку.');
     await expect.poll(() => spoken(page)).toContain('Прочитай і знайди картинку.');
@@ -55,7 +57,7 @@ test.describe('reading: find the picture', () => {
     await expect(page.locator('#pic-count')).toHaveText('1 / 3');
     const word = await shownWord(page);
     expect(Object.keys(PICTURES)).toContain(word);
-    await expect(right(page, word)).toHaveText(PICTURES[word]);
+    await expect(right(page, word)).toHaveAttribute('data-picture', PICTURES[word]);
     const [first, second] = word === 'мило' ? ['ми', 'ло'] : [word.slice(0, 2), word.slice(2)];
 
     const miss = wrong(page, word).first();

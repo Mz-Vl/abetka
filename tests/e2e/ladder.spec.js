@@ -83,7 +83,8 @@ test.describe('reading: the word ladder', () => {
       }
     }
     await expect(rungs(page)).toHaveCount(steps.length);
-    await expect(rungs(page).last().locator('.ladder-picture')).toHaveText(PICTURES[word]);
+    await expect(rungs(page).last().locator('.ladder-picture')).toHaveAttribute('data-picture', PICTURES[word]);
+    await expect(rungs(page).last().locator('.ladder-picture img.word-pic')).toBeVisible();
     await expect(hint(page)).toHaveText(`«${word}» ${PICTURES[word]} Правильно ⭐`);
     await expect.poll(() => lastSaid(page)).toBe(word);
 
