@@ -43,7 +43,7 @@ export function parseOwnSyllables(text) {
     if (!UA_LETTERS.test(entry)) reason = 'лише українські літери';
     else if (![...entry].every((ch) => SLIDE_LETTERS.has(ch))) reason = 'літер я, ю, є, ї, й, ь і апострофа в складах ще немає';
     else if ([...entry].length < 2 || [...entry].length > 4) reason = 'склад — це від 2 до 4 літер';
-    else if (!isSlideSyllable(entry)) reason = 'одна голосна (або «ама»: голосна, приголосна, голосна)';
+    else if (!isSlideSyllable(entry)) reason = 'у складі має бути одна голосна (або так, як «ама»)';
     if (reason) errors.push({ entry: raw, reason });
     else if (!syllables.includes(entry)) syllables.push(entry);
   }

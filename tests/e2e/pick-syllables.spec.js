@@ -41,7 +41,7 @@ test.describe('reading: own syllables picked on the «Склади» screen («�
     await expect(status(page).locator('.own-ok')).toHaveText('Додано: сом, ал.');
     await expect(status(page).getByRole('listitem')).toHaveText([
       '«кря» — літер я, ю, є, ї, й, ь і апострофа в складах ще немає',
-      '«ааа» — у складі має бути одна голосна',
+      '«ааа» — у складі має бути одна голосна (або так, як «ама»)',
     ]);
     await expect(page.getByRole('textbox', { name: 'Допиши склади' })).toHaveValue('');
     await expect(page.getByRole('textbox', { name: 'Допиши склади' })).toBeFocused();
