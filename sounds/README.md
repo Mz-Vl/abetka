@@ -17,7 +17,15 @@ The «Склади» trainer plays them under the finger (`js/audio/slide-sound.
 | `ya.mp3` | я | `s.mp3` | с | `p.mp3` | п |
 | `yu.mp3` | ю | `z.mp3` | з | `t.mp3` | т |
 | `yi.mp3` | ї | `sh.mp3` | ш | `j.mp3` | й |
-|  |  | `zh.mp3` | ж |  |  |
+|  |  | `zh.mp3` | ж | `ch.mp3` | ч |
+|  |  |  |  | `ts.mp3` | ц |
+|  |  |  |  | `shch.mp3` | щ |
 
-File names are Latin letters only (г → `h`, ґ → `g`, и → `y`, і → `i`, х → `kh`), with no spaces: they are
+File names are Latin letters only (г → `h`, ґ → `g`, и → `y`, і → `i`, х → `kh`, ц → `ts`, ч → `ch`, щ → `shch`), with no spaces: they are
 loaded by URL on GitHub Pages, and Cyrillic or decomposed letters (й, ї) in a file name break that.
+
+`ch.mp3`, `ts.mp3` and `shch.mp3` were generated with a vowel after the consonant (alone, «щ» came out as «ш»;
+«що» gave a right «щ»). They were trimmed where the vowel starts: the first 5 ms frame after 0.1 s where less than
+45% of the level is above 2.5 kHz (a voiced vowel is low, «ч», «ц», «щ» are hiss), 2 ms earlier, with a 10 ms fade
+out; mono, 44.1 kHz, 128 kbit/s. A recording for a short consonant must not have a vowel after it: the app takes the
+loudest moment of a short sound, and that would be the vowel.

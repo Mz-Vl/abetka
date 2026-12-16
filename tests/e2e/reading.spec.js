@@ -403,8 +403,9 @@ test.describe('reading: recorded sounds go with the finger', () => {
     await expect.poll(() => sounds(page)).toEqual(['play м', 'stop м', 'play а', 'stop а', 'play к', 'stop к']);
   });
 
-  test('a short consonant sounds once, then the vowel; a letter without a recording is silent', async ({ page }) => {
+  test('a short consonant sounds once, then the vowel; a letter whose recording does not load is silent', async ({ page }) => {
     await learn(page, ['Т', 'Ц', 'А']);
+    await page.route('**/sounds/ts.mp3', (route) => route.fulfill({ status: 404, body: '' }));
     await page.goto('/#/reading/');
     // the sounds of the whole round are loaded at once
     await ready(page, ['т', 'а']);
@@ -418,6 +419,16 @@ test.describe('reading: recorded sounds go with the finger', () => {
       await page.getByRole('button', { name: 'Далі' }).click();
     }
   });
+
+  for (const [syllable, consonant] of [['ча', 'ч'], ['цо', 'ц'], ['що', 'щ']]) {
+    test(`«${consonant}» has its recording: «${syllable}» sounds «${consonant}», then the vowel`, async ({ page }) => {
+      await page.goto(`/#/reading/one/${syllable}`);
+      await expect(page.locator('#blend-syl')).toHaveAttribute('aria-label', `Склад ${syllable}`);
+      await ready(page, [consonant, syllable[1]]);
+      await slide(page);
+      await expect.poll(() => sounds(page)).toEqual([`play ${consonant}`, `stop ${consonant}`, `play ${syllable[1]}`, `stop ${syllable[1]}`]);
+    });
+  }
 
   test('with the sound turned off nothing plays, and the syllable is still read', async ({ page }) => {
     await learn(page, ['М', 'А']);

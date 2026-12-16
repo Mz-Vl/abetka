@@ -11,7 +11,7 @@
 export const SOUND_FILES = {
   а: 'a', о: 'o', у: 'u', и: 'y', і: 'i', е: 'e',
   м: 'm', н: 'n', л: 'l', с: 's', в: 'v', з: 'z', ш: 'sh', ж: 'zh', р: 'r', ф: 'f', х: 'kh', г: 'h',
-  т: 't', к: 'k', п: 'p', д: 'd', б: 'b', ґ: 'g',
+  т: 't', к: 'k', п: 'p', д: 'd', б: 'b', ґ: 'g', ц: 'ts', ч: 'ch', щ: 'shch',
 };
 
 /** The URL of a letter's sound, or null when there is no recording. */
@@ -47,6 +47,7 @@ export function soundRegion(samples, sampleRate, threshold = 0.1) {
  * A short sound (б, д, т, к…) is played once: this much of it (s), never the vowel a recording may add.
  * It is taken around its burst (the loudest moment), SHORT_LEAD before it: «б» and «д» start with a quiet
  * murmur, and the first moments of the recording alone would be the murmur without the «б!».
+ * A sound that fits in SHORT_SOUND is played whole, even when its burst is at its end («щ» = «ш» + «ч»).
  */
 export const SHORT_SOUND = 0.25;
 export const SHORT_LEAD = 0.1;
@@ -184,7 +185,9 @@ export function sustainData(samples, sampleRate, { long = true } = {}) {
     loopStart = a / sampleRate;
     loopEnd = data.length / sampleRate;
   } else {
-    const from = Math.max(s, loudestFrame(samples, s, e, sampleRate) - Math.round(SHORT_LEAD * sampleRate));
+    // from SHORT_LEAD before the burst, or earlier if the whole sound fits («щ»: «ш» first, its burst at the end)
+    const lead = loudestFrame(samples, s, e, sampleRate) - Math.round(SHORT_LEAD * sampleRate);
+    const from = Math.max(s, Math.min(lead, e - Math.round(SHORT_SOUND * sampleRate)));
     data = Float32Array.from(samples.subarray(from, Math.min(e, from + Math.round(SHORT_SOUND * sampleRate))));
     const out = Math.min(data.length, Math.round(0.03 * sampleRate));
     for (let i = 0; i < out; i++) data[data.length - out + i] *= 1 - (i + 1) / out;
