@@ -37,10 +37,10 @@ test.describe('reading with one letter («Читай з літерою»)', () =
     expect(kinds.some((l) => [...l.replace('Склад ', '')].length === 3)).toBe(true);
   });
 
-  test('the tabs keep the letter: the ladder, by syllables and pictures — of words with «г»', async ({ page }) => {
+  test('the tabs keep the letter: the ladder, by syllables, pictures and sentences — with «г»', async ({ page }) => {
     await learn(page, LEARNED);
     await page.goto('/#/reading/with/г');
-    await expect(tabs(page, 'reading')).toHaveText(['Склади', 'Драбинка', 'По складах', 'Картинки']);
+    await expect(tabs(page, 'reading')).toHaveText(['Склади', 'Драбинка', 'По складах', 'Картинки', 'Речення']);
     await tabs(page, 'reading').getByText('Драбинка').click();
     await expect(page).toHaveURL(/#\/reading\/ladder\/with\/%D0%B3$/);
     await expect(page.locator('#ladder-note')).toHaveText('Читаємо з літерою Г. ↩ До літери Г');
@@ -53,6 +53,10 @@ test.describe('reading with one letter («Читай з літерою»)', () =
     await tabs(page, 'sylwords').getByText('Картинки').click();
     await expect(page).toHaveURL(/#\/reading\/pictures\/with\/%D0%B3$/);
     await expect(page.locator('#pic-word')).toHaveAttribute('aria-label', /г/);
+
+    await tabs(page, 'pictures').getByText('Речення').click();
+    await expect(page).toHaveURL(/#\/reading\/sentences\/with\/%D0%B3$/);
+    await expect(page.locator('#sent-words')).toContainText(/г/i);
   });
 
   test('«↩ До літери Г» goes back to the step it was opened from', async ({ page }) => {
@@ -72,10 +76,10 @@ test.describe('reading with one letter («Читай з літерою»)', () =
     await expect(page.locator('#blend-note').getByRole('link', { name: '↩ До літери Г' })).toHaveAttribute('href', /#\/letter\/%D0%93\/upper$/);
   });
 
-  test('an exercise with nothing of the letter is not offered («ґ»: no words with it)', async ({ page }) => {
+  test('an exercise with nothing of the letter is not offered («ґ»: no words, one sentence)', async ({ page }) => {
     await learn(page, LEARNED);
     await page.goto('/#/reading/with/ґ');
-    await expect(tabs(page, 'reading').filter({ visible: true })).toHaveText(['Склади']);
+    await expect(tabs(page, 'reading').filter({ visible: true })).toHaveText(['Склади', 'Речення']);
     await expect(page.locator('#blend-syl')).toHaveAttribute('aria-label', /ґ/);
     // opened by its address all the same: the usual words, and that is said
     await page.goto('/#/reading/ladder/with/ґ');
@@ -100,6 +104,6 @@ test.describe('reading with one letter («Читай з літерою»)', () =
     await expect(page.locator('#screen-reading .reading-letters')).toBeVisible();
     await expect(page.locator('#blend-note')).toBeHidden();
     await expect(tabs(page, 'reading').nth(1)).toHaveAttribute('href', '#/reading/ladder');
-    await expect(tabs(page, 'reading')).toHaveText(['Склади', 'Драбинка', 'По складах', 'Картинки']);
+    await expect(tabs(page, 'reading')).toHaveText(['Склади', 'Драбинка', 'По складах', 'Картинки', 'Речення']);
   });
 });
