@@ -9,7 +9,7 @@ export const SENTENCE_TASK_SPEECH = 'Читай речення по словах
 
 /**
  * Reading sentences: the words are read one by one, in order. The word to read now is marked; the child reads it
- * aloud, then taps it and hears it (a check). When the last word is read, the whole sentence is said and its
+ * aloud, then taps it and hears it (a check). When the last word is read, it is said, then the whole sentence, and its
  * picture appears.
  */
 export class SentenceTrainer {
@@ -132,7 +132,9 @@ export class SentenceTrainer {
     const last = this.index === this.round.length - 1;
     const n = this.round.length;
     const shown = last ? `${text} ${picture} Молодець — прочитано ${n} ${pluralUk(n, ['речення', 'речення', 'речень'])} ⭐` : `${text} ${picture} Правильно ⭐`;
-    const speech = last ? `${text} Молодець!` : text;
+    // the last word is said too, like every other one, and only then the whole sentence
+    const word = `${this.words[this.words.length - 1].say}.`;
+    const speech = last ? `${word} ${text} Молодець!` : `${word} ${text}`;
     this.setHint(shown, text, true);
     speechManager.speak(speech, null, true);
     this.nextBtn.classList.add('ready');

@@ -55,17 +55,19 @@ test.describe('reading: sentences, word by word', () => {
     await expect(words(page).nth(1)).toHaveAttribute('data-state', 'active');
   });
 
-  test('the last word: the whole sentence is said, its picture shows; «Далі» — the next sentence', async ({ page }) => {
+  test('the last word: it is said, then the whole sentence; its picture shows; «Далі» — the next sentence', async ({ page }) => {
     await learn(page, STAGES_1_2);
     await page.goto('/#/reading/sentences');
     // «Далі» before the end: read first
     await page.getByRole('button', { name: 'Далі' }).click();
     await expect(hint(page)).toHaveText('Спершу прочитай усе речення — до останнього слова.');
     const text = (await words(page).allTextContents()).join(' ');
+    const say = await sayOf(page);
     const n = await words(page).count();
     await expect(page.locator('#sent-picture')).toBeHidden();
     for (let i = 0; i < n; i++) await words(page).nth(i).click();
-    await expect.poll(() => lastSaid(page)).toBe(text);
+    // the last word is heard when tapped, like the others, and then the whole sentence
+    await expect.poll(() => page.evaluate(() => window.__spoken.filter((t) => t.trim()).slice(-2))).toEqual([`${say[n - 1]}.`, text]);
     await expect(page.locator('#sent-picture')).toBeVisible();
     await expect(hint(page)).toContainText(`${text} `);
     await expect(hint(page)).toContainText('Правильно ⭐');
@@ -79,16 +81,18 @@ test.describe('reading: sentences, word by word', () => {
     await learn(page, STAGES_1_2);
     await page.goto('/#/reading/sentences');
     const seen = [];
+    let lastWord = '';
     for (let k = 0; k < 3; k++) {
       seen.push((await words(page).allTextContents()).join(' '));
+      lastWord = (await sayOf(page)).at(-1);
       const n = await words(page).count();
       for (let i = 0; i < n; i++) await words(page).nth(i).click();
       if (k < 2) await page.getByRole('button', { name: 'Далі' }).click();
     }
     expect(new Set(seen).size).toBe(3);
     await expect(hint(page)).toContainText('Молодець — прочитано 3 речення ⭐');
-    // said as the sentence, then the praise
-    await expect.poll(() => page.evaluate(() => window.__spoken.slice(-2).join(' '))).toBe(`${seen[2]} Молодець!`);
+    // the last word, the sentence, then the praise
+    await expect.poll(() => page.evaluate(() => window.__spoken.slice(-3).join(' '))).toBe(`${lastWord}. ${seen[2]} Молодець!`);
     await page.goto('/#/');
     await expect(page.locator('#reading-count')).toHaveText('Прочитано 3 речення ⭐');
   });
