@@ -729,6 +729,19 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .own-status[hidden] { display: none; }
 .own-status .own-ok { margin: 0; color: var(--success-text); }
 .own-status ul { margin: 4px 0 0; padding-left: 20px; color: var(--error); }
+/* READING — sentences: read word by word, the word to read now is marked */
+.sent-words { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 12px; padding: 10px 0; }
+.sent-word {
+  min-height: 56px; padding: 6px 14px; border: 2px solid var(--separator); border-radius: 16px; background: var(--fill);
+  color: var(--text-main); font: inherit; font-size: clamp(30px, 8vw, 42px); font-weight: 800; cursor: pointer;
+}
+.sent-word[data-state="active"] { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px var(--primary-soft); }
+.sent-word[data-state="read"] { border-color: var(--success, #34c759); background: var(--success-soft, #e8f8ec); color: var(--success-text); }
+.sent-word[data-state="later"] { color: var(--text-muted); }
+.sent-tail { font-weight: 800; }
+.sent-picture { text-align: center; font-size: 72px; line-height: 1.1; animation: popIn 0.35s var(--ease-spring); }
+.sent-picture[hidden] { display: none; }
+
 /* «Читай з літерою»: under the steps of a letter */
 .read-letter-row { display: flex; justify-content: flex-end; margin-top: -4px; }
 .read-letter-row:has(> [hidden]) { display: none; }
@@ -809,7 +822,9 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 }
 /* phones: the four exercises do not fit in one row — two rows of two */
 @media (max-width: 480px) {
-  .reading-modes { display: grid; grid-template-columns: 1fr 1fr; }
+  .reading-modes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .reading-modes .segmented-btn { grid-column: span 2; }
+  .reading-modes .segmented-btn:nth-child(n + 4) { grid-column: span 3; }
 }
 .reading-modes .segmented-btn { text-decoration: none; display: inline-flex; align-items: center; }
 .reading-modes .segmented-btn[aria-current="page"] { background: #fff; color: var(--text-main); font-weight: 700; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.04); }

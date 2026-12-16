@@ -133,16 +133,17 @@ test.describe('reading: find the picture', () => {
     expect(await page.evaluate(() => document.activeElement.classList.contains('pic-option'))).toBe(false);
   });
 
-  test('on a small phone the four reading tabs fit in two rows of two, and «Далі» is seen above the tab bar', async ({ page }) => {
+  test('on a small phone the five reading tabs fit in two rows (three, then two), and «Далі» is seen above the tab bar', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 520 });
     await learn(page, THREE_WORDS);
     await page.goto('/#/reading/pictures');
     const tabs = page.locator('#screen-pictures .reading-modes .segmented-btn');
-    await expect(tabs).toHaveCount(4);
+    await expect(tabs).toHaveCount(5);
     const boxes = await tabs.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ top: Math.round(r.top), left: r.left, right: r.right })));
     expect(boxes[0].top).toBe(boxes[1].top);
-    expect(boxes[2].top).toBe(boxes[3].top);
-    expect(boxes[2].top).toBeGreaterThan(boxes[0].top);
+    expect(boxes[1].top).toBe(boxes[2].top);
+    expect(boxes[3].top).toBe(boxes[4].top);
+    expect(boxes[3].top).toBeGreaterThan(boxes[0].top);
     for (const b of boxes) {
       expect(b.left).toBeGreaterThanOrEqual(0);
       expect(b.right).toBeLessThanOrEqual(320);
