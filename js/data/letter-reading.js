@@ -1,0 +1,60 @@
+import {
+  BLEND_VOWELS, LADDER_MAX_LETTERS, LADDER_MIN_WORDS, LADDER_STARTER_LETTERS, LADDER_WORDS, LONG_CONSONANTS,
+  SHORT_CONSONANTS, STARTER_LETTERS, blendSyllables, closedSyllables, cvcSyllables, wordSyllables,
+} from './reading.js';
+
+/**
+ * «Читай з літерою»: all the reading of one letter, as on a page of a primer — its syllables («га», «аг», «гам»),
+ * then words with it on the ladder, by syllables and with pictures. Pure: the letter and the learned letters in,
+ * a round source for the reading exercises out (the shape of the own lists, see own-reading.js).
+ */
+
+const SLIDE_LETTERS = new Set([...BLEND_VOWELS, ...LONG_CONSONANTS, ...SHORT_CONSONANTS]);
+
+/** Fewer open syllables of the letter than this from the learned letters: the starter letters are added. */
+export const LETTER_MIN_SYLLABLES = 3;
+
+const lower = (letters) => [...letters].map((ch) => ch.toLowerCase());
+const has = (ch) => (s) => s.text.includes(ch);
+
+/**
+ * The words with the letter: those of the learned letters and it; while they are fewer than LADDER_MIN_WORDS,
+ * also of NUSH stages 1–2, then any. Fewer syllables first, then shorter.
+ */
+function wordsWith(ch, learned, words) {
+  const key = (w) => wordSyllables(w.word).length * 100 + [...w.word].length;
+  const withIt = words.filter((w) => w.word.includes(ch)).sort((a, b) => key(a) - key(b));
+  const of = (letters) => {
+    const set = new Set([...lower(letters), ch]);
+    return withIt.filter((w) => [...w.word].every((c) => set.has(c)));
+  };
+  for (const list of [of(learned), of([...learned, ...LADDER_STARTER_LETTERS])]) {
+    if (list.length >= LADDER_MIN_WORDS) return list;
+  }
+  return withIt;
+}
+
+/**
+ * The source for reading with the letter: { own: true, letter, open, closed, cvc, syllables, ladder, sylwords,
+ * pictures }. Its syllables are made of the learned letters and it (with the starter letters while they make fewer
+ * than LETTER_MIN_SYLLABLES open ones); its words — see wordsWith.
+ */
+export function letterSource(letter, learned = []) {
+  const ch = String(letter).toLowerCase();
+  let base = [...lower(learned), ch];
+  if (blendSyllables(base).filter(has(ch)).length < LETTER_MIN_SYLLABLES) base = [...base, ...lower(STARTER_LETTERS)];
+  const slide = SLIDE_LETTERS.has(ch);
+  const open = slide ? blendSyllables(base).filter(has(ch)) : [];
+  const closed = slide ? closedSyllables(base).filter(has(ch)) : [];
+  const cvc = slide ? cvcSyllables(base).filter(has(ch)) : [];
+  const ladder = wordsWith(ch, learned, LADDER_WORDS.filter((w) => [...w.word].length <= LADDER_MAX_LETTERS));
+  const sylwords = wordsWith(ch, learned, LADDER_WORDS.filter((w) => wordSyllables(w.word).length >= 2));
+  const pictures = wordsWith(ch, learned, LADDER_WORDS.filter((w) => w.picture));
+  return { own: true, letter: ch, open, closed, cvc, syllables: [...open, ...closed, ...cvc], ladder, sylwords, pictures };
+}
+
+/** Whether there is anything to read with the letter (no: й, ь, я, ю, є, ї — not in syllables or the words yet). */
+export function canReadWith(letter, learned = []) {
+  const s = letterSource(letter, learned);
+  return s.open.length > 0 || s.ladder.length > 0;
+}

@@ -118,6 +118,13 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   — «Склади» the syllables (open, then closed, then of three letters), the ladder all the words, «По складах» those
   of two syllables or more, «Картинки» those with a picture (the other two pictures come from the own and built-in
   words). An exercise with nothing of its own reads the learned letters and links to the settings.
+- **Reading — «Читай з літерою» (`#/reading/with/г`):** «📖 Читай з Г» under the steps of a letter opens the reading
+  of that letter, as on a page of a primer (`js/data/letter-reading.js`, `letterSource`): «Склади» of its syllables
+  only — open («га»), closed («аг») and of three letters («гам»), a round like the usual one — made of the learned
+  letters and it (with the first NUSH letters while they make fewer than 3); the ladder, «По складах» and «Картинки»
+  of words with it — first those of the learned letters, then of NUSH stages 1–2, then any. The reading tabs keep
+  the letter (`#/reading/ladder/with/г`…), an exercise with nothing of it is not offered, «Вивчені / Усі / Мої» are
+  hidden, and «↩ До літери Г» leads back to the step it was opened from. No button for й, ь, я, ю, є, ї yet.
 - **Reading — «Свої склади» (`#/reading/pick`):** «✏️ Свої» on «Склади» opens a screen to pick the syllables to read:
   a tap on the grid (the open syllables of every consonant, a row each: «ма мо му ми мі ме») picks one, a second tap
   or its × above the grid takes it away; others («сом», «ал») are typed in and checked as in the settings. It is the

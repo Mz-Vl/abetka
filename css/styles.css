@@ -729,6 +729,11 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .own-status[hidden] { display: none; }
 .own-status .own-ok { margin: 0; color: var(--success-text); }
 .own-status ul { margin: 4px 0 0; padding-left: 20px; color: var(--error); }
+/* «Читай з літерою»: under the steps of a letter */
+.read-letter-row { display: flex; justify-content: flex-end; margin-top: -4px; }
+.read-letter-row:has(> [hidden]) { display: none; }
+.read-letter-btn[hidden] { display: none; }
+
 /* «Свої склади»: the syllables to read, picked by a tap or typed in */
 .pick-open-btn { margin-left: auto; }
 .pick-card { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 640px; margin: 0 auto; box-sizing: border-box; }

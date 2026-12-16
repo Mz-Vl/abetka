@@ -23,6 +23,7 @@ import { SyllableWordTrainer } from './features/syllable-word-trainer.js';
 import { PictureTrainer } from './features/picture-trainer.js';
 import { ladderLetters, pictureLetters, readingLetters, syllableWordLetters } from './data/reading.js';
 import { ownPools, ownText, parseOwnSyllables, parseOwnWords, singleSource } from './data/own-reading.js';
+import { canReadWith, letterSource } from './data/letter-reading.js';
 import { OwnReading } from './state/own-reading.js';
 import { SyllablePicker } from './features/syllable-picker.js';
 import { ReadingProgress } from './state/reading-progress.js';
@@ -32,7 +33,7 @@ import { ProgressStore } from './state/progress.js';
 import { Settings, isStorageAvailable } from './state/settings.js';
 import { $, setPressed } from './ui/dom.js';
 import { pluralUk } from './utils/plural.js';
-import { STEPS, digitHref, letterHref, navigate, parseHash, screenHref } from './ui/router.js';
+import { STEPS, digitHref, letterHref, navigate, parseHash, readWithHref, screenHref } from './ui/router.js';
 import { SECTIONS, sectionOf, pageTitle } from './ui/sections.js';
 
 const STEP_TITLES = { upper: 'Велика', lower: 'Маленька', forms: 'Порівняй', game: 'Гра', words: 'Слова' };
@@ -173,48 +174,24 @@ function render() {
       bondsTrainer.ask();
       revealWork('bonds', { smooth: !isFirstRender });
     }
-  } else if (route.screen === 'reading') {
-    app.screen = 'reading';
-    document.title = pageTitle('reading', 'Читання');
-    // the same screen with another item of a lesson to read: start again with it
-    if (screenChanged || route.item !== app.readingItem) {
-      app.readingItem = route.item;
+  } else if (['reading', 'ladder', 'sylwords', 'pictures'].includes(route.screen)) {
+    const [trainer, title] = {
+      reading: [blendTrainer, 'Читання'],
+      ladder: [ladderTrainer, 'Драбинка слів'],
+      sylwords: [syllableWordTrainer, 'Слово по складах'],
+      pictures: [pictureTrainer, 'Знайди картинку'],
+    }[route.screen];
+    app.screen = route.screen;
+    const item = route.screen === 'pictures' ? undefined : route.item;
+    document.title = pageTitle(route.screen, route.letter ? `${title} з літерою ${route.letter}` : title);
+    // the same screen with another item of a lesson or another letter to read: start again with it
+    if (screenChanged || item !== app.readingItem || route.letter !== app.readingLetter) {
+      app.readingItem = item;
+      app.readingLetter = route.letter;
       stopAllExercises();
       applyReadingLetters();
-      blendTrainer.ask();
-      revealWork('reading', { smooth: !isFirstRender });
-    }
-  } else if (route.screen === 'ladder') {
-    app.screen = 'ladder';
-    document.title = pageTitle('ladder', 'Драбинка слів');
-    // the same screen with another item of a lesson to read: start again with it
-    if (screenChanged || route.item !== app.readingItem) {
-      app.readingItem = route.item;
-      stopAllExercises();
-      applyReadingLetters();
-      ladderTrainer.ask();
-      revealWork('ladder', { smooth: !isFirstRender });
-    }
-  } else if (route.screen === 'sylwords') {
-    app.screen = 'sylwords';
-    document.title = pageTitle('sylwords', 'Слово по складах');
-    // the same screen with another item of a lesson to read: start again with it
-    if (screenChanged || route.item !== app.readingItem) {
-      app.readingItem = route.item;
-      stopAllExercises();
-      applyReadingLetters();
-      syllableWordTrainer.ask();
-      revealWork('sylwords', { smooth: !isFirstRender });
-    }
-  } else if (route.screen === 'pictures') {
-    app.screen = 'pictures';
-    app.readingItem = undefined;
-    document.title = pageTitle('pictures', 'Знайди картинку');
-    if (screenChanged) {
-      stopAllExercises();
-      applyReadingLetters();
-      pictureTrainer.ask();
-      revealWork('pictures', { smooth: !isFirstRender });
+      trainer.ask();
+      revealWork(route.screen, { smooth: !isFirstRender });
     }
   } else if (route.screen === 'numline') {
     app.screen = 'numline';
@@ -335,6 +312,10 @@ function updateLetterTitles() {
   $('btn-letter-info').setAttribute('aria-label', `${letterName(ch)}, ${typeEl.textContent}. Скільки разів практикувалась`);
   $('step-label-upper').textContent = ch === 'Ь' ? 'Великий' : 'Велика';
   $('step-label-lower').textContent = ch === 'Ь' ? 'Малий' : 'Маленька';
+  const readBtn = $('btn-read-letter');
+  readBtn.hidden = !canReadWith(ch, learnedLetters());
+  readBtn.href = readWithHref(ch);
+  readBtn.textContent = `📖 Читай з ${ch}`;
   upperTrainer.setStageNextLabel(ch === 'Ь' ? 'Далі: малий ь' : `Далі: маленька ${lower}`);
   lowerTrainer.setStageNextLabel('Далі: порівняй');
   updateNextLabels();
@@ -457,12 +438,30 @@ function letterChip(ch, { href = letterHref(ch, 'upper'), small = false, active 
 /** Letters the child has started (written a form or played the game) — the reading uses them. */
 const learnedLetters = () => UKRAINIAN_ALPHABET_ORDER.filter((ch) => ProgressStore.status(ch) !== 'none');
 
+/**
+ * The reading tabs: with one letter («Читай з літерою») they keep it, and an exercise with nothing of the letter
+ * is not offered; otherwise they lead to the usual exercises.
+ */
+function updateReadingTabs(letterSrc) {
+  const lists = letterSrc && { reading: letterSrc.open, ladder: letterSrc.ladder, sylwords: letterSrc.sylwords, pictures: letterSrc.pictures };
+  document.querySelectorAll('.reading-modes a').forEach((a) => {
+    if (!a.dataset.href) a.dataset.href = a.getAttribute('href');
+    const screen = parseHash(a.dataset.href).screen;
+    a.setAttribute('href', lists ? readWithHref(app.readingLetter, screen) : a.dataset.href);
+    a.hidden = Boolean(lists) && !lists[screen].length;
+  });
+  // «Вивчені / Усі / Мої» are about the usual exercises
+  document.querySelectorAll('.reading-letters').forEach((el) => { el.hidden = Boolean(lists); });
+}
+
 function applyReadingLetters() {
   const mode = ['all', 'own'].includes(Settings.get('readingLetters')) ? Settings.get('readingLetters') : 'learned';
   setPressed(document.querySelectorAll('[data-reading-letters]'), (b) => b.dataset.readingLetters === mode);
   const all = { letters: UKRAINIAN_ALPHABET_ORDER, fallback: false };
   const learned = learnedLetters();
   const own = ownPools(OwnReading.get());
+  const letterSrc = app.readingLetter ? letterSource(app.readingLetter, learned) : null;
+  updateReadingTabs(letterSrc);
   // each exercise falls back to its own starter letters; only the open one makes its round (the reading «bag»
   // counts a word as shown when its round is made). own — what it takes from the parent's lists, and what it is
   const pairs = {
@@ -473,6 +472,23 @@ function applyReadingLetters() {
   };
   [pairs[app.screen]].filter(Boolean).forEach(([trainer, noteId, lettersOf, ownList, ownWhat]) => {
     const note = $(noteId);
+    if (letterSrc) {
+      // reading with one letter: its syllables and words, and the way back to it
+      const back = document.createElement('a');
+      // back to the step it was opened from — if that is this letter (the way back of a lesson word may be another)
+      const from = app.readingReturn && parseHash(app.readingReturn, isKnownLetter);
+      back.href = from && from.letter === app.readingLetter ? app.readingReturn : letterHref(app.readingLetter);
+      back.className = 'reading-back';
+      back.textContent = `↩ До літери ${app.readingLetter}`;
+      const list = { reading: letterSrc.open, ladder: letterSrc.ladder, sylwords: letterSrc.sylwords, pictures: letterSrc.pictures }[app.screen];
+      note.textContent = list.length
+        ? `Читаємо з літерою ${app.readingLetter}. `
+        : `Для цієї вправи слів з літерою ${app.readingLetter} ще немає — читаємо з вивчених літер. `;
+      note.append(back);
+      note.hidden = false;
+      trainer.setLetters(list.length ? letterSrc : lettersOf(learned).letters);
+      return;
+    }
     if (app.readingItem) {
       // one word or syllable from the «Слова» step («📖 Прочитай»): just it, and the way back to it
       const back = document.createElement('a');
@@ -947,6 +963,8 @@ function syncSettingsUI() {
 
 // «📖 Прочитай» on the «Слова» step: the reading screen links back to this word
 $('btn-read-word').addEventListener('click', () => { app.readingReturn = location.hash; });
+// «📖 Читай з Г»: the reading screens lead back to this step of the letter
+$('btn-read-letter').addEventListener('click', () => { app.readingReturn = location.hash; });
 
 // the parent's own syllables and words: saved what is right, and told what was not taken and why
 $('btn-own-save').addEventListener('click', () => {

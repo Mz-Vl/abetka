@@ -114,14 +114,19 @@ export const ROUND_CVC = 1;
  */
 export function makeBlendRound(letters, rnd = Math.random, avoidFirst = null, pick = null) {
   if (isOwnSource(letters)) {
+    // the syllables of one letter («Читай з літерою»): a round like the usual one, of its syllables only
+    if (letters.letter) return roundOf(letters.open, letters.closed, letters.cvc, rnd, avoidFirst, pick);
     // one syllable to read (from a lesson): just it
     if (letters.single) return letters.syllables.slice(0, 1);
     return makeOwnBlendRound(letters.syllables, rnd, avoidFirst, pick);
   }
-  let all = blendSyllables(letters);
+  return roundOf(blendSyllables(letters), closedSyllables(letters), cvcSyllables(letters), rnd, avoidFirst, pick);
+}
+
+/** A round (see makeBlendRound) of these open, closed and three-letter syllables. */
+function roundOf(open, closed, cvc, rnd, avoidFirst, pick) {
+  let all = open;
   if (!all.length) return [];
-  const closed = closedSyllables(letters);
-  const cvc = cvcSyllables(letters);
   const nClosed = closed.length ? ROUND_CLOSED : 0;
   const nCvc = cvc.length ? ROUND_CVC : 0;
   const nOpen = ROUND_SIZE - nClosed - nCvc;
