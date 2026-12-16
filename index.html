@@ -348,7 +348,7 @@
           <h2 class="card-title" id="schulte-card-title">Таблиця Шульте</h2>
           <a class="ctrl-btn btn-next small" id="btn-open-schulte" href="#/math/schulte">🔢 Шукати</a>
         </div>
-        <p class="line-card-text">Числа розсипались по таблиці. Знайди їх по порядку: <b>1, 2, 3…</b> — якомога швидше!</p>
+        <p class="line-card-text">Числа розсипались по таблиці. Знайди їх по черзі: <b>1, 2, 3…</b>, назад <b>…3, 2, 1</b> або десятками <b>10, 20, 30…</b> — якомога швидше!</p>
         <p class="line-card-count" id="schulte-done-count" hidden></p>
       </section>
     </section>
@@ -490,10 +490,21 @@
       <section class="stage-panel active" id="panel-schulte" aria-labelledby="heading-schulte">
         <div class="trainer-card">
           <div class="trainer-top-bar" data-work-start>
-            <h1 class="stage-heading" id="heading-schulte">Знайди числа по порядку</h1>
+            <h1 class="stage-heading" id="heading-schulte">Знайди по черзі</h1>
             <div class="segmented small" role="group" aria-label="Розмір таблиці">
-              <button type="button" class="segmented-btn" data-schulte-size="3" aria-pressed="false">1–9</button>
-              <button type="button" class="segmented-btn" data-schulte-size="4" aria-pressed="true">1–16</button>
+              <button type="button" class="segmented-btn" data-schulte-size="3" aria-pressed="false">3×3</button>
+              <button type="button" class="segmented-btn" data-schulte-size="4" aria-pressed="true">4×4</button>
+            </div>
+          </div>
+          <div class="schulte-modes">
+            <div class="segmented small" role="group" aria-label="Напрямок">
+              <button type="button" class="segmented-btn" data-schulte-order="up" aria-pressed="true">Вперед</button>
+              <button type="button" class="segmented-btn" data-schulte-order="down" aria-pressed="false">Назад</button>
+            </div>
+            <div class="segmented small" role="group" aria-label="Які числа">
+              <button type="button" class="segmented-btn" data-schulte-step="1" aria-pressed="true">по 1</button>
+              <button type="button" class="segmented-btn" data-schulte-step="10" aria-pressed="false">по 10</button>
+              <button type="button" class="segmented-btn" data-schulte-step="100" aria-pressed="false">по 100</button>
             </div>
           </div>
           <div class="schulte-status">
