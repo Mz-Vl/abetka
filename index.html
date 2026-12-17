@@ -366,8 +366,9 @@
           <h2 class="card-title" id="bonds-card-title">Склад числа</h2>
           <a class="ctrl-btn btn-next small" id="btn-open-bonds" href="#/math/bonds">🏠 Складати</a>
         </div>
-        <p class="line-card-text">З чого складається число? 7 — це 5 і 2. Кружечки в будиночку підкажуть.</p>
+        <p class="line-card-text">З чого складається число? 7 — це 5 і 2. Кружечки в будиночку підкажуть, а на терезах число можна врівноважити гирями.</p>
         <p class="line-card-count" id="bonds-solved-count" hidden></p>
+        <p class="line-card-count" id="scales-solved-count" hidden></p>
       </section>
       <section class="card line-card schulte-card" aria-labelledby="schulte-card-title">
         <span class="card-magnets" aria-hidden="true"><svg class="magnet-grid" viewBox="0 0 44 44"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="2" y="2" width="40" height="40" rx="4"></rect><path d="M15.3 2v40M28.7 2v40M2 15.3h40M2 28.7h40"></path></g></svg></span>
@@ -474,6 +475,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
         </a>
         <span class="line-bar-title">Склад числа</span>
+        <nav class="segmented small line-kind bond-modes" aria-label="Як складати число">
+          <a class="segmented-btn" href="#/math/bonds" aria-current="page">🏠 Будиночок</a>
+          <a class="segmented-btn" href="#/math/scales">⚖️ Терези</a>
+        </nav>
       </div>
 
       <section class="stage-panel active" id="panel-bonds" aria-labelledby="heading-bonds">
@@ -498,6 +503,61 @@
           <div class="controls-bar" data-work-end>
             <span class="controls-spacer"></span>
             <button type="button" class="ctrl-btn btn-next" id="btn-next-bonds">
+              <span>Далі</span><span class="nudge" aria-hidden="true">➡️</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ========== СКЛАД ЧИСЛА: ТЕРЕЗИ ========== -->
+    <section class="screen" id="screen-scales" data-screen="scales" hidden aria-label="Склад числа: терези">
+      <div class="letter-bar">
+        <a class="icon-btn" href="#/math" aria-label="До математики" title="До математики">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+        </a>
+        <span class="line-bar-title">Склад числа</span>
+        <nav class="segmented small line-kind bond-modes" aria-label="Як складати число">
+          <a class="segmented-btn" href="#/math/bonds">🏠 Будиночок</a>
+          <a class="segmented-btn" href="#/math/scales" aria-current="page">⚖️ Терези</a>
+        </nav>
+      </div>
+
+      <section class="stage-panel active" id="panel-scales" aria-labelledby="heading-scales">
+        <div class="trainer-card">
+          <div class="trainer-top-bar" data-work-start>
+            <h1 class="stage-heading" id="heading-scales">Врівноваж терези</h1>
+            <span class="ex-streak" id="scales-streak" hidden></span>
+          </div>
+          <div class="segmented small scales-kind" role="group" aria-label="Які гирі">
+            <button type="button" class="segmented-btn" data-weights="ones" aria-pressed="true">Гирі по 1</button>
+            <button type="button" class="segmented-btn" data-weights="mixed" aria-pressed="false">Гирі 1, 2, 3</button>
+          </div>
+          <div class="scales" id="scales" role="group" aria-label="Терези">
+            <div class="scales-post" aria-hidden="true"></div>
+            <div class="scales-base" aria-hidden="true"></div>
+            <div class="scales-beam" id="scales-beam">
+              <span class="scales-pivot" aria-hidden="true"></span>
+              <div class="scales-hanger left">
+                <svg class="scales-strings" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0 L3 100 M50 0 L97 100"></path></svg>
+                <div class="scales-load"><span class="weight w-big" id="scales-target" role="img"></span></div>
+                <span class="scales-dish" aria-hidden="true"></span>
+              </div>
+              <div class="scales-hanger right" id="scales-hanger-right">
+                <svg class="scales-strings" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0 L3 100 M50 0 L97 100"></path></svg>
+                <div class="scales-load" id="scales-right" role="group" aria-label="Права шалька: 0"></div>
+                <span class="scales-dish" aria-hidden="true"></span>
+              </div>
+            </div>
+          </div>
+          <div class="scales-tray" id="scales-tray" role="group" aria-label="Гирі"></div>
+          <div class="hint-banner" id="hint-scales">
+            <button type="button" class="icon-btn speak-btn" id="btn-speak-scales" aria-label="Послухати підказку" title="Послухати"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg></button>
+            <span class="hint-banner-text" id="hint-text-scales" aria-live="polite"></span>
+          </div>
+          <div class="controls-bar" data-work-end>
+            <span class="controls-spacer"></span>
+            <button type="button" class="ctrl-btn btn-next" id="btn-next-scales">
               <span>Далі</span><span class="nudge" aria-hidden="true">➡️</span>
             </button>
           </div>

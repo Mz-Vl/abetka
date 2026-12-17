@@ -16,6 +16,7 @@ import { ExamplesTrainer } from './features/examples-trainer.js';
 import { CompareTrainer } from './features/compare-trainer.js';
 import { SCHULTE_KEYS, schulteKeyLabel, timeText } from './data/schulte.js';
 import { BondsTrainer } from './features/bonds-trainer.js';
+import { ScalesTrainer } from './features/scales-trainer.js';
 import { SchulteTrainer } from './features/schulte-trainer.js';
 import { ScriptFindTrainer } from './features/script-find.js';
 import { TongueTrainer } from './features/tongue-trainer.js';
@@ -82,6 +83,11 @@ compareTrainer.onRangeChange = (max) => {
   revealWork('compare', { onlyIfHidden: true });
 };
 const bondsTrainer = new BondsTrainer();
+const scalesTrainer = new ScalesTrainer({ kind: Settings.get('scalesWeights') });
+scalesTrainer.onKind = (kind) => {
+  Settings.set({ scalesWeights: kind });
+  revealWork('scales', { onlyIfHidden: true });
+};
 const schulteTrainer = new SchulteTrainer({
   size: Settings.get('schulteSize'), order: Settings.get('schulteOrder'), step: Settings.get('schulteStep'),
 });
@@ -161,7 +167,7 @@ function render() {
   document.querySelectorAll('[data-nav]').forEach((el) => {
     // The "Letters" tab stays highlighted while a letter is open, "Maths" while a digit is open
     const current = el.dataset.nav === route.screen || (el.dataset.nav === 'home' && ['letter', 'reading', 'ladder', 'sylwords', 'pictures', 'sentences', 'pick', 'pickwords', 'picksentences', 'scriptfind', 'tongue'].includes(route.screen))
-      || (el.dataset.nav === 'math' && ['digit', 'numline', 'examples', 'compare', 'bonds', 'schulte'].includes(route.screen))
+      || (el.dataset.nav === 'math' && ['digit', 'numline', 'examples', 'compare', 'bonds', 'scales', 'schulte'].includes(route.screen))
       // the parent's page opens from the settings
       || (el.dataset.nav === 'settings' && route.screen === 'stats');
     if (current) el.setAttribute('aria-current', 'page');
@@ -199,6 +205,14 @@ function render() {
       compareTrainer.setRange(Settings.get('mathMax'));
       compareTrainer.ask();
       revealWork('compare', { smooth: !isFirstRender });
+    }
+  } else if (route.screen === 'scales') {
+    app.screen = 'scales';
+    document.title = pageTitle('scales', 'Склад числа: терези');
+    if (screenChanged) {
+      stopAllExercises();
+      scalesTrainer.ask();
+      revealWork('scales', { smooth: !isFirstRender });
     }
   } else if (route.screen === 'bonds') {
     app.screen = 'bonds';
@@ -309,7 +323,7 @@ function render() {
 const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 function revealWork(step = app.step, { smooth = true, onlyIfHidden = false } = {}) {
   // the maths screens have one task each: the digit or the number line
-  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds', schulte: 'panel-schulte', scriptfind: 'panel-scriptfind', tongue: 'panel-tongue', reading: 'panel-reading', ladder: 'panel-ladder', sylwords: 'panel-sylwords', pictures: 'panel-pictures', sentences: 'panel-sentences' }[step];
+  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds', scales: 'panel-scales', schulte: 'panel-schulte', scriptfind: 'panel-scriptfind', tongue: 'panel-tongue', reading: 'panel-reading', ladder: 'panel-ladder', sylwords: 'panel-sylwords', pictures: 'panel-pictures', sentences: 'panel-sentences' }[step];
   const panel = single ? $(single) : panelByStep[step];
   if (!panel) return;
   requestAnimationFrame(() => {
@@ -885,6 +899,10 @@ function renderMath() {
   $('bonds-solved-count').hidden = !bonds.solved;
   $('bonds-solved-count').textContent = `Складено чисел: ${bonds.solved.toLocaleString('uk-UA')} ⭐`
     + (bonds.best >= 2 ? ` · найбільше поспіль: ${bonds.best.toLocaleString('uk-UA')}` : '');
+  const scales = MathProgress.task('scales');
+  $('scales-solved-count').hidden = !scales.solved;
+  $('scales-solved-count').textContent = `Врівноважено терезів: ${scales.solved.toLocaleString('uk-UA')} ⚖️`
+    + (scales.best >= 2 ? ` · найбільше поспіль: ${scales.best.toLocaleString('uk-UA')}` : '');
   const tables = SCHULTE_KEYS.map((key) => [key, MathProgress.schulte(key)]);
   const done = tables.reduce((sum, [, t]) => sum + t.done, 0);
   $('schulte-done-count').hidden = !done;
@@ -1092,6 +1110,7 @@ function renderStats() {
       examples: MathProgress.task('examples'),
       compare: MathProgress.task('compare'),
       bonds: MathProgress.task('bonds'),
+      scales: MathProgress.task('scales'),
       schulte: Object.fromEntries(SCHULTE_KEYS.map((k) => [k, MathProgress.schulte(k)])),
     },
   };

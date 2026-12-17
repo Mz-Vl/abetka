@@ -2,12 +2,12 @@
  * Maths progress (stored in this browser, apart from the letters):
  * { digits: { "3": { stars: 3, times: 2 } }, line: 5 } — best stars and how many times each digit was traced,
  * how many number-line examples the child solved («Спробуй»), and the tasks with an answer to pick —
- * examples («Приклади»), comparisons («Порівняння») and number bonds («Склад числа»): { solved, firstTry, best } — solved,
+ * examples («Приклади»), comparisons («Порівняння») and number bonds («Склад числа»: the house and the scales): { solved, firstTry, best } — solved,
  * solved without a mistake, the longest run without mistakes; the Schulte tables («Таблиця Шульте»):
  * { "4": { done, best }, "3-down": …, "4-x10": … } — tables done of each kind (see schulteKey) and the best time
  * in ms (0 — none yet).
  */
-const TASKS = ['examples', 'compare', 'bonds'];
+const TASKS = ['examples', 'compare', 'bonds', 'scales'];
 const freshTask = () => ({ solved: 0, firstTry: 0, best: 0 });
 export const MathProgress = (() => {
   const KEY = 'abetka-math-v1';

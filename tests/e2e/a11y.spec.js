@@ -16,6 +16,7 @@ const pages = [
   ['examples', '/#/math/examples'],
   ['compare', '/#/math/compare'],
   ['bonds', '/#/math/bonds'],
+  ['scales', '/#/math/scales'],
   ['schulte table', '/#/math/schulte'],
   ['script letters', '/#/script'],
   ['чистомовки', '/#/say'],

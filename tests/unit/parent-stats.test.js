@@ -63,12 +63,16 @@ describe('parent stats', () => {
     snap.math.bonds = { solved: MIN_SOLVED_FOR_TIP - 1, firstTry: 0, best: 0 };
     const s = parentStats(snap);
     expect(LOW_FIRST_TRY).toBe(0.6);
-    expect(s.math.tasks.map((t) => [t.name, t.solved, t.firstTryPct, t.best])).toEqual([['Приклади', 20, 45, 4], ['Порівняння', 12, 92, 8], ['Склад числа', 4, 0, 0]]);
+    expect(s.math.tasks.map((t) => [t.name, t.solved, t.firstTryPct, t.best])).toEqual([['Приклади', 20, 45, 4], ['Порівняння', 12, 92, 8], ['Склад числа', 4, 0, 0], ['Склад числа: терези', 0, 0, 0]]);
     expect(s.tips).toEqual(['«Приклади» поки даються важко: з першої спроби — 45 %. Покажіть на числовому промені, як рахувати.']);
     // exactly 60 % is not hard; bonds at the threshold of solved are
     snap.math.examples = { solved: 10, firstTry: 6 };
     snap.math.bonds = { solved: MIN_SOLVED_FOR_TIP, firstTry: 2 };
     expect(parentStats(snap).tips).toEqual(['«Склад числа» поки даються важко: з першої спроби — 40 %. Розв’язуйте разом і проговорюйте вголос.']);
+    // the scales are a task of their own
+    snap.math.bonds = { solved: 0, firstTry: 0 };
+    snap.math.scales = { solved: 8, firstTry: 2, best: 1 };
+    expect(parentStats(snap).tips).toEqual(['«Склад числа: терези» поки даються важко: з першої спроби — 25 %. Розв’язуйте разом і проговорюйте вголос.']);
   });
 
   it('maths: digits traced, number line, Schulte records with their labels', () => {

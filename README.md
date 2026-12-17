@@ -21,6 +21,7 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
 | Examples | `#/math/examples` | examples within 10 or 20: pick the answer on a pad 0–10 (0–20); «На промені» shows the example on the number line |
 | Comparing | `#/math/compare` | comparing two numbers within 10 or 20 with objects: pick «>», «<» or «=» |
 | Number bonds | `#/math/bonds` | number bonds within 10 («будиночок»): 7 is 5 and ? — pick the missing part |
+| Number bonds on the scales | `#/math/scales` | the number on one pan, drag weights onto the other until the scales balance |
 | Schulte table | `#/math/schulte` | 1–9 or 1–16 scattered over a 3×3 / 4×4 grid — tap them in order (or backwards, by tens or hundreds) against the clock |
 | Reading | `#/reading` | blending sounds into a syllable («м» + «а» → «ма», then «ам», «ля», «мак», «ама», «сто»): slide a finger under it and stretch the sound aloud; the letters and the kind of syllables can be picked |
 | Word ladder | `#/reading/ladder` | a word built up one letter per rung («м → ма → мам → мама»), with a picture at the end |
@@ -87,7 +88,19 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   filled in green, the missing part as empty orange circles to count. The child picks the missing part on a pad 0–10.
   A wrong answer is crossed out and the hint says what it makes with the known part («3 і 2 — це лише 5, а треба
   7»); from the second mistake the empty circles pulse and the hint asks to count them. Counted in
-  `abetka-math-v1` (`bonds`).
+  `abetka-math-v1` (`bonds`). «🏠 Будиночок / ⚖️ Терези» in the bar switches between the house and the scales.
+- **Number bonds on the scales («Терези»):** the number (2–10) stands on the left pan as a big dark kettlebell; the
+  child drags weights from the tray onto the right pan, or taps them (a tap on the pan takes one back to its place in
+  the tray; Enter and Space too). Weights of 1 only — one to three more than needed — or «1, 2, 3»: the number split
+  into two or more weights of 1–3 and two more weights, shuffled; never the same number twice in a row. The heavier,
+  the bigger: 1 blue, 2 green, 3 purple. The beam tilts 4° for each unit of difference (16° at most) with a springy
+  swing, the pans stay upright; the dish lights up while a weight is dragged over it. The hint says what is on the pan
+  («На шальці 4, а треба 6. Додай ще.»). Too much on the pan says «Забагато! Зніми якусь гирю.» and counts as a
+  mistake (only possible with «1, 2, 3»: with weights of 1 the scales balance first). Balanced: the beam goes level
+  and green, a star pops up over the pivot, the bond is shown and said («6 = 3 + 2 + 1», «Шість — це три, два і
+  один.»; with weights of 1: «Шість гир — це шість.»), and the weights are locked until «Далі». Counted in
+  `abetka-math-v1` (`scales`) — on the maths screen («Врівноважено терезів») and on the parent page («Склад числа:
+  терези»); the choice of weights is kept (`scalesWeights`). With reduced motion the beam moves without the swing.
 - **Schulte table:** the numbers scattered over a square grid, never in order (forwards or backwards) and never
   the same table twice in a row. Three switches, kept in the settings: the size «3×3 / 4×4», the way «Вперед /
   Назад» (1, 2, 3… or 16, 15, 14…) and what is counted «по 1 / по 10 / по 100» (1–16, 10–160, 100–1600; long
@@ -250,16 +263,16 @@ css/styles.css        styles (tokens → components → screens → responsive)
 css/fonts/            self-hosted fonts of the «magnetic board» look: Nunito (text), Pangolin (headings), Rubik (magnet letters); OFL
 js/app.js             entry point: routing, steps, lessons, settings, swipes
 js/config/grid.js     handwriting grid (line positions and slant)
-js/data/              alphabet and pronunciation, shapes of all 33 letters, word bank, digits 0–9 and the squared grid, number-line examples, examples within 10 and the hints after a wrong answer, comparing numbers, number bonds, the Schulte table
+js/data/              alphabet and pronunciation, shapes of all 33 letters, word bank, digits 0–9 and the squared grid, number-line examples, examples within 10 and the hints after a wrong answer, comparing numbers, number bonds and the scales, the Schulte table
 js/geometry/          splines and slant, copybook building blocks, joining letters in a word
 js/render/            SVG grid and paths
 js/audio/             speech (Web Speech API) and text preparation for speech
 js/state/             progress, maths progress, lessons, settings (localStorage)
-js/features/          exercises: letter trainer (letters and digits), tracing, forms & game, words, number line, examples, comparing, number bonds, Schulte table, finding script letters, чистомовки, lesson editor
+js/features/          exercises: letter trainer (letters and digits), tracing, forms & game, words, number line, examples, comparing, number bonds, the scales, Schulte table, finding script letters, чистомовки, lesson editor
 js/ui/                router, header sections and DOM helpers
 js/utils/             small helpers (Ukrainian plural forms)
-tests/unit/           Vitest: geometry baseline, words and syllables (their kinds and rounds), digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, comparing, number bonds, the Schulte table, finding script letters, чистомовки, word pictures (a drawing for every word), speech text, router, site build, CI config
-tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, reading (where the syllables come from, picked letters, kinds), counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, Schulte table), script letters, чистомовки, word pictures (load, fall back to the emoji), own words (pick, type, read, the picture switch), settings, the board look (self-hosted fonts, colours, magnet letters, section tiles, reading exercises, maths and the letter bar, settings, lessons and the «Свої» pickers, the reading tiles and the last old colours), accessibility (axe)
+tests/unit/           Vitest: geometry baseline, words and syllables (their kinds and rounds), digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, comparing, number bonds and the scales, the Schulte table, finding script letters, чистомовки, word pictures (a drawing for every word), speech text, router, site build, CI config
+tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, reading (where the syllables come from, picked letters, kinds), counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, the scales: tap, drag, keyboard, too much, balanced, the look, Schulte table), script letters, чистомовки, word pictures (load, fall back to the emoji), own words (pick, type, read, the picture switch), settings, the board look (self-hosted fonts, colours, magnet letters, section tiles, reading exercises, maths and the letter bar, settings, lessons and the «Свої» pickers, the reading tiles and the last old colours), accessibility (axe)
 tests/golden/         geometry baseline captured from the old single-file version
 ```
 

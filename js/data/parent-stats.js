@@ -19,6 +19,7 @@ export const MATH_TASKS = [
   { key: 'examples', name: 'Приклади' },
   { key: 'compare', name: 'Порівняння' },
   { key: 'bonds', name: 'Склад числа' },
+  { key: 'scales', name: 'Склад числа: терези' },
 ];
 
 /** A task is «hard» when, after this many solved, fewer than LOW_FIRST_TRY of them were right at the first try. */
