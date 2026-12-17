@@ -24,6 +24,7 @@
  *   #/reading/pictures/with/<letter>, #/reading/sentences/with/<letter>, #/reading/dictation/with/<letter> — reading with one letter: its syllables and words («Читай з літерою»)
  *   #/script                 — find a script letter among all of them («Знайди писану літеру»)
  *   #/say, #/say/<letter>     — чистомовки: the voice says a line, the child says it after it
+ *   #/reading/…/lesson, #/say/<letter>/lesson — the same exercise as a step of the active lesson (its letters)
  *   #/lessons                — lessons
  *   #/settings               — settings
  *   #/voice-check            — a parent checks how the device voice says sounds (not in the menu)
@@ -37,6 +38,10 @@ export function parseHash(hash, isKnownLetter = () => true) {
   const parts = path.split('/').filter(Boolean);
   if (parts[0] === 'lessons') return { screen: 'lessons' };
   if (parts[0] === 'script') return { screen: 'scriptfind' };
+  // a step of the active lesson: #/reading/pictures/lesson, #/say/м/lesson
+  if (parts.length > 1 && parts[parts.length - 1] === 'lesson' && ['reading', 'say'].includes(parts[0])) {
+    return { ...parseHash(`#/${parts.slice(0, -1).map(encodeURIComponent).join('/')}`, isKnownLetter), lesson: true };
+  }
   if (parts[0] === 'say') {
     // #/say/м — a letter's rhyme (the first one not done); #/say/м/3 — its third rhyme
     const letter = (parts[1] || '').toUpperCase();

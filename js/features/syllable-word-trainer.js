@@ -157,6 +157,7 @@ export class SyllableWordTrainer {
   checkWord() {
     const { word, picture } = this.item;
     const last = this.index === this.round.length - 1;
+    if (last) this.onRoundDone?.();
     if (this.done) {
       speechManager.speak(word, this.checkBtn, true);
       return;
@@ -191,6 +192,8 @@ export class SyllableWordTrainer {
       this.index += 1;
       this.newWord();
     } else {
+      // the round is over: in a lesson, its next step (app.js); else a new round
+      if (this.onRoundEnd?.()) return;
       this.newRound();
     }
   }

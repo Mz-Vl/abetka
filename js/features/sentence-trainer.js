@@ -155,11 +155,12 @@ export class SentenceTrainer {
     ReadingProgress.readSentence();
     if (typeof this.onRead === 'function') this.onRead();
     const last = this.index === this.round.length - 1;
+    if (last) this.onRoundDone?.();
     const n = this.round.length;
     const said = picture ? `${text} ${picture}` : text; // an own sentence may have no picture
     const shown = last ? `${said} Молодець — прочитано ${n} ${pluralUk(n, ['речення', 'речення', 'речень'])} ⭐` : `${said} Правильно ⭐`;
     // the round is over: not another one by itself, but the choice — more, other sentences, or the end
-    if (last) this.showEnd(true);
+    if (last && !this.lessonMode) this.showEnd(true);
     // the last word is said too, like every other one, and only then the whole sentence
     const word = `${this.words[this.words.length - 1].say}.`;
     const speech = last ? `${word} ${text} Молодець!` : `${word} ${text}`;
@@ -179,6 +180,8 @@ export class SentenceTrainer {
       this.index += 1;
       this.newSentence();
     } else {
+      // the round is over: in a lesson, its next step (app.js); else a new round
+      if (this.onRoundEnd?.()) return;
       this.newRound();
     }
   }

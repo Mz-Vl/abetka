@@ -51,6 +51,15 @@
   </header>
 
   <main class="main-container" id="main" tabindex="-1">
+    <!-- the steps of the active lesson: above the exercise that is one of them -->
+    <nav class="lesson-steps" id="lesson-steps" hidden aria-labelledby="lesson-steps-title">
+      <div class="lesson-steps-head">
+        <span class="lesson-steps-title" id="lesson-steps-title">📚 Урок</span>
+        <span class="lesson-steps-name" id="lesson-steps-name"></span>
+        <button type="button" class="icon-btn small" id="btn-lesson-steps-exit" aria-label="Вийти з уроку" title="Вийти з уроку">✕</button>
+      </div>
+      <ol class="lesson-steps-list" id="lesson-steps-list"></ol>
+    </nav>
     <div class="voice-notice" id="voice-notice" role="status" aria-live="polite"></div>
 
     <!-- ========== ГОЛОВНА: ВИБІР ЛІТЕРИ ========== -->
@@ -1382,6 +1391,8 @@
       <input type="text" id="lesson-name" class="text-input" maxlength="40" placeholder="Наприклад: Літери М і А">
       <div class="modal-section-title">Літери уроку <span class="modal-hint">(натисни, щоб обрати)</span></div>
       <div class="lesson-letter-grid" id="lesson-letters"></div>
+      <div class="modal-section-title" id="lesson-parts-title">Що буде в уроці <span class="modal-hint">(по черзі, по одному раунду)</span></div>
+      <div class="lesson-part-grid" id="lesson-parts" role="group" aria-labelledby="lesson-parts-title"></div>
       <div class="modal-section-title">Слова й склади для тренування</div>
       <div class="word-add-row">
         <input type="text" id="lesson-word-input" class="text-input" placeholder="ма, ам, мама — через кому або пробіл" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Слова й склади уроку">

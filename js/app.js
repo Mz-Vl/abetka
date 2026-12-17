@@ -41,7 +41,8 @@ import {
   syllableWordLetters,
 } from './data/reading.js';
 import { OWN_MAX, ownPools, ownText, ownWordsRoute, parseOwnSentences, parseOwnSyllables, parseOwnWords, singleSource } from './data/own-reading.js';
-import { canReadWith, letterSource } from './data/letter-reading.js';
+import { canReadWith, lessonSource, letterSource } from './data/letter-reading.js';
+import { LESSON_PARTS, READING_PARTS, lessonPlan, lessonProgressText, nextStep, nextStepLabel, stepOfRoute } from './data/lesson-plan.js';
 import { OwnReading } from './state/own-reading.js';
 import { SyllablePicker } from './features/syllable-picker.js';
 import { WordPicker } from './features/word-picker.js';
@@ -63,7 +64,7 @@ const isKnownLetter = (ch) => Boolean(ALPHABET_DATA[ch]);
 const letterName = (ch) => (ch === 'Ь' ? 'знак «Ь»' : `літера «${ch}»`);
 
 // ---------- State ----------
-const app = { screen: null, letter: 'А', step: 'upper', digit: '1', lineFromExample: false };
+const app = { screen: null, letter: 'А', step: 'upper', digit: '1', lineFromExample: false, readingLesson: false, tongueLesson: false };
 applyTheme(Settings.get('theme'));
 setupOffline(document.getElementById('offline-status'));
 
@@ -107,7 +108,8 @@ sfTrainer.onMode = ({ caseMode, order }) => {
   revealWork('scriptfind', { onlyIfHidden: true });
 };
 const tongueTrainer = new TongueTrainer();
-tongueTrainer.onOpen = (letter, n) => { location.hash = `#/say/${encodeURIComponent(letter.toLowerCase())}${n ? `/${n}` : ''}`; };
+// in a lesson step another rhyme stays in the lesson
+tongueTrainer.onOpen = (letter, n) => { location.hash = `#/say/${encodeURIComponent(letter.toLowerCase())}${n ? `/${n}` : ''}${app.tongueLesson ? '/lesson' : ''}`; };
 const blendTrainer = new BlendTrainer();
 const ladderTrainer = new LadderTrainer();
 const syllableWordTrainer = new SyllableWordTrainer();
@@ -144,6 +146,48 @@ function neighbourLetter(step) {
   const idx = seq.indexOf(app.letter);
   return seq[(idx + step + seq.length) % seq.length];
 }
+/** The steps of the active lesson (see data/lesson-plan.js); [] — no lesson. */
+function currentPlan() {
+  const lesson = activeLesson();
+  if (!lesson) return [];
+  return lessonPlan(lesson, { twisterLetter: lesson.letters.find((ch) => twisterOf(ch)) || null });
+}
+/** The step of the plan the screen is (-1: not a step of the lesson). */
+const currentStepIndex = () => stepOfRoute(currentPlan(), parseHash(location.hash, isKnownLetter), activeLesson()?.letters || []);
+
+/** The steps done in this run of the lesson (kept for the browser tab, as the order of its words). */
+const LESSON_DONE_KEY = 'abetka-lesson-done-v1';
+const LessonRun = {
+  read() {
+    try { return JSON.parse(sessionStorage.getItem(LESSON_DONE_KEY) || 'null') || {}; } catch (e) { return {}; }
+  },
+  done(id = activeLesson()?.id) {
+    const run = LessonRun.read();
+    return run.id === id && Array.isArray(run.done) ? run.done : [];
+  },
+  mark(part) {
+    const id = activeLesson()?.id;
+    if (!id) return;
+    const done = LessonRun.done(id);
+    if (!done.includes(part)) done.push(part);
+    try { sessionStorage.setItem(LESSON_DONE_KEY, JSON.stringify({ id, done })); } catch (e) { /* ignore */ }
+  },
+  reset() {
+    try { sessionStorage.setItem(LESSON_DONE_KEY, JSON.stringify({ id: activeLesson()?.id || null, done: [] })); } catch (e) { /* ignore */ }
+  },
+};
+
+/** The step after the given part: open it, or end the lesson after the last one. */
+function goNextLessonStep(part) {
+  const plan = currentPlan();
+  const index = plan.findIndex((st) => st.id === part);
+  LessonRun.mark(part);
+  renderLessonSteps();
+  const next = nextStep(plan, index);
+  if (next) navigate(next.href);
+  else showLessonDone();
+}
+
 const isLastLessonLetter = () => {
   const l = activeLesson();
   return !l || l.letters.indexOf(app.letter) >= l.letters.length - 1;
@@ -236,6 +280,11 @@ function render() {
     const changed = screenChanged || !open
       || (route.letter ? (route.n ? open.id !== key : open.letter !== route.letter) : open.id !== twisterOf(key)?.id);
     app.screen = 'tongue';
+    const twLesson = Boolean(route.lesson) && inLesson();
+    if (twLesson !== app.tongueLesson) {
+      app.tongueLesson = twLesson;
+      setNextText(tongueTrainer, 'Далі');
+    }
     if (changed) {
       stopAllExercises();
       Settings.set({ tongueLetter: tongueTrainer.open(key) });
@@ -271,13 +320,20 @@ function render() {
     }[route.screen];
     app.screen = route.screen;
     const item = ['pictures', 'dictation'].includes(route.screen) ? undefined : route.item;
-    document.title = pageTitle(route.screen, route.letter ? `${title} з літерою ${route.letter}` : title);
+    // a step of the active lesson: its letters (without a lesson, the usual exercise)
+    const lesson = Boolean(route.lesson) && inLesson();
+    document.title = pageTitle(route.screen, route.letter ? `${title} з літерою ${route.letter}` : lesson ? `${title} — урок` : title);
     // the same screen with another item of a lesson or another letter to read: start again with it
-    if (screenChanged || item !== app.readingItem || route.letter !== app.readingLetter) {
+    if (screenChanged || item !== app.readingItem || route.letter !== app.readingLetter || lesson !== app.readingLesson) {
       app.readingItem = item;
       app.readingLetter = route.letter;
+      app.readingLesson = lesson;
       stopAllExercises();
       applyReadingLetters();
+      trainer.lessonMode = lesson;
+      setNextText(trainer, 'Далі');
+      // a step opened again after its round: a new round
+      if (lesson && trainer.done && trainer.index === trainer.round.length - 1) trainer.newRound();
       trainer.ask();
       revealWork(route.screen, { smooth: !isFirstRender });
     }
@@ -315,6 +371,7 @@ function render() {
     document.title = pageTitle(route.screen, { home: 'Літери', lessons: 'Уроки', settings: 'Налаштування', voicecheck: 'Перевірка голосу', stats: 'Поступ дитини', pick: 'Свої склади', pickwords: 'Свої слова', picksentences: 'Свої речення' }[route.screen]);
     if (screenChanged) window.scrollTo({ top: 0 });
   }
+  renderLessonSteps();
   showSection(sectionOf(app.screen));
   // the counter in the header counts letters: it is shown only in «Абетка»
   $('progress-counter').hidden = sectionOf(app.screen) !== 'letters';
@@ -338,7 +395,9 @@ function revealWork(step = app.step, { smooth = true, onlyIfHidden = false } = {
     if (single ? app.screen !== step : (app.screen !== 'letter' || app.step !== step)) return;
     // never scroll the page while a finger is writing on the canvas
     if (document.querySelector('.pen-down')) return;
-    const start = panel.querySelector('[data-work-start]') || panel.querySelector('.trainer-card') || panel;
+    // a step of a lesson: from its steps, so the child sees where in the lesson they are
+    const steps = $('lesson-steps');
+    const start = (single && !steps.hidden && steps) || panel.querySelector('[data-work-start]') || panel.querySelector('.trainer-card') || panel;
     const end = panel.querySelector('[data-work-end]') || panel;
     const headerH = document.querySelector('.app-bar')?.offsetHeight || 0;
     const tabH = document.querySelector('.tab-bar')?.offsetHeight || 0;
@@ -418,15 +477,28 @@ function updateLetterTitles() {
   updateNextLabels();
 }
 
+/** After the game of the last letter: the lesson's words (as before), or its next step. */
+const lessonHasWords = () => currentPlan().some((st) => st.id === 'words');
+function afterLettersLabel() {
+  if (lessonHasWords()) return 'Далі: слова уроку';
+  const plan = currentPlan();
+  return nextStepLabel(plan, plan.findIndex((st) => st.id === 'letters'));
+}
+/** After the last word: the next step, or the end of the lesson. */
+function afterWordsLabel() {
+  const plan = currentPlan();
+  return nextStepLabel(plan, plan.findIndex((st) => st.id === 'words'));
+}
+
 function updateNextLabels() {
   const gameLbl = $('text-next-letter-game');
   const wordsLbl = $('text-next-letter-words');
   if (inLesson()) {
-    gameLbl.textContent = isLastLessonLetter() ? 'Далі: слова уроку' : `Далі: літера ${neighbourLetter(1)}`;
+    gameLbl.textContent = isLastLessonLetter() ? afterLettersLabel() : `Далі: літера ${neighbourLetter(1)}`;
     // On the last word of the last lesson letter the button ends the lesson instead of starting over
     const ws = wordTrainer.words || [];
     const idx = ws.indexOf(wordTrainer.word);
-    wordTrainer.setStageNextLabel(isLastLessonWord() ? 'Завершити урок' : `Наступне слово: ${ws[idx + 1]}`);
+    wordTrainer.setStageNextLabel(isLastLessonWord() ? afterWordsLabel() : `Наступне слово: ${ws[idx + 1]}`);
   } else {
     gameLbl.textContent = 'Далі: слова';
     wordTrainer.setStageNextLabel(`Наступна літера: ${neighbourLetter(1)}`);
@@ -439,13 +511,17 @@ lowerTrainer.onNextStage = () => goStep('forms');
 $('btn-next-forms').addEventListener('click', () => goStep('game'));
 $('btn-next-letter-game').addEventListener('click', () => {
   if (inLesson() && !isLastLessonLetter()) goLetter(neighbourLetter(1), 'upper');
+  else if (inLesson() && lessonHasWords()) {
+    LessonRun.mark('letters');
+    goStep('words');
+  } else if (inLesson()) goNextLessonStep('letters');
   else goStep('words');
 });
 // "Next" on the words step: watch → trace (see WordTrainer.goNext), then the next word or letter
 $('btn-next-letter-words').addEventListener('click', () => wordTrainer.goNext());
 wordTrainer.onNextStage = () => {
   if (inLesson()) {
-    if (isLastLessonWord()) showLessonDone();
+    if (isLastLessonWord()) goNextLessonStep('words');
     else wordTrainer.stepWord(1);
     return;
   }
@@ -542,12 +618,14 @@ const learnedLetters = () => UKRAINIAN_ALPHABET_ORDER.filter((ch) => ProgressSto
 /** What each reading exercise takes from the material of one letter. */
 const letterLists = (src) => ({ reading: src.open, ladder: src.ladder, sylwords: src.sylwords, pictures: src.pictures, sentences: src.sentences, dictation: src.dictation });
 
-function updateReadingTabs(letterSrc) {
+function updateReadingTabs(letterSrc, lesson = false) {
   const lists = letterSrc && letterLists(letterSrc);
   document.querySelectorAll('.reading-modes a').forEach((a) => {
     if (!a.dataset.href) a.dataset.href = a.getAttribute('href');
     const screen = parseHash(a.dataset.href).screen;
-    a.setAttribute('href', lists ? readWithHref(app.readingLetter, screen) : a.dataset.href);
+    // in a lesson the tabs stay in it: #/reading/pictures/lesson
+    const href = lesson ? `${a.dataset.href}/lesson` : lists ? readWithHref(app.readingLetter, screen) : a.dataset.href;
+    a.setAttribute('href', href);
     a.hidden = Boolean(lists) && !lists[screen].length;
   });
   // «Вивчені / Усі / Мої» are about the usual exercises
@@ -574,7 +652,7 @@ let blendEditorOpen = false;
  */
 function renderBlendSource({ mode, letters, letterSrc, own, source, fallback = false }) {
   const box = $('blend-source');
-  box.hidden = Boolean(app.readingItem);
+  box.hidden = Boolean(app.readingItem || app.readingLesson);
   if (box.hidden) return;
   const label = $('blend-from-label');
   const chips = $('blend-from-letters');
@@ -639,7 +717,11 @@ function applyReadingLetters() {
   const learned = learnedLetters();
   const own = ownPools(OwnReading.get());
   const letterSrc = app.readingLetter ? letterSource(app.readingLetter, learned) : null;
-  updateReadingTabs(letterSrc);
+  const lessonSrc = app.readingLesson && !letterSrc ? lessonSource(activeLesson().letters, learned) : null;
+  updateReadingTabs(letterSrc || lessonSrc, Boolean(lessonSrc));
+  // a lesson reads its own letters: own words are added out of it
+  $('btn-dict-own').hidden = Boolean(lessonSrc);
+  if (lessonSrc && !$('dict-own-form').hidden) dictationTrainer.toggleOwnForm(false);
   // each exercise falls back to its own starter letters; only the open one makes its round (the reading «bag»
   // counts a word as shown when its round is made). own — what it takes from the parent's lists, and what it is
   const pairs = {
@@ -652,6 +734,20 @@ function applyReadingLetters() {
   };
   [pairs[app.screen]].filter(Boolean).forEach(([trainer, noteId, lettersOf, ownList, ownWhat]) => {
     const note = $(noteId);
+    if (lessonSrc) {
+      // a step of the lesson: the syllables, words and sentences of its letters
+      const list = letterLists(lessonSrc)[app.screen];
+      const lesson = activeLesson();
+      note.textContent = list.length
+        ? `Урок «${lesson.name}»: читаємо з ${lesson.letters.length > 1 ? 'літерами' : 'літерою'} ${lesson.letters.join(', ')}.`
+        : `Для цієї вправи слів з літерами уроку ще немає — читаємо з вивчених літер.`;
+      note.hidden = false;
+      const src = list.length ? lessonSrc : lettersOf(learned).letters;
+      if (trainer === blendTrainer) renderBlendSource({ mode });
+      if (trainer === dictationTrainer) trainer.setLetters(src, list.length >= 3 ? null : [...learned, ...lesson.letters]);
+      else trainer.setLetters(src, blendKind());
+      return;
+    }
     if (letterSrc) {
       // reading with one letter: its syllables and words, and the way back to it
       const back = document.createElement('a');
@@ -833,6 +929,36 @@ sentenceTrainer.onRead = renderReadingCount;
 // «✔ Завершити» at the end of a round: back to the letter read with, or home
 sentenceTrainer.exitHref = () => (app.readingLetter ? app.readingReturn || letterHref(app.readingLetter) : '#/');
 
+/** The text of an exercise's «Далі» button. */
+function setNextText(trainer, text) {
+  const span = trainer.nextBtn.querySelector('span');
+  if (span) span.textContent = text;
+}
+/**
+ * A lesson step that is one round of an exercise: when the round is over its «Далі» names the next step («Далі в
+ * уроці: Диктант», or «Завершити урок»), and leads there instead of a new round.
+ */
+const lessonPartOf = (trainer) => (trainer === tongueTrainer ? (app.tongueLesson && app.screen === 'tongue' ? 'tongue' : null)
+  : app.readingLesson && READING_PARTS.includes(app.screen) && trainerOf(app.screen) === trainer ? app.screen : null);
+const trainerOf = (screen) => ({ reading: blendTrainer, ladder: ladderTrainer, sylwords: syllableWordTrainer, pictures: pictureTrainer, sentences: sentenceTrainer, dictation: dictationTrainer }[screen]);
+[blendTrainer, ladderTrainer, syllableWordTrainer, pictureTrainer, sentenceTrainer, dictationTrainer, tongueTrainer].forEach((trainer) => {
+  trainer.onRoundDone = () => {
+    const part = lessonPartOf(trainer);
+    if (!part) return;
+    LessonRun.mark(part);
+    renderLessonSteps();
+    const plan = currentPlan();
+    setNextText(trainer, nextStepLabel(plan, plan.findIndex((st) => st.id === part)));
+  };
+  trainer.onRoundEnd = () => {
+    const part = lessonPartOf(trainer);
+    if (!part) return false;
+    setNextText(trainer, 'Далі');
+    goNextLessonStep(part);
+    return true;
+  };
+});
+
 /** «Писані літери» on the home screen: letters found at the first try and the ones mixed up most. */
 function renderScriptFindCount() {
   const found = ScriptProgress.found();
@@ -1007,6 +1133,40 @@ $('btn-prev-digit').addEventListener('click', () => goDigit(neighbourDigit(-1), 
 $('btn-next-digit').addEventListener('click', () => goDigit(neighbourDigit(1), { replace: true }));
 
 // ---------- Lessons ----------
+/**
+ * The steps of the lesson above the exercise: «📚 Урок: 2 з 5» and a chip for each step — done ones ticked, the
+ * open one marked; a tap opens any of them. Shown on the screens that are a step of the active lesson.
+ */
+function renderLessonSteps() {
+  const box = $('lesson-steps');
+  const plan = currentPlan();
+  const index = plan.length ? currentStepIndex() : -1;
+  box.hidden = index < 0;
+  // a reading step shows the lesson's steps in place of the reading tabs (see styles.css)
+  document.body.classList.toggle('lesson-step-open', !box.hidden && app.screen !== 'letter');
+  if (box.hidden) return;
+  $('lesson-steps-title').textContent = `📚 ${lessonProgressText(plan, index)}`;
+  $('lesson-steps-name').textContent = activeLesson().name;
+  const done = LessonRun.done();
+  const list = $('lesson-steps-list');
+  list.innerHTML = '';
+  plan.forEach((st, i) => {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.className = 'lesson-step';
+    a.href = st.href;
+    const isDone = done.includes(st.id);
+    a.classList.toggle('is-done', isDone);
+    if (i === index) a.setAttribute('aria-current', 'step');
+    a.textContent = `${isDone ? '✔' : st.icon} ${st.name}`;
+    a.setAttribute('aria-label', `${i + 1}. ${st.name}${isDone ? ', пройдено' : ''}`);
+    li.append(a);
+    list.append(li);
+  });
+  // the exit is on the letter screen's lesson strip already
+  $('btn-lesson-steps-exit').hidden = app.screen === 'letter';
+}
+
 function renderLessonStrip() {
   const lesson = activeLesson();
   $('lesson-banner').hidden = !lesson;
@@ -1077,6 +1237,7 @@ function renderLessonList() {
 function onLessonChanged() {
   wordTrainer.setLetter(app.letter, app.screen === 'letter' && app.step === 'words');
   renderLessonStrip();
+  renderLessonSteps();
   updateNextLabels();
   if (app.screen === 'home') renderHome();
   if (app.screen === 'lessons') renderLessonList();
@@ -1087,13 +1248,17 @@ function startLesson(id) {
   if (!lesson) return;
   LessonStore.setActive(id);
   reshuffleLessonWords(lesson);
+  LessonRun.reset();
   onLessonChanged();
-  goLetter(lesson.letters[0], 'upper');
+  // its first step: the letters, or what the lesson starts with
+  navigate(currentPlan()[0]?.href || letterHref(lesson.letters[0], 'upper'));
 }
 
 function exitLesson() {
   LessonStore.setActive(null);
   onLessonChanged();
+  // a lesson step of reading or a чистомовка: the same exercise, out of the lesson
+  if (/\/lesson$/.test(location.hash)) navigate(location.hash.replace(/\/lesson$/, ''), { replace: true });
 }
 
 // ---------- Progress counter and sheet ----------
@@ -1207,9 +1372,14 @@ function showLessonDone() {
   if (!lesson) return;
   const nLetters = lesson.letters.length;
   const nWords = (wordTrainer.words || []).length;
+  const plan = currentPlan();
   $('lesson-done-title').textContent = `Урок «${lesson.name}» пройдено!`;
-  $('lesson-done-text').textContent =
-    `${nLetters} ${pluralUk(nLetters, ['літера', 'літери', 'літер'])} і ${nWords} ${pluralUk(nWords, ['слово', 'слова', 'слів'])}. Молодець! Що робимо далі?`;
+  // a lesson of letters and words says how many; one with reading — its steps
+  const old = plan.every((st) => ['letters', 'words'].includes(st.id));
+  $('lesson-done-text').textContent = old
+    ? `${nLetters} ${pluralUk(nLetters, ['літера', 'літери', 'літер'])} і ${nWords} ${pluralUk(nWords, ['слово', 'слова', 'слів'])}. Молодець! Що робимо далі?`
+    : `${plan.length} ${pluralUk(plan.length, ['крок', 'кроки', 'кроків'])}: ${plan.map((st) => st.name).join(', ')}. Молодець! Що робимо далі?`;
+  $('btn-lesson-done-words').hidden = !plan.some((st) => st.id === 'words');
   doneReturnFocus = document.activeElement;
   doneModal.hidden = false;
   setTimeout(() => $('btn-lesson-done-finish').focus(), 50);
@@ -1231,6 +1401,9 @@ $('btn-lesson-done-words').addEventListener('click', () => {
   reshuffleLessonWords(activeLesson());
   wordTrainer.refreshWords(null, true);
   updateNextLabels();
+  // the lesson ended on another step: to its words
+  const words = currentPlan().find((st) => st.id === 'words');
+  if (words && !(app.screen === 'letter' && app.step === 'words')) navigate(words.href);
 });
 $('btn-lesson-done-restart').addEventListener('click', () => {
   closeLessonDone({ restoreFocus: false });
@@ -1238,7 +1411,9 @@ $('btn-lesson-done-restart').addEventListener('click', () => {
   if (!lesson) return;
   reshuffleLessonWords(lesson);
   wordTrainer.refreshWords(null, false);
-  goLetter(lesson.letters[0], 'upper');
+  LessonRun.reset();
+  renderLessonSteps();
+  navigate(currentPlan()[0]?.href || letterHref(lesson.letters[0], 'upper'));
 });
 doneModal.addEventListener('click', (e) => { if (e.target === doneModal) closeLessonDone(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLessonDone(); });
@@ -1254,10 +1429,19 @@ const lessonEditor = createLessonEditor({
 $('btn-lesson-new').addEventListener('click', () => lessonEditor.open(null));
 $('btn-lesson-edit2').addEventListener('click', () => lessonEditor.open(activeLesson()));
 $('btn-lesson-exit').addEventListener('click', exitLesson);
+$('btn-lesson-steps-exit').addEventListener('click', exitLesson);
 $('btn-home-lesson-exit').addEventListener('click', exitLesson);
 $('btn-home-lesson-continue').addEventListener('click', () => {
   const lesson = activeLesson();
   if (!lesson) return;
+  // the first step not done yet: the letters (where the child stopped), or another one
+  const plan = currentPlan();
+  const done = LessonRun.done();
+  const next = plan.find((st) => !done.includes(st.id)) || plan[0];
+  if (next && next.id !== 'letters') {
+    navigate(next.href);
+    return;
+  }
   const ch = lesson.letters.includes(app.letter) ? app.letter : lesson.letters[0];
   goLetter(ch, lesson.letters.includes(app.letter) ? app.step : 'upper');
 });

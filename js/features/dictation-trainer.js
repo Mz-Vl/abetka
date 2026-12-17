@@ -266,6 +266,7 @@ export class DictationTrainer {
     ReadingProgress.readWord();
     if (typeof this.onRead === 'function') this.onRead();
     const last = this.index === this.round.length - 1;
+    if (last) this.onRoundDone?.();
     const n = this.round.length;
     const words = n === 1 ? 'слово' : n < 5 ? 'слова' : 'слів';
     this.setHint(last ? `«${word}» ${picture} Молодець — складено ${n} ${words} ⭐` : `«${word}» ${picture} Правильно ⭐`, word, true);
@@ -284,6 +285,8 @@ export class DictationTrainer {
       this.index += 1;
       this.newWord();
     } else {
+      // the round is over: in a lesson, its next step (app.js); else a new round
+      if (this.onRoundEnd?.()) return;
       this.newRound();
     }
     this.ask();

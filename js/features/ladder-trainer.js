@@ -135,6 +135,7 @@ export class LadderTrainer {
     ReadingProgress.readWord();
     if (typeof this.onRead === 'function') this.onRead();
     const last = this.index === this.round.length - 1;
+    if (last) this.onRoundDone?.();
     const n = this.round.length;
     const words = n === 1 ? 'слово' : n < 5 ? 'слова' : 'слів';
     const said = shown ? `«${word}» ${shown}` : `«${word}»`;
@@ -159,6 +160,8 @@ export class LadderTrainer {
       this.index += 1;
       this.newWord();
     } else {
+      // the round is over: in a lesson, its next step (app.js); else a new round
+      if (this.onRoundEnd?.()) return;
       this.newRound();
     }
   }

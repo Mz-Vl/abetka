@@ -28,7 +28,7 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
 | Word by syllables | `#/reading/words` | a word under syllable arcs («со‿ва»): read syllable by syllable, then the whole word, and check yourself |
 | Find the picture | `#/reading/pictures` | read a word on your own (the voice does not say it first) and tap its picture among three look-alikes («кіт» 🐱 / «кит» 🐳); a miss shows the word by syllables |
 | Dictation | `#/reading/dictation` | the voice says a word («Склади слово: сова.»), the child builds it from magnet letters, sound by sound |
-| Lessons | `#/lessons` | sets of letters and words, managed by a parent or teacher |
+| Lessons | `#/lessons` | lessons of steps — letters, words, reading, the dictation, a чистомовка — managed by a parent or teacher |
 | Settings | `#/settings` | sound, letter order, animation speed, progress reset |
 | For parents | `#/stats` | the child's progress: tips on what to do next, letters learned and started, syllables, words and sentences read, script letters mixed up, maths solved (and how many at the first try), Schulte records; from «Налаштування» and «Твій поступ» |
 | Voice check | `#/voice-check` | temporary, not in the menu: a parent listens how the device voice says single sounds, stretched syllables and slow words before the reading trainer is built |
@@ -270,6 +270,20 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   pass. With the bag, a syllable round takes short consonants too (long ones still first). Only the open exercise makes
   a round, so only what the child sees counts as shown.
 - **Lessons:** the last word of a lesson offers "Finish", "Words again" or "Restart the lesson" instead of starting over.
+- **A lesson of steps (`js/data/lesson-plan.js`):** besides its letters, a lesson has parts, picked in its editor
+  («Що буде в уроці»): «✍️ Літери» (writing the letters, as before), «✏️ Слова уроку», «🧲 Склади», «🪜 Драбинка»,
+  «📖 По складах», «🖼️ Картинки», «💬 Речення», «🔊 Диктант» and «🗣 Чистомовка». A new lesson has letters, words,
+  syllables, pictures and the dictation; one saved before the parts is its letters and words, as it always was. Each
+  part is one step — one round of the exercise — and they go in that order: when a round is over its «Далі» says
+  «Далі в уроці: Диктант» and opens the next step; after the last one — «Завершити урок» and the end of the lesson
+  («3 кроки: Картинки, Диктант, Чистомовка. Молодець!»). A step with nothing to do is left out: the words without
+  words, the чистомовка when no letter has one. The reading steps open the usual screens as a lesson step
+  (`#/reading/pictures/lesson`, `#/say/м/lesson`): they read the syllables, words and sentences of every lesson
+  letter (`lessonSource`, as «Читай з літерою», the lesson letters counted as learned). Above the exercise the
+  lesson strip «📚 Урок: 2 з 5» has a chip for every step — done ones ticked (for this run, in the browser tab), the
+  open one outlined — and any of them opens with a tap; on a reading step it takes the place of the reading tabs,
+  and «✕» leaves the lesson (the same exercise, the usual way). «▶ Продовжити урок» on the home screen opens the first
+  step not done.
 - **Lesson word order:** each run of a lesson (start, "Words again", "Restart") mixes its words, so the list is not learned by heart; syllables still come before words, the previous first item does not open the next run, and a reload keeps the current order.
 - **Progress:** each letter chip shows how many times the letter was written in both forms (at most «99+»;
   the exact number is in the hint and in the letter's info sheet — tap the letter title on the letter screen,
@@ -292,8 +306,8 @@ js/state/             progress, maths progress, lessons, settings (localStorage)
 js/features/          exercises: letter trainer (letters and digits), tracing, forms & game, words, number line, examples, comparing, number bonds, the scales, Schulte table, finding script letters, чистомовки, the dictation, lesson editor
 js/ui/                router, header sections and DOM helpers
 js/utils/             small helpers (Ukrainian plural forms)
-tests/unit/           Vitest: geometry baseline, words and syllables (their kinds and rounds), digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, comparing, number bonds and the scales, the Schulte table, finding script letters, чистомовки, the dictation (words, magnets, topping up a short round), word pictures (a drawing for every word), speech text, router, the theme choice, site build, CI config
-tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, reading (where the syllables come from, picked letters, kinds), counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, the scales: tap, drag, keyboard, too much, balanced, the look, Schulte table), script letters, чистомовки, word pictures (load, fall back to the emoji), own words (pick, type, read, the picture switch), the dictation (magnets, wrong ones, the lit magnet, rounds, keyboard, one letter, «Мої» topped up, own word right on the card, script magnets), settings, the dark theme (the system choice and the setting, no white flash, the green board, the paper stays light, the light board unchanged), the board look (self-hosted fonts, colours, magnet letters, section tiles, reading exercises, maths and the letter bar, settings, lessons and the «Свої» pickers, the reading tiles and the last old colours), accessibility (axe, in both themes)
+tests/unit/           Vitest: geometry baseline, the lesson plan (parts, steps, the lesson reading source), words and syllables (their kinds and rounds), digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, comparing, number bonds and the scales, the Schulte table, finding script letters, чистомовки, the dictation (words, magnets, topping up a short round), word pictures (a drawing for every word), speech text, router, the theme choice, site build, CI config
+tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, lessons of steps (the editor's parts, one step after another, the strip, ✕, old lessons), reading (where the syllables come from, picked letters, kinds), counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, the scales: tap, drag, keyboard, too much, balanced, the look, Schulte table), script letters, чистомовки, word pictures (load, fall back to the emoji), own words (pick, type, read, the picture switch), the dictation (magnets, wrong ones, the lit magnet, rounds, keyboard, one letter, «Мої» topped up, own word right on the card, script magnets), settings, the dark theme (the system choice and the setting, no white flash, the green board, the paper stays light, the light board unchanged), the board look (self-hosted fonts, colours, magnet letters, section tiles, reading exercises, maths and the letter bar, settings, lessons and the «Свої» pickers, the reading tiles and the last old colours), accessibility (axe, in both themes)
 tests/golden/         geometry baseline captured from the old single-file version
 ```
 

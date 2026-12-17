@@ -253,6 +253,7 @@ export class BlendTrainer {
     this.renderRound();
     this.sylEl.classList.add('read');
     const last = this.index === this.round.length - 1;
+    if (last) this.onRoundDone?.();
     const text = last ? `«${s.text}»! Молодець — прочитано ${this.round.length} ${pluralUk(this.round.length, ['склад', 'склади', 'складів'])} ⭐` : `«${s.text}»! Правильно ⭐`;
     const speech = last ? `${s.text}. Молодець!` : s.text;
     this.setHint(text, s.text, true);
@@ -283,6 +284,8 @@ export class BlendTrainer {
       this.index += 1;
       this.newSyllable();
     } else {
+      // the round is over: in a lesson, its next step (app.js); else a new round
+      if (this.onRoundEnd?.()) return;
       this.newRound();
     }
     // the task is said once, when the screen opens: said before every syllable it would cut off the last one
