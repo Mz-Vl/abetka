@@ -248,7 +248,7 @@ js/features/          exercises: letter trainer (letters and digits), tracing, f
 js/ui/                router, header sections and DOM helpers
 js/utils/             small helpers (Ukrainian plural forms)
 tests/unit/           Vitest: geometry baseline, words and syllables (their kinds and rounds), digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, comparing, number bonds, the Schulte table, finding script letters, чистомовки, word pictures (a drawing for every word), speech text, router, site build, CI config
-tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, reading (where the syllables come from, picked letters, kinds), counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, Schulte table), script letters, чистомовки, word pictures (load, fall back to the emoji), own words (pick, type, read, the picture switch), settings, the board look (self-hosted fonts, colours, magnet letters, section tiles), accessibility (axe)
+tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, reading (where the syllables come from, picked letters, kinds), counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, Schulte table), script letters, чистомовки, word pictures (load, fall back to the emoji), own words (pick, type, read, the picture switch), settings, the board look (self-hosted fonts, colours, magnet letters, section tiles, reading exercises), accessibility (axe)
 tests/golden/         geometry baseline captured from the old single-file version
 ```
 
@@ -272,6 +272,12 @@ On «Літери» and «Математика» every exercise is a tile outlin
 Pangolin, the text and a blue magnet button. Wide screens put the tiles side by side; on phones the
 magnets stand beside the title. The letter chips are magnets with an edge in their colour, and the
 current tab's icon sits in a pill.
+
+Every exercise card is outlined in marker ink. In «Драбинка», «По складах», «Картинки» and «Речення»
+the words are in the magnet font: the rung or word to read is a white tile outlined in blue with a dark
+edge, a read word gets a green outline, the words still to read are dashed, and the pictures are white
+cards pinned to the board. On wide landscape screens these four exercises use one centred column
+(the two-column layout is kept for exercises with something on the left, such as «Склади»).
 
 ## Sounds
 
