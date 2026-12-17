@@ -201,7 +201,10 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   reads it aloud and taps it — it is said (a check) and turns green; a later word is not taken out of turn. After the
   last word that word is said, then the whole sentence, and its picture appears. A round is 3 sentences, from the reading «bag». Only
   sentences of the learned letters (of NUSH stages 1–2 while they make fewer than 3); with one letter — those with it.
-  Sentences read are counted on the home screen.
+  Sentences read are counted on the home screen. A round does not roll into the next one by itself: after its last
+  sentence «Далі» gives way to «Що далі?» — «🔁 Ще речення» (a new round; «🔁 Прочитати ще раз» when the round
+  had all the sentences there are, such as a parent's three), «✏️ Вибрати інші речення» (the own sentences picker)
+  and «✔ Завершити» (home, or back to the letter with «Читай з літерою»).
 - **Reading — own words picked by a tap («Свої слова», `#/reading/pick/words`):** «✏️ Свої» on the ladder and
   «По складах» (and the «Склади / Слова / Речення» tabs of the pickers) open a screen with all the built-in words, each
   with its drawing, in three groups — one syllable, two, three or more (`pickWordGroups`). A tap picks a word (with

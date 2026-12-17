@@ -562,6 +562,12 @@ b.legend-count { color: #3a1f00; background: #ffb340; border-radius: 50%; font-s
 .stroke-pill.done { background: var(--success-bg); color: var(--success-text); }
 
 .controls-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+/* the end of a round: what next — more, other ones, or the end */
+.round-end { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 6px 0 2px; }
+.round-end-title { margin: 0; font-family: var(--font-hand); font-size: 22px; color: var(--primary-fg); }
+.round-end-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.round-end-actions .ctrl-btn { text-decoration: none; }
+@media (max-width: 480px) { .round-end-actions { flex-direction: column; align-items: stretch; width: 100%; } }
 .controls-spacer { flex: 1; }
 .ctrl-btn[hidden], .icon-btn[hidden] { display: none; }
 

@@ -93,8 +93,60 @@ test.describe('reading: sentences, word by word', () => {
     await expect(hint(page)).toContainText('Молодець — прочитано 3 речення ⭐');
     // the last word, the sentence, then the praise
     await expect.poll(() => page.evaluate(() => window.__spoken.slice(-3).join(' '))).toBe(`${lastWord}. ${seen[2]} Молодець!`);
+    // not a new round by itself: the choice of what next, in place of «Далі»
+    await expect(page.locator('#btn-next-sentences')).toBeHidden();
+    await expect(page.getByRole('group', { name: 'Що далі?' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '🔁 Ще речення' })).toBeVisible();
+    await expect(page.getByRole('link', { name: '✏️ Вибрати інші речення' })).toHaveAttribute('href', '#/reading/pick/sentences');
+    await expect(page.getByRole('link', { name: '✔ Завершити' })).toHaveAttribute('href', '#/');
+    // «Ще речення»: a new round of other sentences, the first word ready to read
+    await page.getByRole('button', { name: '🔁 Ще речення' }).click();
+    await expect(page.locator('#sent-count')).toHaveText('1 / 3');
+    await expect(page.locator('#sent-end')).toBeHidden();
+    await expect(page.locator('#btn-next-sentences')).toBeVisible();
+    await expect(words(page).nth(0)).toHaveAttribute('data-state', 'active');
+    await expect(words(page).nth(0)).toBeFocused();
+    expect(seen).not.toContain((await words(page).allTextContents()).join(' '));
     await page.goto('/#/');
     await expect(page.locator('#reading-count')).toHaveText('Прочитано 3 речення ⭐');
+  });
+
+  test('a parent\'s three sentences: «Прочитати ще раз» reads them again; «Завершити» leads home', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('seeded')) return;
+      sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('abetka-reading-own-v1', JSON.stringify({ sentences: [{ text: 'Ось торт.', picture: '🎂' }, { text: 'Мама пише.', picture: '' }, { text: 'Кіт спить.', picture: '😺' }] }));
+      localStorage.setItem('abetka-settings-v1', JSON.stringify({ readingLetters: 'own' }));
+    });
+    await page.goto('/#/reading/sentences');
+    const readRound = async () => {
+      const seen = [];
+      for (let k = 0; k < 3; k++) {
+        seen.push((await words(page).allTextContents()).join(' '));
+        const n = await words(page).count();
+        for (let i = 0; i < n; i++) await words(page).nth(i).click();
+        if (k < 2) await page.getByRole('button', { name: 'Далі' }).click();
+      }
+      return seen.sort();
+    };
+    const first = await readRound();
+    await expect(page.getByRole('button', { name: '🔁 Ще речення' })).toHaveCount(0);
+    await page.getByRole('button', { name: '🔁 Прочитати ще раз' }).click();
+    expect(await readRound()).toEqual(first);
+    await page.getByRole('link', { name: '✔ Завершити' }).click();
+    await expect(page).toHaveURL(/#\/$/);
+  });
+
+  test('«Вибрати інші речення» opens the own sentences picker', async ({ page }) => {
+    await learn(page, STAGES_1_2);
+    await page.goto('/#/reading/sentences');
+    for (let k = 0; k < 3; k++) {
+      const n = await words(page).count();
+      for (let i = 0; i < n; i++) await words(page).nth(i).click();
+      if (k < 2) await page.getByRole('button', { name: 'Далі' }).click();
+    }
+    await page.getByRole('link', { name: '✏️ Вибрати інші речення' }).click();
+    await expect(page).toHaveURL(/#\/reading\/pick\/sentences$/);
   });
 
   test('with too few learned letters, the sentences of NUSH stages 1–2, and that is said', async ({ page }) => {
@@ -120,8 +172,12 @@ test.describe('reading: sentences, word by word', () => {
       expect((await sayOf(page)).join(' ')).toContain('с');
       const n = await words(page).count();
       for (let i = 0; i < n; i++) await words(page).nth(i).click();
-      await page.getByRole('button', { name: 'Далі' }).click();
+      if (k < 2) await page.getByRole('button', { name: 'Далі' }).click();
     }
+    // the letter has more sentences than a round: «Ще речення», and the end of the round leads back to the letter
+    await expect(page.getByRole('button', { name: '🔁 Ще речення' })).toBeVisible();
+    await page.getByRole('link', { name: '✔ Завершити' }).click();
+    await expect(page).toHaveURL(/#\/letter\/%D0%A1/);
   });
 
   test('every reading screen has the six tabs', async ({ page }) => {

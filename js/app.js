@@ -796,6 +796,8 @@ syllableWordTrainer.onRead = renderReadingCount;
 pictureTrainer.onRead = renderReadingCount;
 dictationTrainer.onRead = renderReadingCount;
 sentenceTrainer.onRead = renderReadingCount;
+// «✔ Завершити» at the end of a round: back to the letter read with, or home
+sentenceTrainer.exitHref = () => (app.readingLetter ? app.readingReturn || letterHref(app.readingLetter) : '#/');
 
 /** «Писані літери» on the home screen: letters found at the first try and the ones mixed up most. */
 function renderScriptFindCount() {
