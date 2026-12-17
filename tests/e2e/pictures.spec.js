@@ -139,7 +139,7 @@ test.describe('reading: find the picture', () => {
     await page.setViewportSize({ width: 320, height: 520 });
     await learn(page, THREE_WORDS);
     await page.goto('/#/reading/pictures');
-    const tabs = page.locator('#screen-pictures .reading-modes .segmented-btn');
+    const tabs = page.locator('#screen-pictures .reading-modes .reading-mode');
     await expect(tabs).toHaveCount(5);
     const boxes = await tabs.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ top: Math.round(r.top), left: r.left, right: r.right })));
     expect(boxes[0].top).toBe(boxes[1].top);

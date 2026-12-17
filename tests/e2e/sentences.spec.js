@@ -127,7 +127,7 @@ test.describe('reading: sentences, word by word', () => {
   test('every reading screen has the five tabs', async ({ page }) => {
     await page.goto('/#/reading');
     for (const screen of ['reading', 'ladder', 'sylwords', 'pictures', 'sentences']) {
-      await expect(page.locator(`#screen-${screen} .reading-modes a`)).toHaveText(['Склади', 'Драбинка', 'По складах', 'Картинки', 'Речення']);
+      await expect(page.locator(`#screen-${screen} .reading-modes .mode-name`)).toHaveText(['Склади', 'Драбинка', 'По складах', 'Картинки', 'Речення']);
     }
   });
 });
