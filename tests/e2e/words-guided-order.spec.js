@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.js';
 import { letterUrl, spoken, stubSpeech, watchWordAndOpenTrace } from './helpers.js';
 
 test.beforeEach(async ({ page }) => stubSpeech(page));

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.js';
 import { spoken, stubSpeech } from './helpers.js';
 
 /** Letters the child has started: the ladder takes its words from them. */

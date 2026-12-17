@@ -436,6 +436,8 @@ ES modules do not load when `index.html` is opened as a file, so a local server 
 npm run test:unit    # Vitest
 npx playwright test  # Playwright (desktop + mobile)
 npm test             # both
+npm run test:coverage       # unit tests with coverage (coverage/unit/)
+npm run test:e2e:coverage   # e2e tests with coverage (coverage/e2e/)
 ```
 
 - **Geometry baseline** (`tests/unit/golden.test.js`) compares all 33 letters and the joins in 49 words
@@ -443,6 +445,17 @@ npm test             # both
   re-capture it: `npm run golden:capture -- <path to the index.html to capture from>`.
 - **E2E tests** stub `speechSynthesis`, so they assert *what exactly* the voice would say.
 - **Accessibility**: axe-core (WCAG 2.1 AA) on every screen; every icon button must have an `aria-label`.
+- **Coverage**:
+  - `npm run test:coverage` — the unit tests over the pure layers (`js/data`, `js/geometry`, `js/utils`,
+    `js/config`, `scripts/build-site.mjs`), with thresholds in `vitest.config.js` (lines 97 %, branches 93 %).
+    Report: `coverage/unit/index.html`.
+  - `npm run test:e2e:coverage` — the e2e tests with `COVERAGE=1`. Every page records Chromium's V8 coverage of
+    the app's own modules (`tests/e2e/fixtures.js`, which the specs import `test` and `expect` from), and
+    [monocart-coverage-reports](https://github.com/cenfun/monocart-coverage-reports) writes `coverage/e2e/`.
+  - CI measures both. Each e2e shard uploads its raw coverage; the `coverage` job merges them
+    (`scripts/merge-coverage.mjs`), puts the table into the job summary, uploads the HTML report, and fails below
+    the minimum (`E2E_MINIMUM`: lines 94 %, functions 90 %, branches 78 %).
+  - On the day it was added: unit 98 % of lines, e2e 97 % of lines (Istanbul) and 82 % of branches.
 - **CI** (`.github/workflows/ci.yml`): unit tests in one job; the e2e suite in two parallel shards
   (`--shard=1/2`, `--shard=2/2`), so neither runs into its time limit. Locally: `npx playwright test --shard=1/2`.
 

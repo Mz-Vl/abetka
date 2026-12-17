@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.js';
 import { spoken, stubSpeech } from './helpers.js';
 
 test.beforeEach(async ({ page }) => stubSpeech(page));
@@ -249,7 +249,8 @@ test.describe('Maths: number bonds on the scales', () => {
     }
     expect(Math.round((await page.locator('#scales-target').boundingBox()).width)).toBe(70);
     const dish = page.locator('#scales-hanger-right .scales-dish');
-    expect(await dish.evaluate((el) => getComputedStyle(el).borderTopColor)).toBe('rgb(34, 40, 49)');
+    // a new task after a balanced one: the green of the dish fades back (a CSS transition)
+    await expect.poll(() => dish.evaluate((el) => getComputedStyle(el).borderTopColor)).toBe('rgb(34, 40, 49)');
     await balance(page);
     // on the pan they are a little smaller than in the tray
     const onPan = await values(pan(page));

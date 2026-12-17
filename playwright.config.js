@@ -8,6 +8,9 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
+  // COVERAGE=1: the pages record which lines of the app ran (tests/e2e/fixtures.js), reported in coverage/e2e/
+  globalSetup: process.env.COVERAGE ? './tests/e2e/coverage-setup.js' : undefined,
+  globalTeardown: process.env.COVERAGE ? './tests/e2e/coverage-teardown.js' : undefined,
   use: {
     baseURL: `http://localhost:${PORT}/`,
     locale: 'uk-UA',

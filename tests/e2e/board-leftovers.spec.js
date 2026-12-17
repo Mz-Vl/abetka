@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.js';
 import { digitUrl, letterUrl, stubSpeech } from './helpers.js';
 
 const INK = 'rgb(34, 40, 49)';

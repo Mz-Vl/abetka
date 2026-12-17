@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 
 /**
  * The voice notice at the top: the "no Ukrainian voice" hint shows only when the device has really loaded its
