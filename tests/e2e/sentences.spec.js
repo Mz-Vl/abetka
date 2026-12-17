@@ -124,10 +124,10 @@ test.describe('reading: sentences, word by word', () => {
     }
   });
 
-  test('every reading screen has the five tabs', async ({ page }) => {
+  test('every reading screen has the six tabs', async ({ page }) => {
     await page.goto('/#/reading');
-    for (const screen of ['reading', 'ladder', 'sylwords', 'pictures', 'sentences']) {
-      await expect(page.locator(`#screen-${screen} .reading-modes .mode-name`)).toHaveText(['Склади', 'Драбинка', 'По складах', 'Картинки', 'Речення']);
+    for (const screen of ['reading', 'ladder', 'sylwords', 'pictures', 'sentences', 'dictation']) {
+      await expect(page.locator(`#screen-${screen} .reading-modes .mode-name`)).toHaveText(['Склади', 'Драбинка', 'По складах', 'Картинки', 'Речення', 'Диктант']);
     }
   });
 });

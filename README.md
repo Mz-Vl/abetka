@@ -27,6 +27,7 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
 | Word ladder | `#/reading/ladder` | a word built up one letter per rung («м → ма → мам → мама»), with a picture at the end |
 | Word by syllables | `#/reading/words` | a word under syllable arcs («со‿ва»): read syllable by syllable, then the whole word, and check yourself |
 | Find the picture | `#/reading/pictures` | read a word on your own (the voice does not say it first) and tap its picture among three look-alikes («кіт» 🐱 / «кит» 🐳); a miss shows the word by syllables |
+| Dictation | `#/reading/dictation` | the voice says a word («Склади слово: сова.»), the child builds it from magnet letters, sound by sound |
 | Lessons | `#/lessons` | sets of letters and words, managed by a parent or teacher |
 | Settings | `#/settings` | sound, letter order, animation speed, progress reset |
 | For parents | `#/stats` | the child's progress: tips on what to do next, letters learned and started, syllables, words and sentences read, script letters mixed up, maths solved (and how many at the first try), Schulte records; from «Налаштування» and «Твій поступ» |
@@ -220,6 +221,15 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   A built-in sentence typed without a picture gets its own; one without a picture shows none when read. They are kept
   with the own syllables and words (`sentences` in `abetka-reading-own-v1`, at most 100, checked again on load);
   «Читати» switches to «Мої» and reads them, shorter first, in rounds of 3.
+- **Reading — dictation with magnets (`#/reading/dictation`):** the other way round from reading: the voice says a
+  word («Склади слово: сова.», again with 🔊) and the child builds it from magnets (`js/features/dictation-trainer.js`,
+  `js/data/dictation.js`). Words of 3–5 letters with a picture, from the same letters as «Картинки» (and «Мої» — the
+  own words with a picture that fit; with one letter — its words), shorter first, 5 a round, from the reading «bag».
+  The magnets are the word's letters (twice when it has a letter twice) and two it does not have — a vowel and a
+  consonant — mixed; vowels are red, consonants blue. A tap on the next letter makes the magnet fly to its place (its
+  spot in the bank stays empty); a wrong one shakes and stays, and the voice says the word slowly by syllables
+  («Послухай ще раз: со, ва.»); after 2 wrong ones for a place the right magnet lights up. The built word counts with
+  the words read. The reading tabs are six now: one row on a wider screen, two rows of three on a phone (up to 480 px).
 - **Reading — pictures:** every word of the reading exercises has its own drawing (`img/words/`, 164 SVG files named
   by the word in Latin letters: «кіт» → `kit.svg`; one style — flat colours, a dark outline, 256×256). The ladder,
   «По складах», «Картинки», «Речення» and «Чистомовки» show the drawing of the item's emoji (`js/data/word-pictures.js`,
@@ -268,11 +278,11 @@ js/geometry/          splines and slant, copybook building blocks, joining lette
 js/render/            SVG grid and paths
 js/audio/             speech (Web Speech API) and text preparation for speech
 js/state/             progress, maths progress, lessons, settings (localStorage)
-js/features/          exercises: letter trainer (letters and digits), tracing, forms & game, words, number line, examples, comparing, number bonds, the scales, Schulte table, finding script letters, чистомовки, lesson editor
+js/features/          exercises: letter trainer (letters and digits), tracing, forms & game, words, number line, examples, comparing, number bonds, the scales, Schulte table, finding script letters, чистомовки, the dictation, lesson editor
 js/ui/                router, header sections and DOM helpers
 js/utils/             small helpers (Ukrainian plural forms)
-tests/unit/           Vitest: geometry baseline, words and syllables (their kinds and rounds), digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, comparing, number bonds and the scales, the Schulte table, finding script letters, чистомовки, word pictures (a drawing for every word), speech text, router, the theme choice, site build, CI config
-tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, reading (where the syllables come from, picked letters, kinds), counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, the scales: tap, drag, keyboard, too much, balanced, the look, Schulte table), script letters, чистомовки, word pictures (load, fall back to the emoji), own words (pick, type, read, the picture switch), settings, the dark theme (the system choice and the setting, no white flash, the green board, the paper stays light, the light board unchanged), the board look (self-hosted fonts, colours, magnet letters, section tiles, reading exercises, maths and the letter bar, settings, lessons and the «Свої» pickers, the reading tiles and the last old colours), accessibility (axe, in both themes)
+tests/unit/           Vitest: geometry baseline, words and syllables (their kinds and rounds), digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, comparing, number bonds and the scales, the Schulte table, finding script letters, чистомовки, the dictation (words, magnets), word pictures (a drawing for every word), speech text, router, the theme choice, site build, CI config
+tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, reading (where the syllables come from, picked letters, kinds), counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, the scales: tap, drag, keyboard, too much, balanced, the look, Schulte table), script letters, чистомовки, word pictures (load, fall back to the emoji), own words (pick, type, read, the picture switch), the dictation (magnets, wrong ones, the lit magnet, rounds, keyboard, one letter, «Мої»), settings, the dark theme (the system choice and the setting, no white flash, the green board, the paper stays light, the light board unchanged), the board look (self-hosted fonts, colours, magnet letters, section tiles, reading exercises, maths and the letter bar, settings, lessons and the «Свої» pickers, the reading tiles and the last old colours), accessibility (axe, in both themes)
 tests/golden/         geometry baseline captured from the old single-file version
 ```
 
@@ -332,7 +342,7 @@ in Pangolin like the other lessons.
 
 The reading exercises («Склади», «Драбинка», «По складах», «Картинки», «Речення») are square tiles with a small
 picture of what each is (magnets «М А», a little ladder, «со‿ва» under arcs, a cat, «Ми тут.»); the open one is
-light blue with a blue outline. On a phone all five stand in one row (three, then two, below 360 px). The pairs game
+light blue with a blue outline. On a phone (up to 480 px) the six stand in two rows of three. The pairs game
 cards are white cards outlined in ink (a wrong one red, the right one green), the lesson strip over a letter is green
 like the other lesson cards, the steps to come are white dots in the frame colour, and the last iOS colours are gone:
 the counting dots, the number line, the crossed-out answers and the picked letters in the lesson dialog use the tokens.

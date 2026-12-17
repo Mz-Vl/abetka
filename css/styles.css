@@ -1255,7 +1255,7 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .letter-bar:has(.reading-modes) { flex-wrap: wrap; }
 .reading-letters { margin-left: auto; }
 /* the reading exercises: square tiles on the board, each with a small picture of what it is */
-.reading-modes { display: grid; grid-template-columns: repeat(5, minmax(0, 92px)); gap: 8px; }
+.reading-modes { display: grid; grid-template-columns: repeat(6, minmax(0, 92px)); gap: 8px; }
 .reading-mode {
   display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 4px; min-width: 0;
   min-height: 80px; padding: 6px 3px 7px; border: 2px solid var(--board-frame); border-radius: 14px; background: var(--bg-card);
@@ -1280,15 +1280,47 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .mode-arcs i:first-child { color: var(--consonant-fg); }
 .mode-picture .word-pic { width: 36px; height: 36px; }
 .mode-sentence { font-family: var(--font-hand); font-weight: 400; font-size: 15px; white-space: nowrap; }
+.mode-dictation { gap: 1px; }
+.mode-dictation i { font-style: normal; font-size: 14px; }
+.mode-dictation .magnet { min-width: 22px; height: 26px; padding: 0 3px; font-size: 16px; border-radius: 6px; box-shadow: 0 2px 0 var(--mag-shade); }
+
+/* Dictation with magnets: hear the word, build it from magnet letters */
+.magnet.m-sign { --mag: var(--sign); --mag-shade: #33383f; }
+.dict-task { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 6px 0; }
+.dict-listen {
+  width: 72px; height: 72px; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;
+  background: var(--primary); color: #fff; box-shadow: 0 4px 0 var(--primary-hover);
+}
+.dict-listen svg { width: 36px; height: 36px; }
+.dict-listen:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--primary-hover); }
+.dict-listen:focus-visible { outline: 3px solid var(--primary-bright); outline-offset: 3px; }
+.dict-pic {
+  width: 96px; height: 96px; display: flex; align-items: center; justify-content: center; font-size: 60px;
+  background: var(--paper-card); color: var(--paper-ink); border-radius: var(--radius-md); box-shadow: 0 3px 0 var(--board-frame);  /* a picture card pinned to the board */
+}
+.dict-pic img { width: 82%; height: 82%; }
+.dict-pic.found { animation: blendPop 0.45s var(--ease-spring); }
+.dict-slots { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 14px 0 6px; }
+.dict-slot { width: 54px; height: 62px; border: 3px dashed var(--dash); border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+.dict-slot.filled { border-color: transparent; }
+.dict-slot .magnet { transform: none; min-width: 48px; height: 56px; font-size: 32px; }
+.dict-slots.done .magnet { box-shadow: 0 3px 0 var(--mag-shade), 0 0 0 3px var(--success); animation: blendPop 0.45s var(--ease-spring); }
+.dict-bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 12px 0 14px; min-height: 86px; }
+.dict-magnet { border: 0; min-width: 56px; height: 62px; font-size: 32px; cursor: pointer; touch-action: manipulation; }
+.dict-magnet:disabled { cursor: default; }
+.dict-magnet.used { visibility: hidden; }
+.dict-magnet.shake { animation: shakeWrong 0.35s ease; }
+.dict-magnet.hint { animation: dictGlow 1s ease-in-out infinite; }
+.dict-magnet:focus-visible { outline: 3px solid var(--primary-bright); outline-offset: 3px; }
+@keyframes dictGlow { 50% { box-shadow: 0 3px 0 var(--mag-shade), 0 0 0 6px var(--accent); } }
+@media (prefers-reduced-motion: reduce) { .dict-magnet.hint { animation: none; box-shadow: 0 3px 0 var(--mag-shade), 0 0 0 5px var(--accent); } }
 /* narrow screens: the exercises take their own row, full width */
 @media (max-width: 600px) {
-  .reading-modes { order: 3; flex: 1 1 100%; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .reading-modes { order: 3; flex: 1 1 100%; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 }
-/* small phones: five squares do not fit in one row — three, then two */
-@media (max-width: 359px) {
-  .reading-modes { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .reading-mode { grid-column: span 2; }
-  .reading-mode:nth-child(n + 4) { grid-column: span 3; }
+/* phones: six squares do not fit in one row — two rows of three */
+@media (max-width: 480px) {
+  .reading-modes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .pick-tabs .segmented-btn[aria-current="page"] { background: var(--seg-on); color: var(--text-main); font-weight: 700; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.04); }
 .ladder-rungs { list-style: none; margin: 0; padding: 4px 0; display: flex; flex-direction: column; gap: 6px; width: min(100%, 420px); align-self: center; }

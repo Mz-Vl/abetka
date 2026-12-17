@@ -15,12 +15,13 @@
  *   #/reading/words          — reading: a word by syllables under arcs («со‿ва»), then the whole word
  *   #/reading/pictures       — reading: read a word on your own and find its picture among three
  *   #/reading/sentences      — reading: a short sentence, word by word
+ *   #/reading/dictation      — dictation with magnets: the voice says a word, the child builds it from magnet letters
  *   #/reading/one/<syllable>, #/reading/words/<word>, #/reading/ladder/<word> — read one item of a lesson
  *   #/reading/pick           — reading: pick own syllables by a tap or type them in («Свої склади»)
  *   #/reading/pick/words     — reading: pick own words by a tap or type them in («Свої слова»)
  *   #/reading/pick/sentences — reading: pick own sentences by a tap or type them in («Свої речення»)
  *   #/reading/with/<letter>, #/reading/ladder/with/<letter>, #/reading/words/with/<letter>,
- *   #/reading/pictures/with/<letter>, #/reading/sentences/with/<letter> — reading with one letter: its syllables and words («Читай з літерою»)
+ *   #/reading/pictures/with/<letter>, #/reading/sentences/with/<letter>, #/reading/dictation/with/<letter> — reading with one letter: its syllables and words («Читай з літерою»)
  *   #/script                 — find a script letter among all of them («Знайди писану літеру»)
  *   #/say, #/say/<letter>     — чистомовки: the voice says a line, the child says it after it
  *   #/lessons                — lessons
@@ -48,7 +49,7 @@ export function parseHash(hash, isKnownLetter = () => true) {
     const w = parts.indexOf('with');
     if (w === 1 || w === 2) {
       const letter = (parts[w + 1] || '').toUpperCase();
-      const screen = { 1: 'reading', 2: { ladder: 'ladder', words: 'sylwords', pictures: 'pictures', sentences: 'sentences' }[parts[1]] }[w];
+      const screen = { 1: 'reading', 2: { ladder: 'ladder', words: 'sylwords', pictures: 'pictures', sentences: 'sentences', dictation: 'dictation' }[parts[1]] }[w];
       if (screen && [...letter].length === 1 && isKnownLetter(letter)) return { screen, letter };
       return { screen: screen || 'reading' };
     }
@@ -58,6 +59,7 @@ export function parseHash(hash, isKnownLetter = () => true) {
     if (parts[1] === 'words') return { screen: 'sylwords', ...item };
     if (parts[1] === 'pictures') return { screen: 'pictures' };
     if (parts[1] === 'sentences') return { screen: 'sentences' };
+    if (parts[1] === 'dictation') return { screen: 'dictation' };
     if (parts[1] === 'pick') return { screen: { words: 'pickwords', sentences: 'picksentences' }[parts[2]] || 'pick' };
     if (parts[1] === 'one' && parts[2]) return { screen: 'reading', item: parts[2] };
     return { screen: 'reading' };
@@ -94,7 +96,7 @@ export function digitHref(digit) {
 
 /** Reading with one letter, in the given exercise (reading — «Склади», ladder, sylwords, pictures). */
 export function readWithHref(letter, screen = 'reading') {
-  const path = { reading: 'reading', ladder: 'reading/ladder', sylwords: 'reading/words', pictures: 'reading/pictures', sentences: 'reading/sentences' }[screen];
+  const path = { reading: 'reading', ladder: 'reading/ladder', sylwords: 'reading/words', pictures: 'reading/pictures', sentences: 'reading/sentences', dictation: 'reading/dictation' }[screen];
   return `#/${path}/with/${encodeURIComponent(String(letter).toLowerCase())}`;
 }
 

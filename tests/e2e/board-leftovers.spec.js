@@ -91,14 +91,14 @@ test('the new lesson dialog: a picked letter has a green outline and tick', asyn
   expect(await css(letter, 'backgroundColor', '::before')).toBe(GREEN);
 });
 
-test('reading exercises: square tiles with a picture; the open one is blue; on a phone all five stand in one row', async ({ page }) => {
+test('reading exercises: square tiles with a picture; the open one is blue; on a phone two rows of three', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto('/#/reading/ladder');
   const tiles = page.locator('#screen-ladder .reading-modes .reading-mode');
-  await expect(tiles).toHaveCount(5);
+  await expect(tiles).toHaveCount(6);
   await expect(page.locator('#screen-ladder .reading-modes').getByRole('link', { name: 'Драбинка', exact: true })).toHaveAttribute('aria-current', 'page');
   // the picture is for the eye only: the link is named by its title
-  await expect(tiles.locator('.mode-pic[aria-hidden="true"]')).toHaveCount(5);
+  await expect(tiles.locator('.mode-pic[aria-hidden="true"]')).toHaveCount(6);
   // the same on every reading screen
   await expect(page.locator('.reading-modes .mode-pic:not([aria-hidden="true"])')).toHaveCount(0);
   const srcs = await page.locator('.reading-modes .mode-picture img').evaluateAll((els) => els.map((e) => e.getAttribute('src')));
@@ -113,8 +113,8 @@ test('reading exercises: square tiles with a picture; the open one is blue; on a
   expect(await css(other, 'borderTopColor')).toBe(FRAME);
   expect(await css(other, 'boxShadow')).toContain(FRAME);
   const boxes = await tiles.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ top: Math.round(r.top), w: r.width, h: r.height })));
-  for (const b of boxes) {
-    expect(b.top).toBe(boxes[0].top);
+  for (const [i, b] of boxes.entries()) {
+    expect(b.top).toBe(boxes[i < 3 ? 0 : 3].top);
     // squarish: no taller than 1.4 of its width
     expect(b.h / b.w).toBeLessThan(1.4);
   }
