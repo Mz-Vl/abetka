@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.js';
 import { stubSpeech } from './helpers.js';
 
 const word = (page, text) => page.locator('#pickw-grid').getByRole('button', { name: text, exact: true });

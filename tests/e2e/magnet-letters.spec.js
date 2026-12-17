@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.js';
 import { stubSpeech } from './helpers.js';
 
 const BLUE = 'rgb(30, 91, 184)';

@@ -33,6 +33,15 @@ describe('CI workflow', () => {
     expect(ci.match(/npm run test:unit/g)).toHaveLength(1);
   });
 
+  it('measures coverage: the unit job, every e2e shard, and a job that merges the shards', () => {
+    expect(ci).toMatch(/npm run test:unit -- --coverage/);
+    expect(ci).toMatch(/COVERAGE: '1'[\s\S]*--shard=/);
+    expect(ci).toMatch(/name: coverage-raw-\$\{\{ matrix\.shard \}\}/);
+    expect(ci).toMatch(/coverage:\s*\n(?:\s*#.*\n)*\s*needs: e2e/);
+    expect(ci).toMatch(/pattern: coverage-raw-\*/);
+    expect(ci).toMatch(/node scripts\/merge-coverage\.mjs shards\/\*/);
+  });
+
   it('has a job timeout so a hung step cannot run for hours', () => {
     expect(ci).toMatch(/timeout-minutes:\s*\d+/);
   });

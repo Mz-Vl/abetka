@@ -16,8 +16,16 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Unit tests (Vitest)
-        run: npm run test:unit
+      # the unit tests with coverage of the pure layers (js/data, js/geometry…): the job fails below the thresholds
+      # in vitest.config.js
+      - name: Unit tests (Vitest) with coverage
+        run: npm run test:unit -- --coverage
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: coverage-unit
+          path: coverage/unit/
+          retention-days: 14
 
   e2e:
     # The e2e suite outgrew one runner (~8 minutes): it runs in parallel shards,
@@ -42,12 +50,46 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # COVERAGE=1: the pages record which lines of the app ran (tests/e2e/fixtures.js); the coverage job merges the shards
       - name: E2E tests (Playwright), shard ${{ matrix.shard }} of 2
         timeout-minutes: 10
+        env:
+          COVERAGE: '1'
         run: npm run test:e2e -- --shard=${{ matrix.shard }}/2
+      - uses: actions/upload-artifact@v7
+        with:
+          name: coverage-raw-${{ matrix.shard }}
+          path: coverage/e2e/raw/
+          retention-days: 3
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report-${{ matrix.shard }}
           path: playwright-report/
           retention-days: 7
+
+  coverage:
+    # the e2e coverage of all shards together: a table in the job summary, the HTML report as an artifact, and a
+    # failure below the minimum in scripts/merge-coverage.mjs
+    needs: e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: coverage-raw-*
+          path: shards
+      - name: Merge the e2e coverage of the shards
+        run: node scripts/merge-coverage.mjs shards/*
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: coverage-e2e
+          path: coverage/e2e-merged/
+          retention-days: 14

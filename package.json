@@ -9,11 +9,15 @@
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "vitest run",
     "test:e2e": "playwright test --trace off",
-    "golden:capture": "node tests/golden/capture-from-legacy.mjs"
+    "golden:capture": "node tests/golden/capture-from-legacy.mjs",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e:coverage": "COVERAGE=1 playwright test --trace off"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.63.0",
+    "@vitest/coverage-v8": "4.1.12",
+    "monocart-coverage-reports": "3.3.1",
     "vitest": "4.1.12"
   }
 }
