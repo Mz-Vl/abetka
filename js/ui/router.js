@@ -59,6 +59,7 @@ export function parseHash(hash, isKnownLetter = () => true) {
     return { screen: 'reading' };
   }
   if (parts[0] === 'settings') return { screen: 'settings' };
+  if (parts[0] === 'stats') return { screen: 'stats' };
   if (parts[0] === 'voice-check') return { screen: 'voicecheck' };
   if (parts[0] === 'math') {
     if (parts[1] === 'line') return { screen: 'numline' };

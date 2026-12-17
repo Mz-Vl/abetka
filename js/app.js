@@ -25,6 +25,8 @@ import { trickyLetters } from './data/script-find.js';
 import { ScriptProgress } from './state/script-progress.js';
 import { WordTrainer } from './features/word-trainer.js';
 import { renderVoiceCheck } from './features/voice-check.js';
+import { renderParentStats } from './features/parent-stats.js';
+import { parentStats } from './data/parent-stats.js';
 import { BlendTrainer } from './features/blend-trainer.js';
 import { LadderTrainer } from './features/ladder-trainer.js';
 import { SyllableWordTrainer } from './features/syllable-word-trainer.js';
@@ -159,7 +161,9 @@ function render() {
   document.querySelectorAll('[data-nav]').forEach((el) => {
     // The "Letters" tab stays highlighted while a letter is open, "Maths" while a digit is open
     const current = el.dataset.nav === route.screen || (el.dataset.nav === 'home' && ['letter', 'reading', 'ladder', 'sylwords', 'pictures', 'sentences', 'pick', 'pickwords', 'picksentences', 'scriptfind', 'tongue'].includes(route.screen))
-      || (el.dataset.nav === 'math' && ['digit', 'numline', 'examples', 'compare', 'bonds', 'schulte'].includes(route.screen));
+      || (el.dataset.nav === 'math' && ['digit', 'numline', 'examples', 'compare', 'bonds', 'schulte'].includes(route.screen))
+      // the parent's page opens from the settings
+      || (el.dataset.nav === 'settings' && route.screen === 'stats');
     if (current) el.setAttribute('aria-current', 'page');
     else el.removeAttribute('aria-current');
   });
@@ -282,7 +286,8 @@ function render() {
     if (route.screen === 'picksentences') sentencePicker.open();
     if (route.screen === 'math') renderMath();
     if (route.screen === 'voicecheck') renderVoiceCheck($('voicecheck-groups'), $('voicecheck-voice-name'));
-    document.title = pageTitle(route.screen, { home: 'Літери', lessons: 'Уроки', settings: 'Налаштування', voicecheck: 'Перевірка голосу', pick: 'Свої склади', pickwords: 'Свої слова', picksentences: 'Свої речення' }[route.screen]);
+    if (route.screen === 'stats') renderStats();
+    document.title = pageTitle(route.screen, { home: 'Літери', lessons: 'Уроки', settings: 'Налаштування', voicecheck: 'Перевірка голосу', stats: 'Поступ дитини', pick: 'Свої склади', pickwords: 'Свої слова', picksentences: 'Свої речення' }[route.screen]);
     if (screenChanged) window.scrollTo({ top: 0 });
   }
   showSection(sectionOf(app.screen));
@@ -1069,6 +1074,26 @@ function closeProgress({ restoreFocus = true } = {}) {
 $('progress-counter').addEventListener('click', showProgress);
 $('btn-progress-close').addEventListener('click', () => closeProgress());
 $('btn-progress-next').addEventListener('click', () => closeProgress({ restoreFocus: false }));
+$('btn-progress-stats').addEventListener('click', () => closeProgress({ restoreFocus: false }));
+
+// ---------- For parents: the child's progress (#/stats) ----------
+function renderStats() {
+  const snapshot = {
+    letters: Object.fromEntries(UKRAINIAN_ALPHABET_ORDER.map((ch) => [ch, { status: ProgressStore.status(ch), times: ProgressStore.times(ch) }])),
+    reading: { syllables: ReadingProgress.syllablesRead(), words: ReadingProgress.wordsRead(), sentences: ReadingProgress.sentencesRead() },
+    script: { letters: ScriptProgress.stats(), rounds: ScriptProgress.rounds() },
+    tongue: { done: TongueProgress.count(), total: TWISTERS.length },
+    math: {
+      digits: Object.fromEntries([...'0123456789'].map((d) => [d, MathProgress.times(d)])),
+      line: MathProgress.lineSolved(),
+      examples: MathProgress.task('examples'),
+      compare: MathProgress.task('compare'),
+      bonds: MathProgress.task('bonds'),
+      schulte: Object.fromEntries(SCHULTE_KEYS.map((k) => [k, MathProgress.schulte(k)])),
+    },
+  };
+  renderParentStats($('stats-body'), parentStats(snapshot), { letterChip: (ch) => letterChip(ch, { small: true }) });
+}
 progressModal.addEventListener('click', (e) => { if (e.target === progressModal) closeProgress(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeProgress(); });
 
