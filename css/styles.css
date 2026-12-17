@@ -353,16 +353,28 @@ b.legend-count { color: #3a1f00; background: #ffb340; border-radius: 50%; font-s
   border: 1.8px solid currentColor; color: var(--text-muted); font: italic 700 13px/1 Georgia, 'Times New Roman', serif;
 }
 /* Letter info sheet */
-.letter-info-big { font-size: 56px; }
+.letter-info-big { font-size: 52px; padding: 8px 18px 10px; border-radius: 16px; }
 .stat-list { margin: 0; width: 100%; display: flex; flex-direction: column; border-radius: var(--radius-sm); background: var(--bg); overflow: hidden; }
 .stat-list > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 14px; }
 .stat-list > div + div { border-top: 1px solid rgba(60, 60, 67, 0.12); }
 .stat-list dt { font-size: 16px; font-weight: 600; text-align: left; }
 .stat-list dd { margin: 0; font-size: 16px; font-weight: 700; color: var(--accent-text); text-align: right; white-space: nowrap; }
-.big-letter { font-size: 38px; font-weight: 800; line-height: 1; letter-spacing: 0.01em; }
-.big-letter.type-vowel { color: var(--vowel); }
-.big-letter.type-consonant { color: var(--consonant); }
-.big-letter.type-sign { color: var(--sign); }
+/* the letter (or digit) being learned: a magnet in its colour, a little askew */
+.big-letter {
+  --mag: var(--consonant); --mag-shade: var(--consonant-shade);
+  display: inline-flex; align-items: center; justify-content: center; padding: 4px 12px 5px; border-radius: 12px;
+  font-family: var(--font-magnet); font-size: 34px; font-weight: 800; line-height: 1; letter-spacing: 0.01em;
+  color: #fff; background: var(--mag); box-shadow: 0 3px 0 var(--mag-shade); transform: rotate(-3deg);
+}
+.big-letter.type-vowel { --mag: var(--vowel); --mag-shade: var(--vowel-shade); }
+.big-letter.type-consonant { --mag: var(--consonant); --mag-shade: var(--consonant-shade); }
+.big-letter.type-sign { --mag: var(--sign); --mag-shade: #343a42; }
+/* phones: the bar also holds four round buttons — a smaller magnet keeps it on one line */
+@media (max-width: 430px) {
+  .letter-title { gap: 6px; padding: 4px 2px; }
+  .letter-title .big-letter { font-size: 26px; padding: 3px 8px 4px; border-radius: 10px; }
+  .letter-title .letter-type-pill { padding: 4px 8px; font-size: 12px; }
+}
 .letter-type-pill { padding: 5px 11px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; }
 .letter-type-pill.type-vowel { background: var(--vowel-bg); color: var(--vowel); }
 .letter-type-pill.type-consonant { background: var(--consonant-bg); color: var(--consonant); }
@@ -567,7 +579,7 @@ b.legend-count { color: #3a1f00; background: #ffb340; border-radius: 50%; font-s
 .letter-chip-btn.digit-chip { width: 56px; height: 56px; font-size: 26px; color: var(--math); background: var(--math-bg); }
 b.legend-digit { color: var(--math); background: var(--math-bg); }
 b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
-.digit-badge { color: var(--math); }
+.big-letter.digit-badge { --mag: var(--math); --mag-shade: var(--success-hover); }
 .letter-type-pill.digit-word { background: var(--math-bg); color: var(--math); }
 .digit-title { cursor: default; }
 .digit-title:active { transform: none; }
@@ -638,8 +650,8 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
   .letter-bar:has(.line-range) { gap: 6px; }
 }
 .line-equation {
-  align-self: center; padding: 6px 22px; border-radius: 16px; background: var(--math-bg); color: var(--math);
-  font-size: 34px; font-weight: 800; letter-spacing: 0.04em; font-variant-numeric: tabular-nums;
+  align-self: center; padding: 6px 22px; border-radius: 16px; background: #fff; border: 2px solid var(--math); color: var(--math);
+  font-family: var(--font-magnet); font-size: 34px; font-weight: 800; letter-spacing: 0.04em; font-variant-numeric: tabular-nums;
 }
 .line-equation.solved { animation: popIn 0.4s var(--ease-spring); }
 .canvas-wrapper.line-canvas { aspect-ratio: 400 / 124; max-height: none; min-height: 0; background: #fbfdff; }
@@ -671,17 +683,17 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .ex-pad.wide .ex-answer { min-height: 46px; font-size: 21px; }
 @media (max-height: 700px) { .ex-pad.wide .ex-answer { min-height: 42px; } }
 .ex-answer {
-  min-height: 52px; border: 0; border-radius: 14px; font: inherit; font-size: 24px; font-weight: 800; cursor: pointer;
-  color: var(--math); background: var(--math-bg); font-variant-numeric: tabular-nums; position: relative;
+  min-height: 52px; border: 2px solid var(--ink); border-radius: 12px; font: inherit; font-family: var(--font-magnet); font-size: 24px; font-weight: 800; cursor: pointer;
+  color: var(--math); background: #fff; box-shadow: 0 3px 0 var(--board-frame); font-variant-numeric: tabular-nums; position: relative;
   transition: transform 0.15s var(--ease-spring), background 0.2s ease;
 }
 .ex-answer:hover { transform: translateY(-2px); }
 .ex-answer:active { transform: scale(0.92); }
 .ex-answer:focus-visible { outline: 3px solid var(--primary-bright); outline-offset: 2px; }
-.ex-answer.wrong { color: #8e8e93; background: var(--fill); cursor: default; }
+.ex-answer.wrong { color: var(--text-muted); background: var(--fill); border-color: #9aa2ad; box-shadow: none; cursor: default; }
 /* crossed out: this answer has been tried */
 .ex-answer.wrong::after { content: ''; position: absolute; left: 22%; right: 22%; top: 50%; height: 3px; border-radius: 2px; background: #ff3b30; transform: rotate(-35deg); }
-.ex-answer.right { color: #fff; background: #34c759; animation: popIn 0.4s var(--ease-spring); }
+.ex-answer.right { color: #fff; background: var(--success); border-color: var(--success); box-shadow: 0 3px 0 var(--success-hover); animation: popIn 0.4s var(--ease-spring); }
 .ex-answer[aria-disabled='true']:not(.right):not(.wrong) { opacity: 0.45; cursor: default; }
 .ex-answer.shake { animation: shakeWrong 0.4s ease; }
 /* after a wrong answer: the number line is the way to find it */
@@ -689,14 +701,14 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 /* 9e. MATHS: comparing — two numbers, a row of objects under each, the signs > < = */
 .cmp-task {
   display: flex; align-items: center; justify-content: center; gap: 18px; margin: 4px auto 12px;
-  font-size: 48px; font-weight: 800; color: var(--math); font-variant-numeric: tabular-nums;
+  font-family: var(--font-magnet); font-size: 48px; font-weight: 800; color: var(--math); font-variant-numeric: tabular-nums;
 }
 .cmp-num { min-width: 1.2em; text-align: center; }
 .cmp-slot {
   display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 50%;
   border: 3px dashed var(--math); color: var(--math); background: var(--math-bg); font-size: 40px; line-height: 1;
 }
-.cmp-task.solved .cmp-slot { border-style: solid; border-color: #34c759; background: #34c759; color: #fff; animation: popIn 0.4s var(--ease-spring); }
+.cmp-task.solved .cmp-slot { border-style: solid; border-color: var(--success); background: var(--success); color: #fff; animation: popIn 0.4s var(--ease-spring); }
 .cmp-rows { display: grid; gap: 6px; margin: 0 auto 14px; padding: 10px; border-radius: 16px; background: #f7f9fc; max-width: 100%; }
 /* fixed cells from the left: the pairs stand one under another */
 .cmp-row { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; min-height: 34px; align-items: center; }
@@ -708,16 +720,16 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .cmp-rows.pairs .cmp-item.extra { background: #ffe9b8; box-shadow: inset 0 0 0 2px #ffb800; animation: popIn 0.35s var(--ease-spring); }
 .cmp-signs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
 .cmp-sign {
-  min-height: 60px; border: 0; border-radius: 16px; font: inherit; font-size: 36px; font-weight: 800; cursor: pointer;
-  color: var(--math); background: var(--math-bg); position: relative;
+  min-height: 60px; border: 2px solid var(--ink); border-radius: 14px; font: inherit; font-family: var(--font-magnet); font-size: 36px; font-weight: 800; cursor: pointer;
+  color: var(--math); background: #fff; box-shadow: 0 3px 0 var(--board-frame); position: relative;
   transition: transform 0.15s var(--ease-spring), background 0.2s ease;
 }
 .cmp-sign:hover { transform: translateY(-2px); }
 .cmp-sign:active { transform: scale(0.92); }
 .cmp-sign:focus-visible { outline: 3px solid var(--primary-bright); outline-offset: 2px; }
-.cmp-sign.wrong { color: #8e8e93; background: var(--fill); cursor: default; }
+.cmp-sign.wrong { color: var(--text-muted); background: var(--fill); border-color: #9aa2ad; box-shadow: none; cursor: default; }
 .cmp-sign.wrong::after { content: ''; position: absolute; left: 30%; right: 30%; top: 50%; height: 3px; border-radius: 2px; background: #ff3b30; transform: rotate(-35deg); }
-.cmp-sign.right { color: #fff; background: #34c759; animation: popIn 0.4s var(--ease-spring); }
+.cmp-sign.right { color: #fff; background: var(--success); border-color: var(--success); box-shadow: 0 3px 0 var(--success-hover); animation: popIn 0.4s var(--ease-spring); }
 .cmp-sign[aria-disabled='true']:not(.right):not(.wrong) { opacity: 0.45; cursor: default; }
 .cmp-sign.shake { animation: shakeWrong 0.4s ease; }
 /* short phones (iPhone SE): smaller numbers, objects and signs, so within 20 the numbers, the rows, the hint and «Далі» fit */
@@ -731,7 +743,7 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
   .cmp-signs { margin-bottom: 10px; }
 }
 /* 9f. MATHS: number bonds — the «house»: the whole on the roof, the parts in two windows; circles to count */
-.bond-house { width: min(240px, 80%); margin: 4px auto 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.bond-house { width: min(240px, 80%); margin: 4px auto 12px; font-family: var(--font-magnet); font-weight: 800; font-variant-numeric: tabular-nums; }
 .bond-roof {
   display: grid; place-items: end center; height: 78px; padding-bottom: 6px;
   background: var(--math); color: #fff; clip-path: polygon(50% 0, 100% 100%, 0 100%);
@@ -768,7 +780,7 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 /* 9g. MATHS: the Schulte table — numbers scattered over a square grid, found ones stay coloured */
 .schulte-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; margin-bottom: 12px; font-weight: 700; }
 .schulte-find { font-size: 20px; }
-.schulte-find b { display: inline-block; min-width: 1.6em; padding: 2px 10px; border-radius: 12px; color: #fff; background: var(--math); font-size: 26px; text-align: center; font-variant-numeric: tabular-nums; }
+.schulte-find b { display: inline-block; min-width: 1.6em; padding: 2px 10px; border-radius: 12px; color: #fff; background: var(--math); box-shadow: 0 3px 0 var(--success-hover); font-family: var(--font-magnet); font-size: 26px; text-align: center; font-variant-numeric: tabular-nums; }
 .schulte-clock { font-size: 18px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .schulte-grid {
   --schulte-size: 4;
@@ -776,8 +788,8 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
   width: min(100%, 420px, calc(100vh - 370px)); min-width: 240px; margin: 0 auto 14px; aspect-ratio: 1;
 }
 .schulte-cell {
-  border: 0; border-radius: 14px; font: inherit; font-size: clamp(22px, 7vw, 34px); font-weight: 800; cursor: pointer;
-  color: var(--math); background: var(--math-bg); font-variant-numeric: tabular-nums;
+  border: 2px solid var(--ink); border-radius: 12px; font: inherit; font-family: var(--font-magnet); font-size: clamp(22px, 7vw, 34px); font-weight: 800; cursor: pointer;
+  color: var(--math); background: #fff; box-shadow: 0 3px 0 var(--board-frame); font-variant-numeric: tabular-nums;
   transition: transform 0.15s var(--ease-spring), background 0.2s ease, color 0.2s ease;
 }
 .schulte-grid[data-size="3"] .schulte-cell { font-size: clamp(28px, 9vw, 44px); }
@@ -789,11 +801,12 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .schulte-modes .segmented-btn, #panel-schulte .trainer-top-bar .segmented-btn { padding: 5px 8px; }
 .schulte-cell:active { transform: scale(0.92); }
 .schulte-cell:focus-visible { outline: 3px solid var(--primary-bright); outline-offset: 2px; }
-.schulte-cell.found { color: #fff; background: #5fcf7e; cursor: default; animation: popIn 0.3s var(--ease-spring); }
+/* a found number is taken off the board: a green outline left behind */
+.schulte-cell.found { color: var(--success-text); background: var(--success-bg); border-color: var(--success); box-shadow: none; cursor: default; animation: popIn 0.3s var(--ease-spring); }
 .schulte-cell.shake { animation: shakeWrong 0.4s ease; }
 /* looked for too long: the cell calls */
 .schulte-cell.nudge { box-shadow: 0 0 0 3px var(--accent); animation: bondPulse 1s ease-in-out 3; }
-.schulte-grid.solved .schulte-cell { background: #34c759; }
+.schulte-grid.solved .schulte-cell { color: #fff; background: var(--success); border-color: var(--success); }
 
 /* 9h. LETTERS: «Знайди писану літеру» — the whole script alphabet in a table; the asked letter stays in sight */
 .sf-modes { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 8px; margin: 8px 0 6px; }
