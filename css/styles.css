@@ -591,7 +591,11 @@ b.legend-count { color: #3a1f00; background: #ffb340; border-radius: 50%; font-s
 .round-end-title { margin: 0; font-family: var(--font-hand); font-size: 22px; color: var(--primary-fg); }
 .round-end-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .round-end-actions .ctrl-btn { text-decoration: none; }
+.round-rate { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.rate-btn[aria-pressed="true"] { color: #fff; background: var(--primary); border-color: var(--primary); box-shadow: 0 3px 0 var(--primary-hover); }
 @media (max-width: 480px) { .round-end-actions { flex-direction: column; align-items: stretch; width: 100%; } }
+/* the two answers side by side, also on a phone */
+@media (max-width: 480px) { .round-rate { width: 100%; } .round-end-actions.round-rate-actions { flex-direction: row; } .round-rate-actions .rate-btn { flex: 1; padding-inline: 8px; } }
 .controls-spacer { flex: 1; }
 .ctrl-btn[hidden], .icon-btn[hidden] { display: none; }
 

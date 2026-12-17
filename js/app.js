@@ -48,6 +48,7 @@ import { SyllablePicker } from './features/syllable-picker.js';
 import { WordPicker } from './features/word-picker.js';
 import { SentencePicker } from './features/sentence-picker.js';
 import { ReadingProgress } from './state/reading-progress.js';
+import { SelfCheck } from './state/self-check.js';
 import { LessonStore, reshuffleLessonWords } from './state/lessons.js';
 import { MathProgress } from './state/math-progress.js';
 import { ProgressStore } from './state/progress.js';
@@ -976,6 +977,10 @@ const roundEnds = new Map([
   end: createRoundEnd({
     ...o,
     nextBtn: trainer.nextBtn,
+    onRate: (answer, previous) => {
+      SelfCheck.rate(o.id, answer, previous);
+      speechManager.speak(answer === 'easy' ? 'Молодець!' : 'Добре! Потренуємося ще.', null, true);
+    },
     onAgain: () => {
       trainer.newRound();
       trainer.ask();
@@ -1392,6 +1397,7 @@ function renderStats() {
     reading: { syllables: ReadingProgress.syllablesRead(), words: ReadingProgress.wordsRead(), sentences: ReadingProgress.sentencesRead() },
     script: { letters: ScriptProgress.stats(), rounds: ScriptProgress.rounds() },
     tongue: { done: TongueProgress.count(), total: TWISTERS.length },
+    selfCheck: SelfCheck.all(),
     math: {
       digits: Object.fromEntries([...'0123456789'].map((d) => [d, MathProgress.times(d)])),
       line: MathProgress.lineSolved(),
@@ -1605,6 +1611,7 @@ $('btn-reset-progress').addEventListener('click', () => {
   ReadingProgress.reset();
   ScriptProgress.reset();
   TongueProgress.reset();
+  SelfCheck.reset();
   refreshProgress();
   showToast('Прогрес скинуто');
 });

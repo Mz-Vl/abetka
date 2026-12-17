@@ -30,7 +30,7 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
 | Dictation | `#/reading/dictation` | the voice says a word («Склади слово: сова.»), the child builds it from magnet letters, sound by sound |
 | Lessons | `#/lessons` | lessons of steps — letters, words, reading, the dictation, a чистомовка — managed by a parent or teacher |
 | Settings | `#/settings` | sound, letter order, animation speed, progress reset |
-| For parents | `#/stats` | the child's progress: tips on what to do next, letters learned and started, syllables, words and sentences read, script letters mixed up, maths solved (and how many at the first try), Schulte records; from «Налаштування» and «Твій поступ» |
+| For parents | `#/stats` | the child's progress: tips on what to do next, letters learned and started, syllables, words and sentences read, script letters mixed up, maths solved (and how many at the first try), Schulte records, the child's own answers after reading rounds; from «Налаштування» and «Твій поступ» |
 | Voice check | `#/voice-check` | temporary, not in the menu: a parent listens how the device voice says single sounds, stretched syllables and slow words before the reading trainer is built |
 
 ### Learning flow
@@ -218,6 +218,11 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   words or sentences picker; in the dictation «✏️ Додати своє слово» opens the form for a word of one's own) and
   «✔ Завершити» (home, or back to the letter with «Читай з літерою»). A single item (`#/reading/one/…`) and lesson
   steps have no such choice. Tests: `tests/e2e/round-end.spec.js`.
+- **Reading — the child's own answer («Як тобі було?»):** above «Що далі?» the child answers «😊 Легко» or
+  «💪 Ще тренуюся» (the voice says «Молодець!» or «Добре! Потренуємося ще.»). It is not needed to go on. One answer
+  a round, which can be changed; the next round asks afresh. The answers are counted by exercise
+  (`abetka-self-check-v1`: `{ ladder: { easy: 3, practice: 1 } }`, `js/data/self-check.js`, `js/state/self-check.js`),
+  shown to the parent and cleared with the rest of the progress. Tests: `tests/unit/self-check.test.js`.
 - **Reading — add your own right there («✏️ Свої», `js/ui/own-add.js`):** «✏️ Свої» on «Склади», the ladder,
   «По складах», «Картинки» and «Речення» opens a field on the card: a syllable, word or sentence typed there
   («сом», «лампа 💡», «Кіт спить.») is checked as in the settings and for the exercise (`addOwnEntry`: «По складах» takes
@@ -338,16 +343,18 @@ tests/golden/         geometry baseline captured from the old single-file versio
 ## For parents: the child's progress
 
 `#/stats` («Поступ дитини», from «Налаштування» → «📊 Відкрити» or «Твій поступ» → «📊 Для батьків») shows what the
-app already keeps in this browser — nothing new is stored and nothing leaves the device. `js/data/parent-stats.js`
+app already keeps in this browser — nothing leaves the device. `js/data/parent-stats.js`
 (pure, unit-tested) turns a snapshot of the stores into numbers and tips; `js/features/parent-stats.js` draws them.
 
 - **Що варто зробити** comes first, most useful first: letters started but not finished (six named, «та інші»);
   script letters missed at least twice and more often than found (at most five, most missed first); a maths task with
   at least 5 solved and fewer than 60 % right at the first try; the next reading step (syllables once 5 letters are
   learned, words after 50 syllables, sentences after 30 words); чистомовки once 10 letters are learned and none was
-  said. With nothing to suggest: «Усе йде добре!». With nothing done yet: a note and a link to the first letter.
+  said; an exercise where the child said «💪 Ще тренуюся» at least 3 times and more often than «😊 Легко». With
+  nothing to suggest: «Усе йде добре!». With nothing done yet: a note and a link to the first letter.
 - Then four big numbers (letters learned, syllables and words read, maths tasks solved), the 33 letters as on the home
-  screen (status and count; a tap opens the letter), and lists for reading, script letters and maths.
+  screen (status and count; a tap opens the letter), and lists for reading, the child's own answers («Як дитина
+  оцінює себе»: «😊 4 · 💪 1» by exercise, only those answered), script letters and maths.
 
 ## Look: the magnetic board
 
