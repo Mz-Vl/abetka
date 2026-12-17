@@ -354,6 +354,10 @@ describe('own syllables with я, ю, є, ї', () => {
   it('are read as their kind: «ля» soft, «ям» closed, «ряд» three letters', () => {
     const own = ownPools({ syllables: ['ля', 'ям', 'ряд'] });
     expect(own.syllables.map((s) => s.kind)).toEqual(['soft', 'closed', 'cvc']);
-    expect(new Set(makeBlendRound({ own: true, ...own }, seeded(2), null, null, 'soft').map((s) => s.text))).toEqual(new Set(['ля']));
+    // the only soft one takes every other place
+    const round = makeBlendRound({ own: true, ...own }, seeded(2), null, null, 'soft').map((s) => s.text);
+    expect([round[0], round[2], round[4]]).toEqual(['ля', 'ля', 'ля']);
+    expect(['ям', 'ряд']).toContain(round[1]);
+    expect(['ям', 'ряд']).toContain(round[3]);
   });
 });

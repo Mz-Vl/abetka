@@ -134,6 +134,33 @@ test.describe('«Склади»: where the syllables come from', () => {
     await expect(chips(page)).toHaveText(['А', 'М', 'О']);
   });
 
+  test('a kind the letters make only once («ля» from Л, О, Я): it takes turns with «ло», and that is said', async ({ page }) => {
+    await seed(page, { settings: { readingLetters: 'chosen', readingChosen: ['Л', 'О', 'Я'], blendKind: 'soft' } });
+    await page.goto('/#/reading');
+    await expect(chips(page)).toHaveText(['Л', 'О', 'Я']);
+    await expect(round(page)).toHaveText(['ля', 'ло', 'ля', 'ло', 'ля']);
+    await expect(note(page)).toHaveText('Складів на зразок «ля» з цих літер лише 1 — чергуємо їх з іншими.');
+    // one soft syllable more: still too few, two of them now
+    await edit(page).click();
+    await pickLetter(page, 'Н').click();
+    await expect(note(page)).toHaveText('Складів на зразок «ля» з цих літер лише 2 — чергуємо їх з іншими.');
+    const texts = await roundTexts(page);
+    for (const i of [0, 2, 4]) expect(['ля', 'ня'], texts.join(' ')).toContain(texts[i]);
+    // and a third: a round of soft ones only, no note
+    await pickLetter(page, 'Т').click();
+    await expect(note(page)).toBeHidden();
+    for (const t of await roundTexts(page)) expect(t, t).toMatch(/^[лнт]я$/u);
+  });
+
+  test('own syllables: one of the kind takes turns with the others; the note speaks of my syllables', async ({ page }) => {
+    await seed(page, { settings: { readingLetters: 'own', blendKind: 'cluster' }, own: { syllables: ['ма', 'ам', 'сто'], words: [] } });
+    await page.goto('/#/reading');
+    await expect(note(page)).toHaveText('Складів на зразок «сто» серед моїх складів лише 1 — чергуємо їх з іншими.');
+    const texts = await roundTexts(page);
+    expect([texts[0], texts[2], texts[4]]).toEqual(['сто', 'сто', 'сто']);
+    for (const i of [1, 3]) expect(['ма', 'ам']).toContain(texts[i]);
+  });
+
   test('the kind of syllables: a round of «ам» only; a kind the letters do not make — a mix, and that is said', async ({ page }) => {
     await seed(page, { letters: ['М', 'Н', 'А', 'О', 'У'] });
     await page.goto('/#/reading');
@@ -167,7 +194,9 @@ test.describe('«Склади»: where the syllables come from', () => {
     await edit(page).click();
     await expect(page.locator('#blend-letters-part')).toBeHidden();
     await kindBtn(page, 'сто').click();
-    await expect(round(page)).toHaveText(['сто', 'сто', 'сто', 'сто', 'сто']);
+    // the only «сто» takes every other place
+    const texts = await roundTexts(page);
+    expect([texts[0], texts[2], texts[4]]).toEqual(['сто', 'сто', 'сто']);
   });
 
   test('own syllables: the panel leads to «Свої склади» to add or type more; kinds none of them is are off', async ({ page }) => {
