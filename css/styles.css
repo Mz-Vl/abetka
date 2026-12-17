@@ -772,6 +772,83 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
   .bond-dot { width: 26px; height: 26px; }
   .bond-pad .ex-answer { min-height: 44px; }
 }
+/* 9f+. MATHS: number bonds on the scales — the number on the left pan, weights dragged onto the right one; the beam
+   tilts to the heavier side with a little spring and settles level when the pans weigh the same */
+.bond-modes .segmented-btn { min-width: 0; font-size: 15px; text-decoration: none; color: var(--text-muted); }
+.bond-modes .segmented-btn[aria-current="page"] { background: #fff; color: var(--text-main); font-weight: 700; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.04); }
+.scales-kind { display: flex; width: max-content; margin: 0 auto 6px; }
+.scales {
+  --tilt: 0deg; --pan: 150px; --swing: 0.8s cubic-bezier(0.34, 1.5, 0.5, 1);
+  position: relative; width: min(100%, 420px); height: 290px; margin: 0 auto; touch-action: none;
+}
+.scales-post { position: absolute; left: 50%; top: 36px; bottom: 12px; width: 12px; transform: translateX(-50%); background: var(--ink); border-radius: 6px; }
+.scales-base { position: absolute; left: 50%; bottom: 0; width: 120px; height: 16px; transform: translateX(-50%); background: var(--ink); border-radius: 12px 12px 4px 4px; }
+.scales-beam {
+  position: absolute; left: calc(var(--pan) / 2); right: calc(var(--pan) / 2); top: 30px; height: 10px;
+  background: var(--ink); border-radius: 5px; transform: rotate(var(--tilt)); transition: transform var(--swing), background-color 0.3s ease;
+}
+.scales-pivot { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%); border-radius: 50%; background: #fff; border: 4px solid var(--ink); z-index: 1; }
+.scales-hanger {
+  position: absolute; top: 5px; width: var(--pan); height: 200px; transform-origin: 50% 0;
+  transform: rotate(calc(-1 * var(--tilt))); transition: transform var(--swing);
+}
+.scales-hanger.left { left: calc(var(--pan) / -2); }
+.scales-hanger.right { right: calc(var(--pan) / -2); }
+.scales-strings { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% - 22px); overflow: visible; }
+.scales-strings path { fill: none; stroke: var(--board-frame); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.scales-dish {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 24px; background: #dfe4ea; border: 3px solid var(--ink);
+  border-radius: 4px 4px 80px 80px / 4px 4px 24px 24px; transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+.scales-load {
+  position: absolute; left: 8px; right: 8px; bottom: 22px; min-height: 60px;
+  display: flex; flex-wrap: wrap-reverse; justify-content: center; align-items: flex-end; align-content: flex-start; gap: 3px;
+}
+.scales-hanger.right.over .scales-dish { background: var(--primary-light); border-color: var(--primary); }
+.scales.balanced .scales-beam { background: var(--success); }
+.scales.balanced .scales-dish { background: var(--success-bg); border-color: var(--success); }
+.scales.balanced .scales-pivot { border-color: var(--success); animation: popIn 0.5s var(--ease-spring); }
+.scales.balanced .scales-pivot::after { content: '⭐'; position: absolute; left: 50%; bottom: 120%; transform: translateX(-50%); font-size: 26px; animation: scalesStar 0.9s var(--ease-spring) both; }
+@keyframes scalesStar { from { opacity: 0; transform: translate(-50%, 16px) scale(0.4); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+
+/* the weights: kettlebells, the heavier the bigger; 1 blue, 2 green, 3 purple, the number to balance dark */
+.weight {
+  --wc: var(--consonant); --ww: 30px;
+  position: relative; display: inline-grid; place-items: end center; width: var(--ww); aspect-ratio: 40 / 44; padding: 0;
+  border: 0; background: none; color: #fff; font: inherit; font-family: var(--font-magnet); font-weight: 800; line-height: 1;
+  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: transform 0.35s var(--ease-spring); flex: 0 0 auto;
+}
+.weight svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.weight .weight-handle { stroke: var(--ink); }
+.weight .weight-body { fill: var(--wc); stroke: var(--ink); }
+.weight-num { position: relative; padding-bottom: 14%; font-size: calc(var(--ww) * 0.5); }
+.weight.w-2 { --wc: var(--soft); --ww: 37px; }
+.weight.w-3 { --wc: #7a4fc4; --ww: 44px; }
+.weight.w-big { --wc: #4a5563; --ww: 70px; cursor: default; }
+.weight.dragging { z-index: 5; cursor: grabbing; transition: none; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.25)); }
+.weight:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; border-radius: 8px; }
+.weight[aria-disabled="true"] { cursor: default; }
+.scales-tray {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 10px; min-height: 64px;
+  margin: 4px auto 14px; padding: 10px 12px; width: min(100%, 420px); border: 2px dashed var(--board-frame); border-radius: 16px;
+}
+.scales-tray .weight { --ww: 34px; }
+.scales-tray .weight.w-2 { --ww: 41px; }
+.scales-tray .weight.w-3 { --ww: 48px; }
+@media (max-width: 400px) {
+  .scales { --pan: 132px; height: 250px; }
+  .scales-hanger { height: 168px; }
+}
+@media (max-height: 700px) {
+  .scales { height: 230px; }
+  .scales-hanger { height: 150px; }
+  .weight.w-big { --ww: 56px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scales-beam, .scales-hanger, .weight { transition: none; }
+  .scales.balanced .scales-pivot, .scales.balanced .scales-pivot::after { animation: none; }
+}
 .line-back-example { flex: 0 0 auto; }
 /* opened for one example from «Приклади»: the way back replaces the title and the choice of examples */
 .line-back-example:not([hidden]) ~ .line-bar-title,
@@ -1331,6 +1408,9 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
   /* number bonds: the house and the circles on the left, the pad on the right */
   #panel-bonds .trainer-card > .bond-house { grid-column: 1; grid-row: 1 / span 2; align-self: end; }
   #panel-bonds .trainer-card > .bond-dots { grid-column: 1; grid-row: 3 / span 10; align-self: start; }
+  /* the scales on the left, the weights to drag on the right */
+  #panel-scales .trainer-card > .scales { grid-column: 1; grid-row: 1 / span 12; align-self: center; }
+  #panel-scales .trainer-card > .scales-kind { margin-left: 0; }
   /* the Schulte table: the grid on the left, what to find, the clock and the hint on the right */
   #panel-schulte .trainer-card > .schulte-grid { grid-column: 1; grid-row: 1 / span 12; width: min(100%, 500px, calc(100vh - 340px)); min-width: 280px; margin-bottom: 0; justify-self: center; }
   #panel-schulte .trainer-card > .schulte-status { justify-content: flex-start; }
