@@ -59,26 +59,42 @@ test.describe('Maths: examples', () => {
     await expect(page.locator('#examples-solved-count')).toHaveText('Розв’язано прикладів: 1 ⭐');
   });
 
-  test('a wrong answer is crossed out with a hint; the number line is offered', async ({ page }) => {
+  test('a wrong answer shakes with a hint and is not crossed out; the number line is offered', async ({ page }) => {
     await page.addInitScript(() => { Math.random = () => 0.3; }); // 3 + 3
     await page.goto(EXAMPLES);
     await expect(eq(page)).toHaveText('3 + 3 = ?');
     await answerBtn(page, 5).click();
-    await expect(hint(page)).toHaveText('Ні, не 5. Майже! Перелічи ще раз.');
-    const crossed = page.getByRole('button', { name: 'Відповідь 5 — неправильна' });
-    await expect(crossed).toHaveClass(/wrong/);
-    await expect(crossed).toHaveAttribute('aria-disabled', 'true');
+    // a miss by one is not named: «Майже» would give the answer away
+    await expect(hint(page)).toHaveText('Ні, не 5. Спробуй ще раз.');
+    // red for a moment, then an answer like the others: no guessing by crossing out
+    const five = answerBtn(page, 5);
+    await expect(five).not.toHaveClass(/wrong/);
+    await expect(five).not.toHaveAttribute('aria-disabled', 'true');
     await expect(page.locator('#btn-ex-line')).toHaveClass(/nudge-on/);
     // the second mistake points to the number line
     await answerBtn(page, 0).click();
     await expect(hint(page)).toHaveText('Ні, не 0. Тут плюс — додаємо, число стає більшим. Натисни «На промені» — жабка порахує.');
-    // a crossed-out answer does nothing more
-    await crossed.click({ force: true });
-    await expect(hint(page)).toContainText('Ні, не 0.');
+    // the same slip again is a mistake again
+    await five.click();
+    await expect(hint(page)).toHaveText('Ні, не 5. Спробуй ще раз. Натисни «На промені» — жабка порахує.');
     // the right answer still works; with mistakes it does not start a run
     await answerBtn(page, 6).click();
     await expect(eq(page)).toHaveText('3 + 3 = 6');
     await expect(page.locator('#ex-streak')).toBeHidden();
+  });
+
+  test('with reduced motion a wrong answer is not left crossed out; a quick second tap is a mistake too', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.addInitScript(() => { Math.random = () => 0.3; }); // 3 + 3
+    await page.goto(EXAMPLES);
+    const five = answerBtn(page, 5);
+    // a second tap while still red counts: the red is no lock
+    await five.click();
+    await five.click();
+    await expect(hint(page)).toHaveText('Ні, не 5. Спробуй ще раз. Натисни «На промені» — жабка порахує.');
+    // no shake to end: the red goes by itself
+    await expect(five).toHaveClass(/wrong/);
+    await expect(five).not.toHaveClass(/wrong/);
   });
 
   test('«На промені» shows this example on the number line and comes back to it', async ({ page }) => {
@@ -106,9 +122,9 @@ test.describe('Maths: examples', () => {
 
     await back.click();
     await expect(page).toHaveURL(/#\/math\/examples$/);
-    // the same example waits, still to be solved, with the crossed-out answer kept
+    // the same example waits, still to be solved
     await expect(eq(page)).toHaveText(text);
-    await expect(page.getByRole('button', { name: `Відповідь ${wrong} — неправильна` })).toBeVisible();
+    await expect(page.locator('#btn-ex-line')).toHaveClass(/nudge-on/);
     await answerBtn(page, ex.result).click();
     await expect(eq(page)).toHaveText(text.replace('?', String(ex.result)));
 

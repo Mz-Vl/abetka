@@ -1,6 +1,6 @@
 import { speechManager } from '../audio/speech.js';
 import {
-  SCHULTE_NUDGE_AFTER, clockText, makeSchulte, sayNumber, schulteKey, schulteMode, schulteQuestion,
+  clockText, makeSchulte, sayNumber, schulteKey, schulteMode, schulteQuestion,
   schulteResult, schulteSequence, timeText,
 } from '../data/schulte.js';
 import { MathProgress } from '../state/math-progress.js';
@@ -8,13 +8,13 @@ import { MathProgress } from '../state/math-progress.js';
 /**
  * The Schulte table («Таблиця Шульте»): tap the numbers in order — forwards (1, 2, 3…) or backwards (16, 15, 14…),
  * ones, tens (10, 20…) or hundreds (100, 200…). A found number stays coloured; a wrong tap shakes and says which
- * number it was; after SCHULTE_NUDGE_AFTER wrong taps the right cell pulses. The clock starts with the first tap
- * and stops on the last number; the best time is kept for each kind of table.
+ * number it was. The number to find next is never shown or said (only the first one, in the task): the child keeps
+ * it in mind — otherwise they just look for its shape. The clock starts with the first tap and stops on the last
+ * number; the best time is kept for each kind of table.
  */
 export class SchulteTrainer {
   constructor({ rnd = Math.random, now = () => performance.now(), size, order, step } = {}) {
     this.gridEl = document.getElementById('schulte-grid');
-    this.targetEl = document.getElementById('schulte-target');
     this.timeEl = document.getElementById('schulte-time');
     this.bestEl = document.getElementById('schulte-best');
     this.hintEl = document.getElementById('hint-schulte');
@@ -74,7 +74,6 @@ export class SchulteTrainer {
     this.started = null;
     this.done = false;
     this.mistakes = 0;
-    this.missesNow = 0;
     this.gridEl.innerHTML = '';
     this.gridEl.style.setProperty('--schulte-size', size);
     this.gridEl.dataset.size = String(size);
@@ -91,12 +90,16 @@ export class SchulteTrainer {
       this.gridEl.appendChild(b);
       return b;
     });
-    this.targetEl.textContent = String(this.next);
     this.timeEl.textContent = clockText(0);
     this.syncBest();
+    this.showTask();
+    this.nextBtn.classList.remove('ready');
+  }
+
+  /** The task: which numbers, in which order, and the first one. */
+  showTask() {
     const q = schulteQuestion(this.mode);
     this.setHint(q.text, q.speech);
-    this.nextBtn.classList.remove('ready');
   }
 
   ask() {
@@ -111,25 +114,22 @@ export class SchulteTrainer {
     const btn = this.cellOf(n);
     if (n !== this.next) {
       this.mistakes += 1;
-      this.missesNow += 1;
       btn.classList.remove('shake');
       void btn.offsetWidth; // restart the shake
       btn.classList.add('shake');
       btn.addEventListener('animationend', () => btn.classList.remove('shake'), { once: true });
-      if (this.missesNow >= SCHULTE_NUDGE_AFTER) this.cellOf(this.next).classList.add('nudge');
-      this.setHint(`Це ${n}. Шукай ${this.next}.`, `Це ${sayNumber(n)}. Шукай ${sayNumber(this.next)}.`);
+      // which number it was, not which one to find: that the child keeps in mind
+      this.setHint(`Ні, це ${n}.`, `Ні, це ${sayNumber(n)}.`);
       speechManager.speak(this.speechText, null, true);
       return;
     }
-    btn.classList.remove('nudge');
     btn.classList.add('found');
     btn.setAttribute('aria-disabled', 'true');
     btn.setAttribute('aria-label', `Число ${n} — знайдено`);
-    this.missesNow = 0;
     this.found += 1;
     if (this.found === this.seq.length) { this.finish(); return; }
-    this.targetEl.textContent = String(this.next);
-    this.setHint(`Молодець! Тепер шукай ${this.next}.`, `Шукай ${sayNumber(this.next)}.`);
+    // a right tap says nothing: the next number is the child's to think of; the «Ні» of a slip before goes
+    this.showTask();
   }
 
   finish() {
@@ -141,7 +141,6 @@ export class SchulteTrainer {
     const prevBest = MathProgress.schulte(key).best;
     MathProgress.finishSchulte(key, ms);
     const r = schulteResult(ms, prevBest);
-    this.targetEl.textContent = '✓';
     this.gridEl.classList.add('solved');
     this.syncBest();
     this.setHint(r.text, r.speech, true);

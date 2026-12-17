@@ -19,7 +19,7 @@ async function readBond(page) {
 }
 
 test.describe('Maths: number bonds', () => {
-  test('opens from the maths screen, asks aloud; the circles show the known part', async ({ page }) => {
+  test('opens from the maths screen, asks aloud; the circles are there, but not shown before a wrong answer', async ({ page }) => {
     await page.goto('/#/math');
     await page.locator('#btn-open-bonds').click();
     await expect(page).toHaveURL(/#\/math\/bonds$/);
@@ -30,6 +30,8 @@ test.describe('Maths: number bonds', () => {
     const t = await readBond(page);
     await expect(hint(page)).toContainText('Скільки замість «?»?');
     await expect.poll(() => spoken(page)).toContain('— | це ');
+    // thought of first: the empty circles would give the answer by counting
+    await expect(page.locator('#bond-dots')).toBeHidden();
     await expect(page.locator('#bond-dots .bond-dot')).toHaveCount(t.n);
     await expect(page.locator('#bond-dots .bond-dot.known')).toHaveCount(t.known);
     await expect(page.locator('#bond-dots .bond-dot.empty')).toHaveCount(t.missing);
@@ -40,11 +42,13 @@ test.describe('Maths: number bonds', () => {
     await page.goto(BONDS);
     const t = await readBond(page);
     await next(page).click(); // not solved yet: no new task
-    await expect(hint(page)).toHaveText('Спершу знайди, скільки замість «?». Порахуй порожні кружечки.');
+    await expect(hint(page)).toHaveText('Спершу знайди, скільки замість «?».');
     await expect(next(page)).not.toHaveClass(/ready/);
 
     await answerBtn(page, t.missing).click();
     await expect(page.locator(`#bond-${t.hide}`)).toHaveText(String(t.missing));
+    // the circles come with the right answer: it is shown, all of them filled
+    await expect(page.locator('#bond-dots')).toBeVisible();
     await expect(page.locator('#bond-dots .bond-dot.empty')).toHaveCount(0);
     await expect(page.locator('#bond-dots .bond-dot.filled')).toHaveCount(t.missing);
     await expect(hint(page)).toHaveText(new RegExp(`^Правильно! ${t.n} — це \\d+ і \\d+\\. ⭐$`));
@@ -53,6 +57,7 @@ test.describe('Maths: number bonds', () => {
     await expect(answerBtn(page, t.missing === 0 ? 1 : 0)).toHaveAttribute('aria-disabled', 'true');
 
     await next(page).click();
+    await expect(page.locator('#bond-dots')).toBeHidden();
     await expect(page.locator('#bond-dots .bond-dot.filled')).toHaveCount(0);
     await readBond(page); // a new task with «?» again
     await expect(next(page)).not.toHaveClass(/ready/);
@@ -61,28 +66,32 @@ test.describe('Maths: number bonds', () => {
     await expect(page.locator('#bonds-solved-count')).toHaveText('Складено чисел: 1 ⭐');
   });
 
-  test('a wrong answer is crossed out with a hint; the second one points to the empty circles', async ({ page }) => {
+  test('a wrong answer shakes with a hint and brings the circles; it is not crossed out; the second one points to them', async ({ page }) => {
     await page.addInitScript(() => { Math.random = () => 0.6; }); // 7 — це ? і 3
     await page.goto(BONDS);
     await expect(page.locator('#bond-whole')).toHaveText('7');
     await expect(page.locator('#bond-a')).toHaveText('?');
     await expect(page.locator('#bond-b')).toHaveText('3');
 
+    await expect(page.locator('#bond-dots')).toBeHidden();
     await answerBtn(page, 9).click();
     await expect(hint(page)).toHaveText('Ні, 3 і 9 — це вже 12, більше, ніж 7.');
+    await expect(page.locator('#bond-dots')).toBeVisible();
+    await expect(page.locator('#bond-dots .bond-dot.empty')).toHaveCount(4);
     // said short: the child wants to tap on, the screen keeps the whole hint
     await expect.poll(() => spoken(page)).toContain('Ні, | забагато.');
     expect(await spoken(page)).not.toContain('це вже');
-    const crossed = page.getByRole('button', { name: 'Відповідь 9 — неправильна' });
-    await expect(crossed).toHaveClass(/wrong/);
-    await expect(crossed).toHaveAttribute('aria-disabled', 'true');
+    // red for a moment, then a button like the others: the answers cannot be crossed out one by one
+    const nine = answerBtn(page, 9);
+    await expect(nine).not.toHaveClass(/wrong/);
+    await expect(nine).not.toHaveAttribute('aria-disabled', 'true');
     await expect(page.locator('#bond-dots')).not.toHaveClass(/nudge-on/);
 
     await answerBtn(page, 2).click();
     await expect(hint(page)).toHaveText('Ні, 3 і 2 — це лише 5, а треба 7. Порахуй порожні кружечки.');
     await expect(page.locator('#bond-dots')).toHaveClass(/nudge-on/);
-    await crossed.click({ force: true }); // a crossed-out answer does nothing more
-    await expect(hint(page)).toContainText('це лише 5');
+    await nine.click(); // the same slip again is a mistake again
+    await expect(hint(page)).toHaveText('Ні, 3 і 9 — це вже 12, більше, ніж 7. Порахуй порожні кружечки.');
 
     await answerBtn(page, 4).click();
     await expect(page.locator('#bond-a')).toHaveText('4');

@@ -18,7 +18,7 @@ async function readTask(page) {
 }
 
 test.describe('Maths: comparing numbers', () => {
-  test('opens from the maths screen, asks aloud and shows as many objects as each number', async ({ page }) => {
+  test('opens from the maths screen, asks aloud; the objects (as many as each number) wait for a wrong sign', async ({ page }) => {
     await page.goto('/#/math');
     await page.locator('#btn-open-compare').click();
     await expect(page).toHaveURL(/#\/math\/compare$/);
@@ -30,6 +30,8 @@ test.describe('Maths: comparing numbers', () => {
     await expect(slot(page)).toHaveText('?');
     await expect(hint(page)).toHaveText(`Порівняй ${t.a} і ${t.b}. Який знак поставити?`);
     await expect.poll(() => spoken(page)).toContain('Порівняй: ');
+    // the numbers are compared in the head: objects would be counted instead
+    await expect(page.locator('#cmp-rows')).toBeHidden();
     await expect(page.locator('#cmp-row-a .cmp-item')).toHaveCount(t.a);
     await expect(page.locator('#cmp-row-b .cmp-item')).toHaveCount(t.b);
     await expect(page.locator('#cmp-rows')).toHaveAttribute('aria-label', `Предмети: зліва ${t.a}, справа ${t.b}`);
@@ -39,13 +41,15 @@ test.describe('Maths: comparing numbers', () => {
     await page.goto(COMPARE);
     const t = await readTask(page);
     await next(page).click(); // not solved yet: no new task
-    await expect(hint(page)).toHaveText('Спершу постав знак. Склади пари з предметів — і побачиш, де більше.');
+    await expect(hint(page)).toHaveText('Спершу постав знак.');
     await expect(next(page)).not.toHaveClass(/ready/);
 
     await signBtn(page, NAMES[t.sign]).click();
     await expect(slot(page)).toHaveText(t.sign);
     await expect(page.locator('#cmp-task')).toHaveClass(/solved/);
     await expect(signBtn(page, NAMES[t.sign])).toHaveClass(/right/);
+    // the objects come with the right sign, to see it
+    await expect(page.locator('#cmp-rows')).toBeVisible();
     await expect(hint(page)).toHaveText(new RegExp(`^Правильно! ${t.a} .*${t.b}\\. ⭐$`));
     await expect.poll(() => spoken(page)).toContain('Правильно!');
     await expect(next(page)).toHaveClass(/ready/);
@@ -53,6 +57,7 @@ test.describe('Maths: comparing numbers', () => {
     await expect(signBtn(page, NAMES[other])).toHaveAttribute('aria-disabled', 'true');
 
     await next(page).click();
+    await expect(page.locator('#cmp-rows')).toBeHidden();
     const second = await readTask(page);
     expect([second.a, second.b]).not.toEqual([t.a, t.b]);
     await expect(slot(page)).toHaveText('?');
@@ -62,21 +67,24 @@ test.describe('Maths: comparing numbers', () => {
     await expect(page.locator('#compare-solved-count')).toHaveText('Порівняно пар: 1 ⭐');
   });
 
-  test('a wrong sign is crossed out, the objects without a pair light up', async ({ page }) => {
+  test('a wrong sign shakes and is not crossed out; the objects come, those without a pair light up', async ({ page }) => {
     await page.addInitScript(() => { Math.random = () => 0.3; }); // 3 and 4
     await page.goto(COMPARE);
     await expect(page.locator('#cmp-a')).toHaveText('3');
     await expect(page.locator('#cmp-b')).toHaveText('4');
     await expect(page.locator('.cmp-item.extra')).toHaveCount(0);
+    await expect(page.locator('#cmp-rows')).toBeHidden();
 
     await signBtn(page, 'Більше').click();
+    await expect(page.locator('#cmp-rows')).toBeVisible();
     await expect(hint(page)).toHaveText('Ні. Склади пари: зайві предмети там, де більше.');
     // said short: the child wants to tap on, the screen keeps the whole hint
     await expect.poll(() => spoken(page)).toContain('Ні. | Склади пари.');
     expect(await spoken(page)).not.toContain('зайві');
-    const crossed = page.getByRole('button', { name: 'Більше — неправильно' });
-    await expect(crossed).toHaveClass(/wrong/);
-    await expect(crossed).toHaveAttribute('aria-disabled', 'true');
+    // red for a moment, then a sign like the others: no guessing by crossing out
+    const more = signBtn(page, 'Більше');
+    await expect(more).not.toHaveClass(/wrong/);
+    await expect(more).not.toHaveAttribute('aria-disabled', 'true');
     // the fourth object on the right has no pair
     await expect(page.locator('#cmp-row-b .cmp-item.extra')).toHaveCount(1);
     await expect(page.locator('#cmp-row-b .cmp-item').nth(3)).toHaveClass(/extra/);
@@ -85,8 +93,8 @@ test.describe('Maths: comparing numbers', () => {
     // the second mistake: «=» for different numbers, and which way the sign opens
     await signBtn(page, 'Дорівнює').click();
     await expect(hint(page)).toHaveText('Ні, 3 і 4 — різні числа. Склади пари: зайві предмети там, де більше. Знак відкривається до більшого числа.');
-    await crossed.click({ force: true }); // a crossed-out sign does nothing more
-    await expect(hint(page)).toContainText('різні числа');
+    await more.click(); // the same slip again is a mistake again
+    await expect(hint(page)).toHaveText('Ні. Склади пари: зайві предмети там, де більше. Знак відкривається до більшого числа.');
 
     await signBtn(page, 'Менше').click();
     await expect(slot(page)).toHaveText('<');
@@ -111,6 +119,8 @@ test.describe('Maths: comparing numbers', () => {
   test('zero: the row says there is nothing', async ({ page }) => {
     await page.addInitScript(() => { Math.random = () => 0; }); // 0 and 0
     await page.goto(COMPARE);
+    await signBtn(page, 'Дорівнює').click();
+    await expect(page.locator('#cmp-row-a')).toBeVisible();
     await expect(page.locator('#cmp-row-a')).toHaveText('нічого');
     await expect(page.locator('#cmp-row-a .cmp-item')).toHaveCount(0);
   });

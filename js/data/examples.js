@@ -38,7 +38,8 @@ export const questionText = (ex) => `Скільки буде ${ex.a} ${OPS[ex.op
 
 /**
  * The hint after a wrong answer `n` (mistakes: how many wrong answers so far, this one included).
- * It names the usual slip when it can see it: the other operation, or a miss by one.
+ * It names the usual slip when it can see it: the other operation, or the wrong side of the first number. A miss
+ * by one is not named: «Майже» would give the answer away (one up or down).
  */
 export function wrongAnswerHint(ex, n, mistakes = 1) {
   const right = resultOf(ex);
@@ -46,8 +47,6 @@ export function wrongAnswerHint(ex, n, mistakes = 1) {
   let why;
   if (n === otherWay && n !== right) {
     why = ex.op === '+' ? 'Тут плюс — додаємо, число стає більшим.' : 'Тут мінус — віднімаємо, число стає меншим.';
-  } else if (Math.abs(n - right) === 1) {
-    why = 'Майже! Перелічи ще раз.';
   } else if (ex.op === '+' ? n <= ex.a : n >= ex.a) {
     why = ex.op === '+' ? `Коли додаємо, виходить більше, ніж ${ex.a}.` : `Коли віднімаємо, виходить менше, ніж ${ex.a}.`;
   } else {
@@ -73,7 +72,6 @@ export function wrongAnswerSpeech(ex, n, mistakes = 1) {
   const otherWay = ex.op === '+' ? ex.a - ex.b : ex.a + ex.b;
   let why;
   if (n === otherWay && n !== right) why = ex.op === '+' ? 'Ні. Тут плюс.' : 'Ні. Тут мінус.';
-  else if (Math.abs(n - right) === 1) why = 'Майже!';
   else if (ex.op === '+' ? n <= ex.a : n >= ex.a) why = ex.op === '+' ? 'Ні. Має бути більше.' : 'Ні. Має бути менше.';
   else why = 'Ні, спробуй ще.';
   if (mistakes < 2) return why;

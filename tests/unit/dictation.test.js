@@ -94,13 +94,13 @@ describe('makeDictationRound', () => {
 });
 
 describe('magnetsFor', () => {
-  it('the letters of the word and two it does not have: a vowel and a consonant', () => {
+  it('the letters of the word and four it does not have: vowels and consonants by turns', () => {
     const magnets = magnetsFor('кіт', ['К', 'І', 'Т', 'А', 'М', 'О', 'С'], seq(0.2, 0.8, 0.5, 0.1));
     expect(magnets).toHaveLength(3 + EXTRA_MAGNETS);
     const extra = [...magnets];
     for (const ch of 'кіт') extra.splice(extra.indexOf(ch), 1);
-    expect(extra).toHaveLength(2);
-    expect(extra.filter((ch) => 'аоуеиіяюєї'.includes(ch))).toHaveLength(1);
+    expect(extra).toHaveLength(4);
+    expect(extra.filter((ch) => 'аоуеиіяюєї'.includes(ch))).toHaveLength(2);
     expect(extra.every((ch) => 'амос'.includes(ch))).toBe(true);
   });
 

@@ -10,7 +10,7 @@ export const DICTATION_ROUND_SIZE = 5;
 export const DICTATION_MIN_LETTERS = 3;
 export const DICTATION_MAX_LETTERS = 5;
 /** How many magnets more than the word needs: letters it does not have. */
-export const EXTRA_MAGNETS = 2;
+export const EXTRA_MAGNETS = 4;
 /** Wrong magnets for one place before the right one is shown. */
 export const HINT_AFTER = 2;
 
