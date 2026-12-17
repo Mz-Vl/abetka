@@ -248,7 +248,7 @@ js/features/          exercises: letter trainer (letters and digits), tracing, f
 js/ui/                router, header sections and DOM helpers
 js/utils/             small helpers (Ukrainian plural forms)
 tests/unit/           Vitest: geometry baseline, words and syllables (their kinds and rounds), digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, comparing, number bonds, the Schulte table, finding script letters, чистомовки, word pictures (a drawing for every word), speech text, router, site build, CI config
-tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, reading (where the syllables come from, picked letters, kinds), counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, Schulte table), script letters, чистомовки, word pictures (load, fall back to the emoji), own words (pick, type, read, the picture switch), settings, the board look (self-hosted fonts, colours, magnet letters, section tiles, reading exercises, maths and the letter bar), accessibility (axe)
+tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, reading (where the syllables come from, picked letters, kinds), counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, Schulte table), script letters, чистомовки, word pictures (load, fall back to the emoji), own words (pick, type, read, the picture switch), settings, the board look (self-hosted fonts, colours, magnet letters, section tiles, reading exercises, maths and the letter bar, settings, lessons and the «Свої» pickers), accessibility (axe)
 tests/golden/         geometry baseline captured from the old single-file version
 ```
 
@@ -284,6 +284,13 @@ tiles outlined in ink, digits in the magnet font. A wrong answer is crossed out 
 board (no edge), the right one turns green; a found Schulte number leaves a green outline. The letter
 or digit being learned is a magnet in its colour in the bar on top (smaller on narrow phones, so the
 bar stays on one line).
+
+Settings, lessons and the «Свої» pickers are cards outlined in ink too. In «Свої склади / слова / речення»
+the places to fill are dashed white tiles: a picked syllable becomes a blue magnet, a picked word or
+sentence gets a blue outline with an edge, and the chosen syllables are blue magnets above. The
+«Чистомовки» letter chips are white magnets (the open one blue), in «Писані літери» the asked letter is
+a blue magnet and the table is white tiles on the board, and the lesson on now is green, with its name
+in Pangolin like the other lessons.
 
 ## Sounds
 
