@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DICTATION_MAX_LETTERS, DICTATION_MIN_LETTERS, DICTATION_ROUND_SIZE, EXTRA_MAGNETS, dictationLetters, dictationRepeat,
+  DICTATION_MAX_LETTERS, DICTATION_MIN_LETTERS, DICTATION_ROUND_SIZE, EXTRA_MAGNETS, fitsDictation, dictationFill, dictationLetters, dictationPool, dictationRepeat,
   dictationSpeech, dictationWords, isNextLetter, magnetColour, magnetsFor, makeDictationRound,
 } from '../../js/data/dictation.js';
 import { LADDER_STARTER_LETTERS } from '../../js/data/reading.js';
+import { ownPools } from '../../js/data/own-reading.js';
+import { letterSource } from '../../js/data/letter-reading.js';
 
 const seq = (...values) => { let i = 0; return () => values[i++ % values.length]; };
 const sorted = (s) => [...s].sort().join('');
@@ -43,9 +45,46 @@ describe('makeDictationRound', () => {
     expect(lengths).toEqual([...lengths].sort((a, b) => a - b));
   });
 
-  it('own words: only those with a picture that fit', () => {
-    const own = { own: true, pictures: [{ word: 'лото', picture: '🎲' }, { word: 'малина', picture: '🫐' }, { word: 'ок', picture: '👌' }, { word: 'кіт', picture: '🐱' }] };
+  it('own words: those that fit, with a picture or not (the voice says the word)', () => {
+    const own = { own: true, dictation: [{ word: 'лото', picture: '🎲' }, { word: 'малина', picture: '🫐' }, { word: 'ок', picture: '' }, { word: 'кіт', picture: '' }] };
     expect(makeDictationRound(own, () => 0).map((w) => w.word)).toEqual(['кіт', 'лото']);
+  });
+
+  it('an older own source without the dictation list: its pictures', () => {
+    const own = { own: true, pictures: [{ word: 'лото', picture: '🎲' }, { word: 'малина', picture: '🫐' }] };
+    expect(dictationPool(own).map((w) => w.word)).toEqual(['лото']);
+  });
+
+  it('two own words: both, and the round topped up to five from the fill letters', () => {
+    const own = { own: true, dictation: [{ word: 'мавпа', picture: '🐒' }, { word: 'мозок', picture: '🧠' }] };
+    const round = makeDictationRound(own, seq(0.2, 0.6, 0.9), null, undefined, ['М', 'А']);
+    expect(round).toHaveLength(DICTATION_ROUND_SIZE);
+    const words = round.map((w) => w.word);
+    expect(words).toEqual(expect.arrayContaining(['мавпа', 'мозок']));
+    expect(new Set(words).size).toBe(DICTATION_ROUND_SIZE);
+    const starter = new Set([...LADDER_STARTER_LETTERS, 'М', 'А'].map((ch) => ch.toLowerCase()));
+    for (const w of words.filter((x) => !['мавпа', 'мозок'].includes(x))) expect([...w].every((ch) => starter.has(ch))).toBe(true);
+    const lengths = words.map((w) => [...w].length);
+    expect(lengths).toEqual([...lengths].sort((a, b) => a - b));
+  });
+
+  it('no fill: a short source stays short («Читай з літерою» keeps to its letter)', () => {
+    const own = { own: true, dictation: [{ word: 'мавпа', picture: '🐒' }, { word: 'мозок', picture: '🧠' }] };
+    expect(makeDictationRound(own, () => 0)).toHaveLength(2);
+  });
+
+  it('letters that make few words are topped up too', () => {
+    const few = dictationWords(['Л', 'О', 'Т']);
+    expect(few.length).toBeLessThan(DICTATION_ROUND_SIZE);
+    expect(makeDictationRound(['Л', 'О', 'Т'], () => 0.5, null, undefined, ['Л', 'О', 'Т'])).toHaveLength(DICTATION_ROUND_SIZE);
+  });
+
+  it('dictationFill: the fill words leave out those already in the round, and nothing without fill letters', () => {
+    const pool = dictationWords(LADDER_STARTER_LETTERS).slice(0, 3);
+    const fill = dictationFill(pool, []);
+    expect(fill.length).toBeGreaterThan(0);
+    expect(fill.some((w) => pool.some((p) => p.word === w.word))).toBe(false);
+    expect(dictationFill(pool, null)).toEqual([]);
   });
 
   it('never a word with an apostrophe or a capital', () => {
@@ -97,5 +136,25 @@ describe('the rest', () => {
     expect(dictationSpeech('сова')).toBe('Склади слово: сова.');
     expect(dictationRepeat('сова')).toBe('Послухай ще раз: со, ва.');
     expect(dictationRepeat('кіт')).toBe('Послухай ще раз: кіт.');
+  });
+});
+
+describe('the own lists and «Читай з літерою» give the dictation its words', () => {
+  it('ownPools: all short own words, a picture or not', () => {
+    const pools = ownPools({ words: [{ word: 'кіт', picture: '' }, { word: 'малина', picture: '🫐' }, { word: 'лото', picture: '🎲' }] });
+    expect(pools.dictation.map((w) => w.word)).toEqual(['кіт', 'лото']);
+  });
+
+  it('letterSource: short words with the letter and a picture, widened until there are enough', () => {
+    // with these letters only two of the picture words with «р» are short: the dictation widens on its own
+    const learned = ['А', 'О', 'У', 'И', 'І', 'М', 'Н', 'В', 'Л', 'С'];
+    const src = letterSource('Р', learned);
+    expect(src.pictures.filter((w) => fitsDictation(w.word)).length).toBeLessThan(3);
+    expect(src.dictation.length).toBeGreaterThanOrEqual(3);
+    for (const w of src.dictation) {
+      expect(w.word).toContain('р');
+      expect(w.picture).toBeTruthy();
+      expect(fitsDictation(w.word)).toBe(true);
+    }
   });
 });

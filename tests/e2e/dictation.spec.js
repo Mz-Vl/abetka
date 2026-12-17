@@ -170,7 +170,7 @@ test.describe('Dictation with magnets', () => {
     }
   });
 
-  test('«Мої»: the parent\'s own words with a picture, only the short ones', async ({ page }) => {
+  test('«Мої»: every short own word (a picture or not) is in the round, which is topped up to five', async ({ page }) => {
     await page.goto('/#/settings');
     await page.getByRole('textbox', { name: 'Слова' }).fill('лото 🎲\nкіт 🐱\nмалина 🍓\nліс');
     await page.getByRole('button', { name: 'Зберегти' }).click();
@@ -178,25 +178,96 @@ test.describe('Dictation with magnets', () => {
     await askedWord(page);
     await page.evaluate(() => { window.__spoken = []; });
     await page.getByRole('button', { name: 'Мої' }).click();
-    const words = new Set();
-    for (let i = 0; i < 4; i++) {
+    await expect(page.locator('#dict-note')).toHaveText('Твоїх слів для диктанту: 3, ще 2 — з вивчених літер.');
+    await expect(page.locator('#dict-count')).toHaveText('1 / 5');
+    const words = [];
+    for (let i = 0; i < 5; i++) {
       const word = await askedWord(page);
-      words.add(word);
+      words.push(word);
       await buildWord(page, word);
       await page.evaluate(() => { window.__spoken = []; });
       await page.getByRole('button', { name: 'Далі' }).click();
     }
-    expect([...words].sort()).toEqual(['кіт', 'лото']);
+    expect(new Set(words).size).toBe(5);
+    expect(words).toEqual(expect.arrayContaining(['кіт', 'лото', 'ліс']));
+    expect(words).not.toContain('малина');
   });
 
-  test('«Мої» with only long own words: built from the learned letters, and the note says why', async ({ page }) => {
+  test('«Мої» with only long own words: built from the learned letters, and the note says where to add short ones', async ({ page }) => {
     await page.goto('/#/settings');
     await page.getByRole('textbox', { name: 'Слова' }).fill('малина 🍓\nкартопля 🥔');
     await page.getByRole('button', { name: 'Зберегти' }).click();
     await page.goto('/#/reading/dictation');
     await page.getByRole('button', { name: 'Мої' }).click();
-    await expect(page.locator('#dict-note')).toContainText('коротких слів із картинкою');
+    await expect(page.locator('#dict-note')).toContainText('коротких слів (3–5 літер) ще немає — додай їх кнопкою «✏️ Своє слово»');
     await expect(slots(page).first()).toBeVisible();
     expect(['малина', 'картопля']).not.toContain(await askedWord(page));
+  });
+
+  test('«✏️ Своє слово»: the word is added right here, saved to the own words and built first', async ({ page }) => {
+    await page.goto('/#/reading/dictation');
+    await askedWord(page);
+    const own = page.getByRole('button', { name: '✏️ Своє слово' });
+    await expect(page.locator('#dict-own-form')).toBeHidden();
+    await own.click();
+    await expect(own).toHaveAttribute('aria-expanded', 'true');
+    const field = page.getByRole('textbox', { name: 'Слово з 3–5 літер, можна з картинкою' });
+    await expect(field).toBeFocused();
+    // too long for the dictation: not added
+    await field.fill('метелик');
+    await field.press('Enter');
+    await expect(page.locator('#dict-own-status')).toHaveText('Для диктанту — слова з 3–5 літер.');
+    await field.fill('hello');
+    await field.press('Enter');
+    await expect(page.locator('#dict-own-status')).toContainText('лише українські літери');
+    await page.evaluate(() => { window.__spoken = []; });
+    // five letters: built first though the round goes shorter words first
+    await field.fill('мавпа 🐒');
+    await field.press('Enter');
+    await expect(page.locator('#dict-own-status')).toHaveText('Додано «мавпа» — складаємо його першим.');
+    await expect(field).toHaveValue('');
+    expect(await askedWord(page)).toBe('мавпа');
+    await expect(page.locator('#dict-pic')).toHaveAttribute('data-picture', '🐒');
+    await expect(page.getByRole('button', { name: 'Мої' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#dict-note')).toHaveText('Твоїх слів для диктанту: 1, ще 4 — з вивчених літер.');
+    // the same list as in the settings
+    await page.goto('/#/settings');
+    await expect(page.getByRole('textbox', { name: 'Слова' })).toHaveValue('мавпа 🐒');
+    // back at the dictation the field is still open; the button closes it
+    await page.goto('/#/reading/dictation');
+    await expect(page.locator('#dict-own-form')).toBeVisible();
+    await own.click();
+    await expect(page.locator('#dict-own-form')).toBeHidden();
+    await expect(own).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('«Писані»: the magnets show copybook letters, the placed ones too, and the choice is kept', async ({ page }) => {
+    await page.goto('/#/reading/dictation');
+    const word = await askedWord(page);
+    await expect(bank(page).first()).toHaveText(/[а-щьюяєіїґ]/);
+    await tap(page, [...word][0]);
+    await page.getByRole('button', { name: 'Писані' }).click();
+    await expect(page.getByRole('button', { name: 'Писані' })).toHaveAttribute('aria-pressed', 'true');
+    // every magnet is a drawn letter now, with its name kept for the screen reader
+    for (const m of await bank(page).all()) {
+      await expect(m.locator('svg.dict-script path').first()).toBeAttached();
+      await expect(m).toHaveText('');
+    }
+    await expect(bank(page).first()).toHaveAttribute('aria-label', /^Літера [а-щьюяєіїґ]$/);
+    await expect(slots(page).first().locator('svg.dict-script')).toBeAttached();
+    await expect(slots(page).first()).toHaveAttribute('aria-label', `Місце 1: ${[...word][0]}`);
+    // a magnet placed now is a script letter in its place too
+    await tap(page, [...word][1]);
+    await expect(slots(page).nth(1).locator('svg.dict-script')).toBeAttached();
+    await expect(slots(page).nth(1)).toHaveText('');
+    // the word goes on as before
+    for (const ch of [...word].slice(2)) await tap(page, ch);
+    await expect(hint(page)).toContainText('Правильно');
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Писані' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(bank(page).first().locator('svg.dict-script')).toBeAttached();
+    await page.getByRole('button', { name: 'Друковані' }).click();
+    await expect(bank(page).first().locator('svg')).toHaveCount(0);
+    await expect(bank(page).first()).toHaveText(/^[а-щьюяєіїґ]$/);
   });
 });

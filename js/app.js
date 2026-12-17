@@ -33,14 +33,14 @@ import { LadderTrainer } from './features/ladder-trainer.js';
 import { SyllableWordTrainer } from './features/syllable-word-trainer.js';
 import { PictureTrainer } from './features/picture-trainer.js';
 import { DictationTrainer } from './features/dictation-trainer.js';
-import { dictationLetters, fitsDictation } from './data/dictation.js';
+import { DICTATION_MAX_LETTERS, DICTATION_MIN_LETTERS, DICTATION_ROUND_SIZE, dictationLetters, fitsDictation } from './data/dictation.js';
 import { SentenceTrainer } from './features/sentence-trainer.js';
 import { sentenceLettersFor } from './data/sentences.js';
 import {
   BLEND_KINDS, BLEND_KIND_NAME, BLEND_VOWELS, FEW_OF_KIND, blendKindCount, IOTATED_VOWELS, LONG_CONSONANTS, SHORT_CONSONANTS, hasBlendKind, ladderLetters, pictureLetters, readingLetters,
   syllableWordLetters,
 } from './data/reading.js';
-import { ownPools, ownText, ownWordsRoute, parseOwnSentences, parseOwnSyllables, parseOwnWords, singleSource } from './data/own-reading.js';
+import { OWN_MAX, ownPools, ownText, ownWordsRoute, parseOwnSentences, parseOwnSyllables, parseOwnWords, singleSource } from './data/own-reading.js';
 import { canReadWith, letterSource } from './data/letter-reading.js';
 import { OwnReading } from './state/own-reading.js';
 import { SyllablePicker } from './features/syllable-picker.js';
@@ -540,7 +540,7 @@ const learnedLetters = () => UKRAINIAN_ALPHABET_ORDER.filter((ch) => ProgressSto
  * is not offered; otherwise they lead to the usual exercises.
  */
 /** What each reading exercise takes from the material of one letter. */
-const letterLists = (src) => ({ reading: src.open, ladder: src.ladder, sylwords: src.sylwords, pictures: src.pictures, sentences: src.sentences, dictation: src.pictures.filter((w) => fitsDictation(w.word)) });
+const letterLists = (src) => ({ reading: src.open, ladder: src.ladder, sylwords: src.sylwords, pictures: src.pictures, sentences: src.sentences, dictation: src.dictation });
 
 function updateReadingTabs(letterSrc) {
   const lists = letterSrc && letterLists(letterSrc);
@@ -648,7 +648,7 @@ function applyReadingLetters() {
     sylwords: [syllableWordTrainer, 'sw-note', syllableWordLetters, own.sylwords, 'слів із двох складів і більше'],
     pictures: [pictureTrainer, 'pic-note', pictureLetters, own.pictures, 'слів із картинкою'],
     sentences: [sentenceTrainer, 'sent-note', sentenceLettersFor, own.sentences, 'речень'],
-    dictation: [dictationTrainer, 'dict-note', dictationLetters, own.pictures.filter((w) => fitsDictation(w.word)), 'коротких слів із картинкою (3–5 літер)'],
+    dictation: [dictationTrainer, 'dict-note', dictationLetters, own.dictation, 'коротких слів (3–5 літер)'],
   };
   [pairs[app.screen]].filter(Boolean).forEach(([trainer, noteId, lettersOf, ownList, ownWhat]) => {
     const note = $(noteId);
@@ -668,7 +668,8 @@ function applyReadingLetters() {
       note.hidden = false;
       const src = list.length ? letterSrc : lettersOf(learned).letters;
       if (trainer === blendTrainer) blendNote(note, renderBlendSource({ mode, letters: list.length ? null : src, letterSrc: list.length ? letterSrc : null, source: src }));
-      trainer.setLetters(src, blendKind());
+      // the dictation keeps to the letter (no top-up), unless there is nothing of it
+      trainer.setLetters(src, trainer === dictationTrainer ? (list.length ? null : src) : blendKind());
       return;
     }
     if (app.readingItem) {
@@ -689,6 +690,17 @@ function applyReadingLetters() {
       note.textContent = '';
       const source = { own: true, ...own };
       if (trainer === blendTrainer) blendNote(note, renderBlendSource({ mode, own: `${ownList.length}`, source }), true);
+      if (trainer === dictationTrainer) {
+        // fewer own words than a round: all of them, and the rest of the round from the learned letters
+        const fill = dictationLetters(learned).letters;
+        const short = DICTATION_ROUND_SIZE - ownList.length;
+        if (short > 0) {
+          note.textContent = `Твоїх слів для диктанту: ${ownList.length}, ще ${short} — з вивчених літер.`;
+          note.hidden = false;
+        }
+        trainer.setLetters(source, fill);
+        return;
+      }
       trainer.setLetters(source, blendKind());
       return;
     }
@@ -703,9 +715,12 @@ function applyReadingLetters() {
       link.textContent = 'Налаштуваннях';
       note.textContent = `Своїх ${ownWhat} для цієї вправи ще немає — додайте їх у `;
       note.append(link, `. Поки читаємо з ${fallback ? letters.join(', ') : 'вивчених літер'}.`);
+      // the dictation adds its words right here
+      if (trainer === dictationTrainer) note.textContent = `Своїх ${ownWhat} ще немає — додай їх кнопкою «✏️ Своє слово». Поки пишемо з ${fallback ? letters.join(', ') : 'вивчених літер'}.`;
     }
     if (trainer === blendTrainer) blendNote(note, renderBlendSource({ mode, letters, source: letters, fallback }));
-    trainer.setLetters(letters, blendKind());
+    // the dictation tops a short round up from these letters and the starter ones
+    trainer.setLetters(letters, trainer === dictationTrainer ? letters : blendKind());
   });
 }
 
@@ -795,6 +810,25 @@ ladderTrainer.onRead = renderReadingCount;
 syllableWordTrainer.onRead = renderReadingCount;
 pictureTrainer.onRead = renderReadingCount;
 dictationTrainer.onRead = renderReadingCount;
+dictationTrainer.setScript(Settings.get('dictationScript'));
+dictationTrainer.onScript = (on) => Settings.set({ dictationScript: on });
+/**
+ * «✏️ Своє слово» in the dictation: the word joins the own words (the same list as in the settings and «Свої
+ * слова»), the dictation reads from «Мої», and the round starts with it. → { word } or { error } to show.
+ */
+dictationTrainer.onAddWord = (text) => {
+  const { words, errors } = parseOwnWords(text);
+  if (errors.length) return { error: `«${errors[0].entry}»: ${errors[0].reason}.` };
+  const fit = words.filter((w) => fitsDictation(w.word));
+  if (!fit.length) return { error: `Для диктанту — слова з ${DICTATION_MIN_LETTERS}–${DICTATION_MAX_LETTERS} літер.` };
+  const own = OwnReading.get();
+  const kept = own.words.filter((w) => !fit.some((f) => f.word === w.word));
+  if (kept.length + fit.length > OWN_MAX) return { error: `Своїх слів може бути не більше ${OWN_MAX}.` };
+  OwnReading.set({ ...own, words: [...kept, ...fit] });
+  Settings.set({ readingLetters: 'own' });
+  applyReadingLetters();
+  return { word: fit[0].word };
+};
 sentenceTrainer.onRead = renderReadingCount;
 
 /** «Писані літери» on the home screen: letters found at the first try and the ones mixed up most. */
