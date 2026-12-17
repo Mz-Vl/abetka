@@ -488,6 +488,27 @@ export const LADDER_WORDS = [
   { word: 'серце', picture: '❤️' },
 ];
 
+/**
+ * Words with no picture to show: what a thing is like, what it does, how and where, and what cannot be drawn
+ * («добро», «читає», «швидко»). A child reads such words in books all the time; they go to the ladder and «По
+ * складах», where the word is read and checked by the voice, but never to «Картинки» or the dictation, where a picture
+ * is the task (for «добро» any picture would be a guess).
+ */
+export const PLAIN_WORDS = [
+  // what it is (cannot be drawn)
+  'добро', 'радість', 'сміх', 'сон', 'гра', 'мир', 'правда', 'дружба', 'сила', 'мрія', 'ранок', 'вечір', 'літо',
+  'весна', 'осінь', 'слово', 'пісня', 'свято', 'думка',
+  // what it is like
+  'малий', 'великий', 'новий', 'старий', 'білий', 'синій', 'теплий', 'добрий', 'веселий', 'смачний',
+  // how, where
+  'тут', 'там', 'тихо', 'швидко', 'повільно', 'весело', 'сумно', 'тепло', 'холодно', 'рано', 'мало', 'разом',
+  // what it does
+  'іде', 'несе', 'читає', 'пише', 'малює', 'співає', 'грає', 'спить', 'сидить', 'бачить', 'любить', 'знає', 'миє',
+].map((word) => ({ word, picture: '' }));
+
+/** The words to read on the ladder and by syllables: those with a picture, then the plain ones. */
+export const READING_WORDS = [...LADDER_WORDS, ...PLAIN_WORDS];
+
 /** How many words make one round of the ladder. */
 export const LADDER_ROUND_SIZE = 3;
 
@@ -507,15 +528,18 @@ export function ladderSteps(word) {
 export const LADDER_MAX_LETTERS = 6;
 
 /** Words with a picture made only of the given letters (any case), shortest first. */
-export function readableWords(letters) {
+export function readableWords(letters, words = LADDER_WORDS) {
   const set = new Set([...letters].map((ch) => ch.toLowerCase()));
-  return LADDER_WORDS.filter((w) => [...w.word].every((ch) => set.has(ch)))
+  return words.filter((w) => [...w.word].every((ch) => set.has(ch)))
     .sort((a, b) => [...a.word].length - [...b.word].length);
 }
 
-/** Ladder words made only of the given letters (any case), up to LADDER_MAX_LETTERS letters, shortest first. */
+/**
+ * Ladder words made only of the given letters (any case), up to LADDER_MAX_LETTERS letters, shortest first: those
+ * with a picture and the plain ones (PLAIN_WORDS).
+ */
 export function ladderWords(letters) {
-  return readableWords(letters).filter((w) => [...w.word].length <= LADDER_MAX_LETTERS);
+  return readableWords(letters, READING_WORDS).filter((w) => [...w.word].length <= LADDER_MAX_LETTERS);
 }
 
 /**
@@ -567,8 +591,8 @@ export const SONORANTS = ['в', 'й', 'л', 'м', 'н', 'р'];
 /**
  * Splits a word into syllables the way a first grader reads it: one vowel in each syllable; a single consonant
  * between vowels starts the next syllable («со‿ва»); of two or more, a sonorant before a noisy consonant
- * stays behind («сум‿ка», «кав‿ка»), a double consonant is split («го‿дин‿ник»), otherwise they all start the
- * next syllable («ка‿чка», «ра‿кета»).
+ * stays behind («сум‿ка», «кав‿ка»), a double consonant is split («го‿дин‿ник»), a consonant with «ь» stays behind
+ * too («по‿віль‿но», «буль‿ба»), otherwise they all start the next syllable («ка‿чка», «ра‿кета»).
  */
 export function wordSyllables(word) {
   const chars = [...word];
@@ -583,8 +607,10 @@ export function wordSyllables(word) {
     else {
       const first = chars[from].toLowerCase();
       const second = chars[from + 1].toLowerCase();
+      // «ь» never starts a syllable: it stays with its consonant, and the cut comes after it («віль‿но»)
+      if (second === 'ь') cuts.push(from + 2);
       // a double consonant is split between the syllables («го‿дин‿ник»)
-      cuts.push(first === second || (SONORANTS.includes(first) && !SONORANTS.includes(second)) ? from + 1 : from);
+      else cuts.push(first === second || (SONORANTS.includes(first) && !SONORANTS.includes(second)) ? from + 1 : from);
     }
   }
   const out = [];
@@ -594,8 +620,8 @@ export function wordSyllables(word) {
   return out;
 }
 
-/** Words for this stage: the ladder words of two syllables and more, each with its picture. */
-export const SYLLABLE_WORDS = LADDER_WORDS.filter((w) => wordSyllables(w.word).length >= 2);
+/** Words for this stage: the reading words of two syllables and more (with a picture or plain). */
+export const SYLLABLE_WORDS = READING_WORDS.filter((w) => wordSyllables(w.word).length >= 2);
 
 /** Words made only of the given letters (any case): fewer syllables first, then shorter. */
 export function syllableWords(letters) {

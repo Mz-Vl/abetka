@@ -41,7 +41,7 @@ import {
   syllableWordLetters, wordSyllables,
 } from './data/reading.js';
 import { OWN_MAX, addOwnEntry, ownPools, ownText, ownWordsRoute, parseOwnSentences, parseOwnSyllables, parseOwnWords, singleSource } from './data/own-reading.js';
-import { canReadWith, lessonSource, letterSource } from './data/letter-reading.js';
+import { canReadWith, lessonSource, letterSource, readWithScreen } from './data/letter-reading.js';
 import { LESSON_PARTS, READING_PARTS, lessonPlan, lessonProgressText, nextStep, nextStepLabel, stepOfRoute } from './data/lesson-plan.js';
 import { OwnReading } from './state/own-reading.js';
 import { SyllablePicker } from './features/syllable-picker.js';
@@ -469,7 +469,7 @@ function updateLetterTitles() {
   $('step-label-lower').textContent = ch === 'Ь' ? 'Малий' : 'Маленька';
   const readBtn = $('btn-read-letter');
   readBtn.hidden = !canReadWith(ch, learnedLetters());
-  readBtn.href = readWithHref(ch);
+  readBtn.href = readWithHref(ch, readWithScreen(ch, learnedLetters()));
   readBtn.textContent = `📖 Читай з ${ch}`;
   const sayBtn = $('btn-say-letter');
   sayBtn.hidden = !twisterOf(ch);
