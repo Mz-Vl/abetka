@@ -490,7 +490,7 @@ describe('syllables with я, ю, є, ї', () => {
   it('«М’який приголосний» is a kind of its own, and one of the mix', () => {
     expect(BLEND_KINDS).toContain('soft');
     expect(MIX_KINDS).toContain('soft');
-    expect(BLEND_KIND_NAME.soft).toBe('М’який приголосний: + я, ю, є (ля, ню)');
+    expect(BLEND_KIND_NAME.soft).toBe('М’які: м’який приголосний + я, ю, є, ї (ля, ню)');
     const letters = ['л', 'н', 'а', 'о', 'я', 'ю'];
     const round = makeBlendRound(letters, seeded(4), null, null, 'soft');
     expect(round).toHaveLength(ROUND_SIZE);

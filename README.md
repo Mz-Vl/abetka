@@ -147,8 +147,11 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   with are shown, vowels red and consonants blue («Склади з вивчених літер: А М Н О У»), or «Мої склади: N», or
   «Склади з літерою Г». «✏️ Змінити» opens a panel: every letter the slide reads, a tap adds or takes one away —
   the reading switches to «Вибрані» (`readingChosen`; in the reading exercises «Вивчені / Усі / Вибрані / Мої») —
-  and the kind of syllables («Мікс / ма / ам / мак / ама / сто», `blendKind`). The round is a row under it: read ✓,
-  the one now, those to come.
+  and the kind of syllables (`blendKind`): each button has a name over an example — «Мікс / усі види», «Злиття / ма»,
+  «М’які / ля», «З голосної / ам», «Закриті / мак», «Два склади / ама», «Збіг / сто». With «Мої» there are no letters
+  to pick: the panel leads to «Свої склади» («✏️ Додати чи змінити мої склади») to add or type more, and a kind none of
+  the own syllables is cannot be picked (when it was picked before, the note says «серед моїх складів немає» and the
+  round is a mix). The round is a row under it: read ✓, the one now, those to come.
 - **Reading — word ladder:** a word from the learned letters (or NUSH stages 1–2 while they make fewer than 3 words)
   is built up rung by rung, one letter more each time; the new letter is underlined. The first rung is the known first
   letter; the child reads each next rung aloud, then taps it to hear it — a check, not a model. The whole word shows
