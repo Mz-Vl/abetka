@@ -17,7 +17,9 @@ const chips = (page) => page.locator('#blend-from-letters .blend-from-chip');
 const round = (page) => page.locator('#blend-round li');
 const note = (page) => page.locator('#blend-note');
 const edit = (page) => page.locator('#btn-blend-edit');
-const kindBtn = (page, text) => page.locator('[data-blend-kind]', { hasText: new RegExp(`^${text}$`, 'u') });
+// a kind button by its example («ам») or «Мікс»; it shows the kind's name over the example
+const KIND_OF = { Мікс: 'mix', ма: 'open', ля: 'soft', ам: 'closed', мак: 'cvc', ама: 'vcv', сто: 'cluster' };
+const kindBtn = (page, text) => page.locator(`[data-blend-kind="${KIND_OF[text]}"]`);
 const pickLetter = (page, ch) => page.locator(`.blend-pick-letter[data-letter="${ch}"]`);
 const lettersMode = (page, name) => page.locator('#screen-reading .reading-letters').getByRole('button', { name, exact: true });
 const roundTexts = async (page) => round(page).allTextContents().then((l) => l.map((t) => t.replace(' ✓', '')));
@@ -139,7 +141,7 @@ test.describe('«Склади»: where the syllables come from', () => {
     await expect(kindBtn(page, 'Мікс')).toHaveAttribute('aria-pressed', 'true');
     await kindBtn(page, 'ам').click();
     await expect(kindBtn(page, 'ам')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#blend-kind-name')).toHaveText('Голосний + приголосний (ам)');
+    await expect(page.locator('#blend-kind-name')).toHaveText('З голосної: голосний + приголосний (ам)');
     for (const t of await roundTexts(page)) expect(t, t).toMatch(/^[аоу][мн]$/u);
     await kindBtn(page, 'ама').click();
     for (const t of await roundTexts(page)) expect(t, t).toMatch(/^[аоу][мн][аоу]$/u);
@@ -166,6 +168,34 @@ test.describe('«Склади»: where the syllables come from', () => {
     await expect(page.locator('#blend-letters-part')).toBeHidden();
     await kindBtn(page, 'сто').click();
     await expect(round(page)).toHaveText(['сто', 'сто', 'сто', 'сто', 'сто']);
+  });
+
+  test('own syllables: the panel leads to «Свої склади» to add or type more; kinds none of them is are off', async ({ page }) => {
+    await seed(page, { settings: { readingLetters: 'own', blendKind: 'cvc' }, own: { syllables: ['ма', 'ам', 'сто'], words: [] } });
+    await page.goto('/#/reading');
+    // «мак» was picked before: none of the own syllables is like it
+    await expect(note(page)).toHaveText('Складів на зразок «мак» серед моїх складів немає — читаємо мікс.');
+    await edit(page).click();
+    await expect(kindBtn(page, 'ма')).toBeEnabled();
+    await expect(kindBtn(page, 'ам')).toBeEnabled();
+    await expect(kindBtn(page, 'сто')).toBeEnabled();
+    await expect(kindBtn(page, 'Мікс')).toBeEnabled();
+    for (const t of ['ля', 'мак', 'ама']) await expect(kindBtn(page, t), t).toBeDisabled();
+    await page.getByRole('link', { name: '✏️ Додати чи змінити мої склади' }).click();
+    await expect(page).toHaveURL(/#\/reading\/pick$/);
+    await expect(page.getByRole('heading', { name: 'Свої склади' })).toBeVisible();
+  });
+
+  test('the kinds have names over their examples; the letters panel has no link to the own syllables', async ({ page }) => {
+    await seed(page, { letters: ['М', 'Н', 'А', 'О', 'У'] });
+    await page.goto('/#/reading');
+    await edit(page).click();
+    await expect(page.locator('[data-blend-kind] .blend-kind-title')).toHaveText(['Мікс', 'Злиття', 'М’які', 'З голосної', 'Закриті', 'Два склади', 'Збіг']);
+    await expect(page.locator('[data-blend-kind] .blend-kind-ex')).toHaveText(['усі види', 'ма', 'ля', 'ам', 'мак', 'ама', 'сто']);
+    await expect(kindBtn(page, 'мак')).toHaveAccessibleName('Закриті мак');
+    await expect(page.locator('#blend-own-part')).toBeHidden();
+    // with letters every kind can be picked (a kind they do not make gives a mix and a note)
+    for (const t of Object.keys(KIND_OF)) await expect(kindBtn(page, t), t).toBeEnabled();
   });
 
   test('one letter («Читай з Г»): its syllables; one syllable from a lesson: no source', async ({ page }) => {

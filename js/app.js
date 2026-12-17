@@ -568,6 +568,8 @@ function renderBlendSource({ mode, letters, letterSrc, own, source, fallback = f
   $('blend-editor').hidden = !blendEditorOpen;
   // the letters can be picked when the syllables are made of letters
   $('blend-letters-part').hidden = Boolean(letterSrc || own);
+  // the own syllables are changed on «Свої склади»: the panel leads there
+  $('blend-own-part').hidden = !own;
   const grid = $('blend-letter-grid');
   if (!grid.children.length) {
     for (const ch of SLIDE_LETTERS) {
@@ -585,6 +587,8 @@ function renderBlendSource({ mode, letters, letterSrc, own, source, fallback = f
   grid.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(picked.has(b.dataset.letter))));
   const kind = blendKind();
   setPressed(document.querySelectorAll('[data-blend-kind]'), (b) => b.dataset.blendKind === kind);
+  // with the own syllables a kind none of them is cannot be picked
+  document.querySelectorAll('[data-blend-kind]').forEach((b) => { b.disabled = Boolean(own) && !hasBlendKind(source, b.dataset.blendKind); });
   $('blend-kind-name').textContent = BLEND_KIND_NAME[kind];
   return hasBlendKind(source, kind);
 }
@@ -653,7 +657,7 @@ function applyReadingLetters() {
       note.hidden = true;
       note.textContent = '';
       const source = { own: true, ...own };
-      if (trainer === blendTrainer) blendNote(note, renderBlendSource({ mode, own: `${ownList.length}`, source }));
+      if (trainer === blendTrainer) blendNote(note, renderBlendSource({ mode, own: `${ownList.length}`, source }), true);
       trainer.setLetters(source, blendKind());
       return;
     }
@@ -674,12 +678,13 @@ function applyReadingLetters() {
   });
 }
 
-/** When the letters make no syllables of the chosen kind, the round is a mix — and the note says so. */
-function blendNote(note, kindMade) {
+/** When the letters (or the own syllables) make no syllables of the chosen kind, the round is a mix — and the note says so. */
+function blendNote(note, kindMade, own = false) {
   if (kindMade) return;
   const kind = blendKind();
   const example = BLEND_KIND_NAME[kind].match(/\(([^),]+)/u)?.[1] || '';
-  note.append(`${note.textContent ? ' ' : ''}Складів на зразок «${example}» з цих літер не виходить — читаємо мікс.`);
+  const where = own ? 'серед моїх складів немає' : 'з цих літер не виходить';
+  note.append(`${note.textContent ? ' ' : ''}Складів на зразок «${example}» ${where} — читаємо мікс.`);
   note.hidden = false;
 }
 
