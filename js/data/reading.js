@@ -186,6 +186,16 @@ export function readingLetters(learned) {
  */
 export const isOwnSource = (source) => Boolean(source && !Array.isArray(source) && source.own);
 
+/**
+ * A round that starts with this item (one just added on the exercise screen, «✏️ Свої»): the item first (taken from
+ * where it was), the rest of the round after it, as many as there were (one at least).
+ */
+export function roundStartingWith(round, item, keyOf) {
+  const at = round.findIndex((it) => keyOf(it) === keyOf(item));
+  const rest = at < 0 ? round : [...round.slice(0, at), ...round.slice(at + 1)];
+  return [item, ...rest].slice(0, Math.max(round.length, 1));
+}
+
 /** A mixed round: the open syllables, then one of each of these kinds the letters make — from easy to harder. */
 export const MIX_KINDS = ['closed', 'soft', 'cvc', 'vcv', 'cluster'];
 /** …at most this many of them: a mixed round always has at least ROUND_SIZE − MIX_OTHERS open ones. */

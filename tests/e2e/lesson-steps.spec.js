@@ -136,6 +136,8 @@ test.describe('A lesson of steps', () => {
   test('any step opens from the strip; a step opened again after its round starts a new one', async ({ page }) => {
     await withLesson(page, LESSON);
     await page.goto('/#/reading/pictures/lesson');
+    // own words are added out of a lesson
+    await expect(page.locator('#btn-pic-own')).toBeHidden();
     await playPictures(page);
     await steps(page).nth(2).click();
     await expect(page).toHaveURL(/#\/say\/%D0%BC\/lesson$/);

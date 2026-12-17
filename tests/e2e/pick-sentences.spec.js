@@ -23,7 +23,8 @@ test.describe('reading: own sentences picked by a tap or typed in («Свої р
 
   test('opens from «Речення»; the built-in sentences come with pictures, by the letters they need', async ({ page }) => {
     await page.goto('/#/reading/sentences');
-    await page.locator('#screen-sentences').getByRole('link', { name: '✏️ Свої' }).click();
+    await page.locator('#screen-sentences').getByRole('button', { name: '✏️ Свої' }).click();
+    await page.locator('#screen-sentences').getByRole('link', { name: '📋 Вибрати зі списку' }).click();
     await expect(page).toHaveURL(/#\/reading\/pick\/sentences$/);
     await expect(page.getByRole('heading', { name: 'Свої речення' })).toBeVisible();
     await expect(page).toHaveTitle('Свої речення · Абетка · Першачок');

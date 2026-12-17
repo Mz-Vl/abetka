@@ -212,7 +212,14 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   words or sentences picker; in the dictation «✏️ Додати своє слово» opens the form for a word of one's own) and
   «✔ Завершити» (home, or back to the letter with «Читай з літерою»). A single item (`#/reading/one/…`) and lesson
   steps have no such choice. Tests: `tests/e2e/round-end.spec.js`.
-- **Reading — own words picked by a tap («Свої слова», `#/reading/pick/words`):** «✏️ Свої» on the ladder and
+- **Reading — add your own right there («✏️ Свої», `js/ui/own-add.js`):** «✏️ Свої» on «Склади», the ladder,
+  «По складах», «Картинки» and «Речення» opens a field on the card: a syllable, word or sentence typed there
+  («сом», «лампа 💡», «Кіт спить.») is checked as in the settings and for the exercise (`addOwnEntry`: «По складах» takes
+  words of two syllables or more, «Картинки» words with a picture — a built-in word gets its own), saved to the own
+  lists, the exercise switches to «Мої» and reads it first (`startWith`); one already there is read first too. What
+  does not fit is said with the reason, and nothing is saved. «📋 Вибрати зі списку» under the field opens the picker.
+  There is no «✏️ Свої» on a lesson step, with one letter or for one item. Tests: `tests/e2e/own-add.spec.js`.
+- **Reading — own words picked by a tap («Свої слова», `#/reading/pick/words`):** «📋 Вибрати зі списку» under «✏️ Свої» on the ladder and
   «По складах» (and the «Склади / Слова / Речення» tabs of the pickers) open a screen with all the built-in words, each
   with its drawing, in three groups — one syllable, two, three or more (`pickWordGroups`). A tap picks a word (with
   its picture) or takes it away; words can be typed in too («лото, море 🌊»): a built-in word typed without a
@@ -221,7 +228,7 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   (the ladder when all the words are of one syllable). «Показувати картинку, коли слово прочитано» (`wordPictures`)
   turns the picture after a word on the ladder and in «По складах» on or off — to read without the hint of a
   picture. «Свої склади», «Свої слова» and «Свої речення» share one picker (`js/features/own-picker.js`).
-- **Reading — own sentences («Свої речення», `#/reading/pick/sentences`):** «✏️ Свої» on «Речення» opens a screen with
+- **Reading — own sentences («Свої речення», `#/reading/pick/sentences`):** «📋 Вибрати зі списку» under «✏️ Свої» on «Речення» opens a screen with
   all the built-in sentences, each with its picture, in three groups by the letters they need — the first ones (NUSH
   stages 1–2), then with Д З Б Г Ґ Ч Х Ж Ш, then all (`pickSentenceGroups`). A tap picks one or takes it away; own
   ones are typed in, one per line (Enter adds them, Shift+Enter starts a new line), with a picture-emoji if you like
@@ -261,7 +268,7 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   of words with it, «Речення» of sentences with it — first those of the learned letters, then of NUSH stages 1–2, then any. The reading tabs keep
   the letter (`#/reading/ladder/with/г`…), an exercise with nothing of it is not offered, «Вивчені / Усі / Мої» are
   hidden, and «↩ До літери Г» leads back to the step it was opened from. No button for й and ь yet.
-- **Reading — «Свої склади» (`#/reading/pick`):** «✏️ Свої» on «Склади» opens a screen to pick the syllables to read:
+- **Reading — «Свої склади» (`#/reading/pick`):** «📋 Вибрати зі списку» under «✏️ Свої» on «Склади» opens a screen to pick the syllables to read:
   a tap on the grid (the open syllables of every consonant, a row each: «ма мо му ми мі ме») picks one, a second tap
   or its × above the grid takes it away; others («сом», «ал») are typed in and checked as in the settings. It is the
   same list as the own syllables of the settings, saved at every change (`js/features/syllable-picker.js`).

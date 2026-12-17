@@ -38,9 +38,9 @@ import { SentenceTrainer } from './features/sentence-trainer.js';
 import { sentenceLettersFor } from './data/sentences.js';
 import {
   BLEND_KINDS, BLEND_KIND_NAME, BLEND_VOWELS, FEW_OF_KIND, blendKindCount, IOTATED_VOWELS, LONG_CONSONANTS, SHORT_CONSONANTS, hasBlendKind, isOwnSource, ladderLetters, pictureLetters, readingLetters,
-  syllableWordLetters,
+  syllableWordLetters, wordSyllables,
 } from './data/reading.js';
-import { OWN_MAX, ownPools, ownText, ownWordsRoute, parseOwnSentences, parseOwnSyllables, parseOwnWords, singleSource } from './data/own-reading.js';
+import { OWN_MAX, addOwnEntry, ownPools, ownText, ownWordsRoute, parseOwnSentences, parseOwnSyllables, parseOwnWords, singleSource } from './data/own-reading.js';
 import { canReadWith, lessonSource, letterSource } from './data/letter-reading.js';
 import { LESSON_PARTS, READING_PARTS, lessonPlan, lessonProgressText, nextStep, nextStepLabel, stepOfRoute } from './data/lesson-plan.js';
 import { OwnReading } from './state/own-reading.js';
@@ -53,6 +53,7 @@ import { MathProgress } from './state/math-progress.js';
 import { ProgressStore } from './state/progress.js';
 import { Settings, isStorageAvailable } from './state/settings.js';
 import { $, setPressed } from './ui/dom.js';
+import { createOwnAdd } from './ui/own-add.js';
 import { createRoundEnd } from './ui/round-end.js';
 import { pluralUk } from './utils/plural.js';
 import { STEPS, digitHref, letterHref, navigate, parseHash, readWithHref, screenHref } from './ui/router.js';
@@ -723,6 +724,8 @@ function applyReadingLetters() {
   // a lesson reads its own letters: own words are added out of it
   $('btn-dict-own').hidden = Boolean(lessonSrc);
   if (lessonSrc && !$('dict-own-form').hidden) dictationTrainer.toggleOwnForm(false);
+  // «✏️ Свої» adds to the own lists: not while reading a lesson, a letter or one item
+  ownAdds.forEach((a) => a.setAvailable(!lessonSrc && !letterSrc && !app.readingItem));
   // each exercise falls back to its own starter letters; only the open one makes its round (the reading «bag»
   // counts a word as shown when its round is made). own — what it takes from the parent's lists, and what it is
   const pairs = {
@@ -927,6 +930,35 @@ dictationTrainer.onAddWord = (text) => {
   return { word: fit[0].word };
 };
 sentenceTrainer.onRead = renderReadingCount;
+/**
+ * «✏️ Свої» on the reading exercises: a syllable, word or sentence typed right there goes to the own lists (as in the
+ * settings), the exercise switches to «Мої» and reads it first. check — what the exercise needs of a word.
+ */
+const ownAdds = [
+  [blendTrainer, { id: 'blend', kind: 'syllables', label: 'Свій склад: 2–4 літери, одна голосна', placeholder: 'ма, сом', pickHref: '#/reading/pick' }],
+  [ladderTrainer, { id: 'ladder', kind: 'words', label: 'Своє слово, можна з картинкою', placeholder: 'лампа 💡', pickHref: '#/reading/pick/words' }],
+  [syllableWordTrainer, {
+    id: 'sw', kind: 'words', label: 'Слово з двох складів і більше, можна з картинкою', placeholder: 'мама 👩', pickHref: '#/reading/pick/words',
+    check: (w) => (wordSyllables(w.word).length >= 2 ? null : 'для «По складах» — слово з двох складів і більше'),
+  }],
+  [pictureTrainer, {
+    id: 'pic', kind: 'words', label: 'Слово з картинкою-емодзі', placeholder: 'кіт 🐱', pickHref: '#/reading/pick/words',
+    check: (w) => (w.picture ? null : 'для «Картинок» — слово з картинкою-емодзі, як «кіт 🐱»'),
+  }],
+  [sentenceTrainer, { id: 'sent', kind: 'sentences', label: 'Своє речення, можна з картинкою', placeholder: 'Кіт спить. 😺', pickHref: '#/reading/pick/sentences' }],
+].map(([trainer, o]) => createOwnAdd({
+  ...o,
+  onAdd: (text) => {
+    const { own, item, added, error } = addOwnEntry(OwnReading.get(), o.kind, text, o.check);
+    if (error) return { error };
+    OwnReading.set(own);
+    Settings.set({ readingLetters: 'own' });
+    applyReadingLetters();
+    trainer.startWith(item);
+    trainer.ask();
+    return { item, added };
+  },
+}));
 /**
  * «Що далі?» at the end of a round of each reading exercise (out of a lesson): more, the own ones, or the end —
  * home, or back to the letter read with. list — what of an own source the round is made of.

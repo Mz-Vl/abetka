@@ -1,4 +1,5 @@
 import { speechManager } from '../audio/speech.js';
+import { isOwnSource, roundStartingWith } from '../data/reading.js';
 import { makeSentenceRound, sentenceWords } from '../data/sentences.js';
 import { ReadingProgress } from '../state/reading-progress.js';
 import { ReadingBag } from '../state/reading-bag.js';
@@ -50,6 +51,17 @@ export class SentenceTrainer {
     this.lettersKey = key;
     this.letters = Array.isArray(letters) ? [...letters] : letters;
     this.newRound();
+  }
+
+  /** The round starts with this sentence (just added on the screen, «✏️ Свої»), when the own lists have it. */
+  startWith(key) {
+    const keyOf = (s) => s.text;
+    const item = isOwnSource(this.letters) && (this.letters.sentences || []).find((it) => keyOf(it) === key);
+    if (!item) return;
+    this.onRoundStart?.(); // a «Що далі?» on the screen goes
+    this.round = roundStartingWith(this.round, item, keyOf);
+    this.index = 0;
+    this.newSentence();
   }
 
   newRound() {

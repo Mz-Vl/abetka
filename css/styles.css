@@ -1343,9 +1343,10 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .dict-magnet.hint { animation: dictGlow 1s ease-in-out infinite; }
 .dict-magnet:focus-visible { outline: 3px solid var(--primary-bright); outline-offset: 3px; }
 @keyframes dictGlow { 50% { box-shadow: 0 3px 0 var(--mag-shade), 0 0 0 6px var(--accent); } }
-.dict-own-form { margin: 4px 0 8px; }
-.dict-own-form .own-status.is-error { color: var(--error-fg); }
-.dict-own-form .own-status:not(.is-error) { color: var(--success-text); }
+.dict-own-form, .own-add-form { margin: 4px 0 8px; }
+.dict-own-form .own-status.is-error, .own-add-form .own-status.is-error { color: var(--error-fg); }
+.dict-own-form .own-status:not(.is-error), .own-add-form .own-status:not(.is-error) { color: var(--success-text); }
+.own-add-pick { align-self: flex-start; font-size: 14px; font-weight: 700; color: var(--primary); padding: 6px 0; }
 .dict-face { display: flex; justify-content: center; margin: 2px auto 0; width: max-content; }
 /* script magnets: the copybook letter drawn in the magnet's ink */
 .magnet .dict-script { width: 40px; height: 46px; overflow: visible; }
