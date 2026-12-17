@@ -68,7 +68,7 @@ test.describe('reading: drawn word pictures', () => {
         await expect(right.locator('img.word-pic')).toHaveAttribute('src', 'img/words/kit.svg');
       }
       await right.click();
-      await page.getByRole('button', { name: 'Далі' }).click();
+      if (i < 1) await page.getByRole('button', { name: 'Далі' }).click();
     }
     expect(seen.sort()).toEqual(['котик', 'море']);
   });

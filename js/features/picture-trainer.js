@@ -55,6 +55,7 @@ export class PictureTrainer {
   }
 
   newRound() {
+    this.onRoundStart?.(); // app.js: the «Що далі?» of the round before goes
     const last = this.round[this.round.length - 1];
     this.round = makePictureRound(this.letters, this.rnd, last && last.word, this.pick);
     this.index = 0;

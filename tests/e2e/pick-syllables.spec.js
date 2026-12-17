@@ -81,7 +81,7 @@ test.describe('reading: own syllables picked on the «Склади» screen («�
       seen.push(await page.locator('#blend-syl').getAttribute('aria-label'));
       await page.locator('#blend-track').focus();
       await page.keyboard.press('End');
-      await page.getByRole('button', { name: 'Далі' }).click();
+      if (i < 4) await page.getByRole('button', { name: 'Далі' }).click();
     }
     expect(new Set(seen)).toEqual(new Set(['Склад ма', 'Склад сом']));
     seen.slice(1).forEach((s, i) => expect(s).not.toBe(seen[i]));

@@ -5,14 +5,6 @@ import { ReadingBag } from '../state/reading-bag.js';
 import { pluralUk } from '../utils/plural.js';
 import { showPicture } from '../ui/picture.js';
 
-/** Scrolls the page just enough for `el` to be seen above the tab bar. */
-function keepVisible(el) {
-  const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const tabH = document.querySelector('.tab-bar')?.offsetHeight || 0;
-  const over = el.getBoundingClientRect().bottom - (window.innerHeight - tabH - 12);
-  if (over > 0) window.scrollBy({ top: over, behavior: still ? 'auto' : 'smooth' });
-}
-
 export const SENTENCE_TASK = 'Читай слово вголос і натискай на нього — перевір себе 🔊 Так до кінця речення.';
 export const SENTENCE_TASK_SPEECH = 'Читай речення по словах.';
 
@@ -30,10 +22,6 @@ export class SentenceTrainer {
     this.hintTextEl = document.getElementById('hint-text-sentences');
     this.speakBtn = document.getElementById('btn-speak-sentences');
     this.nextBtn = document.getElementById('btn-next-sentences');
-    this.controlsEl = document.getElementById('sent-controls');
-    this.endEl = document.getElementById('sent-end');
-    this.againBtn = document.getElementById('btn-sent-again');
-    this.exitLink = document.getElementById('sent-end-exit');
     this.rnd = rnd;
     this.pick = ReadingBag.picker('sentences', (s) => s.text, rnd);
     this.letters = [];
@@ -43,20 +31,14 @@ export class SentenceTrainer {
     this.done = false;
     this.speechText = SENTENCE_TASK_SPEECH;
     this.onRead = null;
-    this.exitHref = () => '#/'; // app.js: where «Завершити» leads (home, or back to the letter)
 
     this.nextBtn.addEventListener('click', () => this.goNext());
     this.speakBtn.addEventListener('click', () => speechManager.speak(this.speechText, this.speakBtn));
-    this.againBtn.addEventListener('click', () => {
-      this.newRound();
-      this.ask();
-      this.wordsEl.querySelector('.sent-word')?.focus({ preventScroll: true });
-    });
   }
 
-  /** All the sentences there are fit in one round (a parent's three): «again» reads the same ones. */
-  get allInRound() {
-    return !Array.isArray(this.letters) && (this.letters.sentences || []).length <= this.round.length;
+  /** The keyboard's focus on the first word (a new round from «Що далі?»). */
+  focusStart() {
+    this.wordsEl.querySelector('.sent-word')?.focus({ preventScroll: true });
   }
 
   get item() { return this.round[this.index]; }
@@ -71,6 +53,7 @@ export class SentenceTrainer {
   }
 
   newRound() {
+    this.onRoundStart?.(); // app.js: the «Що далі?» of the round before goes
     const last = this.round[this.round.length - 1];
     this.round = makeSentenceRound(this.letters, this.rnd, last && last.text, this.pick);
     this.index = 0;
@@ -99,7 +82,6 @@ export class SentenceTrainer {
     });
     this.pictureEl.hidden = true;
     this.pictureEl.textContent = '';
-    this.showEnd(false);
     this.countEl.textContent = `${this.index + 1} / ${this.round.length}`;
     this.setHint(SENTENCE_TASK, SENTENCE_TASK_SPEECH);
     this.nextBtn.classList.remove('ready');
@@ -159,8 +141,7 @@ export class SentenceTrainer {
     const n = this.round.length;
     const said = picture ? `${text} ${picture}` : text; // an own sentence may have no picture
     const shown = last ? `${said} Молодець — прочитано ${n} ${pluralUk(n, ['речення', 'речення', 'речень'])} ⭐` : `${said} Правильно ⭐`;
-    // the round is over: not another one by itself, but the choice — more, other sentences, or the end
-    if (last && !this.lessonMode) this.showEnd(true);
+
     // the last word is said too, like every other one, and only then the whole sentence
     const word = `${this.words[this.words.length - 1].say}.`;
     const speech = last ? `${word} ${text} Молодець!` : `${word} ${text}`;
@@ -184,19 +165,6 @@ export class SentenceTrainer {
       if (this.onRoundEnd?.()) return;
       this.newRound();
     }
-  }
-
-  /**
-   * The end of a round in place of «Далі»: «🔁 Ще речення» (or «Прочитати ще раз» when these are all there are),
-   * «✏️ Вибрати інші речення», «✔ Завершити».
-   */
-  showEnd(on) {
-    this.endEl.hidden = !on;
-    this.controlsEl.hidden = on;
-    if (!on) return;
-    this.againBtn.querySelector('span').textContent = this.allInRound ? '🔁 Прочитати ще раз' : '🔁 Ще речення';
-    this.exitLink.href = this.exitHref();
-    keepVisible(this.endEl);
   }
 
   shake(el) {

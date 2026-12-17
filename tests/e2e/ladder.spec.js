@@ -115,7 +115,7 @@ test.describe('reading: the word ladder', () => {
     const all = await page.evaluate(() => window.__spoken);
     for (const said of all) expect(said).not.toMatch(/^[а-яіїєґ]\.?$/u);
     expect(all.filter((s) => s === 'Читай по сходинках.')).toHaveLength(1);
-    await page.getByRole('button', { name: 'Далі' }).click();
+    await page.getByRole('button', { name: '🔁 Ще слова' }).click();
     await expect(page.locator('#ladder-count')).toHaveText('1 / 3');
   });
 

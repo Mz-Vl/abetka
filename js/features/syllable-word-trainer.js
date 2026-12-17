@@ -72,6 +72,7 @@ export class SyllableWordTrainer {
   }
 
   newRound() {
+    this.onRoundStart?.(); // app.js: the «Що далі?» of the round before goes
     const last = this.round[this.round.length - 1];
     this.round = makeSyllableRound(this.letters, this.rnd, last && last.word, this.pick);
     this.index = 0;

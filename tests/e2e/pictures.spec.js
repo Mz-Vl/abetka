@@ -105,7 +105,7 @@ test.describe('reading: find the picture', () => {
     expect(read.sort()).toEqual(['лама', 'мама', 'мило']);
     await expect(hint(page)).toHaveText(/^«(мама|лама|мило)» .+ Молодець — прочитано 3 слова ⭐$/u);
     await expect.poll(() => page.evaluate(() => window.__spoken.at(-1))).toBe('Молодець!');
-    await page.getByRole('button', { name: 'Далі' }).click();
+    await page.getByRole('button', { name: '🔁 Ще слова' }).click();
     await expect(page.locator('#pic-count')).toHaveText('1 / 3');
     await expect(hint(page)).toHaveText('Прочитай слово сам і натисни на його картинку.');
     await page.goto('/#/');

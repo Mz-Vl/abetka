@@ -117,7 +117,7 @@ test.describe('reading: a word by syllables', () => {
     const all = await page.evaluate(() => window.__spoken);
     for (const said of all) expect(said).not.toMatch(/^[а-яіїєґ]\.?$/u);
     expect(all.filter((s) => s === 'Читай по складах.')).toHaveLength(1);
-    await page.getByRole('button', { name: 'Далі' }).click();
+    await page.getByRole('button', { name: '🔁 Ще слова' }).click();
     await expect(page.locator('#sw-count')).toHaveText('1 / 3');
   });
 

@@ -30,7 +30,7 @@ test.describe('reading with one letter («Читай з літерою»)', () =
       kinds.push(label);
       await page.locator('#blend-track').focus();
       await page.keyboard.press('End');
-      await page.getByRole('button', { name: 'Далі' }).click();
+      if (i < 4) await page.getByRole('button', { name: 'Далі' }).click();
     }
     // a closed one («аг») and one of three letters are in the round too
     expect(kinds.some((l) => /Склад [аоуиі]г$/.test(l))).toBe(true);
