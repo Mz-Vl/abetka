@@ -1,5 +1,7 @@
 import { speechManager } from '../audio/speech.js';
-import { TWISTERS, lineSpeech, markLetter, nextTwister, twisterOf, wholeSpeech } from '../data/tongue-twisters.js';
+import {
+  TWISTERS, TWISTER_LETTERS, lineSpeech, markLetter, nextTwister, openRhymeOf, rhymesOf, wholeSpeech,
+} from '../data/tongue-twisters.js';
 import { TongueProgress } from '../state/tongue-progress.js';
 import { showPicture } from '../ui/picture.js';
 
@@ -9,11 +11,13 @@ export const TONGUE_RATE = 0.82;
 /**
  * Чистомовки («Повторюй за мною»): the voice says a line, then the child says it aloud and taps «✅ Повторив»;
  * the next line is said on its own. After the last line — the whole rhyme together, and it is counted.
- * The sound of the rhyme is marked in its lines; tapping a line says it again.
+ * The sound of the rhyme is marked in its lines; tapping a line says it again. Each letter has a few rhymes: the
+ * letter chips choose the sound, the number buttons — the rhyme of it.
  */
 export class TongueTrainer {
   constructor() {
     this.chipsEl = document.getElementById('tw-chips');
+    this.rhymesEl = document.getElementById('tw-rhymes');
     this.pictureEl = document.getElementById('tw-picture');
     this.titleEl = document.getElementById('tw-title');
     this.linesEl = document.getElementById('tw-lines');
@@ -23,27 +27,29 @@ export class TongueTrainer {
     this.repeatBtn = document.getElementById('btn-tw-repeated');
     this.nextBtn = document.getElementById('btn-next-tw');
     this.twister = null;
-    /** Called with the letter of the rhyme to open (the app changes the address). */
+    /** Called with the letter and the number of the rhyme to open (no number: the letter's first one not done). */
     this.onOpen = null;
 
     this.listenBtn.addEventListener('click', () => this.listen(this.listenBtn));
     this.repeatBtn.addEventListener('click', () => this.repeated());
     this.nextBtn.addEventListener('click', () => {
-      const next = nextTwister(this.twister.letter, (l) => TongueProgress.isDone(l)) || nextTwister(this.twister.letter);
-      this.onOpen?.(next.letter);
+      // all said: simply the one after it
+      const next = nextTwister(this.twister.id, (id) => TongueProgress.isDone(id))
+        || TWISTERS[(TWISTERS.indexOf(this.twister) + 1) % TWISTERS.length];
+      this.onOpen?.(next.letter, next.n);
     });
     this.renderChips();
   }
 
   renderChips() {
     this.chipsEl.innerHTML = '';
-    for (const t of TWISTERS) {
+    for (const letter of TWISTER_LETTERS) {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'tw-chip';
-      b.dataset.letter = t.letter;
-      b.textContent = `${t.letter}${t.letter.toLowerCase()}`;
-      b.addEventListener('click', () => { if (t !== this.twister) this.onOpen?.(t.letter); });
+      b.dataset.letter = letter;
+      b.textContent = `${letter}${letter.toLowerCase()}`;
+      b.addEventListener('click', () => { if (letter !== this.twister?.letter) this.onOpen?.(letter); });
       this.chipsEl.appendChild(b);
     }
     this.syncChips();
@@ -51,17 +57,46 @@ export class TongueTrainer {
 
   syncChips() {
     this.chipsEl.querySelectorAll('.tw-chip').forEach((b) => {
-      const done = TongueProgress.isDone(b.dataset.letter);
-      b.classList.toggle('done', done);
+      const all = rhymesOf(b.dataset.letter);
+      const said = all.filter((t) => TongueProgress.isDone(t.id)).length;
+      b.classList.toggle('done', said === all.length);
+      b.classList.toggle('some', said > 0 && said < all.length);
       b.setAttribute('aria-pressed', String(b.dataset.letter === this.twister?.letter));
-      b.setAttribute('aria-label', `Чистомовка на ${b.dataset.letter}${done ? ', повторено' : ''}`);
+      b.setAttribute('aria-label', `Чистомовки на ${b.dataset.letter}${said ? `, повторено ${said} з ${all.length}` : ''}`);
+    });
+    this.rhymesEl.querySelectorAll('.tw-rhyme').forEach((b) => {
+      const done = TongueProgress.isDone(b.dataset.id);
+      b.classList.toggle('done', done);
+      b.setAttribute('aria-pressed', String(b.dataset.id === this.twister?.id));
+      b.setAttribute('aria-label', `Чистомовка ${b.textContent} з ${this.twister.count}${done ? ', повторено' : ''}`);
     });
   }
 
-  /** Opens the rhyme of the letter (the first one not done yet when there is none). */
-  open(letter) {
+  /** The number buttons of the letter's rhymes. */
+  renderRhymes() {
+    const { letter } = this.twister;
+    this.rhymesEl.innerHTML = '';
+    this.rhymesEl.setAttribute('aria-label', `Чистомовки на ${letter}`);
+    for (const t of rhymesOf(letter)) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tw-rhyme';
+      b.dataset.id = t.id;
+      b.textContent = String(t.n);
+      b.addEventListener('click', () => { if (t.id !== this.twister.id) this.onOpen?.(t.letter, t.n); });
+      this.rhymesEl.appendChild(b);
+    }
+  }
+
+  /**
+   * Opens a rhyme: by its id («М3»), or a letter's first one not done yet («М»), or — with neither — the first one
+   * not done at all. Returns the id of the rhyme opened.
+   */
+  open(key) {
     speechManager.stop();
-    this.twister = twisterOf(letter) || nextTwister(null, (l) => TongueProgress.isDone(l)) || TWISTERS[0];
+    const isDone = (id) => TongueProgress.isDone(id);
+    const k = String(key || '').toUpperCase();
+    this.twister = TWISTERS.find((t) => t.id === k) || openRhymeOf(k.replace(/\d+$/, ''), isDone) || nextTwister(null, isDone) || TWISTERS[0];
     this.step = 0; // the line to say; lines.length — the whole rhyme; lines.length + 1 — done
     const t = this.twister;
     showPicture(this.pictureEl, t.picture);
@@ -86,9 +121,10 @@ export class TongueTrainer {
       this.linesEl.appendChild(li);
     });
     this.lineEls = [...this.linesEl.querySelectorAll('.tw-line')];
+    this.renderRhymes();
     this.syncChips();
     this.render();
-    return this.twister.letter;
+    return this.twister.id;
   }
 
   get whole() { return this.step === this.twister.lines.length; }
@@ -143,7 +179,7 @@ export class TongueTrainer {
     if (this.finished) return;
     this.step += 1;
     if (this.finished) {
-      TongueProgress.finish(this.twister.letter);
+      TongueProgress.finish(this.twister.id);
       this.syncChips();
       this.render();
       speechManager.speak(this.speechText, null, true);
