@@ -16,6 +16,13 @@ async function learn(page, letters) {
  * `pause` ms apart. release — lift the finger at the end.
  */
 async function slide(page, { to = 1, steps = 14, pause = 70, release = true } = {}) {
+  // a finger slides only over what is on the screen, not under the tab bar (a tap at the top may have scrolled the
+  // track away)
+  await page.locator('#blend-track').evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const tab = document.querySelector('.tab-bar')?.offsetHeight || 0;
+    if (r.top < 0 || r.bottom > window.innerHeight - tab) el.scrollIntoView({ block: 'center' });
+  });
   const box = await page.locator('#blend-track').boundingBox();
   const y = box.y + box.height / 2;
   const x = (p) => box.x + 28 + (box.width - 56) * p;

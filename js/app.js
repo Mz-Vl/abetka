@@ -32,6 +32,8 @@ import { BlendTrainer } from './features/blend-trainer.js';
 import { LadderTrainer } from './features/ladder-trainer.js';
 import { SyllableWordTrainer } from './features/syllable-word-trainer.js';
 import { PictureTrainer } from './features/picture-trainer.js';
+import { DictationTrainer } from './features/dictation-trainer.js';
+import { dictationLetters, fitsDictation } from './data/dictation.js';
 import { SentenceTrainer } from './features/sentence-trainer.js';
 import { sentenceLettersFor } from './data/sentences.js';
 import {
@@ -110,6 +112,7 @@ const blendTrainer = new BlendTrainer();
 const ladderTrainer = new LadderTrainer();
 const syllableWordTrainer = new SyllableWordTrainer();
 const pictureTrainer = new PictureTrainer();
+const dictationTrainer = new DictationTrainer();
 const sentenceTrainer = new SentenceTrainer();
 const animatedByStep = { upper: upperTrainer, lower: lowerTrainer, words: wordTrainer };
 const panelByStep = {
@@ -170,7 +173,7 @@ function render() {
   document.querySelectorAll('.screen').forEach((el) => { el.hidden = el.dataset.screen !== route.screen; });
   document.querySelectorAll('[data-nav]').forEach((el) => {
     // The "Letters" tab stays highlighted while a letter is open, "Maths" while a digit is open
-    const current = el.dataset.nav === route.screen || (el.dataset.nav === 'home' && ['letter', 'reading', 'ladder', 'sylwords', 'pictures', 'sentences', 'pick', 'pickwords', 'picksentences', 'scriptfind', 'tongue'].includes(route.screen))
+    const current = el.dataset.nav === route.screen || (el.dataset.nav === 'home' && ['letter', 'reading', 'ladder', 'sylwords', 'pictures', 'sentences', 'dictation', 'pick', 'pickwords', 'picksentences', 'scriptfind', 'tongue'].includes(route.screen))
       || (el.dataset.nav === 'math' && ['digit', 'numline', 'examples', 'compare', 'bonds', 'scales', 'schulte'].includes(route.screen))
       // the parent's page opens from the settings
       || (el.dataset.nav === 'settings' && route.screen === 'stats');
@@ -257,16 +260,17 @@ function render() {
       schulteTrainer.ask();
       revealWork('schulte', { smooth: !isFirstRender });
     }
-  } else if (['reading', 'ladder', 'sylwords', 'pictures', 'sentences'].includes(route.screen)) {
+  } else if (['reading', 'ladder', 'sylwords', 'pictures', 'sentences', 'dictation'].includes(route.screen)) {
     const [trainer, title] = {
       reading: [blendTrainer, 'Читання'],
       ladder: [ladderTrainer, 'Драбинка слів'],
       sylwords: [syllableWordTrainer, 'Слово по складах'],
       pictures: [pictureTrainer, 'Знайди картинку'],
       sentences: [sentenceTrainer, 'Речення'],
+      dictation: [dictationTrainer, 'Диктант'],
     }[route.screen];
     app.screen = route.screen;
-    const item = route.screen === 'pictures' ? undefined : route.item;
+    const item = ['pictures', 'dictation'].includes(route.screen) ? undefined : route.item;
     document.title = pageTitle(route.screen, route.letter ? `${title} з літерою ${route.letter}` : title);
     // the same screen with another item of a lesson or another letter to read: start again with it
     if (screenChanged || item !== app.readingItem || route.letter !== app.readingLetter) {
@@ -327,7 +331,7 @@ function render() {
 const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 function revealWork(step = app.step, { smooth = true, onlyIfHidden = false } = {}) {
   // the maths screens have one task each: the digit or the number line
-  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds', scales: 'panel-scales', schulte: 'panel-schulte', scriptfind: 'panel-scriptfind', tongue: 'panel-tongue', reading: 'panel-reading', ladder: 'panel-ladder', sylwords: 'panel-sylwords', pictures: 'panel-pictures', sentences: 'panel-sentences' }[step];
+  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds', scales: 'panel-scales', schulte: 'panel-schulte', scriptfind: 'panel-scriptfind', tongue: 'panel-tongue', reading: 'panel-reading', ladder: 'panel-ladder', sylwords: 'panel-sylwords', pictures: 'panel-pictures', sentences: 'panel-sentences', dictation: 'panel-dictation' }[step];
   const panel = single ? $(single) : panelByStep[step];
   if (!panel) return;
   requestAnimationFrame(() => {
@@ -536,7 +540,7 @@ const learnedLetters = () => UKRAINIAN_ALPHABET_ORDER.filter((ch) => ProgressSto
  * is not offered; otherwise they lead to the usual exercises.
  */
 /** What each reading exercise takes from the material of one letter. */
-const letterLists = (src) => ({ reading: src.open, ladder: src.ladder, sylwords: src.sylwords, pictures: src.pictures, sentences: src.sentences });
+const letterLists = (src) => ({ reading: src.open, ladder: src.ladder, sylwords: src.sylwords, pictures: src.pictures, sentences: src.sentences, dictation: src.pictures.filter((w) => fitsDictation(w.word)) });
 
 function updateReadingTabs(letterSrc) {
   const lists = letterSrc && letterLists(letterSrc);
@@ -644,6 +648,7 @@ function applyReadingLetters() {
     sylwords: [syllableWordTrainer, 'sw-note', syllableWordLetters, own.sylwords, 'слів із двох складів і більше'],
     pictures: [pictureTrainer, 'pic-note', pictureLetters, own.pictures, 'слів із картинкою'],
     sentences: [sentenceTrainer, 'sent-note', sentenceLettersFor, own.sentences, 'речень'],
+    dictation: [dictationTrainer, 'dict-note', dictationLetters, own.pictures.filter((w) => fitsDictation(w.word)), 'коротких слів із картинкою (3–5 літер)'],
   };
   [pairs[app.screen]].filter(Boolean).forEach(([trainer, noteId, lettersOf, ownList, ownWhat]) => {
     const note = $(noteId);
@@ -744,7 +749,7 @@ document.querySelectorAll('[data-reading-letters]').forEach((btn) => btn.addEven
   if (mode === 'chosen' && app.screen === 'reading') blendEditorOpen = true;
   Settings.set({ readingLetters: mode });
   applyReadingLetters();
-  ({ ladder: ladderTrainer, sylwords: syllableWordTrainer, pictures: pictureTrainer, sentences: sentenceTrainer }[app.screen] || blendTrainer).ask();
+  ({ ladder: ladderTrainer, sylwords: syllableWordTrainer, pictures: pictureTrainer, sentences: sentenceTrainer, dictation: dictationTrainer }[app.screen] || blendTrainer).ask();
 }));
 // «Свої склади»: the picked syllables are the own syllables (the same list as in the settings)
 const syllablePicker = new SyllablePicker({
@@ -789,6 +794,7 @@ document.querySelectorAll('[data-blend-kind]').forEach((btn) => btn.addEventList
 ladderTrainer.onRead = renderReadingCount;
 syllableWordTrainer.onRead = renderReadingCount;
 pictureTrainer.onRead = renderReadingCount;
+dictationTrainer.onRead = renderReadingCount;
 sentenceTrainer.onRead = renderReadingCount;
 
 /** «Писані літери» on the home screen: letters found at the first try and the ones mixed up most. */

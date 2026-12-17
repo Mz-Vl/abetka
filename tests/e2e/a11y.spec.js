@@ -27,6 +27,8 @@ const pages = [
   ['reading', '/#/reading'],
   ['word ladder', '/#/reading/ladder'],
   ['word by syllables', '/#/reading/words'],
+  ['find the picture', '/#/reading/pictures'],
+  ['dictation', '/#/reading/dictation'],
   ['own syllables', '/#/reading/pick'],
   ['own words', '/#/reading/pick/words'],
   ['own sentences', '/#/reading/pick/sentences'],

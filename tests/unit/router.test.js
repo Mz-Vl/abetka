@@ -15,6 +15,9 @@ describe('router', () => {
     ['#/reading/ladder', { screen: 'ladder' }],
     ['#/reading/words', { screen: 'sylwords' }],
     ['#/reading/pictures', { screen: 'pictures' }],
+    ['#/reading/dictation', { screen: 'dictation' }],
+    ['#/reading/dictation/кіт', { screen: 'dictation' }],
+    ['#/reading/dictation/with/м', { screen: 'dictation', letter: 'М' }],
     ['#/reading/pick', { screen: 'pick' }],
     ['#/reading/pick/words', { screen: 'pickwords' }],
     ['#/reading/pick/sentences', { screen: 'picksentences' }],
@@ -94,7 +97,8 @@ describe('reading with a letter: the links', () => {
     expect(readWithHref('Г', 'sylwords')).toBe('#/reading/words/with/%D0%B3');
     expect(readWithHref('Г', 'pictures')).toBe('#/reading/pictures/with/%D0%B3');
     expect(readWithHref('Г', 'sentences')).toBe('#/reading/sentences/with/%D0%B3');
-    for (const screen of ['reading', 'ladder', 'sylwords', 'pictures', 'sentences']) {
+    expect(readWithHref('Г', 'dictation')).toBe('#/reading/dictation/with/%D0%B3');
+    for (const screen of ['reading', 'ladder', 'sylwords', 'pictures', 'sentences', 'dictation']) {
       expect(parseHash(readWithHref('Г', screen))).toEqual({ screen, letter: 'Г' });
     }
   });
