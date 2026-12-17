@@ -107,7 +107,7 @@ button { font-family: inherit; }
 /* 3. COMPONENTS */
 .card {
   background: var(--bg-card); border-radius: var(--radius-lg);
-  padding: 18px; box-shadow: var(--shadow-sm);
+  padding: 18px; border: 2px solid var(--ink); box-shadow: 0 3px 0 var(--board-frame);  /* cards on the board, outlined in marker ink */
   display: flex; flex-direction: column; gap: 12px;
 }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
@@ -309,7 +309,7 @@ body.audio-muted .form-card-speaker { opacity: 0.5; filter: grayscale(1); }
 .voice-notice.visible { display: block; }
 
 /* 5. HOME */
-.home-hero { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; background: transparent; box-shadow: none; padding: 8px 4px 0; }
+.home-hero { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; background: transparent; border: 0; box-shadow: none; padding: 8px 4px 0; }
 .home-hero > div { flex: 1 1 260px; }
 .letter-groups-container { display: flex; flex-direction: column; gap: 18px; }
 .letter-group-box { --group-accent: var(--primary-bright); }
@@ -334,7 +334,7 @@ b.legend-started::after { content: ''; position: absolute; top: -3px; right: -3p
 .lesson-legend .type-legend { border-top: 0; padding-top: 0; }
 b.legend-count { color: #3a1f00; background: #ffb340; border-radius: 50%; font-size: 13px; }
 
-.lesson-card { background: linear-gradient(135deg, #e9f8ee, #f4fbf6); }
+.lesson-card { background: var(--success-bg); border-color: var(--success); }
 .lesson-card-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .lesson-card-title { flex: 1 1 180px; font-size: 19px; font-weight: 700; color: var(--success-text); }
 
@@ -817,14 +817,14 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); font-weight: 700;
 }
 .sf-find { font-size: 20px; }
-.sf-target { display: inline-block; min-width: 1.6em; padding: 0 12px; border-radius: 12px; color: #fff; background: var(--primary, #007aff); font-size: 32px; line-height: 1.3; text-align: center; }
+.sf-target { display: inline-block; min-width: 1.6em; padding: 0 12px; border-radius: 12px; color: #fff; background: var(--primary); box-shadow: 0 3px 0 var(--primary-hover); font-family: var(--font-magnet); font-size: 32px; line-height: 1.3; text-align: center; }
 .sf-task .speak-btn { width: 40px; height: 40px; }
 .sf-count { font-size: 15px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .sf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 8px; width: 100%; max-width: 900px; margin: 0 auto 12px; }
 .sf-grid[data-case="both"] { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
 .sf-tile {
   display: flex; align-items: center; justify-content: center; gap: 0; padding: 4px; aspect-ratio: 1;
-  border: 2px solid transparent; border-radius: 14px; background: #f4f7ff; cursor: pointer;
+  border: 2px solid var(--board-frame); border-radius: 14px; background: #fff; box-shadow: 0 3px 0 var(--board-frame); cursor: pointer;
   transition: transform 0.15s var(--ease-spring), background 0.2s ease, border-color 0.2s ease;
 }
 .sf-grid[data-case="both"] .sf-tile { aspect-ratio: 1.45; padding: 2px 0; }
@@ -832,7 +832,7 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .sf-tile:focus-visible { outline: 3px solid var(--primary-bright); outline-offset: 2px; }
 .sf-letter { width: 100%; height: 100%; min-width: 0; overflow: visible; }
 .sf-grid[data-case="both"] .sf-letter { width: 50%; }
-.sf-tile.right { background: #dff5e4; border-color: #34c759; }
+.sf-tile.right { background: var(--success-bg); border-color: var(--success); }
 .sf-tile.wrong { background: #fff1f0; }
 .sf-tile.printed { border-color: #c7cdd6; }
 .sf-tile.shake { animation: shakeWrong 0.4s ease; }
@@ -847,11 +847,11 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 /* 9i. LETTERS: чистомовки — say a line after the voice; the sound of the rhyme is marked */
 .tw-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 8px 0 12px; }
 .tw-chip {
-  min-width: 46px; min-height: 40px; padding: 4px 8px; border: 0; border-radius: 12px; font: inherit; font-size: 17px; font-weight: 700;
-  color: var(--text-main); background: var(--fill); cursor: pointer; position: relative;
+  min-width: 46px; min-height: 40px; padding: 4px 8px; border: 2px solid var(--ink); border-radius: 10px; font: inherit; font-family: var(--font-magnet); font-size: 17px; font-weight: 800;
+  color: var(--text-main); background: #fff; box-shadow: 0 3px 0 var(--board-frame); cursor: pointer; position: relative;
 }
-.tw-chip[aria-pressed="true"] { color: #fff; background: var(--primary, #007aff); }
-.tw-chip.done::after { content: '✓'; position: absolute; top: -5px; right: -4px; font-size: 12px; color: #fff; background: #34c759; border-radius: 50%; width: 17px; height: 17px; line-height: 17px; text-align: center; }
+.tw-chip[aria-pressed="true"] { color: #fff; background: var(--primary); border-color: var(--primary); box-shadow: 0 3px 0 var(--primary-hover); }
+.tw-chip.done::after { content: '✓'; position: absolute; top: -5px; right: -4px; font-size: 12px; color: #fff; background: var(--success); border-radius: 50%; width: 17px; height: 17px; line-height: 17px; text-align: center; }
 .tw-card { padding: 14px 16px; border-radius: 18px; background: #fffaf0; margin-bottom: 12px; }
 .tw-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
 /* a drawn picture (ui/picture.js) takes the place of the emoji, at the size the emoji had */
@@ -883,9 +883,9 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 /* 10. LESSONS & SETTINGS — inset grouped lists */
 .lesson-list { display: flex; flex-direction: column; gap: 10px; }
 .lesson-item { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 12px; padding: 14px 16px; }
-.lesson-item.is-active { background: linear-gradient(135deg, #e9f8ee, #f4fbf6); box-shadow: inset 0 0 0 2px #34c759; }
+.lesson-item.is-active { background: var(--success-bg); border-color: var(--success); }
 .lesson-item-body { flex: 1 1 220px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.lesson-item-name { font-size: 17px; font-weight: 700; }
+.lesson-item-name { font-family: var(--font-hand); font-size: 22px; font-weight: 400; }
 .lesson-item-meta { font-size: 13px; color: var(--text-muted); font-weight: 500; }
 .lesson-item .letter-chips-row { gap: 4px; }
 .lesson-item-actions { display: flex; gap: 8px; align-items: center; }
@@ -948,17 +948,17 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .pick-chosen { display: flex; flex-wrap: wrap; gap: 6px; }
 .pick-chosen[hidden] { display: none; }
 .pick-chip {
-  display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 4px 8px 4px 12px; border: none; border-radius: 999px;
-  background: var(--primary); color: #fff; font: inherit; font-size: 20px; font-weight: 800; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 4px 8px 4px 12px; border: none; border-radius: 10px;
+  background: var(--primary); color: #fff; box-shadow: 0 3px 0 var(--primary-hover); font: inherit; font-family: var(--font-magnet); font-size: 20px; font-weight: 800; cursor: pointer;
 }
 .pick-x { font-size: 18px; opacity: 0.85; }
 .pick-grid { display: flex; flex-direction: column; gap: 6px; }
 .pick-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 .pick-syl {
-  min-height: 48px; padding: 0; border: 1.5px solid var(--separator); border-radius: 12px; background: var(--fill);
-  color: var(--text-main); font: inherit; font-size: 22px; font-weight: 800; cursor: pointer;
+  min-height: 48px; padding: 0; border: 2px dashed #9aa2ad; border-radius: 12px; background: #fff;
+  color: var(--text-main); font: inherit; font-family: var(--font-magnet); font-size: 22px; font-weight: 800; cursor: pointer;
 }
-.pick-syl[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+.pick-syl[aria-pressed="true"] { background: var(--primary); border: 2px solid var(--primary); color: #fff; box-shadow: 0 3px 0 var(--primary-hover); }
 .pick-syl:focus-visible, .pick-chip:focus-visible { outline: 3px solid var(--primary-soft); outline-offset: 2px; }
 .pick-controls { position: sticky; bottom: calc(var(--tab-bar-h) + env(safe-area-inset-bottom, 0px)); margin: 0 -18px -18px; padding: 10px 18px; background: var(--bg-card); border-top: 0.5px solid var(--separator); border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
 .pick-tabs { margin-left: auto; }
@@ -970,27 +970,27 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .pickw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
 .pickw-word {
   display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 96px; padding: 6px 4px;
-  border: 1.5px solid var(--separator); border-radius: 12px; background: var(--fill); color: var(--text-main);
-  font: inherit; font-size: 17px; font-weight: 800; cursor: pointer;
+  border: 2px dashed #9aa2ad; border-radius: 12px; background: #fff; color: var(--text-main);
+  font: inherit; font-family: var(--font-magnet); font-size: 17px; font-weight: 800; cursor: pointer;
 }
 .pickw-pic { font-size: 40px; line-height: 1; }
 .pickw-pic .word-pic { width: 52px; height: 52px; }
 .pickw-text { overflow-wrap: anywhere; }
-.pickw-word[aria-pressed="true"] { background: var(--primary-soft); border-color: var(--primary); box-shadow: inset 0 0 0 2px var(--primary); }
+.pickw-word[aria-pressed="true"] { border: 3px solid var(--primary); box-shadow: 0 3px 0 var(--primary-hover); }
 .pickw-word:focus-visible { outline: 3px solid var(--primary-soft); outline-offset: 2px; }
 /* «Свої речення»: the built-in sentences with their pictures, by the letters they need */
 .pick-form textarea { resize: vertical; min-height: 48px; line-height: 1.3; }
 .picks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px; }
 .picks-sentence {
   display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 12px 6px 8px; text-align: left;
-  border: 1.5px solid var(--separator); border-radius: 12px; background: var(--fill); color: var(--text-main);
+  border: 2px dashed #9aa2ad; border-radius: 12px; background: #fff; color: var(--text-main);
   font: inherit; font-size: 17px; font-weight: 700; cursor: pointer;
 }
 .picks-pic { flex-shrink: 0; width: 44px; font-size: 32px; line-height: 1; text-align: center; }
 .picks-pic .word-pic { width: 44px; height: 44px; }
-.picks-sentence[aria-pressed="true"] { background: var(--primary-soft); border-color: var(--primary); box-shadow: inset 0 0 0 2px var(--primary); }
+.picks-sentence[aria-pressed="true"] { border: 3px solid var(--primary); box-shadow: 0 3px 0 var(--primary-hover); }
 .picks-sentence:focus-visible { outline: 3px solid var(--primary-soft); outline-offset: 2px; }
-#picks-chosen .pick-chip { font-size: 16px; font-weight: 700; text-align: left; }
+#picks-chosen .pick-chip { font-family: var(--font-sans); font-size: 16px; font-weight: 700; text-align: left; }
 .settings-tip { margin: 8px 0 10px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--primary-soft); color: #0b3a75; font-size: 14px; font-weight: 600; }
 
 /* READING — blending two sounds: the letters fill with colour as the finger slides under them */
