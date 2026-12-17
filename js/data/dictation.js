@@ -3,7 +3,7 @@
  * sound after another. The magnets are the word's own letters and a couple of others, so the child must listen.
  */
 import { VOWEL_LETTERS } from './alphabet.js';
-import { isOwnSource, ladderLetters, randomPick, readableWords, wordSyllables } from './reading.js';
+import { LADDER_STARTER_LETTERS, isOwnSource, ladderLetters, randomPick, readableWords, wordSyllables } from './reading.js';
 
 export const DICTATION_ROUND_SIZE = 5;
 /** Short words only: a first grader builds 3–5 letters, a longer word is too many sounds to keep in mind. */
@@ -30,10 +30,32 @@ export function dictationLetters(learned) {
   return ladderLetters([]);
 }
 
-/** One round: DICTATION_ROUND_SIZE different words, shorter first; avoid — the last word of the round before. */
-export function makeDictationRound(letters, rnd = Math.random, avoid = null, pick = randomPick(rnd)) {
-  const all = isOwnSource(letters) ? letters.pictures.filter((w) => fitsDictation(w.word)) : dictationWords(letters);
-  return pick(all, DICTATION_ROUND_SIZE, avoid).sort((a, b) => [...a.word].length - [...b.word].length);
+/** The dictation words of a source: its own list ({ own: true, dictation }), or the words of the letters. */
+export function dictationPool(source) {
+  if (!isOwnSource(source)) return dictationWords(source);
+  return (source.dictation || source.pictures || []).filter((w) => fitsDictation(w.word));
+}
+
+/**
+ * The words a round is topped up with when its source has fewer than DICTATION_ROUND_SIZE: those of the fill
+ * letters and the starter letters, not already in the source.
+ */
+export function dictationFill(pool, fill) {
+  if (!fill) return [];
+  const have = new Set(pool.map((w) => w.word));
+  return dictationWords([...new Set([...fill, ...LADDER_STARTER_LETTERS])]).filter((w) => !have.has(w.word));
+}
+
+/**
+ * One round: DICTATION_ROUND_SIZE different words, shorter first; avoid — the last word of the round before.
+ * A source with fewer words (two own words, three of the chosen letters) gives all of them, and the round is
+ * topped up from the fill letters (null — not topped up: «Читай з літерою» keeps to its letter).
+ */
+export function makeDictationRound(source, rnd = Math.random, avoid = null, pick = randomPick(rnd), fill = null) {
+  const pool = dictationPool(source);
+  const picked = pick(pool, Math.min(DICTATION_ROUND_SIZE, pool.length), avoid);
+  if (picked.length < DICTATION_ROUND_SIZE) picked.push(...pick(dictationFill(pool, fill), DICTATION_ROUND_SIZE - picked.length, avoid));
+  return picked.sort((a, b) => [...a.word].length - [...b.word].length);
 }
 
 /**

@@ -4,6 +4,7 @@ import {
   SHORT_CONSONANTS, STARTER_LETTERS, blendSyllables, closedSyllables, clusterSyllables, cvcSyllables, softSyllables, vcvSyllables,
   wordSyllables,
 } from './reading.js';
+import { fitsDictation } from './dictation.js';
 
 /**
  * «Читай з літерою»: all the reading of one letter, as on a page of a primer — its syllables («га», «аг», «гам»),
@@ -78,8 +79,10 @@ export function letterSource(letter, learned = []) {
   const ladder = wordsWith(ch, learned, LADDER_WORDS.filter((w) => [...w.word].length <= LADDER_MAX_LETTERS));
   const sylwords = wordsWith(ch, learned, LADDER_WORDS.filter((w) => wordSyllables(w.word).length >= 2));
   const pictures = wordsWith(ch, learned, LADDER_WORDS.filter((w) => w.picture));
+  // the dictation: short words with a picture, widened as the others (not just those of `pictures` that are short)
+  const dictation = wordsWith(ch, learned, LADDER_WORDS.filter((w) => w.picture && fitsDictation(w.word)));
   const sentences = sentencesWith(ch, learned);
-  return { own: true, letter: ch, open, soft, closed, cvc, vcv, cluster, syllables: [...open, ...soft, ...closed, ...cvc, ...vcv, ...cluster], ladder, sylwords, pictures, sentences };
+  return { own: true, letter: ch, open, soft, closed, cvc, vcv, cluster, syllables: [...open, ...soft, ...closed, ...cvc, ...vcv, ...cluster], ladder, sylwords, pictures, dictation, sentences };
 }
 
 /** Whether there is anything to read with the letter (no: й, ь — not in syllables or the words yet). */

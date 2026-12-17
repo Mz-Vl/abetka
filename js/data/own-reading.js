@@ -4,6 +4,7 @@ import {
   BLEND_VOWELS, IOTATED_VOWELS, LADDER_WORDS, LONG_CONSONANTS, SHORT_CONSONANTS, SOFT_CONSONANTS, SOFT_VOWELS,
   makeSyllable, wordSyllables,
 } from './reading.js';
+import { fitsDictation } from './dictation.js';
 
 /**
  * A parent's own syllables, words and sentences for the reading exercises («Мої»): typed in the settings, checked here.
@@ -111,6 +112,8 @@ export function ownPools({ syllables = [], words = [], sentences = [] } = {}) {
     ladder: words.slice(),
     sylwords: words.filter((w) => wordSyllables(w.word).length >= 2),
     pictures: words.filter((w) => w.picture),
+    // the dictation: short words, a picture or not (the voice says the word)
+    dictation: words.filter((w) => fitsDictation(w.word)),
   };
 }
 

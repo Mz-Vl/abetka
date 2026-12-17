@@ -223,8 +223,16 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   «Читати» switches to «Мої» and reads them, shorter first, in rounds of 3.
 - **Reading — dictation with magnets (`#/reading/dictation`):** the other way round from reading: the voice says a
   word («Склади слово: сова.», again with 🔊) and the child builds it from magnets (`js/features/dictation-trainer.js`,
-  `js/data/dictation.js`). Words of 3–5 letters with a picture, from the same letters as «Картинки» (and «Мої» — the
-  own words with a picture that fit; with one letter — its words), shorter first, 5 a round, from the reading «bag».
+  `js/data/dictation.js`). Words of 3–5 letters with a picture, from the same letters as «Картинки» (and «Мої» — every
+  own word that fits, a picture or not; with one letter — its short words with a picture, widened to more letters as
+  the other exercises do), shorter first, 5 a round, from the reading «bag». A round with fewer words of its own (two
+  own words, a few chosen letters) has all of them and is topped up to 5 from the learned and the starter letters; the
+  note says so («Твоїх слів для диктанту: 2, ще 3 — з вивчених літер.»). «Читай з літерою» is not topped up.
+  **«✏️ Своє слово»** opens a field right on the card: the typed word («кіт 🐱») is checked as in the settings and for
+  3–5 letters, joins the own words (the same list as the settings and «Свої слова»), the dictation switches to «Мої»
+  and the round starts with it. **«Друковані / Писані»** — the magnets (and the letters already placed) show the
+  printed letters or the copybook script ones, drawn from the same strokes as the letter trainer; the choice is kept
+  (`dictationScript`).
   The magnets are the word's letters (twice when it has a letter twice) and two it does not have — a vowel and a
   consonant — mixed; vowels are red, consonants blue. A tap on the next letter makes the magnet fly to its place (its
   spot in the bank stays empty); a wrong one shakes and stays, and the voice says the word slowly by syllables
@@ -281,8 +289,8 @@ js/state/             progress, maths progress, lessons, settings (localStorage)
 js/features/          exercises: letter trainer (letters and digits), tracing, forms & game, words, number line, examples, comparing, number bonds, the scales, Schulte table, finding script letters, чистомовки, the dictation, lesson editor
 js/ui/                router, header sections and DOM helpers
 js/utils/             small helpers (Ukrainian plural forms)
-tests/unit/           Vitest: geometry baseline, words and syllables (their kinds and rounds), digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, comparing, number bonds and the scales, the Schulte table, finding script letters, чистомовки, the dictation (words, magnets), word pictures (a drawing for every word), speech text, router, the theme choice, site build, CI config
-tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, reading (where the syllables come from, picked letters, kinds), counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, the scales: tap, drag, keyboard, too much, balanced, the look, Schulte table), script letters, чистомовки, word pictures (load, fall back to the emoji), own words (pick, type, read, the picture switch), the dictation (magnets, wrong ones, the lit magnet, rounds, keyboard, one letter, «Мої»), settings, the dark theme (the system choice and the setting, no white flash, the green board, the paper stays light, the light board unchanged), the board look (self-hosted fonts, colours, magnet letters, section tiles, reading exercises, maths and the letter bar, settings, lessons and the «Свої» pickers, the reading tiles and the last old colours), accessibility (axe, in both themes)
+tests/unit/           Vitest: geometry baseline, words and syllables (their kinds and rounds), digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, comparing, number bonds and the scales, the Schulte table, finding script letters, чистомовки, the dictation (words, magnets, topping up a short round), word pictures (a drawing for every word), speech text, router, the theme choice, site build, CI config
+tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, reading (where the syllables come from, picked letters, kinds), counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, the scales: tap, drag, keyboard, too much, balanced, the look, Schulte table), script letters, чистомовки, word pictures (load, fall back to the emoji), own words (pick, type, read, the picture switch), the dictation (magnets, wrong ones, the lit magnet, rounds, keyboard, one letter, «Мої» topped up, own word right on the card, script magnets), settings, the dark theme (the system choice and the setting, no white flash, the green board, the paper stays light, the light board unchanged), the board look (self-hosted fonts, colours, magnet letters, section tiles, reading exercises, maths and the letter bar, settings, lessons and the «Свої» pickers, the reading tiles and the last old colours), accessibility (axe, in both themes)
 tests/golden/         geometry baseline captured from the old single-file version
 ```
 

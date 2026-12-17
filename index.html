@@ -1178,7 +1178,20 @@
         <div class="trainer-card">
           <div class="trainer-top-bar" data-work-start>
             <h1 class="stage-heading" id="heading-dictation">Диктант</h1>
+            <button type="button" class="ctrl-btn btn-secondary small pick-open-btn" id="btn-dict-own" aria-expanded="false" aria-controls="dict-own-form">✏️ Своє слово</button>
             <span class="ex-streak dict-count" id="dict-count">1 / 5</span>
+          </div>
+          <form class="pick-form dict-own-form" id="dict-own-form" hidden>
+            <label class="own-label" for="dict-own-input">Слово з 3–5 літер, можна з картинкою</label>
+            <div class="pick-form-row">
+              <input id="dict-own-input" type="text" placeholder="кіт 🐱" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+              <button type="submit" class="ctrl-btn btn-secondary small">Додати</button>
+            </div>
+            <div class="own-status" id="dict-own-status" role="status" hidden></div>
+          </form>
+          <div class="segmented small dict-face" role="group" aria-label="Які літери на магнітах">
+            <button type="button" class="segmented-btn" data-dict-script="print" aria-pressed="true">Друковані</button>
+            <button type="button" class="segmented-btn" data-dict-script="script" aria-pressed="false">Писані</button>
           </div>
           <p class="blend-note" id="dict-note" hidden></p>
           <div class="dict-task">
