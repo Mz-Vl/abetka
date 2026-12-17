@@ -1250,7 +1250,15 @@
             <button type="button" class="icon-btn speak-btn" id="btn-speak-sentences" aria-label="Послухати підказку" title="Послухати"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg></button>
             <span class="hint-banner-text" id="hint-text-sentences" aria-live="polite"></span>
           </div>
-          <div class="controls-bar" data-work-end>
+          <div class="round-end" id="sent-end" role="group" aria-labelledby="sent-end-title" hidden>
+            <p class="round-end-title" id="sent-end-title">Що далі?</p>
+            <div class="round-end-actions">
+              <button type="button" class="ctrl-btn btn-next" id="btn-sent-again"><span>🔁 Ще речення</span></button>
+              <a class="ctrl-btn btn-secondary" id="sent-end-pick" href="#/reading/pick/sentences">✏️ Вибрати інші речення</a>
+              <a class="ctrl-btn btn-secondary" id="sent-end-exit" href="#/">✔ Завершити</a>
+            </div>
+          </div>
+          <div class="controls-bar" id="sent-controls" data-work-end>
             <span class="controls-spacer"></span>
             <button type="button" class="ctrl-btn btn-next" id="btn-next-sentences">
               <span>Далі</span><span class="nudge" aria-hidden="true">➡️</span>
