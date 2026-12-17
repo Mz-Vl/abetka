@@ -46,7 +46,7 @@ test.describe('reading: own syllables and words («Мої»)', () => {
       seen.add((await page.locator('#blend-syl').getAttribute('aria-label')).replace('Склад ', ''));
       await page.locator('#blend-track').focus();
       await page.keyboard.press('End');
-      await page.getByRole('button', { name: 'Далі' }).click();
+      if (i < 4) await page.getByRole('button', { name: 'Далі' }).click();
     }
     expect([...seen].sort()).toEqual(['ал', 'ла', 'лак']);
     // no own words: the ladder reads the learned letters and says where to add words
@@ -68,7 +68,7 @@ test.describe('reading: own syllables and words («Мої»)', () => {
       const word = await page.locator('#pic-word').textContent();
       words.push(word);
       await page.locator(`#pic-options .pic-option[data-word="${word}"]`).click();
-      await page.getByRole('button', { name: 'Далі' }).click();
+      if (i < 1) await page.getByRole('button', { name: 'Далі' }).click();
     }
     expect(words.sort()).toEqual(['кіт', 'лампа']);
 

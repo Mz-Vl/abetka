@@ -146,8 +146,6 @@ test.describe('reading: blending two sounds', () => {
     expect(read[4]).toMatch(/^[аоу][мн][аоу]$/u);
     await expect(hint(page)).toHaveText(`«${read[4]}»! Молодець — прочитано 5 складів ⭐`);
     await expect.poll(() => lastSaid(page)).toBe('Молодець!');
-    await page.getByRole('button', { name: 'Далі' }).click();
-    await expect(page.locator('#blend-count')).toHaveText('1 / 5');
     // the voice said each syllable as a whole and never a single or stretched sound
     const all = await page.evaluate(() => window.__spoken);
     for (const s of read.slice(0, 4)) expect(all).toContain(s);
@@ -155,6 +153,10 @@ test.describe('reading: blending two sounds', () => {
     // the task is said once, when the screen opens — not before every syllable
     expect(all.filter((s) => s === 'Веди пальцем і читай.')).toHaveLength(1);
     for (const said of all) expect(said).not.toMatch(/^[а-яіїєґ]$|(.)\1\1/u);
+    // «Що далі?»: «Ще склади» is a new round, and its task is said again
+    await page.getByRole('button', { name: '🔁 Ще склади' }).click();
+    await expect(page.locator('#blend-count')).toHaveText('1 / 5');
+    await expect.poll(() => lastSaid(page)).toBe('Веди пальцем і читай.');
   });
 
   test('«Усі» reads with the whole alphabet and is remembered; «Вивчені» goes back', async ({ page }) => {

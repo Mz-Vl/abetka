@@ -37,7 +37,7 @@ import { DICTATION_MAX_LETTERS, DICTATION_MIN_LETTERS, DICTATION_ROUND_SIZE, dic
 import { SentenceTrainer } from './features/sentence-trainer.js';
 import { sentenceLettersFor } from './data/sentences.js';
 import {
-  BLEND_KINDS, BLEND_KIND_NAME, BLEND_VOWELS, FEW_OF_KIND, blendKindCount, IOTATED_VOWELS, LONG_CONSONANTS, SHORT_CONSONANTS, hasBlendKind, ladderLetters, pictureLetters, readingLetters,
+  BLEND_KINDS, BLEND_KIND_NAME, BLEND_VOWELS, FEW_OF_KIND, blendKindCount, IOTATED_VOWELS, LONG_CONSONANTS, SHORT_CONSONANTS, hasBlendKind, isOwnSource, ladderLetters, pictureLetters, readingLetters,
   syllableWordLetters,
 } from './data/reading.js';
 import { OWN_MAX, ownPools, ownText, ownWordsRoute, parseOwnSentences, parseOwnSyllables, parseOwnWords, singleSource } from './data/own-reading.js';
@@ -53,6 +53,7 @@ import { MathProgress } from './state/math-progress.js';
 import { ProgressStore } from './state/progress.js';
 import { Settings, isStorageAvailable } from './state/settings.js';
 import { $, setPressed } from './ui/dom.js';
+import { createRoundEnd } from './ui/round-end.js';
 import { pluralUk } from './utils/plural.js';
 import { STEPS, digitHref, letterHref, navigate, parseHash, readWithHref, screenHref } from './ui/router.js';
 import { SECTIONS, sectionOf, pageTitle } from './ui/sections.js';
@@ -926,8 +927,48 @@ dictationTrainer.onAddWord = (text) => {
   return { word: fit[0].word };
 };
 sentenceTrainer.onRead = renderReadingCount;
-// «✔ Завершити» at the end of a round: back to the letter read with, or home
-sentenceTrainer.exitHref = () => (app.readingLetter ? app.readingReturn || letterHref(app.readingLetter) : '#/');
+/**
+ * «Що далі?» at the end of a round of each reading exercise (out of a lesson): more, the own ones, or the end —
+ * home, or back to the letter read with. list — what of an own source the round is made of.
+ */
+const roundEnds = new Map([
+  [blendTrainer, { id: 'blend', list: 'syllables', more: '🔁 Ще склади', pick: '✏️ Вибрати свої склади', pickHref: '#/reading/pick' }],
+  [ladderTrainer, { id: 'ladder', list: 'ladder', more: '🔁 Ще слова', pick: '✏️ Вибрати свої слова', pickHref: '#/reading/pick/words' }],
+  [syllableWordTrainer, { id: 'sw', list: 'sylwords', more: '🔁 Ще слова', pick: '✏️ Вибрати свої слова', pickHref: '#/reading/pick/words' }],
+  [pictureTrainer, { id: 'pic', list: 'pictures', more: '🔁 Ще слова', pick: '✏️ Вибрати свої слова', pickHref: '#/reading/pick/words' }],
+  [sentenceTrainer, { id: 'sent', list: 'sentences', more: '🔁 Ще речення', pick: '✏️ Вибрати інші речення', pickHref: '#/reading/pick/sentences' }],
+  // the dictation adds its words right on the card
+  [dictationTrainer, { id: 'dict', list: 'dictation', more: '🔁 Ще слова', pick: '✏️ Додати своє слово', onPick: () => dictationTrainer.toggleOwnForm(true) }],
+].map(([trainer, o]) => [trainer, {
+  ...o,
+  end: createRoundEnd({
+    ...o,
+    nextBtn: trainer.nextBtn,
+    onAgain: () => {
+      trainer.newRound();
+      trainer.ask();
+      if (trainer.focusStart) trainer.focusStart();
+      else trainer.nextBtn.focus({ preventScroll: true });
+    },
+  }),
+}]));
+/** Whether the round had all there are to read (a parent's three sentences): «again» reads the same ones. */
+function allInRound(trainer, list) {
+  const src = trainer.letters;
+  if (!isOwnSource(src) || src.letter || src.single) return false;
+  const n = (src[list] || []).length;
+  // a dictation round topped up from the letters has more than the own words
+  return trainer.fill ? n === trainer.round.length : n <= trainer.round.length;
+}
+function showRoundEnd(trainer) {
+  const o = roundEnds.get(trainer);
+  // one syllable or word to read (from a lesson word): just «Далі», as before
+  if (!o || app.readingItem) return;
+  o.end.show({
+    allInRound: allInRound(trainer, o.list),
+    exitHref: app.readingLetter ? app.readingReturn || letterHref(app.readingLetter) : '#/',
+  });
+}
 
 /** The text of an exercise's «Далі» button. */
 function setNextText(trainer, text) {
@@ -942,9 +983,13 @@ const lessonPartOf = (trainer) => (trainer === tongueTrainer ? (app.tongueLesson
   : app.readingLesson && READING_PARTS.includes(app.screen) && trainerOf(app.screen) === trainer ? app.screen : null);
 const trainerOf = (screen) => ({ reading: blendTrainer, ladder: ladderTrainer, sylwords: syllableWordTrainer, pictures: pictureTrainer, sentences: sentenceTrainer, dictation: dictationTrainer }[screen]);
 [blendTrainer, ladderTrainer, syllableWordTrainer, pictureTrainer, sentenceTrainer, dictationTrainer, tongueTrainer].forEach((trainer) => {
+  trainer.onRoundStart = () => roundEnds.get(trainer)?.end.hide();
   trainer.onRoundDone = () => {
     const part = lessonPartOf(trainer);
-    if (!part) return;
+    if (!part) {
+      showRoundEnd(trainer);
+      return;
+    }
     LessonRun.mark(part);
     renderLessonSteps();
     const plan = currentPlan();

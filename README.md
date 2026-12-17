@@ -205,6 +205,13 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   sentence «Далі» gives way to «Що далі?» — «🔁 Ще речення» (a new round; «🔁 Прочитати ще раз» when the round
   had all the sentences there are, such as a parent's three), «✏️ Вибрати інші речення» (the own sentences picker)
   and «✔ Завершити» (home, or back to the letter with «Читай з літерою»).
+- **Reading — the end of a round («Що далі?», `js/ui/round-end.js`):** in every reading exercise — «Склади», the
+  ladder, «По складах», «Картинки», sentences and the dictation — the round does not roll into the next one by itself:
+  after its last item «Далі» gives way to «Що далі?» — «🔁 Ще склади / Ще слова / Ще речення» (a new round;
+  «🔁 Прочитати ще раз» when the round had all the own items there are), «✏️ Вибрати свої…» (the own syllables,
+  words or sentences picker; in the dictation «✏️ Додати своє слово» opens the form for a word of one's own) and
+  «✔ Завершити» (home, or back to the letter with «Читай з літерою»). A single item (`#/reading/one/…`) and lesson
+  steps have no such choice. Tests: `tests/e2e/round-end.spec.js`.
 - **Reading — own words picked by a tap («Свої слова», `#/reading/pick/words`):** «✏️ Свої» on the ladder and
   «По складах» (and the «Склади / Слова / Речення» tabs of the pickers) open a screen with all the built-in words, each
   with its drawing, in three groups — one syllable, two, three or more (`pickWordGroups`). A tap picks a word (with

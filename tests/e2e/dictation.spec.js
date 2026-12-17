@@ -133,7 +133,9 @@ test.describe('Dictation with magnets', () => {
       await buildWord(page, word);
       if (i === 4) await expect(hint(page)).toContainText('Молодець — складено 5 слів');
       await page.evaluate(() => { window.__spoken = []; });
-      await page.getByRole('button', { name: 'Далі' }).click();
+      // the round over: «Що далі?» in place of «Далі», and «Ще слова» is a new round
+      if (i < 4) await page.getByRole('button', { name: 'Далі' }).click();
+      else await page.getByRole('button', { name: '🔁 Ще слова' }).click();
     }
     expect(new Set(words).size).toBe(5);
     expect(words.map((w) => [...w].length)).toEqual([...words.map((w) => [...w].length)].sort((a, b) => a - b));
@@ -186,7 +188,7 @@ test.describe('Dictation with magnets', () => {
       words.push(word);
       await buildWord(page, word);
       await page.evaluate(() => { window.__spoken = []; });
-      await page.getByRole('button', { name: 'Далі' }).click();
+      if (i < 4) await page.getByRole('button', { name: 'Далі' }).click();
     }
     expect(new Set(words).size).toBe(5);
     expect(words).toEqual(expect.arrayContaining(['кіт', 'лото', 'ліс']));

@@ -82,6 +82,7 @@ export class BlendTrainer {
   }
 
   newRound() {
+    this.onRoundStart?.(); // app.js: the «Що далі?» of the round before goes
     const last = this.round[this.round.length - 1];
     this.round = makeBlendRound(this.letters, this.rnd, last && last.text, this.pick, this.kind);
     // load the sounds of the whole round now: they are ready when the child gets to them

@@ -157,6 +157,7 @@ export class DictationTrainer {
   }
 
   newRound() {
+    this.onRoundStart?.(); // app.js: the «Що далі?» of the round before goes
     const last = this.round[this.round.length - 1];
     this.round = makeDictationRound(this.letters, this.rnd, last && last.word, this.pick, this.fill);
     this.index = 0;
