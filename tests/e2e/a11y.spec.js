@@ -16,6 +16,8 @@ const pages = [
   ['examples', '/#/math/examples'],
   ['compare', '/#/math/compare'],
   ['count', '/#/math/count'],
+  ['neighbors', '/#/math/neighbors'],
+  ['shapes', '/#/math/shapes'],
   ['bonds', '/#/math/bonds'],
   ['scales', '/#/math/scales'],
   ['schulte table', '/#/math/schulte'],

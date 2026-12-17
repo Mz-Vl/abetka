@@ -15,6 +15,8 @@ import { NumberLineTrainer } from './features/number-line.js';
 import { ExamplesTrainer } from './features/examples-trainer.js';
 import { CompareTrainer } from './features/compare-trainer.js';
 import { CountTrainer } from './features/count-trainer.js';
+import { NeighborsTrainer } from './features/neighbors-trainer.js';
+import { ShapesTrainer } from './features/shapes-trainer.js';
 import { SCHULTE_KEYS, schulteKeyLabel, timeText } from './data/schulte.js';
 import { BondsTrainer } from './features/bonds-trainer.js';
 import { ScalesTrainer } from './features/scales-trainer.js';
@@ -93,6 +95,12 @@ countTrainer.onRangeChange = (max) => {
   Settings.set({ mathMax: max });
   revealWork('count', { onlyIfHidden: true });
 };
+const neighborsTrainer = new NeighborsTrainer({ max: Settings.get('mathMax') });
+neighborsTrainer.onRangeChange = (max) => {
+  Settings.set({ mathMax: max });
+  revealWork('neighbors', { onlyIfHidden: true });
+};
+const shapesTrainer = new ShapesTrainer();
 const compareTrainer = new CompareTrainer({ max: Settings.get('mathMax') });
 compareTrainer.onRangeChange = (max) => {
   Settings.set({ mathMax: max });
@@ -227,7 +235,7 @@ function render() {
   document.querySelectorAll('[data-nav]').forEach((el) => {
     // The "Letters" tab stays highlighted while a letter is open, "Maths" while a digit is open
     const current = el.dataset.nav === route.screen || (el.dataset.nav === 'home' && ['letter', 'reading', 'ladder', 'sylwords', 'pictures', 'sentences', 'dictation', 'pick', 'pickwords', 'picksentences', 'scriptfind', 'tongue'].includes(route.screen))
-      || (el.dataset.nav === 'math' && ['digit', 'numline', 'count', 'examples', 'compare', 'bonds', 'scales', 'schulte'].includes(route.screen))
+      || (el.dataset.nav === 'math' && ['digit', 'numline', 'count', 'neighbors', 'shapes', 'examples', 'compare', 'bonds', 'scales', 'schulte'].includes(route.screen))
       // the parent's page opens from the settings
       || (el.dataset.nav === 'settings' && route.screen === 'stats');
     if (current) el.setAttribute('aria-current', 'page');
@@ -265,6 +273,23 @@ function render() {
       countTrainer.setRange(Settings.get('mathMax'));
       countTrainer.ask();
       revealWork('count', { smooth: !isFirstRender });
+    }
+  } else if (route.screen === 'neighbors') {
+    app.screen = 'neighbors';
+    document.title = pageTitle('neighbors', 'Сусіди числа');
+    if (screenChanged) {
+      stopAllExercises();
+      neighborsTrainer.setRange(Settings.get('mathMax'));
+      neighborsTrainer.ask();
+      revealWork('neighbors', { smooth: !isFirstRender });
+    }
+  } else if (route.screen === 'shapes') {
+    app.screen = 'shapes';
+    document.title = pageTitle('shapes', 'Фігури');
+    if (screenChanged) {
+      stopAllExercises();
+      shapesTrainer.ask();
+      revealWork('shapes', { smooth: !isFirstRender });
     }
   } else if (route.screen === 'compare') {
     app.screen = 'compare';
@@ -406,7 +431,7 @@ function render() {
 const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 function revealWork(step = app.step, { smooth = true, onlyIfHidden = false } = {}) {
   // the maths screens have one task each: the digit or the number line
-  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', count: 'panel-count', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds', scales: 'panel-scales', schulte: 'panel-schulte', scriptfind: 'panel-scriptfind', tongue: 'panel-tongue', reading: 'panel-reading', ladder: 'panel-ladder', sylwords: 'panel-sylwords', pictures: 'panel-pictures', sentences: 'panel-sentences', dictation: 'panel-dictation' }[step];
+  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', count: 'panel-count', neighbors: 'panel-neighbors', shapes: 'panel-shapes', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds', scales: 'panel-scales', schulte: 'panel-schulte', scriptfind: 'panel-scriptfind', tongue: 'panel-tongue', reading: 'panel-reading', ladder: 'panel-ladder', sylwords: 'panel-sylwords', pictures: 'panel-pictures', sentences: 'panel-sentences', dictation: 'panel-dictation' }[step];
   const panel = single ? $(single) : panelByStep[step];
   if (!panel) return;
   requestAnimationFrame(() => {
@@ -1164,6 +1189,14 @@ function renderMath() {
   $('count-solved-count').hidden = !cnt.solved;
   $('count-solved-count').textContent = `Пораховано: ${cnt.solved.toLocaleString('uk-UA')} ⭐`
     + (cnt.best >= 2 ? ` · найбільше поспіль: ${cnt.best.toLocaleString('uk-UA')}` : '');
+  const nb = MathProgress.task('neighbors');
+  $('neighbors-solved-count').hidden = !nb.solved;
+  $('neighbors-solved-count').textContent = `Знайдено сусідів: ${nb.solved.toLocaleString('uk-UA')} ⭐`
+    + (nb.best >= 2 ? ` · найбільше поспіль: ${nb.best.toLocaleString('uk-UA')}` : '');
+  const sh = MathProgress.task('shapes');
+  $('shapes-solved-count').hidden = !sh.solved;
+  $('shapes-solved-count').textContent = `Завдань із фігурами: ${sh.solved.toLocaleString('uk-UA')} ⭐`
+    + (sh.best >= 2 ? ` · найбільше поспіль: ${sh.best.toLocaleString('uk-UA')}` : '');
   const cmp = MathProgress.task('compare');
   $('compare-solved-count').hidden = !cmp.solved;
   $('compare-solved-count').textContent = `Порівняно пар: ${cmp.solved.toLocaleString('uk-UA')} ⭐`
@@ -1423,6 +1456,8 @@ function renderStats() {
       examples: MathProgress.task('examples'),
       compare: MathProgress.task('compare'),
       count: MathProgress.task('count'),
+      neighbors: MathProgress.task('neighbors'),
+      shapes: MathProgress.task('shapes'),
       bonds: MathProgress.task('bonds'),
       scales: MathProgress.task('scales'),
       schulte: Object.fromEntries(SCHULTE_KEYS.map((k) => [k, MathProgress.schulte(k)])),
