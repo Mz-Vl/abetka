@@ -63,7 +63,7 @@ describe('parent stats', () => {
     snap.math.bonds = { solved: MIN_SOLVED_FOR_TIP - 1, firstTry: 0, best: 0 };
     const s = parentStats(snap);
     expect(LOW_FIRST_TRY).toBe(0.6);
-    expect(s.math.tasks.map((t) => [t.name, t.solved, t.firstTryPct, t.best])).toEqual([['Лічба', 0, 0, 0], ['Приклади', 20, 45, 4], ['Порівняння', 12, 92, 8], ['Склад числа', 4, 0, 0], ['Склад числа: терези', 0, 0, 0]]);
+    expect(s.math.tasks.map((t) => [t.name, t.solved, t.firstTryPct, t.best])).toEqual([['Лічба', 0, 0, 0], ['Сусіди числа', 0, 0, 0], ['Фігури', 0, 0, 0], ['Приклади', 20, 45, 4], ['Порівняння', 12, 92, 8], ['Склад числа', 4, 0, 0], ['Склад числа: терези', 0, 0, 0]]);
     expect(s.tips).toEqual(['Завдання «Приклади» поки даються важко: з першої спроби — 45 %. Покажіть на числовому промені, як рахувати.']);
     // exactly 60 % is not hard; bonds at the threshold of solved are
     snap.math.examples = { solved: 10, firstTry: 6 };

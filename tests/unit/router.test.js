@@ -46,6 +46,8 @@ describe('router', () => {
     ['#/math/examples', { screen: 'examples' }],
     ['#/math/compare', { screen: 'compare' }],
     ['#/math/count', { screen: 'count' }],
+    ['#/math/neighbors', { screen: 'neighbors' }],
+    ['#/math/shapes', { screen: 'shapes' }],
     ['#/math/bonds', { screen: 'bonds' }],
     ['#/math/scales', { screen: 'scales' }],
     ['#/script', { screen: 'scriptfind' }],

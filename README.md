@@ -18,6 +18,8 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
 | Maths | `#/math` | digits 0–9 in the school order (1 … 9, 0) with how many times each was written |
 | Digit | `#/math/<0–9>` | how to write the digit: morph → strokes → trace, then the next digit |
 | Counting | `#/math/count` | how many objects: 1–10 (or 11–20) in rows of five, pick the number on a pad |
+| Neighbours | `#/math/neighbors` | «? 7 ?»: the number before, then the one after, picked on a pad |
+| Shapes | `#/math/shapes` | «Знайди всі трикутники» among eight shapes of four kinds |
 | Number line | `#/math/line` | adding and subtracting within 10 or 20 by jumps of a frog: watch → try → a new example |
 | Examples | `#/math/examples` | examples within 10 or 20: pick the answer on a pad 0–10 (0–20); «На промені» shows the example on the number line |
 | Comparing | `#/math/compare` | comparing two numbers within 10 or 20 with objects: pick «>», «<» or «=» |
@@ -78,6 +80,23 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   than 60 % at the first try). «10 / 20» is the same setting as in the other maths: within 20 there are 11–20 objects
   and the pad is 1–20 (`js/data/count.js`, `js/features/count-trainer.js`). Tests: `tests/unit/count.test.js`,
   `tests/e2e/count.spec.js`.
+- **Neighbours of a number («Сусіди числа»):** «? 7 ?» — the number (1–9) between two empty slots; the slot asked
+  is lit, first the one before («Яке число стоїть перед числом 7?»), then the one after, both picked on a pad 0–10.
+  A right number fills its slot; a wrong one is red for a moment and stays a button. The hint never tells the
+  neighbour: first «Порахуй: яке число стоїть перед 7, коли рахуємо по порядку?», from the second mistake on that
+  side «на 1 менше» / «на 1 більше»; the number itself is named so («Ні, 7 — це саме число»). Both right: «6, 7, 8»
+  and «Сусіди числа сім — шість і вісім». A task without a mistake counts as at the first try (`abetka-math-v1`,
+  `neighbors`). Within 20 the number is 11–19 and the pad 0–20 (`mathMax`, shared). `js/data/neighbors.js`,
+  `js/features/neighbors-trainer.js`.
+- **Shapes («Фігури»):** «Знайди всі трикутники» (circles, squares, triangles or rectangles; never the same kind
+  twice in a row) among eight shapes, 2–4 of them of that kind. Each shape has its own colour, size and turn
+  (triangles of three forms, rectangles at least 1.7 times as long as high, squares turned at most 10°), so only the
+  shape tells them apart; a button is labelled «Фігура 3», not by its kind. How many there are is not shown. A right
+  tap marks the shape (✓); a wrong one is red for a moment and names it («Ні, це квадрат.»). A square is a rectangle
+  too, so rectangles are never asked among squares, while squares are asked among rectangles. The last one found:
+  «Молодець! Усі трикутники знайдено.» Counted in `abetka-math-v1` (`shapes`), shown on the card and to the parent
+  (a tip: look for the shapes at home). `js/data/shapes.js`, `js/features/shapes-trainer.js`. Tests:
+  `tests/unit/neighbors-shapes.test.js`, `tests/e2e/neighbors.spec.js`, `tests/e2e/shapes.spec.js`.
 - **Examples:** a random example within 10 («+», «−» or both) is shown and asked aloud («Скільки буде три плюс
   чотири?»); the child picks the answer on a pad 0–10. A wrong answer shakes and goes red for a moment, then stays
   a button like the others (no guessing by crossing the answers out), and the hint names the slip: the other operation

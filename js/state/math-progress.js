@@ -2,12 +2,12 @@
  * Maths progress (stored in this browser, apart from the letters):
  * { digits: { "3": { stars: 3, times: 2 } }, line: 5 } — best stars and how many times each digit was traced,
  * how many number-line examples the child solved («Спробуй»), and the tasks with an answer to pick —
- * counting («Лічба»), examples («Приклади»), comparisons («Порівняння») and number bonds («Склад числа»: the house and the scales): { solved, firstTry, best } — solved,
+ * counting («Лічба»), neighbours of a number («Сусіди числа»), shapes («Фігури»), examples («Приклади»), comparisons («Порівняння») and number bonds («Склад числа»: the house and the scales): { solved, firstTry, best } — solved,
  * solved without a mistake, the longest run without mistakes; the Schulte tables («Таблиця Шульте»):
  * { "4": { done, best }, "3-down": …, "4-x10": … } — tables done of each kind (see schulteKey) and the best time
  * in ms (0 — none yet).
  */
-const TASKS = ['examples', 'compare', 'bonds', 'scales', 'count'];
+const TASKS = ['examples', 'compare', 'bonds', 'scales', 'count', 'neighbors', 'shapes'];
 const freshTask = () => ({ solved: 0, firstTry: 0, best: 0 });
 export const MathProgress = (() => {
   const KEY = 'abetka-math-v1';
@@ -43,7 +43,7 @@ export const MathProgress = (() => {
     solveLine() { data.line += 1; save(); },
     lineSolved: () => data.line,
     /**
-     * A task solved ('count', 'examples', 'compare', 'bonds' or 'scales'); firstTry — without a wrong answer;
+     * A task solved ('count', 'neighbors', 'shapes', 'examples', 'compare', 'bonds' or 'scales'); firstTry — without a wrong answer;
      * run — how many in a row without mistakes now.
      */
     solveTask(task, firstTry, run = 0) {
