@@ -3,6 +3,7 @@
  */
 import { UKRAINIAN_ALPHABET_ORDER, letterType } from '../data/alphabet.js';
 import { normalizeTrainingWord, parseWordList, suggestWordsFor } from '../data/words.js';
+import { DEFAULT_LESSON_PARTS, LESSON_PARTS, lessonParts } from '../data/lesson-plan.js';
 import { LessonStore, autoLessonName, followLessonName } from '../state/lessons.js';
 import { $ } from '../ui/dom.js';
 
@@ -16,6 +17,7 @@ export function createLessonEditor({ onSaved, onDeleted }) {
   const nameInput = $('lesson-name');
   const lettersBox = $('lesson-letters');
   const wordsBox = $('lesson-words');
+  const partsBox = $('lesson-parts');
   const wordInput = $('lesson-word-input');
   const msg = $('lesson-msg');
   let draft = null;
@@ -40,6 +42,25 @@ export function createLessonEditor({ onSaved, onDeleted }) {
       });
       lettersBox.appendChild(b);
     });
+    // what the lesson is made of: a tap adds or takes away a part
+    partsBox.innerHTML = '';
+    LESSON_PARTS.forEach((part) => {
+      const on = draft.parts.includes(part.id);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'letter-chip-btn lesson-part-btn' + (on ? ' picked' : '');
+      b.dataset.part = part.id;
+      b.textContent = `${part.icon} ${part.name}`;
+      b.setAttribute('aria-pressed', String(on));
+      // toggled in place: the buttons stay where they are under the finger
+      b.addEventListener('click', () => {
+        const now = !draft.parts.includes(part.id);
+        draft.parts = now ? [...draft.parts, part.id] : draft.parts.filter((x) => x !== part.id);
+        b.classList.toggle('picked', now);
+        b.setAttribute('aria-pressed', String(now));
+      });
+      partsBox.appendChild(b);
+    });
     wordsBox.innerHTML = '';
     draft.words.forEach((w) => {
       const chip = document.createElement('button');
@@ -60,8 +81,8 @@ export function createLessonEditor({ onSaved, onDeleted }) {
   const open = (lesson) => {
     returnFocusTo = document.activeElement;
     draft = lesson
-      ? { id: lesson.id, name: lesson.name, letters: lesson.letters.slice(), words: (lesson.words || []).slice(), isNew: false }
-      : { id: `lesson-${Date.now()}`, name: '', letters: [], words: [], isNew: true };
+      ? { id: lesson.id, name: lesson.name, letters: lesson.letters.slice(), words: (lesson.words || []).slice(), parts: lessonParts(lesson), isNew: false }
+      : { id: `lesson-${Date.now()}`, name: '', letters: [], words: [], parts: DEFAULT_LESSON_PARTS.slice(), isNew: true };
     $('lesson-modal-title').textContent = draft.isNew ? 'Новий урок' : 'Редагувати урок';
     $('lesson-delete').hidden = draft.isNew;
     nameInput.value = draft.name;
@@ -118,10 +139,14 @@ export function createLessonEditor({ onSaved, onDeleted }) {
   $('lesson-save').addEventListener('click', () => {
     if (wordInput.value.trim()) addDraftWords();
     if (!draft.letters.length) { msg.textContent = 'Обери хоча б одну літеру.'; return; }
+    if (!draft.parts.length) { msg.textContent = 'Обери, що буде в уроці: хоча б одну частину.'; return; }
+    const onlyWords = draft.parts.length === 1 && draft.parts[0] === 'words';
+    if (onlyWords && !draft.words.length) { msg.textContent = 'Додай слова уроку або обери ще щось.'; return; }
     const name = nameInput.value.trim() || autoLessonName(draft.letters);
     const id = draft.id;
     const wasActive = LessonStore.active()?.id === id;
-    LessonStore.upsert({ id, name, letters: draft.letters, words: draft.words });
+    const parts = LESSON_PARTS.map((p) => p.id).filter((p) => draft.parts.includes(p));
+    LessonStore.upsert({ id, name, letters: draft.letters, words: draft.words, parts });
     close();
     onSaved(id, wasActive);
   });

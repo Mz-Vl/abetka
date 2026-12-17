@@ -33,6 +33,8 @@ export class TongueTrainer {
     this.listenBtn.addEventListener('click', () => this.listen(this.listenBtn));
     this.repeatBtn.addEventListener('click', () => this.repeated());
     this.nextBtn.addEventListener('click', () => {
+      // in a lesson, a rhyme said leads to the lesson's next step (app.js)
+      if (this.finished && this.onRoundEnd?.()) return;
       // all said: simply the one after it
       const next = nextTwister(this.twister.id, (id) => TongueProgress.isDone(id))
         || TWISTERS[(TWISTERS.indexOf(this.twister) + 1) % TWISTERS.length];
@@ -180,6 +182,7 @@ export class TongueTrainer {
     this.step += 1;
     if (this.finished) {
       TongueProgress.finish(this.twister.id);
+      this.onRoundDone?.();
       this.syncChips();
       this.render();
       speechManager.speak(this.speechText, null, true);

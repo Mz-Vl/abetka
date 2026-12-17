@@ -90,3 +90,28 @@ export function canReadWith(letter, learned = []) {
   const s = letterSource(letter, learned);
   return s.open.length > 0 || s.ladder.length > 0;
 }
+
+/**
+ * The reading of a lesson: the syllables, words and sentences of each of its letters (as «Читай з літерою», with
+ * the lesson's letters counted as learned), together — each item once, in the order of the letters.
+ */
+export function lessonSource(letters, learned = []) {
+  const known = [...new Set([...learned, ...letters].map((ch) => ch.toUpperCase()))];
+  const sources = letters.map((ch) => letterSource(ch, known));
+  const merge = (list, keyOf) => {
+    const seen = new Set();
+    return sources.flatMap((s) => s[list]).filter((it) => {
+      const key = keyOf(it);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  };
+  const byText = (it) => it.text;
+  const byWord = (it) => it.word;
+  // letter: the round is made like one of a letter (see makeBlendRound)
+  const src = { own: true, letter: letters.join('').toLowerCase(), letters: letters.map((ch) => ch.toLowerCase()) };
+  for (const list of ['open', 'soft', 'closed', 'cvc', 'vcv', 'cluster', 'syllables', 'sentences']) src[list] = merge(list, byText);
+  for (const list of ['ladder', 'sylwords', 'pictures', 'dictation']) src[list] = merge(list, byWord);
+  return src;
+}
