@@ -362,3 +362,33 @@ export function addOwnSentences(list, text) {
   if (over.length) errors.push({ entry: over.join(' '), reason: `не більше ${OWN_MAX} речень` });
   return { list: out, added, errors };
 }
+
+// ---------------------------------------------------------------------------
+// «✏️ Свої» on an exercise screen: one syllable, word or sentence typed right there.
+// ---------------------------------------------------------------------------
+
+/** The own lists an exercise can add to: how to add, the key of an item, and the keys of what is typed. */
+const OWN_KINDS = {
+  syllables: { add: addOwnSyllables, key: (s) => s, parse: (t) => parseOwnSyllables(t).syllables },
+  words: { add: addOwnWords, key: (w) => w.word, parse: (t) => parseOwnWords(t).words.map((w) => w.word) },
+  sentences: { add: addOwnSentences, key: (s) => s.text, parse: (t) => parseOwnSentences(t).sentences.map((s) => s.text) },
+};
+
+/**
+ * What is typed on an exercise added to the own lists of its kind ('syllables' | 'words' | 'sentences'). check —
+ * the exercise's own condition for an item: null, or why it does not fit (in Ukrainian). Returns { own, item, added }
+ * — the new lists, the key of the first entry (to read first) and whether it is new — or { error } (nothing saved).
+ */
+export function addOwnEntry(own, kind, text, check = () => null) {
+  const { add, key, parse } = OWN_KINDS[kind];
+  const list = own[kind] || [];
+  const { list: out, errors } = add(list, text);
+  if (errors.length) return { error: `«${errors[0].entry}»: ${errors[0].reason}.` };
+  const keys = parse(text);
+  if (!keys.length) return { error: 'Напиши, що додати.' };
+  for (const k of keys) {
+    const reason = check(out.find((it) => key(it) === k));
+    if (reason) return { error: `«${k}»: ${reason}.` };
+  }
+  return { own: { ...own, [kind]: out }, item: keys[0], added: !list.some((it) => key(it) === keys[0]) };
+}

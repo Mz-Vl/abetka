@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   OWN_MAX, addOwnSyllables, ownEntries, ownPools, ownText, parseOwnSyllables, parseOwnWords, pickRows, readingRouteFor,
   singleSource, toggleOwnSyllable, pickWordGroups, toggleOwnWord, addOwnWords, ownWordsRoute,
-  SENTENCE_MAX_WORDS, ownSentenceEntries, parseOwnSentences, pickSentenceGroups, toggleOwnSentence, addOwnSentences,
+  SENTENCE_MAX_WORDS, ownSentenceEntries, parseOwnSentences, pickSentenceGroups, toggleOwnSentence, addOwnSentences, addOwnEntry,
 } from '../../js/data/own-reading.js';
 import { SENTENCES, makeSentenceRound, sentenceLetters } from '../../js/data/sentences.js';
 import {
-  BLEND_VOWELS, LONG_CONSONANTS, SHORT_CONSONANTS, SOFT_CONSONANTS, LADDER_WORDS, ROUND_SIZE, isOwnSource, makeBlendRound, makeLadderRound, makePictureRound, makeSyllableRound, pictureChoices, wordSyllables,
+  BLEND_VOWELS, LONG_CONSONANTS, SHORT_CONSONANTS, SOFT_CONSONANTS, LADDER_WORDS, ROUND_SIZE, isOwnSource, makeBlendRound, makeLadderRound, makePictureRound, makeSyllableRound, pictureChoices, roundStartingWith, wordSyllables,
 } from '../../js/data/reading.js';
 
 /** A seeded random: the same sequence every run. */
@@ -359,5 +359,67 @@ describe('own syllables with я, ю, є, ї', () => {
     expect([round[0], round[2], round[4]]).toEqual(['ля', 'ля', 'ля']);
     expect(['ям', 'ряд']).toContain(round[1]);
     expect(['ям', 'ряд']).toContain(round[3]);
+  });
+});
+
+describe('addOwnEntry: «✏️ Свої» on an exercise screen', () => {
+  const own = { syllables: ['ма'], words: [{ word: 'мама', picture: '' }], sentences: [] };
+
+  it('adds a syllable, a word, a sentence; the item to read first is the first one typed', () => {
+    expect(addOwnEntry(own, 'syllables', 'Сом, ла')).toEqual({ own: { ...own, syllables: ['ма', 'сом', 'ла'] }, item: 'сом', added: true });
+    const w = addOwnEntry(own, 'words', 'лампа 💡');
+    expect(w.own.words).toEqual([{ word: 'мама', picture: '' }, { word: 'лампа', picture: '💡' }]);
+    expect(w).toMatchObject({ item: 'лампа', added: true });
+    const s = addOwnEntry(own, 'sentences', 'кіт спить');
+    expect(s.own.sentences.map((x) => x.text)).toEqual(['Кіт спить.']);
+    expect(s.item).toBe('Кіт спить.');
+  });
+
+  it('one already there is read first and not added again', () => {
+    expect(addOwnEntry(own, 'syllables', 'ма')).toEqual({ own, item: 'ма', added: false });
+    expect(addOwnEntry(own, 'words', 'Мама')).toMatchObject({ item: 'мама', added: false });
+  });
+
+  it('a built-in word typed without a picture gets its own', () => {
+    expect(addOwnEntry(own, 'words', 'кіт').own.words.at(-1)).toEqual({ word: 'кіт', picture: '🐱' });
+  });
+
+  it('what is not taken is the error, and nothing is saved', () => {
+    expect(addOwnEntry(own, 'syllables', 'мама')).toEqual({ error: '«мама»: у складі має бути одна голосна (або так, як «ама»).' });
+    expect(addOwnEntry(own, 'words', 'cat')).toEqual({ error: '«cat»: лише українські літери, одне слово.' });
+    expect(addOwnEntry(own, 'words', '  ')).toEqual({ error: 'Напиши, що додати.' });
+    expect(addOwnEntry({ words: Array.from({ length: OWN_MAX }, (_, i) => ({ word: `w${i}`, picture: '' })) }, 'words', 'лампа').error).toMatch(/не більше 100 слів/u);
+  });
+
+  it('the exercise\'s own check: each entry, with the reason', () => {
+    const twoSyllables = (w) => (wordSyllables(w.word).length >= 2 ? null : 'два склади');
+    expect(addOwnEntry(own, 'words', 'кіт', twoSyllables)).toEqual({ error: '«кіт»: два склади.' });
+    expect(addOwnEntry(own, 'words', 'мишка, кіт', twoSyllables)).toEqual({ error: '«кіт»: два склади.' });
+    expect(addOwnEntry(own, 'words', 'мишка', twoSyllables)).toMatchObject({ item: 'мишка', added: true });
+    // the check sees the item as it is saved: a built-in word with its picture
+    const withPicture = (w) => (w.picture ? null : 'з картинкою');
+    expect(addOwnEntry(own, 'words', 'кіт', withPicture)).toMatchObject({ item: 'кіт' });
+    expect(addOwnEntry(own, 'words', 'мама', withPicture)).toEqual({ error: '«мама»: з картинкою.' });
+  });
+
+  it('a list missing from the own ones starts empty', () => {
+    expect(addOwnEntry({}, 'sentences', 'Мама вдома.')).toMatchObject({ own: { sentences: [{ text: 'Мама вдома.', picture: '' }] }, added: true });
+  });
+});
+
+describe('roundStartingWith', () => {
+  const key = (w) => w.word;
+  const r = ['а', 'б', 'в'].map((word) => ({ word }));
+  it('puts the item first and keeps the length', () => {
+    expect(roundStartingWith(r, { word: 'г' }, key).map(key)).toEqual(['г', 'а', 'б']);
+    expect(roundStartingWith(r, { word: 'в' }, key).map(key)).toEqual(['в', 'а', 'б']);
+  });
+  it('a round with the item twice (a few own syllables) keeps its other one', () => {
+    const twice = ['а', 'б', 'а', 'в'].map((word) => ({ word }));
+    expect(roundStartingWith(twice, { word: 'в' }, key).map(key)).toEqual(['в', 'а', 'б', 'а']);
+    expect(roundStartingWith(twice, { word: 'а' }, key).map(key)).toEqual(['а', 'б', 'а', 'в']);
+  });
+  it('an empty round gets just the item', () => {
+    expect(roundStartingWith([], { word: 'г' }, key).map(key)).toEqual(['г']);
   });
 });

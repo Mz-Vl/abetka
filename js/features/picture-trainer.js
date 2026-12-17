@@ -1,7 +1,7 @@
 import { speechManager } from '../audio/speech.js';
 import { VOWEL_LETTERS } from '../data/alphabet.js';
 import {
-  LADDER_WORDS, PICTURE_TASK, PICTURE_TASK_SPEECH, isOwnSource, makePictureRound, pictureChoices, wordSyllables,
+  LADDER_WORDS, PICTURE_TASK, PICTURE_TASK_SPEECH, isOwnSource, makePictureRound, pictureChoices, roundStartingWith, wordSyllables,
 } from '../data/reading.js';
 import { ReadingProgress } from '../state/reading-progress.js';
 import { ReadingBag } from '../state/reading-bag.js';
@@ -52,6 +52,17 @@ export class PictureTrainer {
     this.lettersKey = key;
     this.letters = Array.isArray(list) ? [...list] : list;
     this.newRound();
+  }
+
+  /** The round starts with this word (just added on the screen, «✏️ Свої»), when the own lists have it. */
+  startWith(key) {
+    const keyOf = (w) => w.word;
+    const item = isOwnSource(this.letters) && (this.letters.pictures || []).find((it) => keyOf(it) === key);
+    if (!item) return;
+    this.onRoundStart?.(); // a «Що далі?» on the screen goes
+    this.round = roundStartingWith(this.round, item, keyOf);
+    this.index = 0;
+    this.newWord();
   }
 
   newRound() {

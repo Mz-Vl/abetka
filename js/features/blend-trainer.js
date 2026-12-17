@@ -1,7 +1,7 @@
 import { SlideSound } from '../audio/slide-sound.js';
 import { speechManager } from '../audio/speech.js';
 import {
-  BLEND_TASK_SPEECH, ROUND_SIZE, blendTask, letterFill, makeBlendRound, minSlideMs, partAt, roundSounds, stretchOf,
+  BLEND_TASK_SPEECH, ROUND_SIZE, blendTask, isOwnSource, letterFill, makeBlendRound, minSlideMs, partAt, roundSounds, roundStartingWith, stretchOf,
 } from '../data/reading.js';
 import { ReadingProgress } from '../state/reading-progress.js';
 import { ReadingBag } from '../state/reading-bag.js';
@@ -79,6 +79,18 @@ export class BlendTrainer {
     this.letters = Array.isArray(letters) ? [...letters] : letters;
     this.kind = kind;
     this.newRound();
+  }
+
+  /** The round starts with this syllable (just added on the screen, «✏️ Свої»), when the own lists have it. */
+  startWith(key) {
+    const keyOf = (s) => s.text;
+    const item = isOwnSource(this.letters) && (this.letters.syllables || []).find((it) => keyOf(it) === key);
+    if (!item) return;
+    this.onRoundStart?.(); // a «Що далі?» on the screen goes
+    this.round = roundStartingWith(this.round, item, keyOf);
+    this.sound.prepare(roundSounds(this.round));
+    this.index = 0;
+    this.newSyllable();
   }
 
   newRound() {

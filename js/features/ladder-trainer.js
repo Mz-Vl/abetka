@@ -1,6 +1,6 @@
 import { speechManager } from '../audio/speech.js';
 import { VOWEL_LETTERS } from '../data/alphabet.js';
-import { LADDER_TASK, LADDER_TASK_SPEECH, ladderSteps, makeLadderRound } from '../data/reading.js';
+import { LADDER_TASK, LADDER_TASK_SPEECH, isOwnSource, ladderSteps, makeLadderRound, roundStartingWith } from '../data/reading.js';
 import { ReadingProgress } from '../state/reading-progress.js';
 import { ReadingBag } from '../state/reading-bag.js';
 import { showPicture } from '../ui/picture.js';
@@ -46,6 +46,17 @@ export class LadderTrainer {
     this.lettersKey = key;
     this.letters = Array.isArray(letters) ? [...letters] : letters;
     this.newRound();
+  }
+
+  /** The round starts with this word (just added on the screen, «✏️ Свої»), when the own lists have it. */
+  startWith(key) {
+    const keyOf = (w) => w.word;
+    const item = isOwnSource(this.letters) && (this.letters.ladder || []).find((it) => keyOf(it) === key);
+    if (!item) return;
+    this.onRoundStart?.(); // a «Що далі?» on the screen goes
+    this.round = roundStartingWith(this.round, item, keyOf);
+    this.index = 0;
+    this.newWord();
   }
 
   newRound() {

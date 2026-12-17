@@ -11,7 +11,8 @@ test.describe('reading: own syllables picked on the «Склади» screen («�
 
   test('opens from «Склади»; a tap picks a syllable and a second tap takes it away', async ({ page }) => {
     await page.goto('/#/reading');
-    await page.getByRole('link', { name: '✏️ Свої' }).click();
+    await page.getByRole('button', { name: '✏️ Свої' }).click();
+    await page.getByRole('link', { name: '📋 Вибрати зі списку' }).click();
     await expect(page).toHaveURL(/#\/reading\/pick$/);
     await expect(page.getByRole('heading', { name: 'Свої склади' })).toBeVisible();
     await expect(page).toHaveTitle('Свої склади · Абетка · Першачок');
@@ -134,7 +135,8 @@ test.describe('reading: own syllables picked on the «Склади» screen («�
 
   test('the phone «Back» goes back to «Склади»', async ({ page }) => {
     await page.goto('/#/reading');
-    await page.getByRole('link', { name: '✏️ Свої' }).click();
+    await page.getByRole('button', { name: '✏️ Свої' }).click();
+    await page.getByRole('link', { name: '📋 Вибрати зі списку' }).click();
     await expect(page).toHaveURL(/#\/reading\/pick$/);
     await page.goBack();
     await expect(page).toHaveURL(/#\/reading$/);

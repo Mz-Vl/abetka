@@ -24,7 +24,8 @@ test.describe('reading: own words picked by a tap or typed in («Свої сло
 
   test('opens from «По складах» and the ladder; the built-in words come with pictures, by syllables', async ({ page }) => {
     await page.goto('/#/reading/words');
-    await page.locator('#screen-sylwords').getByRole('link', { name: '✏️ Свої' }).click();
+    await page.locator('#screen-sylwords').getByRole('button', { name: '✏️ Свої' }).click();
+    await page.locator('#screen-sylwords').getByRole('link', { name: '📋 Вибрати зі списку' }).click();
     await expect(page).toHaveURL(/#\/reading\/pick\/words$/);
     await expect(page.getByRole('heading', { name: 'Свої слова' })).toBeVisible();
     await expect(page).toHaveTitle('Свої слова · Абетка · Першачок');
@@ -45,7 +46,8 @@ test.describe('reading: own words picked by a tap or typed in («Свої сло
     await expect(page).toHaveURL(/#\/reading\/pick\/words$/);
 
     await page.goto('/#/reading/ladder');
-    await page.locator('#screen-ladder').getByRole('link', { name: '✏️ Свої' }).click();
+    await page.locator('#screen-ladder').getByRole('button', { name: '✏️ Свої' }).click();
+    await page.locator('#screen-ladder').getByRole('link', { name: '📋 Вибрати зі списку' }).click();
     await expect(page).toHaveURL(/#\/reading\/pick\/words$/);
   });
 
