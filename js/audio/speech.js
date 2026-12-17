@@ -1,5 +1,11 @@
 import { prepareSpeechText } from './speech-text.js';
 
+/** Set once the "no Ukrainian voice" hint has been shown on this device, so it is not repeated. */
+export const VOICE_HINT_KEY = 'abetka-voice-hint-v1';
+/** The voice list loads in parts on some devices: it counts as settled after this long without changes. */
+export const VOICE_SETTLE_MS = 4000;
+export const NO_UK_VOICE_HINT = 'ℹ️ На цьому пристрої немає українського голосу, тому звучить стандартний. Щоб додати: Налаштування → Мова → Синтез мовлення → рушій Google → голос «Українська».';
+
 /**
  * Offline Ukrainian speech (Web Speech API)
  */
@@ -14,14 +20,14 @@ export class UkrainianSpeechManager {
     this.iconSoundOn = document.getElementById('icon-sound-on');
     this.iconSoundOff = document.getElementById('icon-sound-off');
     this.onToggle = null; // app.js persists the choice and updates the settings screen
-    this.noticeShown = false;
     this.speechSessionId = 0;
     this.phraseTimer = null;
 
     if (this.supported) {
       this.loadVoices();
+      this.scheduleVoiceCheck();
       if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
-        window.speechSynthesis.onvoiceschanged = () => this.loadVoices();
+        window.speechSynthesis.onvoiceschanged = () => { this.loadVoices(); this.scheduleVoiceCheck(); };
       }
     }
 
@@ -107,6 +113,29 @@ export class UkrainianSpeechManager {
     }
   }
 
+  /** Checks for a Ukrainian voice once the voice list has stopped changing (see VOICE_SETTLE_MS). */
+  scheduleVoiceCheck() {
+    clearTimeout(this.voiceCheckTimer);
+    this.voiceCheckTimer = setTimeout(() => this.checkVoices(), VOICE_SETTLE_MS);
+  }
+
+  /**
+   * Shows the "no Ukrainian voice" hint only when the device has really loaded its voices and none of them is
+   * Ukrainian, and only once per device. An empty list means the voices are not loaded yet: say nothing.
+   */
+  checkVoices() {
+    let voices = [];
+    try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { return; }
+    if (voices.length === 0) return;
+    this.loadVoices();
+    try {
+      if (this.ukVoice) { localStorage.removeItem(VOICE_HINT_KEY); return; }
+      if (localStorage.getItem(VOICE_HINT_KEY)) return;
+      localStorage.setItem(VOICE_HINT_KEY, '1');
+    } catch (e) { /* no storage: still show it, once per visit */ }
+    this.showNotice(NO_UK_VOICE_HINT);
+  }
+
   showNotice(msg) {
     if (!this.noticeEl) return;
     this.noticeEl.textContent = msg;
@@ -186,11 +215,6 @@ export class UkrainianSpeechManager {
 
     try {
       if (!this.ukVoice) this.loadVoices();
-      const voices = window.speechSynthesis.getVoices() || [];
-      if (voices.length > 0 && !this.ukVoice && !this.noticeShown) {
-        this.noticeShown = true;
-        this.showNotice('ℹ️ Український голосовий пакет не встановлено в системі — звук читається стандартним голосом.');
-      }
 
       if (triggerEl) {
         this.activeTriggerEl = triggerEl;
@@ -234,8 +258,8 @@ export class UkrainianSpeechManager {
           if (currentSession !== this.speechSessionId) return;
           const code = ev && ev.error;
           if (!started && !this.ukVoice && !this.langFallback && (code === 'language-unavailable' || code === 'voice-unavailable' || code === 'synthesis-failed' || code === 'synthesis-unavailable')) {
+            // quietly retry with the system voice; the hint about a missing voice comes from checkVoices()
             this.langFallback = true;
-            this.showNotice('ℹ️ На планшеті немає українського голосу, тому звучить стандартний. Щоб додати український: Налаштування → Мова → Синтез мовлення (Текст у мовлення) → рушій Google → встановити голос «Українська».');
             speakPhraseAt(index);
             return;
           }
@@ -251,6 +275,8 @@ export class UkrainianSpeechManager {
           // watchdog: if speech has not started within 2.5 s, tell the user what to check
           setTimeout(() => {
             if (currentSession !== this.speechSessionId || started) return;
+            // some engines never fire onstart: if the voice is already talking, all is well
+            try { if (window.speechSynthesis.speaking) return; } catch (e) { /* ignore */ }
             if (!this.ukVoice && !this.langFallback) {
               this.langFallback = true;
               try { window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }

@@ -370,6 +370,15 @@ audio session (otherwise the silent switch mutes the sounds but not the voice), 
 state after the voice has spoken. `#/voice-check` (group Д) plays «ммм» and «ааа» and shows the audio state, to find
 why a device is silent.
 
+### Voice notices
+
+The strip at the top (`#voice-notice`) speaks up only when something is really wrong. Voices load in parts on many
+phones, so the hint «На цьому пристрої немає українського голосу…» waits until the voice list has not changed for 4 s
+(`VOICE_SETTLE_MS`), says nothing while the list is still empty, and shows once per device (`abetka-voice-hint-v1`;
+forgotten as soon as a Ukrainian voice turns up). A speech error without a Ukrainian voice quietly retries with the
+system voice, and a voice that talks without firing `onstart` is no longer cut off. «Озвучення не запустилося» stays
+for speech that really does not start. Tests: `tests/e2e/voice-notice.spec.js` with a fake speech engine.
+
 ## Running locally
 
 ```bash
