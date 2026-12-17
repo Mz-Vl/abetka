@@ -80,6 +80,29 @@ test('чистомовки: the letter chips are magnets; the open one is blue',
   expect(await css(open, 'boxShadow')).toContain(BLUE_EDGE);
 });
 
+test('чистомовки: the rhyme numbers are round magnets; the open one is blue, a said one green and ticked', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('abetka-tongue-v1', JSON.stringify({ done: { 'М1': 1 } })));
+  await page.goto('/#/say/м/2');
+  const nums = page.locator('#tw-rhymes .tw-rhyme');
+  const [said, open, other] = [nums.nth(0), nums.nth(1), nums.nth(2)];
+  await expect(open).toHaveAttribute('aria-pressed', 'true');
+  expect(await css(other, 'backgroundColor')).toBe(WHITE);
+  expect(await css(other, 'borderTopColor')).toBe(INK);
+  expect(await css(other, 'borderTopLeftRadius')).toBe('50%');
+  expect(await css(other, 'boxShadow')).toContain(FRAME);
+  expect(await font(other)).toBe('Rubik');
+  expect(await css(open, 'backgroundColor')).toBe(BLUE);
+  expect(await css(open, 'boxShadow')).toContain(BLUE_EDGE);
+  expect(await css(said, 'backgroundColor')).toBe(GREEN_BG);
+  expect(await css(said, 'borderTopColor')).toBe(GREEN);
+  expect(await said.evaluate((el) => getComputedStyle(el, '::after').content)).toBe('"✓"');
+  expect(await other.evaluate((el) => getComputedStyle(el, '::after').content)).toBe('none');
+  // a letter with some rhymes said: a green dot, not a tick
+  const chip = page.locator('#tw-chips .tw-chip[data-letter="М"]');
+  expect(await chip.evaluate((el) => getComputedStyle(el, '::after').backgroundColor)).toBe(GREEN);
+  expect(await chip.evaluate((el) => getComputedStyle(el, '::after').content)).toBe('""');
+});
+
 test('script letters: the asked letter is a magnet, the tiles are white; a right tap turns green', async ({ page }) => {
   await page.goto('/#/script');
   const target = page.locator('#sf-target');

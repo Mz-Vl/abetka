@@ -95,7 +95,7 @@ sfTrainer.onMode = ({ caseMode, order }) => {
   revealWork('scriptfind', { onlyIfHidden: true });
 };
 const tongueTrainer = new TongueTrainer();
-tongueTrainer.onOpen = (letter) => { location.hash = `#/say/${encodeURIComponent(letter.toLowerCase())}`; };
+tongueTrainer.onOpen = (letter, n) => { location.hash = `#/say/${encodeURIComponent(letter.toLowerCase())}${n ? `/${n}` : ''}`; };
 const blendTrainer = new BlendTrainer();
 const ladderTrainer = new LadderTrainer();
 const syllableWordTrainer = new SyllableWordTrainer();
@@ -209,17 +209,20 @@ function render() {
       revealWork('bonds', { smooth: !isFirstRender });
     }
   } else if (route.screen === 'tongue') {
-    // #/say opens the rhyme left last time (or the first one not done)
-    const letter = route.letter || Settings.get('tongueLetter');
-    const changed = screenChanged || tongueTrainer.twister?.letter !== twisterOf(letter)?.letter;
+    // #/say opens the rhyme left last time (or the first one not done); #/say/м — a rhyme of М, #/say/м/3 — the third
+    const key = route.letter ? `${route.letter}${route.n || ''}` : Settings.get('tongueLetter');
+    const open = tongueTrainer.twister;
+    const changed = screenChanged || !open
+      || (route.letter ? (route.n ? open.id !== key : open.letter !== route.letter) : open.id !== twisterOf(key)?.id);
     app.screen = 'tongue';
     if (changed) {
       stopAllExercises();
-      Settings.set({ tongueLetter: tongueTrainer.open(letter) });
+      Settings.set({ tongueLetter: tongueTrainer.open(key) });
       tongueTrainer.ask();
       revealWork('tongue', { smooth: !isFirstRender });
     }
-    document.title = pageTitle('tongue', `Чистомовка на ${tongueTrainer.twister.letter}`);
+    const { letter: twLetter, n: twN, count: twCount } = tongueTrainer.twister;
+    document.title = pageTitle('tongue', `Чистомовка на ${twLetter}, ${twN} з ${twCount}`);
   } else if (route.screen === 'scriptfind') {
     app.screen = 'scriptfind';
     document.title = pageTitle('scriptfind', 'Писані літери');

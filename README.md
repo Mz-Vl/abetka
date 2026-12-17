@@ -13,7 +13,7 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
 |---|---|---|
 | Home | `#/` | letter picker, progress, "Continue", current lesson |
 | Letter | `#/letter/А/<step>` | 5 steps: `upper` → `lower` → `forms` → `game` → `words` |
-| Чистомовки | `#/say`, `#/say/<letter>` | short rhymes on one sound («Ма-ма-ма — в нас іде зима.»): the voice says a line, the child says it after it |
+| Чистомовки | `#/say`, `#/say/<letter>`, `#/say/<letter>/<n>` | short rhymes on one sound («Ма-ма-ма — в нас іде зима.»): the voice says a line, the child says it after it |
 | Script letters | `#/script` | the whole script alphabet in a table: hear a letter, see it printed, find its script form |
 | Maths | `#/math` | digits 0–9 in the school order (1 … 9, 0) with how many times each was written |
 | Digit | `#/math/<0–9>` | how to write the digit: morph → strokes → trace, then the next digit |
@@ -100,13 +100,18 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   `3-down`, `4-x10`, `4-down-x100`…; the card lists the records as «1–16», «16–1», «10–90»…).
 - **Tracing:** touching the canvas stops an auto-scroll that is still running, and the page never auto-scrolls
   while a finger is on the canvas, so the canvas does not slide under the finger.
-- **Чистомовки («Повторюй за мною»):** 18 short rhymes of our own, one for each consonant from М to Щ, in the order
-  the letters are learned. Each is a chant of three syllables and a line that rhymes with it («Ги-ги-ги — ми ліпили
+- **Чистомовки («Повторюй за мною»):** 90 short rhymes of our own, five for each of 18 consonants from М to Щ, the
+  letters in the order they are learned. Each is a chant of three syllables and a line that rhymes with it («Ги-ги-ги — ми ліпили
   пироги.»); the sound is marked in colour. The voice says the line a little slower (the chant syllable by syllable:
   «Ма, ма, ма — …»); when it has finished, the hint says «Тепер ти! Повтори вголос» and «✅ Повторив» lights up. Then
   the next line is said on its own; after the last one — the whole rhyme together. A tap on a line says it again.
-  A rhyme said to the end is counted (`abetka-tongue-v1`), its chip gets ✓, and «Далі» opens the next one not done.
-  `#/say` opens the rhyme left last. On a letter screen «🗣 Чистомовка» opens the rhyme of the letter. The speech
+  The letter chips choose the sound, the round number buttons 1–5 under them — the rhyme of it (`#/say/р/3`). A rhyme
+  said to the end is counted (`abetka-tongue-v1`, by rhyme: `{ done: { "Р3": 1 } }`; a key saved with the letter
+  alone, from the time of one rhyme a letter, counts as its first rhyme): its number turns green with ✓, the letter
+  chip gets a green dot, and ✓ once all five are said. «Далі» opens the next rhyme not said — the rest of the same
+  sound first, then the next sound; with everything said, simply the next one. `#/say/р` opens the first rhyme of Р
+  not said yet, `#/say` — the rhyme left last. On a letter screen «🗣 Чистомовка» opens the rhymes of the letter.
+  The home card and the parent page count the rhymes said out of 90. The speech
   manager got an `onEnd` callback for this: called when the text is said to the end (or at once with the sound off).
 - **Script letters («Знайди писану літеру»):** all 33 script letters in one table — as pairs «Аа», only capitals or
   only small ones («Аа / А / а»), in alphabet order or shuffled («А–Я / 🔀 Перемішати»; every press shuffles again,

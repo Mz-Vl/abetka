@@ -36,8 +36,11 @@ export function parseHash(hash, isKnownLetter = () => true) {
   if (parts[0] === 'lessons') return { screen: 'lessons' };
   if (parts[0] === 'script') return { screen: 'scriptfind' };
   if (parts[0] === 'say') {
+    // #/say/м — a letter's rhyme (the first one not done); #/say/м/3 — its third rhyme
     const letter = (parts[1] || '').toUpperCase();
-    return [...letter].length === 1 && isKnownLetter(letter) ? { screen: 'tongue', letter } : { screen: 'tongue' };
+    if (!([...letter].length === 1 && isKnownLetter(letter))) return { screen: 'tongue' };
+    const n = /^[1-9]\d?$/.test(parts[2] || '') ? Number(parts[2]) : null;
+    return n ? { screen: 'tongue', letter, n } : { screen: 'tongue', letter };
   }
   if (parts[0] === 'reading') {
     // reading with one letter: #/reading/with/г, #/reading/ladder/with/г…

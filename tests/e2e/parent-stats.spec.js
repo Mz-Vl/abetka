@@ -75,7 +75,7 @@ test.describe('for parents: the child’s progress (#/stats)', () => {
     await expect(page.locator('.stats-letters .progress-partial')).toHaveText(['О']);
     await expect(row(page, 'stats-reading-title', 'Склади')).toHaveText('64 склади');
     await expect(row(page, 'stats-reading-title', 'Речення')).toHaveText('0 речень');
-    await expect(row(page, 'stats-reading-title', 'Чистомовки')).toHaveText('1 з 18');
+    await expect(row(page, 'stats-reading-title', 'Чистомовки')).toHaveText('1 з 90');
     await expect(row(page, 'stats-script-title', 'Знайдено з першої спроби')).toHaveText('4 рази');
     await expect(row(page, 'stats-script-title', 'Плутає')).toHaveText('Д');
     await expect(row(page, 'stats-math-title', 'Цифри написано')).toHaveText('1 з 10');
