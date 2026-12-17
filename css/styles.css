@@ -802,6 +802,20 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 /* 9d. MATHS: examples — the answer pad 0–10 */
 .ex-equation { font-size: 40px; padding: 8px 28px; }
 .ex-streak { font-size: 14px; font-weight: 700; color: var(--accent-text); background: var(--streak-bg); padding: 4px 10px; border-radius: 999px; }
+/* «Лічба»: the objects in rows of five, a tap marks one as counted */
+.count-field { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 4px; width: fit-content; margin: 0 auto; }
+.count-row { display: flex; gap: 6px; }
+.count-item {
+  width: 52px; height: 52px; padding: 0; border: 2px solid transparent; border-radius: 14px; background: var(--fill);
+  font-size: 32px; line-height: 1; cursor: pointer; position: relative; transition: transform 0.15s ease, background-color 0.15s ease;
+}
+.count-item:active { transform: scale(0.92); }
+.count-item:focus-visible { outline: 3px solid var(--primary-bright); outline-offset: 2px; }
+.count-item[aria-pressed="true"] { background: var(--success-bg); border-color: var(--success); }
+.count-item[aria-pressed="true"]::after { content: '✓'; position: absolute; right: 2px; bottom: -2px; font-size: 15px; font-weight: 800; color: var(--success-text); }
+.count-field.solved .count-item { cursor: default; }
+.ex-pad.count-pad { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 380px) { .count-item { width: 46px; height: 46px; font-size: 28px; } }
 .ex-pad { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 /* within 20: 0–20 in three rows of seven */
 .ex-pad.wide { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }

@@ -12,7 +12,7 @@ export const SECTIONS = {
 
 const SCREEN_SECTION = {
   home: 'letters', letter: 'letters', lessons: 'letters', reading: 'letters', ladder: 'letters', sylwords: 'letters', pictures: 'letters', sentences: 'letters', dictation: 'letters', pick: 'letters', pickwords: 'letters', picksentences: 'letters', scriptfind: 'letters', tongue: 'letters',
-  math: 'math', digit: 'math', numline: 'math', examples: 'math', compare: 'math', bonds: 'math', scales: 'math', schulte: 'math',
+  math: 'math', digit: 'math', numline: 'math', count: 'math', examples: 'math', compare: 'math', bonds: 'math', scales: 'math', schulte: 'math',
 };
 
 /** Section key for a router screen: 'letters', 'math' or 'app'. */

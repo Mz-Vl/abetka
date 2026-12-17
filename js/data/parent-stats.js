@@ -18,6 +18,7 @@ import { SELF_CHECK_EXERCISES, cleanSelfCheck } from './self-check.js';
 
 /** The maths tasks with an answer to pick, as the parent knows them. */
 export const MATH_TASKS = [
+  { key: 'count', name: 'Лічба' },
   { key: 'examples', name: 'Приклади' },
   { key: 'compare', name: 'Порівняння' },
   { key: 'bonds', name: 'Склад числа' },
@@ -118,8 +119,9 @@ function tipsFor({ done, partial, reading, script, tongue, selfCheck, math }) {
   if (script.hard.length) tips.push(`Писані літери, які дитина плутає: ${joinUk(script.hard)}. Повторіть їх у «Писаних літерах».`);
   for (const task of math.tasks) {
     if (task.solved >= MIN_SOLVED_FOR_TIP && task.firstTry / task.solved < LOW_FIRST_TRY) {
-      const help = task.key === 'examples' ? ' Покажіть на числовому промені, як рахувати.' : ' Розв’язуйте разом і проговорюйте вголос.';
-      tips.push(`«${task.name}» поки даються важко: з першої спроби — ${task.firstTryPct} %.${help}`);
+      const help = { examples: ' Покажіть на числовому промені, як рахувати.', count: ' Рахуйте разом, торкаючись кожного предмета.' }[task.key]
+        || ' Розв’язуйте разом і проговорюйте вголос.';
+      tips.push(`Завдання «${task.name}» поки даються важко: з першої спроби — ${task.firstTryPct} %.${help}`);
     }
   }
   // what the child says is still hard: read it together

@@ -4,6 +4,7 @@
  *   #/letter/<letter>/<step> — letter screen; step: upper | lower | forms | game | words
  *   #/math                   — maths: digits (and later the number line and examples)
  *   #/math/<digit>           — one digit: how to write it (0–9)
+ *   #/math/count             — counting objects: how many? (1–10 or 11–20)
  *   #/math/line              — the number line: adding and subtracting within 10 by jumps
  *   #/math/examples          — examples within 10: pick the answer
  *   #/math/compare           — comparing numbers within 10: >, <, =
@@ -73,6 +74,7 @@ export function parseHash(hash, isKnownLetter = () => true) {
   if (parts[0] === 'stats') return { screen: 'stats' };
   if (parts[0] === 'voice-check') return { screen: 'voicecheck' };
   if (parts[0] === 'math') {
+    if (parts[1] === 'count') return { screen: 'count' };
     if (parts[1] === 'line') return { screen: 'numline' };
     if (parts[1] === 'examples') return { screen: 'examples' };
     if (parts[1] === 'compare') return { screen: 'compare' };
