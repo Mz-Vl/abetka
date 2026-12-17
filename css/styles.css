@@ -273,6 +273,8 @@ body.audio-muted .form-card-speaker { opacity: 0.5; filter: grayscale(1); }
 .segmented-btn.locked { color: var(--text-faint); }
 .segmented-btn.locked::after { content: ' 🔒'; font-size: 0.8em; }
 .segmented-btn.shake { animation: shakeWrong 0.35s ease; }
+.offline-status { margin: 0; font-size: 15px; font-weight: 700; color: var(--text-muted); }
+.offline-status[data-state="ready"] { color: var(--success-fg); }
 .segmented.small .segmented-btn { min-height: 36px; padding: 5px 12px; font-size: 14px; }
 
 .text-input {

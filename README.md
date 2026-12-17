@@ -379,6 +379,27 @@ forgotten as soon as a Ukrainian voice turns up). A speech error without a Ukrai
 system voice, and a voice that talks without firing `onstart` is no longer cut off. «Озвучення не запустилося» stays
 for speech that really does not start. Tests: `tests/e2e/voice-notice.spec.js` with a fake speech engine.
 
+## Without the internet (PWA)
+
+The published site works offline and can be installed on the home screen (`manifest.webmanifest`, icons in
+`img/icons/`, drawn by `scripts/make-icons.mjs` from the «Аа» magnet).
+
+- `sw.js` (the service worker) keeps the whole app on the device, about 3 MB: the page, styles, modules, fonts, word
+  pictures and recorded sounds. `scripts/build-site.mjs` fills in its `VERSION` (the commit) and `PRECACHE` (every
+  file of `_site`, CSS and JS with the same `?v=` the page asks for; `index.html` as `./`).
+- The worker becomes active only when every file is saved; then **Налаштування → Без інтернету** says «✅ Збережено на
+  пристрої: працює й без інтернету.»
+- The page itself comes from the network first, so an update is seen at once; offline, the saved page (also for
+  `index.html` or a link with a query). Everything else comes from the cache first: a new version asks for new
+  `?v=` URLs, downloads them all and deletes the old cache.
+- In development (no `?v=` on the modules) `js/ui/offline.js` registers nothing, so a cache never hides a change.
+- The voice is the device's own: a voice installed on the device speaks offline; a network voice may not.
+
+Tests: `tests/e2e/offline.spec.js` builds the site into a temporary folder, serves it with a server of its own and
+then really stops that server (not an emulated offline): everything is cached, the app works without the internet,
+a new version replaces the old cache, the manifest icons, nothing registered in development.
+`tests/unit/offline.test.js`, `tests/unit/build-site.test.js` (the precache list).
+
 ## Running locally
 
 ```bash

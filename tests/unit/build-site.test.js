@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { buildSite, stampHtml, stampModuleImports } from '../../scripts/build-site.mjs';
+import { buildSite, precacheUrl, stampHtml, stampModuleImports, stampServiceWorker } from '../../scripts/build-site.mjs';
 
 describe('stampModuleImports', () => {
   it.each([
@@ -33,7 +33,7 @@ describe('buildSite on the real project', () => {
   const walk = (d) => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]));
 
   it('contains only the app files', () => {
-    expect(readdirSync(out).sort()).toEqual(['css', 'icon.svg', 'img', 'index.html', 'js', 'sounds']);
+    expect(readdirSync(out).sort()).toEqual(['css', 'icon.svg', 'img', 'index.html', 'js', 'manifest.webmanifest', 'sounds', 'sw.js']);
   });
 
   it('copies every recorded sound, but not the README about them', () => {
@@ -63,6 +63,63 @@ describe('buildSite on the real project', () => {
   it('leaves no unversioned relative import in any module', () => {
     const offenders = walk(join(out, 'js')).filter((f) => /from\s*['"]\.{1,2}\/[^'"?]+\.js['"]/.test(readFileSync(f, 'utf8')));
     expect(offenders).toEqual([]);
+  });
+});
+
+describe('the service worker of the build', () => {
+  const out = join(mkdtempSync(join(tmpdir(), 'abetka-sw-')), '_site');
+  buildSite({ root: join(import.meta.dirname, '../..'), out, version: 'abc123' });
+  const sw = readFileSync(join(out, 'sw.js'), 'utf8');
+  const precache = JSON.parse(sw.match(/^const PRECACHE = (.*);$/m)[1]);
+  const walk = (d) => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]));
+  const files = walk(out).map((f) => f.slice(out.length + 1));
+
+  it('knows its version', () => {
+    expect(sw).toMatch(/^const VERSION = 'abc123';$/m);
+  });
+
+  it('keeps every file the app needs, by the URL the page asks for', () => {
+    const expected = files.filter((f) => f !== 'sw.js' && !/\.(md|txt)$/.test(f)).map((f) => precacheUrl(f, 'abc123'));
+    expect([...precache].sort()).toEqual(expected.sort());
+    expect(precache).toContain('./');
+    expect(precache).not.toContain('index.html');
+    expect(precache).toContain('js/app.js?v=abc123');
+    expect(precache).toContain('js/ui/offline.js?v=abc123');
+    expect(precache).toContain('css/fonts/rubik-cyrillic.woff2');
+    expect(precache).toContain('img/words/kit.svg');
+    expect(precache).toContain('sounds/m.mp3');
+    expect(precache).toContain('manifest.webmanifest');
+    expect(precache).not.toContain('sw.js');
+    expect(precache.filter((u) => /\.(md|txt)$/.test(u))).toEqual([]);
+  });
+
+  it('every icon of the manifest is kept', () => {
+    const manifest = JSON.parse(readFileSync(join(out, 'manifest.webmanifest'), 'utf8'));
+    for (const icon of manifest.icons) expect(precache, icon.src).toContain(icon.src);
+  });
+
+  it('the source worker stays empty: development caches nothing', () => {
+    const src = readFileSync(join(import.meta.dirname, '../../sw.js'), 'utf8');
+    expect(src).toMatch(/^const VERSION = 'dev';$/m);
+    expect(src).toMatch(/^const PRECACHE = \[\];$/m);
+  });
+});
+
+describe('stampServiceWorker / precacheUrl', () => {
+  it('fills in the version and the list', () => {
+    const code = "const VERSION = 'dev';\nconst PRECACHE = [];\nconst CACHE = `abetka-${VERSION}`;";
+    expect(stampServiceWorker(code, 'v9', ['./', 'a.js?v=v9'])).toBe("const VERSION = 'v9';\nconst PRECACHE = [\"./\",\"a.js?v=v9\"];\nconst CACHE = `abetka-${VERSION}`;");
+  });
+
+  it.each([
+    ['index.html', './'],
+    ['js/app.js', 'js/app.js?v=v9'],
+    ['css/styles.css', 'css/styles.css?v=v9'],
+    ['css/fonts/rubik-latin.woff2', 'css/fonts/rubik-latin.woff2'],
+    ['img/words/kit.svg', 'img/words/kit.svg'],
+    ['sounds/m.mp3', 'sounds/m.mp3'],
+  ])('%s → %s', (path, url) => {
+    expect(precacheUrl(path, 'v9')).toBe(url);
   });
 });
 

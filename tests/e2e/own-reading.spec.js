@@ -19,7 +19,7 @@ test.describe('reading: own syllables and words («Мої»)', () => {
     await page.getByRole('textbox', { name: 'Склади' }).fill('ла, ЛО лу; ал, лак, ль');
     await page.getByRole('textbox', { name: 'Слова' }).fill('лампа 💡\nлото\nкіт cat');
     await page.getByRole('button', { name: 'Зберегти' }).click();
-    const status = page.getByRole('status');
+    const status = page.locator('#own-status');
     await expect(status.locator('.own-ok')).toHaveText('Збережено: 5 складів, 2 слова, 0 речень. У вправах читання оберіть «Мої».');
     await expect(status.getByRole('listitem')).toHaveText([
       '«ль» — літер й, ь і апострофа в складах ще немає',
@@ -30,7 +30,7 @@ test.describe('reading: own syllables and words («Мої»)', () => {
     await page.goto('/#/settings');
     await expect(page.getByRole('textbox', { name: 'Склади' })).toHaveValue('ла, ло, лу, ал, лак');
     await expect(page.getByRole('textbox', { name: 'Слова' })).toHaveValue('лампа 💡\nлото');
-    await expect(page.getByRole('status')).toBeHidden();
+    await expect(page.locator('#own-status')).toBeHidden();
   });
 
   test('«Мої» reads only the own syllables, and the choice is kept for the other exercises', async ({ page }) => {
