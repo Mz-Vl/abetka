@@ -103,7 +103,11 @@ export class BlendTrainer {
       const span = document.createElement('span');
       span.className = `blend-letter ${letterClass(p)}`;
       span.setAttribute('aria-hidden', 'true');
-      span.textContent = p.ch;
+      // a magnet: the tile fills with colour under the finger, the letter on it turns white
+      const ch = document.createElement('span');
+      ch.className = 'blend-letter-ch';
+      ch.textContent = p.ch;
+      span.appendChild(ch);
       this.sylEl.appendChild(span);
       return span;
     });
