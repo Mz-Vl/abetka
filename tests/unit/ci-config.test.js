@@ -21,6 +21,18 @@ describe('CI workflow', () => {
     expect(ci).not.toMatch(/playwright install/);
   });
 
+  it('splits the e2e suite into shards that together cover every test', () => {
+    const shards = ci.match(/shard:\s*\[([\d,\s]+)\]/)?.[1].split(',').map(Number);
+    const total = Number(ci.match(/--shard=\$\{\{ matrix\.shard \}\}\/(\d+)/)?.[1]);
+    expect(total).toBeGreaterThan(1);
+    expect(shards).toEqual(Array.from({ length: total }, (_, i) => i + 1));
+    expect(ci).toMatch(/fail-fast:\s*false/);
+  });
+
+  it('runs the unit tests once, apart from the e2e shards', () => {
+    expect(ci.match(/npm run test:unit/g)).toHaveLength(1);
+  });
+
   it('has a job timeout so a hung step cannot run for hours', () => {
     expect(ci).toMatch(/timeout-minutes:\s*\d+/);
   });

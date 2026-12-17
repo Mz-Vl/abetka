@@ -6,9 +6,28 @@ on:
   pull_request:
 
 jobs:
-  test:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Unit tests (Vitest)
+        run: npm run test:unit
+
+  e2e:
+    # The e2e suite outgrew one runner (~8 minutes): it runs in parallel shards,
+    # each with its own share of the tests.
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     # Official Playwright image: Chromium and its system libraries are preinstalled,
     # so the job no longer downloads ~35 MB of apt packages from Ubuntu mirrors
     # (a slow mirror once kept the browser install step hanging for minutes).
@@ -23,14 +42,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Unit tests (Vitest)
-        run: npm run test:unit
-      - name: E2E tests (Playwright)
-        timeout-minutes: 8
-        run: npm run test:e2e
+      - name: E2E tests (Playwright), shard ${{ matrix.shard }} of 2
+        timeout-minutes: 10
+        run: npm run test:e2e -- --shard=${{ matrix.shard }}/2
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: playwright-report/
           retention-days: 7
