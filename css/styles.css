@@ -146,6 +146,17 @@
 :root[data-theme="dark"] :is(.screen-title, .stage-heading, .card-title) { text-shadow: 0 0 1px rgba(241, 245, 239, 0.35); }
 /* paper keeps dark marker ink on it */
 :root[data-theme="dark"] :is(.canvas-wrapper, .form-card, .target-card, .option-btn, .sf-tile, .pic-option) { color: var(--paper-ink); }
+/* the paper is light in both themes, so its tints (hover, speaking, right, wrong) and coloured text stay the light
+   ones too: a dark-board tint on the sheet would hide the dark letter on it */
+:root[data-theme="dark"] :is(.canvas-wrapper, .form-card, .target-card, .option-btn, .sf-tile, .pic-option) {
+  --text-main: var(--paper-ink); --text-muted: #5a6270; --fill: #e3e1d8; --separator: rgba(34, 40, 49, 0.16);
+  --primary-soft: #e1ebf8; --primary-light: #dbe7f8; --primary-text: #1a4f9f; --primary-fg: var(--primary);
+  --accent-soft: #fbecd0; --accent-light: #fff1db; --accent-text: #a14800;
+  --success-bg: #dcefe2; --success-text: #12572f; --success-fg: var(--success);
+  --error-bg: #f6dcd8; --error-fg: var(--error);
+  --vowel-fg: var(--vowel); --consonant-fg: var(--consonant); --soft-fg: var(--soft); --sign-fg: var(--sign);
+  --math-fg: var(--math);
+}
 /* a drawn picture outside the paper gets a little sheet of its own */
 :root[data-theme="dark"] .word-pic { background: var(--paper); border-radius: 0.18em; padding: 0.06em; box-sizing: content-box; }
 
