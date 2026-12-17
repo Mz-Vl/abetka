@@ -92,6 +92,38 @@ test.describe('dark theme: the green chalkboard', () => {
     expect(await css(page.locator('.line-canvas'), 'backgroundColor')).toBe('rgb(238, 241, 236)');
   });
 
+  test('the paper keeps light tints when hovered, speaking, right or wrong: the dark letter stays readable', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    const lum = (rgb) => {
+      const [r, g, b] = rgb.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number).map((v) => {
+        const c = v / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const readable = async (loc, what, text = loc) => {
+      const bg = lum(await css(loc, 'backgroundColor'));
+      const ink = lum(await css(text, 'color'));
+      expect(bg, `${what}: a light sheet`).toBeGreaterThan(0.6);
+      expect((bg + 0.05) / (ink + 0.05), `${what}: ink on it`).toBeGreaterThan(4.5);
+    };
+    await page.goto(letterUrl('А', 'forms'));
+    const form = page.locator('.form-card').nth(2);
+    await form.hover();
+    await readable(form, 'a hovered form card');
+    await readable(form, 'the label on a hovered form card', form.locator('.form-label'));
+    await form.evaluate((el) => el.classList.add('speaking-card'));
+    await readable(form, 'a speaking form card');
+    await page.goto(letterUrl('А', 'game'));
+    const option = page.locator('.option-btn').first();
+    await option.hover();
+    await readable(option, 'a hovered game card');
+    await option.evaluate((el) => el.classList.add('correct'));
+    await readable(option, 'a right game card');
+    await option.evaluate((el) => { el.classList.remove('correct'); el.classList.add('wrong'); });
+    await readable(option, 'a wrong game card');
+  });
+
   test('the light board is not changed by any of it', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/');
