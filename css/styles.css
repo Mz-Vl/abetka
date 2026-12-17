@@ -160,11 +160,11 @@ body.audio-muted .form-card-speaker { opacity: 0.5; filter: grayscale(1); }
 .btn-secondary:hover { background: var(--fill-strong); }
 .btn-danger { background: var(--error-bg); color: var(--error); }
 .btn-danger:hover { background: #ffd9dd; }
-.btn-next { background: var(--success); color: #fff; box-shadow: 0 4px 14px rgba(31, 122, 53, 0.25); }
-.btn-next:hover { background: var(--success-hover); }
+.btn-next { background: var(--primary); color: #fff; box-shadow: 0 4px 0 var(--primary-hover); }  /* a blue magnet with its dark edge */
+.btn-next:hover { background: #1a52a6; }
 .btn-next .nudge { display: inline-block; }
 .btn-next.ready .nudge, a.btn-next .nudge { animation: nudge 1.2s ease-in-out infinite; }
-.btn-next.ready { box-shadow: 0 0 0 4px rgba(52, 199, 89, 0.3), 0 4px 14px rgba(31, 122, 53, 0.25); }
+.btn-next.ready { box-shadow: 0 0 0 4px rgba(30, 91, 184, 0.25), 0 4px 0 var(--primary-hover); }
 @keyframes nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
 
 .link-btn { background: none; border: none; color: var(--primary); font-size: 16px; font-weight: 600; cursor: pointer; padding: 8px 4px; align-self: flex-start; }
@@ -197,18 +197,19 @@ body.audio-muted .form-card-speaker { opacity: 0.5; filter: grayscale(1); }
 /* Letter chips (letter picker) */
 .letter-chips-row { display: flex; flex-wrap: wrap; gap: 14px 8px; }  /* taller row gap: room for the star and the counter */
 .letter-chip-btn {
-  position: relative; width: 50px; height: 50px; border-radius: 15px;
-  border: none; background: var(--fill); color: var(--text-main);
-  font-size: 22px; font-weight: 700; cursor: pointer;
+  --chip-edge: var(--fill-strong);
+  position: relative; width: 50px; height: 50px; border-radius: 13px;
+  border: none; background: var(--fill); color: var(--text-main); box-shadow: 0 3px 0 var(--chip-edge);
+  font-family: var(--font-magnet); font-size: 22px; font-weight: 800; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center;
   transition: transform 0.2s var(--ease-spring), box-shadow 0.2s ease, background-color 0.2s ease;
 }
 .letter-chip-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
 .letter-chip-btn:active { transform: scale(0.92); }
-.letter-chip-btn.type-vowel { color: var(--vowel); background: var(--vowel-bg); }
-.letter-chip-btn.type-consonant { color: var(--consonant); background: var(--consonant-bg); }
-.letter-chip-btn.type-sign { color: var(--sign); background: var(--sign-bg); }
-.letter-chip-btn.progress-done:not(.active) { box-shadow: inset 0 0 0 2.5px var(--accent); }
+.letter-chip-btn.type-vowel { color: var(--vowel); background: var(--vowel-bg); --chip-edge: #f0c4c4; }
+.letter-chip-btn.type-consonant { color: var(--consonant); background: var(--consonant-bg); --chip-edge: #c3d6f1; }
+.letter-chip-btn.type-sign { color: var(--sign); background: var(--sign-bg); --chip-edge: #d3d8dd; }
+.letter-chip-btn.progress-done:not(.active) { box-shadow: inset 0 0 0 2.5px var(--accent), 0 3px 0 var(--chip-edge); }
 .letter-chip-btn.progress-partial::after {  /* started, not written in both forms yet: a small dot */
   content: ''; position: absolute; top: -3px; right: -3px; width: 11px; height: 11px; border-radius: 50%;
   background: #ffc46b; box-shadow: 0 0 0 2px #fff;
@@ -221,10 +222,10 @@ body.audio-muted .form-card-speaker { opacity: 0.5; filter: grayscale(1); }
   font-size: 12px; font-weight: 800; line-height: 20px; text-align: center; pointer-events: none;
 }
 .letter-chip-btn.small .chip-count { top: -6px; right: -6px; min-width: 17px; height: 17px; line-height: 17px; font-size: 11px; padding: 0 4px; }
-.letter-chip-btn.active { color: #fff; transform: scale(1.06); box-shadow: var(--shadow-lift); }
-.letter-chip-btn.type-vowel.active { background: var(--vowel); }
-.letter-chip-btn.type-consonant.active { background: var(--consonant); }
-.letter-chip-btn.type-sign.active { background: var(--sign); }
+.letter-chip-btn.active { color: #fff; transform: scale(1.06); box-shadow: 0 3px 0 var(--chip-edge), var(--shadow-lift); }
+.letter-chip-btn.type-vowel.active { background: var(--vowel); --chip-edge: var(--vowel-shade); }
+.letter-chip-btn.type-consonant.active { background: var(--consonant); --chip-edge: var(--consonant-shade); }
+.letter-chip-btn.type-sign.active { background: var(--sign); --chip-edge: #343a42; }
 .letter-chip-btn.small { width: 40px; height: 40px; font-size: 18px; border-radius: 12px; }
 
 /* 4. HEADER & TAB BAR — translucent "material" bars with hairline separators */
@@ -292,11 +293,12 @@ body.audio-muted .form-card-speaker { opacity: 0.5; filter: grayscale(1); }
   color: #6c6c70; font-size: 11px; font-weight: 600; letter-spacing: 0.01em;
   transition: color 0.2s ease, transform 0.2s var(--ease-spring);
 }
-.tab svg { width: 26px; height: 26px; }
+.tab svg { width: 52px; height: 30px; padding: 2px 13px; border-radius: 999px; transition: background-color 0.2s ease; }
 .tab > span { max-width: 100%; padding: 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 350px) { .tab { font-size: 10px; letter-spacing: 0; } }
 .tab:active { transform: scale(0.92); }
-.tab[aria-current="page"] { color: var(--primary-text); }
+.tab[aria-current="page"] { color: var(--primary-text); font-weight: 800; }
+.tab[aria-current="page"] svg { background: var(--primary-light); }
 .tab[aria-current="page"] svg [fill-opacity] { fill-opacity: 1; }
 .tab[aria-current="page"] svg circle { fill: currentColor; fill-opacity: 0.2; }
 
@@ -576,7 +578,49 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 #panel-stage-digit .canvas-wrapper { background: #fbfdff; }
 
 /* 9c. MATHS: the number line */
-.line-card { gap: 10px; }
+/* Section tiles («Чистомовки», «Читання», maths exercises…): a white card outlined in marker ink,
+   magnets on top, the title written by hand, the action at the bottom. The card head is flattened
+   (display: contents) so its title and button can take their places in the tile. */
+.line-card { gap: 8px; border: 2px solid var(--ink); box-shadow: 0 3px 0 var(--board-frame); }
+.line-card .card-head { display: contents; }
+.line-card .card-magnets { order: 0; }
+.line-card .card-title { order: 1; font-size: 26px; line-height: 1.15; }
+.line-card-text { order: 2; }
+.line-card-count { order: 3; }
+.line-card .card-head > .ctrl-btn { order: 4; align-self: flex-start; margin-top: auto; }
+/* phones: the magnets stand beside the title, so a tile is a few lines shorter */
+@media (max-width: 699px) {
+  .line-card { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; row-gap: 8px; align-items: center; }
+  .line-card .card-magnets { min-height: 0; }
+  .line-card .card-title { font-size: 24px; }
+  .line-card-text, .line-card-count, .line-card .card-head > .ctrl-btn { grid-column: 1 / -1; }
+  .line-card .card-head > .ctrl-btn { justify-self: start; margin-top: 2px; }
+  .line-card .magnet { min-width: 34px; height: 40px; font-size: 22px; border-radius: 9px; }
+  .line-card .magnet-grid { width: 40px; height: 40px; }
+}
+@media (min-width: 700px) {
+  .screen[data-screen="home"], .screen[data-screen="math"] { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); align-items: stretch; }
+  .screen[data-screen="home"] > :not(.line-card), .screen[data-screen="math"] > :not(.line-card) { grid-column: 1 / -1; }
+}
+
+/* Magnets: letter and number tiles stuck on the board, a little askew */
+.card-magnets { display: flex; align-items: center; gap: 4px; min-height: 54px; }
+.magnet {
+  --mag: var(--consonant); --mag-shade: var(--consonant-shade); --mag-ink: #fff;
+  display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 46px; padding: 0 6px; border-radius: 10px;
+  background: var(--mag); color: var(--mag-ink); box-shadow: 0 3px 0 var(--mag-shade);
+  font-family: var(--font-magnet); font-size: 26px; font-weight: 800; line-height: 1;
+}
+.magnet:nth-child(odd) { transform: rotate(-4deg); }
+.magnet:nth-child(even) { transform: rotate(3deg); }
+.magnet.m-blue { --mag: var(--consonant); --mag-shade: var(--consonant-shade); }
+.magnet.m-red { --mag: var(--vowel); --mag-shade: var(--vowel-shade); }
+.magnet.m-green { --mag: var(--soft); --mag-shade: var(--soft-shade); }
+.magnet.m-yellow { --mag: #f2b632; --mag-shade: #a8780e; --mag-ink: var(--ink); }
+.magnet.m-purple { --mag: #7a4fc4; --mag-shade: #4c2d85; }
+.magnet.m-script { font-family: var(--font-hand); font-weight: 400; font-size: 28px; padding: 0 10px; }
+.magnet-sign { font-family: var(--font-magnet); font-size: 24px; font-weight: 800; color: var(--ink); padding: 0 1px; }
+.magnet-grid { width: 46px; height: 46px; color: #7a4fc4; }
 .line-card-text { font-size: 16px; color: var(--text-muted); font-weight: 500; }
 .line-card-text b { color: var(--text-main); }
 .line-card-count { font-size: 15px; font-weight: 700; color: var(--accent-text); }
@@ -934,7 +978,6 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .settings-tip { margin: 8px 0 10px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--primary-soft); color: #0b3a75; font-size: 14px; font-weight: 600; }
 
 /* READING — blending two sounds: the letters fill with colour as the finger slides under them */
-.reading-card { background: linear-gradient(135deg, #fff4e0, #fffaf2); }
 /* «Склади»: where the syllables come from, the panel to change it, and the row of the round */
 .blend-source { display: flex; flex-direction: column; gap: 10px; }
 .blend-from { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
@@ -1157,7 +1200,7 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
   @keyframes sheetPop { from { transform: scale(0.94); opacity: 0; } to { transform: none; opacity: 1; } }
   /* Wide screens: icon and label side by side, as on iPad */
   .tab { flex-direction: row; gap: 8px; font-size: 14px; }
-  .tab svg { width: 24px; height: 24px; }
+  .tab svg { width: 46px; height: 30px; padding: 3px 11px; }
 }
 
 @media (max-width: 768px) {
