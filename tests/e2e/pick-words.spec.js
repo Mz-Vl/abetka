@@ -32,12 +32,21 @@ test.describe('reading: own words picked by a tap or typed in («Свої сло
     await expect(page.locator('[data-nav="home"]')).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('navigation', { name: 'Свої склади, слова чи речення' }).getByRole('link', { name: 'Слова' })).toHaveAttribute('aria-current', 'page');
     // three groups by the number of syllables; each word with its drawing
-    await expect(page.locator('#pickw-grid [role="group"]')).toHaveCount(3);
+    await expect(page.locator('#pickw-grid [role="group"]')).toHaveCount(4);
+    // the plain words last, with no picture
+    await expect(page.getByRole('group', { name: 'Без картинки' }).getByRole('button', { name: 'читає', exact: true })).toBeVisible();
+    // a plain word is a short tile: no empty room for a picture
+    const plain = page.getByRole('group', { name: 'Без картинки' }).getByRole('button', { name: 'читає', exact: true });
+    const withPicture = page.getByRole('button', { name: 'мама', exact: true });
+    const [plainBox, pictureBox] = [await plain.boundingBox(), await withPicture.boundingBox()];
+    expect(plainBox.height).toBeLessThan(pictureBox.height * 0.75);
     await expect(page.getByRole('group', { name: 'Один склад' }).getByRole('button', { name: 'кіт', exact: true })).toBeVisible();
     await expect(page.getByRole('group', { name: 'Два склади' }).getByRole('button', { name: 'мама', exact: true })).toBeVisible();
     await expect(page.getByRole('group', { name: 'Три склади і більше' }).getByRole('button', { name: 'молоко', exact: true })).toBeVisible();
     await expect(word(page, 'кіт').locator('img.word-pic')).toHaveAttribute('src', 'img/words/kit.svg');
-    await expect(page.locator('#pickw-grid .pickw-word')).toHaveCount(164);
+    // 164 with a picture, 54 plain
+    await expect(page.locator('#pickw-grid .pickw-word')).toHaveCount(218);
+    await expect(page.locator('#pickw-grid .pickw-word:has(.pickw-pic img)')).toHaveCount(164);
 
     // the tabs lead to the syllables and back
     await page.locator('#screen-pickwords').getByRole('link', { name: 'Склади', exact: true }).click();

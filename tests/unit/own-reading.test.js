@@ -6,7 +6,7 @@ import {
 } from '../../js/data/own-reading.js';
 import { SENTENCES, makeSentenceRound, sentenceLetters } from '../../js/data/sentences.js';
 import {
-  BLEND_VOWELS, LONG_CONSONANTS, SHORT_CONSONANTS, SOFT_CONSONANTS, LADDER_WORDS, ROUND_SIZE, isOwnSource, makeBlendRound, makeLadderRound, makePictureRound, makeSyllableRound, pictureChoices, roundStartingWith, wordSyllables,
+  BLEND_VOWELS, LONG_CONSONANTS, SHORT_CONSONANTS, SOFT_CONSONANTS, LADDER_WORDS, PLAIN_WORDS, ROUND_SIZE, isOwnSource, makeBlendRound, makeLadderRound, makePictureRound, makeSyllableRound, pictureChoices, roundStartingWith, wordSyllables,
 } from '../../js/data/reading.js';
 
 /** A seeded random: the same sequence every run. */
@@ -198,9 +198,13 @@ describe('«Свої склади»: picking syllables by a tap or typing them i
 });
 
 describe('«Свої слова»: picking own words', () => {
-  it('offers every built-in word once, with its picture, by syllables, in alphabet order', () => {
-    const groups = pickWordGroups();
-    expect(groups.map((g) => g.title)).toEqual(['Один склад', 'Два склади', 'Три склади і більше']);
+  it('offers every built-in word once, with its picture, by syllables, in alphabet order; the plain ones last', () => {
+    const all4 = pickWordGroups();
+    expect(all4.map((g) => g.title)).toEqual(['Один склад', 'Два склади', 'Три склади і більше', 'Без картинки']);
+    const plain = all4.pop();
+    expect(plain.words.map((w) => w.word)).toEqual(PLAIN_WORDS.map((w) => w.word).sort((a, b) => a.localeCompare(b, 'uk')));
+    expect(plain.words.every((w) => w.picture === '')).toBe(true);
+    const groups = all4;
     const all = groups.flatMap((g) => g.words);
     expect(all).toHaveLength(LADDER_WORDS.length);
     expect(new Set(all.map((w) => w.word)).size).toBe(LADDER_WORDS.length);

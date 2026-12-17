@@ -3,7 +3,7 @@ import {
   MIX_KINDS, MIX_OTHERS, SYLLABLE_BLOCKLIST, BLEND_KINDS, BLEND_KIND_NAME, SOFT_CONSONANTS, blendLists, softSyllables, closedSyllables, cvcSyllables, makeSyllable, minSlideMs, partAt, partEnds, roundSounds,
   BLEND_TASK_SPEECH, BLEND_VOWELS, LONG_CONSONANTS, ROUND_SIZE, SHORT_CONSONANTS, STARTER_LETTERS,
   blendSyllables, blendTask, consonantShare, letterFill, makeBlendRound, readingLetters, stretchOf,
-  LADDER_MIN_WORDS, LADDER_ROUND_SIZE, LADDER_STARTER_LETTERS, LADDER_WORDS,
+  LADDER_MIN_WORDS, LADDER_ROUND_SIZE, LADDER_STARTER_LETTERS, LADDER_WORDS, PLAIN_WORDS, READING_WORDS,
   ladderLetters, ladderSteps, ladderWords, makeLadderRound,
   SYLLABLE_WORDS, makeSyllableRound, syllableWordLetters, syllableWords, wordSyllables,
   LADDER_MAX_LETTERS, readableWords, PICTURE_CLASHES, PICTURE_OPTIONS, PICTURE_ROUND_SIZE, lookAlike, makePictureRound, pictureChoices, pictureLetters, picturesDiffer,
@@ -186,7 +186,8 @@ describe('the word ladder', () => {
     expect(ladderLetters(['М', 'А'])).toEqual({ letters: LADDER_STARTER_LETTERS, fallback: true });
     expect(ladderLetters([])).toEqual({ letters: LADDER_STARTER_LETTERS, fallback: true });
     expect(ladderWords(LADDER_STARTER_LETTERS).length).toBeGreaterThanOrEqual(LADDER_ROUND_SIZE * 4);
-    const own = ['М', 'А', 'Л', 'И', 'О'];
+    const own = ['М', 'А', 'Т', 'О'];
+    expect(ladderWords(own).map((w) => w.word)).toEqual(['там', 'мама', 'тато']);
     expect(ladderWords(own)).toHaveLength(LADDER_MIN_WORDS);
     expect(ladderLetters(own)).toEqual({ letters: own, fallback: false });
   });
@@ -194,8 +195,10 @@ describe('the word ladder', () => {
   it('every built-in word can be read with the whole alphabet; the ladder takes those up to six letters', () => {
     expect(LADDER_WORDS.length).toBeGreaterThanOrEqual(150);
     expect(readableWords(UKRAINIAN_ALPHABET_ORDER)).toHaveLength(LADDER_WORDS.length);
-    const short = LADDER_WORDS.filter((w) => len(w.word) <= LADDER_MAX_LETTERS);
+    // the ladder reads the plain words too
+    const short = READING_WORDS.filter((w) => len(w.word) <= LADDER_MAX_LETTERS);
     expect(ladderWords(UKRAINIAN_ALPHABET_ORDER)).toHaveLength(short.length);
+    expect(ladderWords(UKRAINIAN_ALPHABET_ORDER).map((w) => w.word)).toContain('тихо');
     expect(ladderWords(UKRAINIAN_ALPHABET_ORDER).map((w) => w.word)).not.toContain('годинник');
     expect(readableWords(UKRAINIAN_ALPHABET_ORDER).map((w) => w.word)).toContain('годинник');
   });
@@ -215,12 +218,39 @@ describe('the word ladder', () => {
   });
 
   it('a round uses all the words when there are just enough, and different words over many rounds', () => {
-    const own = ['М', 'А', 'Л', 'И', 'О'];
-    expect(makeLadderRound(own, seeded(3), 'мама').map((w) => w.word).sort()).toEqual(['лама', 'мама', 'мило']);
+    const own = ['М', 'А', 'Т', 'О'];
+    expect(makeLadderRound(own, seeded(3), 'мама').map((w) => w.word).sort()).toEqual(['мама', 'там', 'тато']);
     const seen = new Set();
     const rnd = seeded(7);
     for (let i = 0; i < 400; i++) makeLadderRound(LADDER_STARTER_LETTERS, rnd).forEach((w) => seen.add(w.word));
     expect(seen.size).toBe(ladderWords(LADDER_STARTER_LETTERS).length);
+  });
+});
+
+describe('plain words: no picture to show', () => {
+  it('each once, not among the words with a picture, every one of them readable by syllables', () => {
+    expect(PLAIN_WORDS.length).toBeGreaterThanOrEqual(50);
+    const words = PLAIN_WORDS.map((w) => w.word);
+    expect(new Set(words).size).toBe(words.length);
+    const pictured = new Set(LADDER_WORDS.map((w) => w.word));
+    for (const w of PLAIN_WORDS) {
+      expect(pictured.has(w.word), w.word).toBe(false);
+      expect(w.picture).toBe('');
+      expect(w.word).toMatch(/^[а-щьюяєіїґ]+$/u);
+      expect(wordSyllables(w.word).join('')).toBe(w.word);
+      for (const p of wordSyllables(w.word)) expect(p.match(/[аоуиіеяюєї]/gu), w.word).toHaveLength(1);
+    }
+  });
+
+  it('the ladder and «По складах» read them; «Картинки» (readableWords) never', () => {
+    const all = UKRAINIAN_ALPHABET_ORDER;
+    expect(ladderWords(all).map((w) => w.word)).toEqual(expect.arrayContaining(['тут', 'тихо', 'несе']));
+    expect(syllableWords(all).map((w) => w.word)).toEqual(expect.arrayContaining(['добро', 'читає', 'великий']));
+    expect(SYLLABLE_WORDS.map((w) => w.word)).toContain('радість');
+    expect(readableWords(all).some((w) => !w.picture)).toBe(false);
+    for (let seed = 1; seed <= 50; seed++) {
+      expect(makePictureRound(all, seeded(seed)).every((w) => w.picture)).toBe(true);
+    }
   });
 });
 
@@ -233,6 +263,8 @@ describe('a word by syllables', () => {
     ['сонце', ['сон', 'це']], ['качка', ['ка', 'чка']], ['квітка', ['кві', 'тка']],
     // a double consonant is split
     ['годинник', ['го', 'дин', 'ник']], ['ванна', ['ван', 'на']],
+    // a consonant with «ь» stays behind: «ь» never starts a syllable
+    ['повільно', ['по', 'віль', 'но']], ['бульба', ['буль', 'ба']], ['гуляльник', ['гу', 'ляль', 'ник']], ['радість', ['ра', 'дість']],
     // one vowel — one syllable
     ['кіт', ['кіт']], ['вовк', ['вовк']], ['слон', ['слон']],
   ])('%s → %o', (word, syllables) => {
@@ -251,7 +283,7 @@ describe('a word by syllables', () => {
 
   it('words from the given letters only, fewer syllables first; too few — NUSH stages 1–2', () => {
     const list = syllableWords(['М', 'А', 'Л', 'И', 'О', 'К']);
-    expect(list.map((w) => w.word)).toEqual(['око', 'мама', 'мило', 'лама', 'коала', 'молоко']);
+    expect(list.map((w) => w.word)).toEqual(['око', 'мама', 'мило', 'лама', 'мало', 'коала', 'молоко']);
     expect(syllableWordLetters(['М', 'А'])).toEqual({ letters: LADDER_STARTER_LETTERS, fallback: true });
     expect(syllableWordLetters(['М', 'А', 'Л', 'И', 'О'])).toEqual({ letters: ['М', 'А', 'Л', 'И', 'О'], fallback: false });
     expect(syllableWords(LADDER_STARTER_LETTERS).length).toBeGreaterThanOrEqual(LADDER_ROUND_SIZE * 4);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LETTER_MIN_SYLLABLES, canReadWith, letterSource } from '../../js/data/letter-reading.js';
+import { LETTER_MIN_SYLLABLES, canReadWith, letterSource, readWithScreen } from '../../js/data/letter-reading.js';
 import { LADDER_MIN_WORDS, MIX_KINDS, ROUND_SIZE, SYLLABLE_BLOCKLIST, makeBlendRound, wordSyllables } from '../../js/data/reading.js';
 
 const LEARNED = ['А', 'О', 'У', 'И', 'І', 'М', 'Н', 'Л', 'С', 'В', 'Р'];
@@ -96,8 +96,23 @@ describe('«Читай з літерою»: the syllables and words of one lette
     expect(letterSource('Л', LEARNED).soft).toEqual([]);
   });
 
-  it('there is something to read with every letter of the syllables, я, ю, є, ї included; not with й, ь', () => {
+  it('there is something to read with every letter of the syllables, я, ю, є, ї included; й and ь — words only', () => {
     for (const ch of 'АБВГҐДЕЖЗИІКЛМНОПРСТУФХЦЧШЩЯЮЄЇ') expect(canReadWith(ch, LEARNED), ch).toBe(true);
-    for (const ch of 'ЙЬ') expect(canReadWith(ch, LEARNED), ch).toBe(false);
+    // no syllables with й or ь yet, but plain words to read («малий», «осінь»)
+    for (const ch of 'ЙЬ') {
+      expect(canReadWith(ch, LEARNED), ch).toBe(true);
+      const src = letterSource(ch, LEARNED);
+      expect(src.syllables, ch).toEqual([]);
+      expect(src.pictures.length + src.dictation.length, ch).toBe(0);
+      expect(src.ladder.length + src.sylwords.length, ch).toBeGreaterThan(0);
+    }
+    expect(letterSource('Й', LEARNED).sylwords.map((w) => w.word)).toContain('малий');
+  });
+
+  it('«📖 Читай з …» starts on «Склади», or — with no syllables of the letter — on «По складах»', () => {
+    expect(readWithScreen('М', LEARNED)).toBe('reading');
+    expect(readWithScreen('Я', LEARNED)).toBe('reading');
+    expect(readWithScreen('Й', LEARNED)).toBe('sylwords');
+    expect(readWithScreen('Ь', LEARNED)).toBe('sylwords');
   });
 });

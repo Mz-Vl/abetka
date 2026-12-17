@@ -1,7 +1,7 @@
 import { NUSH_LETTER_GROUPS } from './alphabet.js';
 import { SENTENCES, sentenceLetters } from './sentences.js';
 import {
-  BLEND_VOWELS, IOTATED_VOWELS, LADDER_WORDS, LONG_CONSONANTS, SHORT_CONSONANTS, SOFT_CONSONANTS, SOFT_VOWELS,
+  BLEND_VOWELS, IOTATED_VOWELS, LADDER_WORDS, LONG_CONSONANTS, PLAIN_WORDS, SHORT_CONSONANTS, SOFT_CONSONANTS, SOFT_VOWELS,
   makeSyllable, wordSyllables,
 } from './reading.js';
 import { fitsDictation } from './dictation.js';
@@ -214,7 +214,7 @@ const byWord = (a, b) => a.word.localeCompare(b.word, 'uk');
 
 /**
  * The built-in words to pick from (each with its picture), by the number of syllables, in alphabet order:
- * one («кіт»), two («ма‿ма»), three or more («мо‿ло‿ко»).
+ * one («кіт»), two («ма‿ма»), three or more («мо‿ло‿ко»); then the plain words, with no picture («тихо», «читає»).
  */
 export function pickWordGroups() {
   const groups = [
@@ -223,6 +223,7 @@ export function pickWordGroups() {
     { syllables: 3, title: 'Три склади і більше', words: [] },
   ];
   for (const w of LADDER_WORDS) groups[Math.min(wordSyllables(w.word).length, 3) - 1].words.push({ word: w.word, picture: w.picture });
+  groups.push({ syllables: 0, title: 'Без картинки', words: PLAIN_WORDS.map((w) => ({ ...w })) });
   for (const g of groups) g.words.sort(byWord);
   return groups;
 }

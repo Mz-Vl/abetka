@@ -11,9 +11,9 @@ async function learn(page, letters) {
   }, letters);
 }
 
-/** М, А, Л, И, О make exactly three words of two syllables: мама, лама, мило. */
-const THREE_WORDS = ['М', 'А', 'Л', 'И', 'О'];
-const PICTURES = { мама: '👩', лама: '🦙', мило: '🧼' };
+/** М, А, Л, П make exactly three words of two syllables and more: мама, лама, лампа. */
+const THREE_WORDS = ['М', 'А', 'Л', 'П'];
+const PICTURES = { мама: '👩', лама: '🦙', лампа: '💡' };
 
 const hint = (page) => page.locator('#hint-text-sw');
 const syllables = (page) => page.locator('#sw-word .sw-syl');
@@ -111,14 +111,30 @@ test.describe('reading: a word by syllables', () => {
       read.push(await readWord(page));
       if (i < 3) await page.getByRole('button', { name: 'Далі' }).click();
     }
-    expect(read.sort()).toEqual(['лама', 'мама', 'мило']);
-    await expect(hint(page)).toHaveText(/^«(мама|лама|мило)» .+ Молодець — прочитано 3 слова ⭐$/u);
+    expect(read.sort()).toEqual(['лама', 'лампа', 'мама']);
+    await expect(hint(page)).toHaveText(/^«(мама|лама|лампа)» .+ Молодець — прочитано 3 слова ⭐$/u);
     await expect.poll(() => lastSaid(page)).toBe('Молодець!');
     const all = await page.evaluate(() => window.__spoken);
     for (const said of all) expect(said).not.toMatch(/^[а-яіїєґ]\.?$/u);
     expect(all.filter((s) => s === 'Читай по складах.')).toHaveLength(1);
     await page.getByRole('button', { name: '🔁 Ще слова' }).click();
     await expect(page.locator('#sw-count')).toHaveText('1 / 3');
+  });
+
+  test('a plain word («мало») is read like the others, with no picture after it', async ({ page }) => {
+    // М, А, Л, О: мама, лама — and «мало», a word with nothing to draw, last (the same length, after them)
+    await learn(page, ['М', 'А', 'Л', 'О']);
+    await page.goto('/#/reading/words');
+    const read = [];
+    for (let i = 1; i <= 3; i++) {
+      read.push(await readWord(page));
+      if (i < 3) await page.getByRole('button', { name: 'Далі' }).click();
+    }
+    expect(read).toEqual(['мама', 'лама', 'мало']);
+    await expect(page.locator('#sw-word')).toHaveAttribute('aria-label', 'Слово по складах: ма - ло');
+    await expect(page.locator('#sw-picture')).toBeHidden();
+    await expect(hint(page)).toHaveText('«мало» Молодець — прочитано 3 слова ⭐');
+    await expect.poll(() => lastSaid(page)).toBe('Молодець!');
   });
 
   test('works with the keyboard: focus goes to the next syllable, then to «Перевір себе»', async ({ page }) => {

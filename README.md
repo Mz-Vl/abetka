@@ -191,7 +191,7 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   child reads the marked syllable aloud and taps it to hear it; the syllables go in order. Then the whole word appears,
   is read at once and checked with «🔊 Перевір себе»; its picture appears. Words come from the learned letters (or NUSH
   stages 1–2 while they make fewer than 3 words); a round is 3 words, fewer syllables first. A double consonant is
-  split between the syllables («го‿дин‿ник»).
+  split between the syllables («го‿дин‿ник»), and «ь» stays with its consonant («по‿віль‿но»).
 - **Reading — own syllables and words («Мої»):** in the settings a parent types their own syllables («ла, ло, ал,
   лак») and words, one per line, with an emoji picture if they like («лампа 💡»). Each entry is checked
   (`js/data/own-reading.js`): syllables are 2–3 letters with one vowel, made only of the letters the slide can read
@@ -227,7 +227,8 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   There is no «✏️ Свої» on a lesson step, with one letter or for one item. Tests: `tests/e2e/own-add.spec.js`.
 - **Reading — own words picked by a tap («Свої слова», `#/reading/pick/words`):** «📋 Вибрати зі списку» under «✏️ Свої» on the ladder and
   «По складах» (and the «Склади / Слова / Речення» tabs of the pickers) open a screen with all the built-in words, each
-  with its drawing, in three groups — one syllable, two, three or more (`pickWordGroups`). A tap picks a word (with
+  with its drawing, in groups — one syllable, two, three or more, and «Без картинки» for the plain words
+  (`pickWordGroups`). A tap picks a word (with
   its picture) or takes it away; words can be typed in too («лото, море 🌊»): a built-in word typed without a
   picture gets its own, what is not taken is listed with the reason. The list is the own words of the settings
   (`abetka-reading-own-v1`, at most 100), saved at every change. «Читати» switches to «Мої» and opens «По складах»
@@ -273,7 +274,8 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   letters and it (with the first NUSH letters while they make fewer than 3); the ladder, «По складах» and «Картинки»
   of words with it, «Речення» of sentences with it — first those of the learned letters, then of NUSH stages 1–2, then any. The reading tabs keep
   the letter (`#/reading/ladder/with/г`…), an exercise with nothing of it is not offered, «Вивчені / Усі / Мої» are
-  hidden, and «↩ До літери Г» leads back to the step it was opened from. No button for й and ь yet.
+  hidden, and «↩ До літери Г» leads back to the step it was opened from. A letter with no syllables of its own
+  (й, ь) opens «По складах» instead («📖 Читай з Й», `readWithScreen`).
 - **Reading — «Свої склади» (`#/reading/pick`):** «📋 Вибрати зі списку» under «✏️ Свої» on «Склади» opens a screen to pick the syllables to read:
   a tap on the grid (the open syllables of every consonant, a row each: «ма мо му ми мі ме») picks one, a second tap
   or its × above the grid takes it away; others («сом», «ал») are typed in and checked as in the settings. It is the
@@ -285,7 +287,9 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   ladder. Just that one item is read (`#/reading/one/ма`, `#/reading/words/мама`, `#/reading/ladder/мій`), and
   «↩ Назад до слова» leads back to it; the reading tabs lead to the usual exercises.
 - **Reading — words and variety:** about 160 words with pictures (`LADDER_WORDS`; the ladder takes those of up to
-  6 letters). Every exercise draws from a «bag» (`js/data/bag.js`, stored in `abetka-reading-seen-v1`): all its words
+  6 letters), and 54 plain words without one («добро», «швидко», «читає» — `PLAIN_WORDS`). Plain words go to the
+  ladder and «По складах» only (`READING_WORDS`), with no picture after them, never to «Картинки» or the dictation,
+  which need a picture to check by. Every exercise draws from a «bag» (`js/data/bag.js`, stored in `abetka-reading-seen-v1`): all its words
   or syllables come out once before any comes back, also across visits, and what was just shown never opens the next
   pass. With the bag, a syllable round takes short consonants too (long ones still first). Only the open exercise makes
   a round, so only what the child sees counts as shown.

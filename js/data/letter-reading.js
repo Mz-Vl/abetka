@@ -1,6 +1,6 @@
 import { SENTENCES, sentenceLetters } from './sentences.js';
 import {
-  BLEND_VOWELS, IOTATED_VOWELS, LADDER_MAX_LETTERS, LADDER_MIN_WORDS, LADDER_STARTER_LETTERS, LADDER_WORDS, LONG_CONSONANTS,
+  BLEND_VOWELS, IOTATED_VOWELS, LADDER_MAX_LETTERS, LADDER_MIN_WORDS, LADDER_STARTER_LETTERS, LADDER_WORDS, LONG_CONSONANTS, READING_WORDS,
   SHORT_CONSONANTS, STARTER_LETTERS, blendSyllables, closedSyllables, clusterSyllables, cvcSyllables, softSyllables, vcvSyllables,
   wordSyllables,
 } from './reading.js';
@@ -76,8 +76,9 @@ export function letterSource(letter, learned = []) {
   const cvc = slide ? cvcSyllables(base).filter(has(ch)) : [];
   const vcv = slide ? vcvSyllables(base).filter(has(ch)) : [];
   const cluster = slide ? clusterSyllables(base).filter(has(ch)) : [];
-  const ladder = wordsWith(ch, learned, LADDER_WORDS.filter((w) => [...w.word].length <= LADDER_MAX_LETTERS));
-  const sylwords = wordsWith(ch, learned, LADDER_WORDS.filter((w) => wordSyllables(w.word).length >= 2));
+  // the ladder and «По складах» read the plain words too («тихо», «читає»); the pictures and the dictation do not
+  const ladder = wordsWith(ch, learned, READING_WORDS.filter((w) => [...w.word].length <= LADDER_MAX_LETTERS));
+  const sylwords = wordsWith(ch, learned, READING_WORDS.filter((w) => wordSyllables(w.word).length >= 2));
   const pictures = wordsWith(ch, learned, LADDER_WORDS.filter((w) => w.picture));
   // the dictation: short words with a picture, widened as the others (not just those of `pictures` that are short)
   const dictation = wordsWith(ch, learned, LADDER_WORDS.filter((w) => w.picture && fitsDictation(w.word)));
@@ -89,6 +90,16 @@ export function letterSource(letter, learned = []) {
 export function canReadWith(letter, learned = []) {
   const s = letterSource(letter, learned);
   return s.open.length > 0 || s.ladder.length > 0;
+}
+
+/**
+ * Where «📖 Читай з …» starts: «Склади» when the letter makes syllables; otherwise (й, ь — only plain words such as
+ * «малий», «осінь») «По складах», or the ladder.
+ */
+export function readWithScreen(letter, learned = []) {
+  const s = letterSource(letter, learned);
+  if (s.syllables.length) return 'reading';
+  return s.sylwords.length ? 'sylwords' : 'ladder';
 }
 
 /**

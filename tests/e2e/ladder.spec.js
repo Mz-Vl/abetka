@@ -11,9 +11,9 @@ async function learn(page, letters) {
   }, letters);
 }
 
-/** М, А, Л, И, О make exactly three words: мама, лама, мило. */
-const THREE_WORDS = ['М', 'А', 'Л', 'И', 'О'];
-const PICTURES = { мама: '👩', лама: '🦙', мило: '🧼' };
+/** А, О, Л, К, Т make exactly three words, each starting with its own letter: око, тато, коала. */
+const THREE_WORDS = ['А', 'О', 'Л', 'К', 'Т'];
+const PICTURES = { око: '👁️', тато: '👨', коала: '🐨' };
 
 const hint = (page) => page.locator('#hint-text-ladder');
 const rungs = (page) => page.locator('#ladder-rungs > li');
@@ -59,7 +59,6 @@ test.describe('reading: the word ladder', () => {
     await learn(page, THREE_WORDS);
     await page.goto('/#/reading/ladder');
     await expect(page.locator('#ladder-note')).toBeHidden();
-    // мама and мило start alike: the second rung tells them apart
     const second = await rungText(page, 1);
     const word = Object.keys(PICTURES).find((w) => w.startsWith(second));
     expect(word).toBeTruthy();
@@ -109,8 +108,8 @@ test.describe('reading: the word ladder', () => {
       read.push(await climb(page));
       if (i < 3) await page.getByRole('button', { name: 'Далі' }).click();
     }
-    expect(read.sort()).toEqual(['лама', 'мама', 'мило']);
-    await expect(hint(page)).toHaveText(/^«(мама|лама|мило)» .+ Молодець — прочитано 3 слова ⭐$/u);
+    expect(read.sort()).toEqual(['коала', 'око', 'тато']);
+    await expect(hint(page)).toHaveText(/^«(око|тато|коала)» .+ Молодець — прочитано 3 слова ⭐$/u);
     await expect.poll(() => lastSaid(page)).toBe('Молодець!');
     const all = await page.evaluate(() => window.__spoken);
     for (const said of all) expect(said).not.toMatch(/^[а-яіїєґ]\.?$/u);
