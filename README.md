@@ -130,7 +130,9 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   consonants together «сто», «кра» (only pairs that start Ukrainian syllables, `ONSETS`). A short list of syllables
   that would read as rude words is never made. «Мікс» (the default) is open ones first, then one of each other kind
   the letters make — «ам» always, at most 3 others, so at least 2 open ones; one kind makes the whole round of it (when
-  the letters make none of it: a mix, and the note says so). Each letter's part of the path is as long as its sound: a
+  the letters make none of it: a mix, and the note says so; when they make only one or two, `FEW_OF_KIND`, those take
+  every other place and open ones fill the rest — «ля, ло, ля, ло, ля» from Л, О, Я instead of «ля» five times — and
+  the note says «лише 1 — чергуємо їх з іншими»; with own syllables the others are the other own syllables). Each letter's part of the path is as long as its sound: a
   vowel or a long consonant 3 units, a short consonant 1; a longer syllable needs a slower slide.
 - **Reading — я, ю, є, ї in syllables:** once the letter is learned (or picked), «ля» is a kind of its own — «М’який
   приголосний» (`soft`): one of `SOFT_CONSONANTS` (л, н, с, з, т, д, ц, р) + я, ю, є. Its consonant is green, as in the

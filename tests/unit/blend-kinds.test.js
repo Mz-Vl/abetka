@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BLEND_KINDS, BLEND_KIND_NAME, MIX_KINDS, MIX_OTHERS, ONSETS, ROUND_SIZE, SYLLABLE_BLOCKLIST, STARTER_LETTERS,
+  BLEND_KINDS, BLEND_KIND_NAME, FEW_OF_KIND, blendKindCount, MIX_KINDS, MIX_OTHERS, ONSETS, ROUND_SIZE, SYLLABLE_BLOCKLIST, STARTER_LETTERS,
   blendLists, clusterSyllables, hasBlendKind, makeBlendRound, makeSyllable, vcvSyllables,
 } from '../../js/data/reading.js';
 import { ownPools } from '../../js/data/own-reading.js';
@@ -90,9 +90,30 @@ describe('a round of one kind', () => {
     const own = { own: true, ...ownPools({ syllables: ['ма', 'мо', 'ам', 'сто', 'кра'] }) };
     expect(hasBlendKind(own, 'cluster')).toBe(true);
     expect(hasBlendKind(own, 'vcv')).toBe(false);
-    const round = makeBlendRound(own, seeded(3), null, null, 'cluster');
-    expect(new Set(texts(round))).toEqual(new Set(['сто', 'кра']));
+    // only two of the kind: they take every other place, the other own syllables fill the rest
+    const round = texts(makeBlendRound(own, seeded(3), null, null, 'cluster'));
+    expect(round).toHaveLength(5);
+    for (const i of [0, 2, 4]) expect(['сто', 'кра'], round.join(' ')).toContain(round[i]);
+    for (const i of [1, 3]) expect(['ма', 'мо', 'ам'], round.join(' ')).toContain(round[i]);
     expect(new Set(texts(makeBlendRound(own, seeded(3), null, null, 'vcv')))).toEqual(new Set(['ма', 'мо', 'ам', 'сто', 'кра']));
+  });
+
+  it('a kind the letters make only once or twice: it takes turns with the open ones, never twice in a row', () => {
+    expect(blendKindCount(['Л', 'О', 'Я'], 'soft')).toBe(1);
+    expect(FEW_OF_KIND).toBe(2);
+    for (let seed = 1; seed <= 20; seed++) {
+      expect(texts(makeBlendRound(['Л', 'О', 'Я'], seeded(seed), null, null, 'soft'))).toEqual(['ля', 'ло', 'ля', 'ло', 'ля']);
+      const two = texts(makeBlendRound(['Л', 'Н', 'А', 'О', 'Я'], seeded(seed), null, null, 'soft'));
+      expect(two).toHaveLength(5);
+      for (const i of [0, 2, 4]) expect(['ля', 'ня'], two.join(' ')).toContain(two[i]);
+      for (const i of [1, 3]) expect(['ла', 'ло', 'на', 'но'], two.join(' ')).toContain(two[i]);
+      // both soft ones are read
+      expect(new Set(two.filter((t) => t.endsWith('я'))).size, two.join(' ')).toBe(2);
+      for (let i = 1; i < 5; i++) expect(two[i], two.join(' ')).not.toBe(two[i - 1]);
+    }
+    // three or more: a round of the kind only, as before
+    expect(blendKindCount(['Л', 'Н', 'Т', 'А', 'Я', 'Ю'], 'soft')).toBeGreaterThan(FEW_OF_KIND);
+    expect(makeBlendRound(['Л', 'Н', 'Т', 'А', 'Я', 'Ю'], seeded(5), null, null, 'soft').every((s) => s.kind === 'soft')).toBe(true);
   });
 
   it('one letter («Читай з літерою»): the round of the kind with that letter', () => {

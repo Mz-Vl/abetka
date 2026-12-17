@@ -32,7 +32,7 @@ import { PictureTrainer } from './features/picture-trainer.js';
 import { SentenceTrainer } from './features/sentence-trainer.js';
 import { sentenceLettersFor } from './data/sentences.js';
 import {
-  BLEND_KINDS, BLEND_KIND_NAME, BLEND_VOWELS, IOTATED_VOWELS, LONG_CONSONANTS, SHORT_CONSONANTS, hasBlendKind, ladderLetters, pictureLetters, readingLetters,
+  BLEND_KINDS, BLEND_KIND_NAME, BLEND_VOWELS, FEW_OF_KIND, blendKindCount, IOTATED_VOWELS, LONG_CONSONANTS, SHORT_CONSONANTS, hasBlendKind, ladderLetters, pictureLetters, readingLetters,
   syllableWordLetters,
 } from './data/reading.js';
 import { ownPools, ownText, ownWordsRoute, parseOwnSentences, parseOwnSyllables, parseOwnWords, singleSource } from './data/own-reading.js';
@@ -590,7 +590,7 @@ function renderBlendSource({ mode, letters, letterSrc, own, source, fallback = f
   // with the own syllables a kind none of them is cannot be picked
   document.querySelectorAll('[data-blend-kind]').forEach((b) => { b.disabled = Boolean(own) && !hasBlendKind(source, b.dataset.blendKind); });
   $('blend-kind-name').textContent = BLEND_KIND_NAME[kind];
-  return hasBlendKind(source, kind);
+  return kind === 'mix' ? Infinity : blendKindCount(source, kind);
 }
 
 /** A tap on a letter in «✏️ Змінити»: the syllables are read from the picked letters («Вибрані») from now on. */
@@ -678,13 +678,19 @@ function applyReadingLetters() {
   });
 }
 
-/** When the letters (or the own syllables) make no syllables of the chosen kind, the round is a mix — and the note says so. */
-function blendNote(note, kindMade, own = false) {
-  if (kindMade) return;
+/**
+ * When the letters (or the own syllables) make no syllables of the chosen kind, the round is a mix; when they make
+ * only one or two, those take turns with others — and the note says so. count — how many of the kind there are.
+ */
+function blendNote(note, count, own = false) {
+  if (count > FEW_OF_KIND) return;
   const kind = blendKind();
   const example = BLEND_KIND_NAME[kind].match(/\(([^),]+)/u)?.[1] || '';
-  const where = own ? 'серед моїх складів немає' : 'з цих літер не виходить';
-  note.append(`${note.textContent ? ' ' : ''}Складів на зразок «${example}» ${where} — читаємо мікс.`);
+  const where = own ? 'серед моїх складів' : 'з цих літер';
+  const text = count
+    ? `Складів на зразок «${example}» ${where} лише ${count} — чергуємо їх з іншими.`
+    : `Складів на зразок «${example}» ${own ? 'серед моїх складів немає' : 'з цих літер не виходить'} — читаємо мікс.`;
+  note.append(`${note.textContent ? ' ' : ''}${text}`);
   note.hidden = false;
 }
 

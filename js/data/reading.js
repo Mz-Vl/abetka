@@ -207,9 +207,34 @@ export function makeBlendRound(letters, rnd = Math.random, avoidFirst = null, pi
     // one syllable to read (from a lesson): just it
     if (letters.single) return letters.syllables.slice(0, 1);
     const ofKind = letters.syllables.filter((s) => s.kind === kind);
+    const rest = letters.syllables.filter((s) => s.kind !== kind);
+    // too few of the kind to fill a round alone: they take turns with the other own syllables
+    if (ofKind.length && ofKind.length <= FEW_OF_KIND && rest.length) {
+      return alternate(makeOwnBlendRound(ofKind, rnd, avoidFirst, pick), makeOwnBlendRound(rest, rnd, null, pick));
+    }
     return makeOwnBlendRound(ofKind.length ? ofKind : letters.syllables, rnd, avoidFirst, pick);
   }
   return roundOf(blendLists(letters), rnd, avoidFirst, pick, kind);
+}
+
+/**
+ * How many syllables of this kind the letters (or a source) make. FEW_OF_KIND or fewer (but some): a round of the kind
+ * has them take turns with others — «ля, ло, ля, ло, ля», not «ля» five times.
+ */
+export function blendKindCount(letters, kind) {
+  if (isOwnSource(letters)) {
+    if (letters.letter) return (letters[kind] || []).length;
+    return letters.syllables.filter((s) => s.kind === kind).length;
+  }
+  return blendLists(letters)[kind].length;
+}
+
+/** A kind with this many syllables or fewer cannot make a round alone (see blendKindCount). */
+export const FEW_OF_KIND = 2;
+
+/** A round of ROUND_SIZE where the first list takes every other place, from the first: «a, x, b, y, a». */
+function alternate(kindRound, otherRound) {
+  return Array.from({ length: ROUND_SIZE }, (_, i) => (i % 2 ? otherRound[(i - 1) / 2] : kindRound[i / 2]));
 }
 
 /** Whether the letters (or a source) make syllables of this kind: a round of it can be made. */
@@ -229,7 +254,13 @@ export function hasBlendKind(letters, kind) {
 function roundOf(lists, rnd, avoidFirst, pick, kind = 'mix') {
   const open = lists.open || [];
   if (!open.length) return [];
-  if (kind !== 'mix' && (lists[kind] || []).length) return sequence(lists[kind], ROUND_SIZE, rnd, avoidFirst, pick);
+  const ofKind = kind === 'mix' ? [] : lists[kind] || [];
+  // too few of the kind for a round alone («ля» only): they take turns with the open ones, never twice in a row
+  if (ofKind.length && ofKind.length <= FEW_OF_KIND) {
+    const nKind = Math.ceil(ROUND_SIZE / 2);
+    return alternate(sequence(ofKind, nKind, rnd, avoidFirst, pick), sequence(open, ROUND_SIZE - nKind, rnd, null, pick));
+  }
+  if (ofKind.length) return sequence(ofKind, ROUND_SIZE, rnd, avoidFirst, pick);
   const choose = pick || randomPick(rnd);
   // one of each other kind the letters make (at most MIX_OTHERS of them, at random; «ам» always), from easy to harder;
   // the open ones fill the rest
