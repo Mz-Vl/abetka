@@ -251,7 +251,7 @@ js/features/          exercises: letter trainer (letters and digits), tracing, f
 js/ui/                router, header sections and DOM helpers
 js/utils/             small helpers (Ukrainian plural forms)
 tests/unit/           Vitest: geometry baseline, words and syllables (their kinds and rounds), digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, comparing, number bonds, the Schulte table, finding script letters, чистомовки, word pictures (a drawing for every word), speech text, router, site build, CI config
-tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, reading (where the syllables come from, picked letters, kinds), counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, Schulte table), script letters, чистомовки, word pictures (load, fall back to the emoji), own words (pick, type, read, the picture switch), settings, the board look (self-hosted fonts, colours, magnet letters, section tiles, reading exercises, maths and the letter bar, settings, lessons and the «Свої» pickers), accessibility (axe)
+tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, reading (where the syllables come from, picked letters, kinds), counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, Schulte table), script letters, чистомовки, word pictures (load, fall back to the emoji), own words (pick, type, read, the picture switch), settings, the board look (self-hosted fonts, colours, magnet letters, section tiles, reading exercises, maths and the letter bar, settings, lessons and the «Свої» pickers, the reading tiles and the last old colours), accessibility (axe)
 tests/golden/         geometry baseline captured from the old single-file version
 ```
 
@@ -294,6 +294,13 @@ sentence gets a blue outline with an edge, and the chosen syllables are blue mag
 «Чистомовки» letter chips are white magnets (the open one blue), in «Писані літери» the asked letter is
 a blue magnet and the table is white tiles on the board, and the lesson on now is green, with its name
 in Pangolin like the other lessons.
+
+The reading exercises («Склади», «Драбинка», «По складах», «Картинки», «Речення») are square tiles with a small
+picture of what each is (magnets «М А», a little ladder, «со‿ва» under arcs, a cat, «Ми тут.»); the open one is
+light blue with a blue outline. On a phone all five stand in one row (three, then two, below 360 px). The pairs game
+cards are white cards outlined in ink (a wrong one red, the right one green), the lesson strip over a letter is green
+like the other lesson cards, the steps to come are white dots in the frame colour, and the last iOS colours are gone:
+the counting dots, the number line, the crossed-out answers and the picked letters in the lesson dialog use the tokens.
 
 ## Sounds
 

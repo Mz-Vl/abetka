@@ -40,7 +40,7 @@ test.describe('reading with one letter («Читай з літерою»)', () =
   test('the tabs keep the letter: the ladder, by syllables, pictures and sentences — with «г»', async ({ page }) => {
     await learn(page, LEARNED);
     await page.goto('/#/reading/with/г');
-    await expect(tabs(page, 'reading')).toHaveText(['Склади', 'Драбинка', 'По складах', 'Картинки', 'Речення']);
+    await expect(tabs(page, 'reading').locator('.mode-name')).toHaveText(['Склади', 'Драбинка', 'По складах', 'Картинки', 'Речення']);
     await tabs(page, 'reading').getByText('Драбинка').click();
     await expect(page).toHaveURL(/#\/reading\/ladder\/with\/%D0%B3$/);
     await expect(page.locator('#ladder-note')).toHaveText('Читаємо з літерою Г. ↩ До літери Г');
@@ -79,7 +79,7 @@ test.describe('reading with one letter («Читай з літерою»)', () =
   test('an exercise with nothing of the letter is not offered («ґ»: no words, one sentence)', async ({ page }) => {
     await learn(page, LEARNED);
     await page.goto('/#/reading/with/ґ');
-    await expect(tabs(page, 'reading').filter({ visible: true })).toHaveText(['Склади', 'Речення']);
+    await expect(tabs(page, 'reading').filter({ visible: true }).locator('.mode-name')).toHaveText(['Склади', 'Речення']);
     await expect(page.locator('#blend-syl')).toHaveAttribute('aria-label', /ґ/);
     // opened by its address all the same: the usual words, and that is said
     await page.goto('/#/reading/ladder/with/ґ');
@@ -109,6 +109,6 @@ test.describe('reading with one letter («Читай з літерою»)', () =
     await expect(page.locator('#screen-reading .reading-letters')).toBeVisible();
     await expect(page.locator('#blend-note')).toBeHidden();
     await expect(tabs(page, 'reading').nth(1)).toHaveAttribute('href', '#/reading/ladder');
-    await expect(tabs(page, 'reading')).toHaveText(['Склади', 'Драбинка', 'По складах', 'Картинки', 'Речення']);
+    await expect(tabs(page, 'reading').locator('.mode-name')).toHaveText(['Склади', 'Драбинка', 'По складах', 'Картинки', 'Речення']);
   });
 });
