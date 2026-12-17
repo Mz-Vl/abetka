@@ -1,5 +1,6 @@
 import { UKRAINIAN_ALPHABET_ORDER } from './alphabet.js';
 import { SCHULTE_KEYS, schulteKeyLabel } from './schulte.js';
+import { SELF_CHECK_EXERCISES, cleanSelfCheck } from './self-check.js';
 
 /**
  * «Для батьків»: what the child has done, from what the app already keeps in this browser. Pure: a snapshot of
@@ -10,6 +11,7 @@ import { SCHULTE_KEYS, schulteKeyLabel } from './schulte.js';
  *   reading: { syllables, words, sentences },                           // ReadingProgress
  *   script: { letters: { "Д": { right, wrong } }, rounds },              // ScriptProgress
  *   tongue: { done, total },                                            // TongueProgress: rhymes said / all rhymes
+ *   selfCheck: { ladder: { easy, practice } },                           // SelfCheck: the child's own answers
  *   math: { digits: { "3": times }, line, examples, compare, bonds: { solved, firstTry, best }, schulte: { key: { done, best } } },
  * }
  */
@@ -25,6 +27,8 @@ export const MATH_TASKS = [
 /** A task is «hard» when, after this many solved, fewer than LOW_FIRST_TRY of them were right at the first try. */
 export const MIN_SOLVED_FOR_TIP = 5;
 export const LOW_FIRST_TRY = 0.6;
+/** An exercise is «hard to the child's own mind» after this many «💪 Ще тренуюся», when they are more than «😊 Легко». */
+export const MIN_PRACTICE_FOR_TIP = 3;
 /** A script letter is «mixed up» when it was missed this many times and more often than found. */
 export const MIN_SCRIPT_MISSES = 2;
 
@@ -68,6 +72,9 @@ export function parentStats(snapshot = {}) {
   const t = snapshot.tongue || {};
   const tongue = { done: sane(t.done), total: sane(t.total) };
 
+  const own = cleanSelfCheck(snapshot.selfCheck);
+  const selfCheck = SELF_CHECK_EXERCISES.filter(({ key }) => own[key]).map(({ key, name }) => ({ key, name, ...own[key] }));
+
   const m = snapshot.math || {};
   const digitsIn = m.digits || {};
   const math = {
@@ -85,7 +92,7 @@ export function parentStats(snapshot = {}) {
   };
 
   const anything = done.length || partial.length || reading.syllables || reading.words || reading.sentences || script.found
-    || script.hard.length || tongue.done || math.digits || math.line || math.tasks.some((x) => x.solved) || math.schulte.length;
+    || script.hard.length || tongue.done || selfCheck.length || math.digits || math.line || math.tasks.some((x) => x.solved) || math.schulte.length;
 
   return {
     empty: !anything,
@@ -95,13 +102,14 @@ export function parentStats(snapshot = {}) {
     reading,
     script,
     tongue,
+    selfCheck,
     math,
-    tips: anything ? tipsFor({ done, partial, reading, script, tongue, math }) : [],
+    tips: anything ? tipsFor({ done, partial, reading, script, tongue, selfCheck, math }) : [],
   };
 }
 
 /** What to do next, most useful first: unfinished letters, mixed-up script letters, a hard maths task, the next reading step. */
-function tipsFor({ done, partial, reading, script, tongue, math }) {
+function tipsFor({ done, partial, reading, script, tongue, selfCheck, math }) {
   const tips = [];
   if (partial.length) {
     const shown = partial.slice(0, 6);
@@ -114,6 +122,9 @@ function tipsFor({ done, partial, reading, script, tongue, math }) {
       tips.push(`«${task.name}» поки даються важко: з першої спроби — ${task.firstTryPct} %.${help}`);
     }
   }
+  // what the child says is still hard: read it together
+  const hard = selfCheck.filter((e) => e.practice >= MIN_PRACTICE_FOR_TIP && e.practice > e.easy).map((e) => `«${e.name}»`);
+  if (hard.length) tips.push(`Дитина каже, що ${joinUk(hard)} поки ${hard.length > 1 ? 'даються' : 'дається'} важко («💪 Ще тренуюся»). Почитайте разом, не поспішаючи.`);
   if (done.length >= 5 && reading.syllables < 20) tips.push(`Вивчено ${done.length} літер — саме час читати склади («Склади»).`);
   else if (reading.syllables >= 50 && reading.words < 10) tips.push('Склади вже йдуть добре — переходьте до слів («Драбинка», «По складах»).');
   else if (reading.words >= 30 && reading.sentences === 0) tips.push('Слова читаються — спробуйте речення («Речення»).');

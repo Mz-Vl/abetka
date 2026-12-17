@@ -102,7 +102,10 @@ test.describe('Settings', () => {
 
   test('resetting progress asks for confirmation', async ({ page }) => {
     await page.goto('/#/settings');
-    await page.evaluate(() => localStorage.setItem('abetka-progress-v1', JSON.stringify({ 'Л': { upper: 3, lower: 0, game: [] } })));
+    await page.evaluate(() => {
+      localStorage.setItem('abetka-progress-v1', JSON.stringify({ 'Л': { upper: 3, lower: 0, game: [] } }));
+      localStorage.setItem('abetka-self-check-v1', JSON.stringify({ ladder: { easy: 2, practice: 1 } }));
+    });
     await page.reload();
     page.once('dialog', (d) => d.dismiss());
     await page.locator('#btn-reset-progress').click();
@@ -113,5 +116,7 @@ test.describe('Settings', () => {
     await page.locator('#btn-reset-progress').click();
     await page.goto('/');
     await expect(page.getByRole('link', { name: 'Літера Л', exact: true })).toBeVisible();
+    // the child's own answers go too
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('abetka-self-check-v1')))).toEqual({});
   });
 });

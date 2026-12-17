@@ -77,6 +77,12 @@ export function renderParentStats(root, stats, { letterChip }) {
     ['Чистомовки', `${stats.tongue.done} з ${stats.tongue.total}`],
   ]));
 
+  if (stats.selfCheck.length) {
+    const self = section('Як дитина оцінює себе', 'stats-self-title');
+    self.append(el('p', 'stats-note', 'Після кожного раунду читання дитина сама відповідає, як їй було: 😊 — «Легко», 💪 — «Ще тренуюся».'));
+    self.append(list(stats.selfCheck.map((e) => [e.name, `😊 ${e.easy} · 💪 ${e.practice}`])));
+  }
+
   const script = section('Писані літери', 'stats-script-title');
   script.append(list([
     ['Знайдено з першої спроби', n(stats.script.found, ['раз', 'рази', 'разів'])],

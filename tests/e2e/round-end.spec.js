@@ -49,6 +49,44 @@ test.describe('«Що далі?» at the end of a round', () => {
     await expect(page).toHaveURL(/#\/$/);
   });
 
+  test('«Як тобі було?»: the child answers «Легко» or «Ще тренуюся», can change it; the parent sees the answers', async ({ page }) => {
+    await seed(page, { learned: STAGES_1_2 });
+    await page.goto('/#/reading/pictures');
+    const rate = page.getByRole('group', { name: 'Як тобі було?' });
+    await expect(rate).toBeHidden();
+    await playPictures(page);
+    await expect(rate).toBeVisible();
+    const easy = rate.getByRole('button', { name: '😊 Легко' });
+    const practice = rate.getByRole('button', { name: '💪 Ще тренуюся' });
+    await expect(easy).toHaveAttribute('aria-pressed', 'false');
+    await expect(practice).toHaveAttribute('aria-pressed', 'false');
+    // side by side, also on a phone: in one row (they overlap in height), the second on the right.
+    // Both are read in one frame — the page may still be scrolling to the choice.
+    const [a, b] = await rate.locator('.rate-btn').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+    expect(a.top < b.bottom && b.top < a.bottom).toBe(true);
+    expect(b.left).toBeGreaterThanOrEqual(a.right);
+    await easy.click();
+    await expect(easy).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(() => spoken(page)).toMatch(/Молодець!$/);
+    // changed mind: one answer a round
+    await practice.click();
+    await expect(practice).toHaveAttribute('aria-pressed', 'true');
+    await expect(easy).toHaveAttribute('aria-pressed', 'false');
+    await expect.poll(() => spoken(page)).toMatch(/Потренуємося ще\.$/);
+    const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('abetka-self-check-v1')));
+    expect(await saved()).toEqual({ pic: { easy: 0, practice: 1 } });
+    // the next round asks afresh
+    await page.getByRole('button', { name: '🔁 Ще слова' }).click();
+    await playPictures(page);
+    await expect(practice).toHaveAttribute('aria-pressed', 'false');
+    await practice.click();
+    await practice.click();
+    expect(await saved()).toEqual({ pic: { easy: 0, practice: 2 } });
+    await page.goto('/#/stats');
+    const section = page.getByRole('region', { name: 'Як дитина оцінює себе' });
+    await expect(section.locator('.stats-list > div', { hasText: 'Картинки' }).locator('dd')).toHaveText('😊 0 · 💪 2');
+  });
+
   test('the parent\'s two words: «Прочитати ще раз»; the own words picker opens from the choice', async ({ page }) => {
     await seed(page, { own: { words: [{ word: 'кіт', picture: '🐱' }, { word: 'лампа', picture: '💡' }] }, settings: { readingLetters: 'own' } });
     await page.goto('/#/reading/pictures');
