@@ -333,7 +333,7 @@
       <div class="card home-hero">
         <div>
           <h1 class="screen-title" id="math-title">Математика</h1>
-          <p class="screen-lead">Пиши цифри в клітинці, стрибай із жабкою по числовому променю, розв’язуй приклади, порівнюй числа, складай їх у межах 10 і шукай по порядку в таблиці.</p>
+          <p class="screen-lead">Рахуй предмети, пиши цифри в клітинці, стрибай із жабкою по числовому променю, розв’язуй приклади, порівнюй числа, складай їх у межах 10 і шукай по порядку в таблиці.</p>
         </div>
       </div>
       <section class="card" aria-labelledby="digits-title">
@@ -346,6 +346,15 @@
           <span><b class="legend-digit legend-digit-done">3</b> уже писали</span>
           <span><b class="legend-count">2</b> скільки разів написано</span>
         </div>
+      </section>
+      <section class="card line-card count-card" aria-labelledby="count-card-title">
+        <span class="card-magnets" aria-hidden="true"><span class="magnet m-red">1</span><span class="magnet m-yellow">2</span><span class="magnet m-green">3</span></span>
+        <div class="card-head">
+          <h2 class="card-title" id="count-card-title">Лічба</h2>
+          <a class="ctrl-btn btn-next small" id="btn-open-count" href="#/math/count">🍎 Рахувати</a>
+        </div>
+        <p class="line-card-text">Скільки тут яблук, рибок, зірочок? Порахуй і вибери число — у межах 10 або 20.</p>
+        <p class="line-card-count" id="count-solved-count" hidden></p>
       </section>
       <section class="card line-card" aria-labelledby="line-card-title">
         <span class="card-magnets" aria-hidden="true"><span class="magnet m-green">3</span><span class="magnet-sign">+</span><span class="magnet m-yellow">1</span></span>
@@ -392,6 +401,41 @@
         </div>
         <p class="line-card-text">Числа розсипались по таблиці. Знайди їх по черзі: <b>1, 2, 3…</b>, назад <b>…3, 2, 1</b> або десятками <b>10, 20, 30…</b> — якомога швидше!</p>
         <p class="line-card-count" id="schulte-done-count" hidden></p>
+      </section>
+    </section>
+
+    <!-- ========== ЛІЧБА ========== -->
+    <section class="screen" id="screen-count" data-screen="count" hidden aria-label="Лічба">
+      <div class="letter-bar">
+        <a class="icon-btn" href="#/math" aria-label="До математики" title="До математики">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+        </a>
+        <span class="line-bar-title">Лічба</span>
+        <div class="segmented small line-kind" role="group" aria-label="У межах якого числа">
+          <button type="button" class="segmented-btn" data-count-range="10" aria-pressed="true" aria-label="У межах 10">10</button>
+          <button type="button" class="segmented-btn" data-count-range="20" aria-pressed="false" aria-label="У межах 20">20</button>
+        </div>
+      </div>
+
+      <section class="stage-panel active" id="panel-count" aria-labelledby="heading-count">
+        <div class="trainer-card">
+          <div class="trainer-top-bar" data-work-start>
+            <h1 class="stage-heading" id="heading-count">Порахуй</h1>
+            <span class="ex-streak" id="count-streak" hidden></span>
+          </div>
+          <div class="count-field" id="count-field" role="group" aria-label="Предмети: торкнися, щоб позначити порахований"></div>
+          <div class="ex-pad count-pad" id="count-pad" role="group" aria-label="Скільки"></div>
+          <div class="hint-banner" id="hint-count">
+            <button type="button" class="icon-btn speak-btn" id="btn-speak-count" aria-label="Послухати підказку" title="Послухати"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg></button>
+            <span class="hint-banner-text" id="hint-text-count" aria-live="polite"></span>
+          </div>
+          <div class="controls-bar" data-work-end>
+            <span class="controls-spacer"></span>
+            <button type="button" class="ctrl-btn btn-next" id="btn-next-count">
+              <span>Далі</span><span class="nudge" aria-hidden="true">➡️</span>
+            </button>
+          </div>
+        </div>
       </section>
     </section>
 

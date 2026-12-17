@@ -15,6 +15,7 @@ const pages = [
   ['number line', '/#/math/line'],
   ['examples', '/#/math/examples'],
   ['compare', '/#/math/compare'],
+  ['count', '/#/math/count'],
   ['bonds', '/#/math/bonds'],
   ['scales', '/#/math/scales'],
   ['schulte table', '/#/math/schulte'],

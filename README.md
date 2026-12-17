@@ -17,6 +17,7 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
 | Script letters | `#/script` | the whole script alphabet in a table: hear a letter, see it printed, find its script form |
 | Maths | `#/math` | digits 0–9 in the school order (1 … 9, 0) with how many times each was written |
 | Digit | `#/math/<0–9>` | how to write the digit: morph → strokes → trace, then the next digit |
+| Counting | `#/math/count` | how many objects: 1–10 (or 11–20) in rows of five, pick the number on a pad |
 | Number line | `#/math/line` | adding and subtracting within 10 or 20 by jumps of a frog: watch → try → a new example |
 | Examples | `#/math/examples` | examples within 10 or 20: pick the answer on a pad 0–10 (0–20); «На промені» shows the example on the number line |
 | Comparing | `#/math/compare` | comparing two numbers within 10 or 20 with objects: pick «>», «<» or «=» |
@@ -67,6 +68,16 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   or the first number when subtracting, is 11–20; at most 10 jumps), so going over ten (8 + 5, 13 − 6) comes up
   often. The line still shows 11 numbers — the stretch the example sits in the middle of (8 + 5 → 6–16), with the
   line running on to the left edge — so the numbers stay big enough to tap; 10 is drawn in green.
+- **Counting («Лічба»):** 1–10 objects of one kind (an apple, a fish, a star…) stand in rows of five, as in a school
+  «рамка», the last row from the left; the question is asked aloud («Скільки яблук? Порахуй.») and the child picks the
+  number on a pad 1–10. A tap on an object marks it as counted (✓; a tap again takes the mark away) — silently: the
+  voice does not count for the child. A wrong number is red for a moment and stays a button; the hint never tells the
+  number, nor whether there are more or fewer: count again touching each one, and from the second mistake (more than a
+  row) «У повному рядку — 5. Рахуй рядками». The right number: «Правильно! Сім.». Counted in `abetka-math-v1`
+  (`count`) like the examples, shown on the maths screen and to the parent («Лічба»; a tip after 5 solved with fewer
+  than 60 % at the first try). «10 / 20» is the same setting as in the other maths: within 20 there are 11–20 objects
+  and the pad is 1–20 (`js/data/count.js`, `js/features/count-trainer.js`). Tests: `tests/unit/count.test.js`,
+  `tests/e2e/count.spec.js`.
 - **Examples:** a random example within 10 («+», «−» or both) is shown and asked aloud («Скільки буде три плюс
   чотири?»); the child picks the answer on a pad 0–10. A wrong answer shakes and goes red for a moment, then stays
   a button like the others (no guessing by crossing the answers out), and the hint names the slip: the other operation
