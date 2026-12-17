@@ -54,6 +54,7 @@ import { pluralUk } from './utils/plural.js';
 import { STEPS, digitHref, letterHref, navigate, parseHash, readWithHref, screenHref } from './ui/router.js';
 import { SECTIONS, sectionOf, pageTitle } from './ui/sections.js';
 import { applyTheme } from './ui/theme.js';
+import { setupOffline } from './ui/offline.js';
 
 const STEP_TITLES = { upper: 'Велика', lower: 'Маленька', forms: 'Порівняй', game: 'Гра', words: 'Слова' };
 const isKnownLetter = (ch) => Boolean(ALPHABET_DATA[ch]);
@@ -62,6 +63,7 @@ const letterName = (ch) => (ch === 'Ь' ? 'знак «Ь»' : `літера «${
 // ---------- State ----------
 const app = { screen: null, letter: 'А', step: 'upper', digit: '1', lineFromExample: false };
 applyTheme(Settings.get('theme'));
+setupOffline(document.getElementById('offline-status'));
 
 // ---------- Exercises ----------
 const upperTrainer = new LetterTrainerController(1, app.letter, 'uppercase');

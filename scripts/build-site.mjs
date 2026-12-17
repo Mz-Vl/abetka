@@ -9,7 +9,7 @@
  * Usage: node scripts/build-site.mjs [version]   (defaults to GITHUB_SHA or "dev")
  */
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** Adds ?v=version to relative .js specifiers in static imports/exports. */
@@ -29,16 +29,36 @@ function walk(dir) {
   });
 }
 
+/** Fills the service worker with the version and the list of files to keep on the device. */
+export function stampServiceWorker(code, version, files) {
+  return code
+    .replace(/^const VERSION = '[^']*';$/m, `const VERSION = '${version}';`)
+    .replace(/^const PRECACHE = \[\];$/m, `const PRECACHE = ${JSON.stringify(files)};`);
+}
+
+/** The URL the page asks for: './' for the page itself, ?v= on CSS and JS (as stampHtml and stampModuleImports add). */
+export function precacheUrl(path, version) {
+  if (path === 'index.html') return './';
+  return /\.(css|js)$/.test(path) ? `${path}?v=${version}` : path;
+}
+
 export function buildSite({ root, out, version }) {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
-  for (const entry of ['index.html', 'icon.svg', 'css', 'js', 'img']) cpSync(join(root, entry), join(out, entry), { recursive: true });
+  for (const entry of ['index.html', 'icon.svg', 'manifest.webmanifest', 'sw.js', 'css', 'js', 'img']) cpSync(join(root, entry), join(out, entry), { recursive: true });
   // the recorded sounds for reading (their README stays in the repo)
   cpSync(join(root, 'sounds'), join(out, 'sounds'), { recursive: true, filter: (src) => !src.endsWith('README.md') });
   writeFileSync(join(out, 'index.html'), stampHtml(readFileSync(join(out, 'index.html'), 'utf8'), version));
   for (const file of walk(join(out, 'js')).filter((f) => f.endsWith('.js'))) {
     writeFileSync(file, stampModuleImports(readFileSync(file, 'utf8'), version));
   }
+  // everything the app needs offline; the licence and README files next to the fonts are not needed
+  const files = walk(out)
+    .map((f) => relative(out, f).split(sep).join('/'))
+    .filter((f) => f !== 'sw.js' && !/\.(md|txt)$/.test(f))
+    .sort()
+    .map((f) => precacheUrl(f, version));
+  writeFileSync(join(out, 'sw.js'), stampServiceWorker(readFileSync(join(out, 'sw.js'), 'utf8'), version, files));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

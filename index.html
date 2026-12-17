@@ -13,6 +13,8 @@
   <title>Першачок — 1 клас НУШ</title>
   <meta name="apple-mobile-web-app-title" content="Першачок">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="css/styles.css">
   <script type="module" src="js/app.js"></script>
 </head>
@@ -1239,6 +1241,11 @@
             <button type="button" class="segmented-btn" data-theme-choice="light" aria-pressed="false">☀️ Світла</button>
             <button type="button" class="segmented-btn" data-theme-choice="dark" aria-pressed="false">🌙 Темна</button>
           </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-text"><div class="setting-name">Без інтернету</div><div class="setting-hint">Застосунок зберігається на пристрої й відкривається навіть без Wi‑Fi. Щоб він був як окрема програма, додайте його на головний екран: меню браузера → «Додати на головний екран» (на iPhone — «Поділитися» → «На екран “Додому”»).</div></div>
+          <p class="offline-status" id="offline-status" role="status"></p>
         </div>
 
         <div class="setting-row">
