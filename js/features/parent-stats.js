@@ -1,0 +1,96 @@
+import { joinUk } from '../data/parent-stats.js';
+import { timeText } from '../data/schulte.js';
+import { pluralUk } from '../utils/plural.js';
+
+/**
+ * «Поступ дитини» (#/stats): draws parentStats() — tips first, then the numbers by section. letterChip(ch) makes a
+ * letter chip (with its status and count, as on the home screen) that opens the letter.
+ */
+export function renderParentStats(root, stats, { letterChip }) {
+  root.innerHTML = '';
+  const el = (tag, cls, text) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  };
+  const section = (title, id) => {
+    const s = el('section', 'stats-section');
+    s.setAttribute('aria-labelledby', id);
+    const h = el('h2', 'stats-title', title);
+    h.id = id;
+    s.append(h);
+    root.append(s);
+    return s;
+  };
+  const list = (rows) => {
+    const dl = el('dl', 'stat-list stats-list');
+    for (const [name, value] of rows) {
+      const row = el('div');
+      row.append(el('dt', '', name), el('dd', '', value));
+      dl.append(row);
+    }
+    return dl;
+  };
+  const n = (x, forms) => `${x.toLocaleString('uk-UA')} ${pluralUk(x, forms)}`;
+
+  if (stats.empty) {
+    const p = el('p', 'stats-empty', 'Поки що немає даних: дитина ще не пройшла жодної вправи. ');
+    const a = el('a', '', 'Почати з першої літери');
+    a.href = '#/';
+    p.append(a);
+    root.append(p);
+    return;
+  }
+
+  // the most useful first: what to do next
+  const tips = section('Що варто зробити', 'stats-tips-title');
+  const ul = el('ul', 'stats-tips');
+  for (const t of stats.tips) ul.append(el('li', '', t));
+  tips.append(ul);
+
+  // the big numbers
+  const tiles = el('div', 'stats-tiles');
+  const tile = (value, label) => {
+    const t = el('div', 'stats-tile');
+    t.append(el('b', 'stats-num', value), el('span', 'stats-label', label));
+    tiles.append(t);
+  };
+  tile(`${stats.done.length}/${stats.letters.length}`, 'літер вивчено');
+  tile(String(stats.reading.syllables), pluralUk(stats.reading.syllables, ['склад прочитано', 'склади прочитано', 'складів прочитано']));
+  tile(String(stats.reading.words), pluralUk(stats.reading.words, ['слово прочитано', 'слова прочитано', 'слів прочитано']));
+  const solved = stats.math.tasks.reduce((sum, t) => sum + t.solved, 0);
+  tile(String(solved), pluralUk(solved, ['задача з математики', 'задачі з математики', 'задач з математики']));
+  tips.after(tiles);
+
+  const letters = section('Літери', 'stats-letters-title');
+  letters.append(el('p', 'stats-note', `Вивчено ${stats.done.length}, почато ${stats.partial.length}. Число в кутику — скільки разів написали обидві форми.`));
+  const grid = el('div', 'letter-chips-row stats-letters');
+  for (const { letter } of stats.letters) grid.append(letterChip(letter));
+  letters.append(grid);
+
+  const reading = section('Читання', 'stats-reading-title');
+  reading.append(list([
+    ['Склади', n(stats.reading.syllables, ['склад', 'склади', 'складів'])],
+    ['Слова', n(stats.reading.words, ['слово', 'слова', 'слів'])],
+    ['Речення', n(stats.reading.sentences, ['речення', 'речення', 'речень'])],
+    ['Чистомовки', `${stats.tongue.done} з ${stats.tongue.total}`],
+  ]));
+
+  const script = section('Писані літери', 'stats-script-title');
+  script.append(list([
+    ['Знайдено з першої спроби', n(stats.script.found, ['раз', 'рази', 'разів'])],
+    ['Усі 33 літери пройдено', n(stats.script.rounds, ['раз', 'рази', 'разів'])],
+    ['Плутає', stats.script.hard.length ? joinUk(stats.script.hard) : '—'],
+  ]));
+
+  const math = section('Математика', 'stats-math-title');
+  math.append(list([
+    ['Цифри написано', `${stats.math.digits} з 10`],
+    ['Числовий промінь', n(stats.math.line, ['приклад', 'приклади', 'прикладів'])],
+    ...stats.math.tasks.map((t) => [t.name, t.solved
+      ? `розв’язано ${t.solved} · з першої спроби ${t.firstTryPct} % · підряд без помилок ${t.best}`
+      : '—']),
+    ...stats.math.schulte.map((s) => [`Таблиця Шульте ${s.label}`, `${n(s.done, ['раз', 'рази', 'разів'])} · найкраще ${timeText(s.best)}`]),
+  ]));
+}

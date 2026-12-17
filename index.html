@@ -1137,10 +1137,27 @@
       </div>
     </section>
 
+    <!-- ========== ДЛЯ БАТЬКІВ: ПОСТУП ДИТИНИ ========== -->
+    <section class="screen" id="screen-stats" data-screen="stats" hidden aria-labelledby="stats-title">
+      <div class="card settings-card stats-card">
+        <div class="stats-head">
+          <a class="icon-btn" href="#/settings" aria-label="До налаштувань" title="До налаштувань"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></a>
+          <h1 class="screen-title" id="stats-title">Поступ дитини</h1>
+        </div>
+        <p class="stats-intro">Для батьків: що дитина вже зробила і що варто повторити. Дані зберігаються лише в цьому браузері.</p>
+        <div class="stats-body" id="stats-body"></div>
+      </div>
+    </section>
+
     <!-- ========== НАЛАШТУВАННЯ ========== -->
     <section class="screen" id="screen-settings" data-screen="settings" hidden aria-labelledby="settings-title">
       <div class="card settings-card">
         <h1 class="screen-title" id="settings-title">Налаштування</h1>
+
+        <div class="setting-row">
+          <div class="setting-text"><div class="setting-name">Поступ дитини</div><div class="setting-hint">Для батьків: скільки прочитано й розв’язано, які літери почато, що дитина плутає, і поради, що робити далі.</div></div>
+          <a class="ctrl-btn btn-secondary" id="btn-open-stats" href="#/stats">📊 Відкрити</a>
+        </div>
 
         <div class="setting-row">
           <div class="setting-text"><div class="setting-name">Озвучення</div><div class="setting-hint">Голос читає підказки й хвалить за правильні відповіді.</div></div>
@@ -1256,6 +1273,7 @@
       </ul>
       <div class="lesson-done-actions">
         <a class="ctrl-btn btn-next" id="btn-progress-next" href="#/">▶ <span id="text-progress-next">Нова літера</span></a>
+        <a class="ctrl-btn btn-secondary" id="btn-progress-stats" href="#/stats">📊 Для батьків</a>
         <button type="button" class="ctrl-btn btn-secondary" id="btn-progress-close">Закрити</button>
       </div>
     </div>

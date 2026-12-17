@@ -1,0 +1,122 @@
+import { UKRAINIAN_ALPHABET_ORDER } from './alphabet.js';
+import { SCHULTE_KEYS, schulteKeyLabel } from './schulte.js';
+
+/**
+ * «Для батьків»: what the child has done, from what the app already keeps in this browser. Pure: a snapshot of
+ * the stores in, numbers, lists and tips (in Ukrainian) out — the screen only draws them.
+ *
+ * snapshot = {
+ *   letters: { "А": { status: 'done' | 'partial' | 'none', times } },   // ProgressStore
+ *   reading: { syllables, words, sentences },                           // ReadingProgress
+ *   script: { letters: { "Д": { right, wrong } }, rounds },              // ScriptProgress
+ *   tongue: { done, total },                                            // TongueProgress: rhymes said / all rhymes
+ *   math: { digits: { "3": times }, line, examples, compare, bonds: { solved, firstTry, best }, schulte: { key: { done, best } } },
+ * }
+ */
+
+/** The maths tasks with an answer to pick, as the parent knows them. */
+export const MATH_TASKS = [
+  { key: 'examples', name: 'Приклади' },
+  { key: 'compare', name: 'Порівняння' },
+  { key: 'bonds', name: 'Склад числа' },
+];
+
+/** A task is «hard» when, after this many solved, fewer than LOW_FIRST_TRY of them were right at the first try. */
+export const MIN_SOLVED_FOR_TIP = 5;
+export const LOW_FIRST_TRY = 0.6;
+/** A script letter is «mixed up» when it was missed this many times and more often than found. */
+export const MIN_SCRIPT_MISSES = 2;
+
+const sane = (n) => (Number.isSafeInteger(n) && n >= 0 ? n : 0);
+/** «45 %»: the part of a whole, rounded (0 when there is no whole). */
+export const percent = (part, whole) => (whole > 0 ? Math.round((100 * part) / whole) : 0);
+
+/** A list of letters in Ukrainian: «Б», «Б і В», «Б, В і Г». */
+export function joinUk(items) {
+  if (items.length < 2) return items.join('');
+  return `${items.slice(0, -1).join(', ')} і ${items.at(-1)}`;
+}
+
+export function parentStats(snapshot = {}) {
+  const lettersIn = snapshot.letters || {};
+  const letters = UKRAINIAN_ALPHABET_ORDER.map((ch) => {
+    const e = lettersIn[ch] || {};
+    return { letter: ch, status: ['done', 'partial'].includes(e.status) ? e.status : 'none', times: sane(e.times) };
+  });
+  const done = letters.filter((l) => l.status === 'done').map((l) => l.letter);
+  const partial = letters.filter((l) => l.status === 'partial').map((l) => l.letter);
+
+  const r = snapshot.reading || {};
+  const reading = { syllables: sane(r.syllables), words: sane(r.words), sentences: sane(r.sentences) };
+
+  const s = snapshot.script || {};
+  const scriptLetters = Object.entries(s.letters || {})
+    .map(([letter, e]) => ({ letter, right: sane(e?.right), wrong: sane(e?.wrong) }))
+    .filter((e) => UKRAINIAN_ALPHABET_ORDER.includes(e.letter));
+  const script = {
+    rounds: sane(s.rounds),
+    found: scriptLetters.reduce((sum, e) => sum + e.right, 0),
+    // the ones missed most, most missed first (at most 5)
+    hard: scriptLetters
+      .filter((e) => e.wrong >= MIN_SCRIPT_MISSES && e.wrong > e.right)
+      .sort((a, b) => b.wrong - a.wrong || UKRAINIAN_ALPHABET_ORDER.indexOf(a.letter) - UKRAINIAN_ALPHABET_ORDER.indexOf(b.letter))
+      .slice(0, 5)
+      .map((e) => e.letter),
+  };
+
+  const t = snapshot.tongue || {};
+  const tongue = { done: sane(t.done), total: sane(t.total) };
+
+  const m = snapshot.math || {};
+  const digitsIn = m.digits || {};
+  const math = {
+    digits: Object.keys(digitsIn).filter((d) => /^\d$/.test(d) && sane(digitsIn[d]) > 0).length,
+    line: sane(m.line),
+    tasks: MATH_TASKS.map(({ key, name }) => {
+      const e = m[key] || {};
+      const solved = sane(e.solved);
+      const firstTry = Math.min(sane(e.firstTry), solved);
+      return { key, name, solved, firstTry, firstTryPct: percent(firstTry, solved), best: sane(e.best) };
+    }),
+    schulte: SCHULTE_KEYS
+      .map((key) => ({ key, label: schulteKeyLabel(key), done: sane(m.schulte?.[key]?.done), best: sane(m.schulte?.[key]?.best) }))
+      .filter((e) => e.done > 0),
+  };
+
+  const anything = done.length || partial.length || reading.syllables || reading.words || reading.sentences || script.found
+    || script.hard.length || tongue.done || math.digits || math.line || math.tasks.some((x) => x.solved) || math.schulte.length;
+
+  return {
+    empty: !anything,
+    letters,
+    done,
+    partial,
+    reading,
+    script,
+    tongue,
+    math,
+    tips: anything ? tipsFor({ done, partial, reading, script, tongue, math }) : [],
+  };
+}
+
+/** What to do next, most useful first: unfinished letters, mixed-up script letters, a hard maths task, the next reading step. */
+function tipsFor({ done, partial, reading, script, tongue, math }) {
+  const tips = [];
+  if (partial.length) {
+    const shown = partial.slice(0, 6);
+    tips.push(`Доучіть почате: ${joinUk(shown)}${partial.length > shown.length ? ' та інші' : ''} — ще не всі кроки пройдено (обвести велику й маленьку, гра).`);
+  }
+  if (script.hard.length) tips.push(`Писані літери, які дитина плутає: ${joinUk(script.hard)}. Повторіть їх у «Писаних літерах».`);
+  for (const task of math.tasks) {
+    if (task.solved >= MIN_SOLVED_FOR_TIP && task.firstTry / task.solved < LOW_FIRST_TRY) {
+      const help = task.key === 'examples' ? ' Покажіть на числовому промені, як рахувати.' : ' Розв’язуйте разом і проговорюйте вголос.';
+      tips.push(`«${task.name}» поки даються важко: з першої спроби — ${task.firstTryPct} %.${help}`);
+    }
+  }
+  if (done.length >= 5 && reading.syllables < 20) tips.push(`Вивчено ${done.length} літер — саме час читати склади («Склади»).`);
+  else if (reading.syllables >= 50 && reading.words < 10) tips.push('Склади вже йдуть добре — переходьте до слів («Драбинка», «По складах»).');
+  else if (reading.words >= 30 && reading.sentences === 0) tips.push('Слова читаються — спробуйте речення («Речення»).');
+  if (done.length >= 10 && tongue.done === 0 && tongue.total > 0) tips.push('Спробуйте чистомовки — вони тренують вимову звуків.');
+  if (!tips.length) tips.push('Усе йде добре! Продовжуйте в тому ж темпі — по кілька хвилин щодня.');
+  return tips;
+}

@@ -22,6 +22,7 @@ const pages = [
   ['lessons', '/#/lessons'],
   ['settings', '/#/settings'],
   ['voice check', '/#/voice-check'],
+  ['parent stats', '/#/stats'],
   ['reading', '/#/reading'],
   ['word ladder', '/#/reading/ladder'],
   ['word by syllables', '/#/reading/words'],

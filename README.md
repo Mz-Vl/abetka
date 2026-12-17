@@ -28,6 +28,7 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
 | Find the picture | `#/reading/pictures` | read a word on your own (the voice does not say it first) and tap its picture among three look-alikes («кіт» 🐱 / «кит» 🐳); a miss shows the word by syllables |
 | Lessons | `#/lessons` | sets of letters and words, managed by a parent or teacher |
 | Settings | `#/settings` | sound, letter order, animation speed, progress reset |
+| For parents | `#/stats` | the child's progress: tips on what to do next, letters learned and started, syllables, words and sentences read, script letters mixed up, maths solved (and how many at the first try), Schulte records; from «Налаштування» and «Твій поступ» |
 | Voice check | `#/voice-check` | temporary, not in the menu: a parent listens how the device voice says single sounds, stretched syllables and slow words before the reading trainer is built |
 
 ### Learning flow
@@ -256,6 +257,20 @@ tests/unit/           Vitest: geometry baseline, words and syllables (their kind
 tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, reading (where the syllables come from, picked letters, kinds), counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, Schulte table), script letters, чистомовки, word pictures (load, fall back to the emoji), own words (pick, type, read, the picture switch), settings, the board look (self-hosted fonts, colours, magnet letters, section tiles, reading exercises, maths and the letter bar, settings, lessons and the «Свої» pickers, the reading tiles and the last old colours), accessibility (axe)
 tests/golden/         geometry baseline captured from the old single-file version
 ```
+
+## For parents: the child's progress
+
+`#/stats` («Поступ дитини», from «Налаштування» → «📊 Відкрити» or «Твій поступ» → «📊 Для батьків») shows what the
+app already keeps in this browser — nothing new is stored and nothing leaves the device. `js/data/parent-stats.js`
+(pure, unit-tested) turns a snapshot of the stores into numbers and tips; `js/features/parent-stats.js` draws them.
+
+- **Що варто зробити** comes first, most useful first: letters started but not finished (six named, «та інші»);
+  script letters missed at least twice and more often than found (at most five, most missed first); a maths task with
+  at least 5 solved and fewer than 60 % right at the first try; the next reading step (syllables once 5 letters are
+  learned, words after 50 syllables, sentences after 30 words); чистомовки once 10 letters are learned and none was
+  said. With nothing to suggest: «Усе йде добре!». With nothing done yet: a note and a link to the first letter.
+- Then four big numbers (letters learned, syllables and words read, maths tasks solved), the 33 letters as on the home
+  screen (status and count; a tap opens the letter), and lists for reading, script letters and maths.
 
 ## Look: the magnetic board
 
