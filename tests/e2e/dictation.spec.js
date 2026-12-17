@@ -28,7 +28,7 @@ async function buildWord(page, word) {
 }
 
 test.describe('Dictation with magnets', () => {
-  test('the voice says a word; the magnets are its letters and two more, the places are empty', async ({ page }) => {
+  test('the voice says a word; the magnets are its letters and four more, the places are empty', async ({ page }) => {
     await page.goto('/#/reading/dictation');
     await expect(page.locator('#heading-dictation')).toHaveText('Диктант');
     await expect(page).toHaveTitle(/Диктант/);
@@ -36,10 +36,10 @@ test.describe('Dictation with magnets', () => {
     expect([...word].length).toBeGreaterThanOrEqual(3);
     expect([...word].length).toBeLessThanOrEqual(5);
     await expect(slots(page)).toHaveCount([...word].length);
-    await expect(bank(page)).toHaveCount([...word].length + 2);
+    await expect(bank(page)).toHaveCount([...word].length + 4);
     const letters = await bank(page).evaluateAll((els) => els.map((b) => b.dataset.letter));
     for (const ch of word) letters.splice(letters.indexOf(ch), 1);
-    expect(letters).toHaveLength(2);
+    expect(letters).toHaveLength(4);
     expect(letters.every((ch) => !word.includes(ch))).toBe(true);
     await expect(page.locator('#dict-count')).toHaveText('1 / 5');
     await expect(page.locator('#dict-pic')).not.toHaveAttribute('data-picture', '');
@@ -65,7 +65,7 @@ test.describe('Dictation with magnets', () => {
     await expect(slots(page).first().locator('.magnet')).toHaveText([...word][0]);
     await expect(slots(page).first()).toHaveAttribute('aria-label', `Місце 1: ${[...word][0]}`);
     await expect(slots(page).nth(1)).toHaveAttribute('aria-label', 'Місце 2, порожнє');
-    await expect(bank(page).locator('visible=true')).toHaveCount([...word].length + 1);
+    await expect(bank(page).locator('visible=true')).toHaveCount([...word].length + 3);
     await buildWord(page, [...word].slice(1));
     await expect(page.locator('#dict-slots')).toHaveClass(/done/);
     expect(await slots(page).locator('.magnet').allTextContents()).toEqual([...word]);

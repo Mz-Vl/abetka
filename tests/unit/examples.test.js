@@ -33,9 +33,11 @@ describe('examples: the hint names the slip', () => {
     expect(wrongAnswerHint(ex(5, '+', 3), 2)).toBe('Ні, не 2. Тут плюс — додаємо, число стає більшим.');
   });
 
-  it('a miss by one: count again', () => {
-    expect(wrongAnswerHint(ex(3, '+', 3), 5)).toBe('Ні, не 5. Майже! Перелічи ще раз.');
-    expect(wrongAnswerHint(ex(8, '-', 3), 6)).toBe('Ні, не 6. Майже! Перелічи ще раз.');
+  it('a miss by one is not named: «Майже» would give the answer away', () => {
+    expect(wrongAnswerHint(ex(3, '+', 3), 5)).toBe('Ні, не 5. Спробуй ще раз.');
+    expect(wrongAnswerHint(ex(3, '+', 3), 7)).toBe('Ні, не 7. Спробуй ще раз.');
+    expect(wrongAnswerHint(ex(8, '-', 3), 4)).toBe('Ні, не 4. Спробуй ще раз.');
+    expect(wrongAnswerSpeech(ex(3, '+', 3), 5, 1)).toBe('Ні, спробуй ще.');
   });
 
   it('the wrong side of the first number: adding makes more, subtracting makes less', () => {
@@ -95,8 +97,8 @@ describe('examples within 20', () => {
   it('the way over ten replaces the hint from the second mistake', () => {
     const first = wrongAnswer(ex(8, '+', 5), 12, 1);
     expect(first.text).toBe(wrongAnswerHint(ex(8, '+', 5), 12, 1));
-    expect(first.text).toBe('Ні, не 12. Майже! Перелічи ще раз.');
-    expect(first.speech).toBe('Майже!');
+    expect(first.text).toBe('Ні, не 12. Спробуй ще раз.');
+    expect(first.speech).toBe('Ні, спробуй ще.');
     expect(wrongAnswer(ex(8, '+', 5), 3, 2)).toEqual({
       text: 'Ні, не 3. Доповни до 10: 8 + 2 = 10, потім додай ще 3.',
       speech: 'Ні. Тут плюс. Доповни до десяти.', // 3 is 8 − 5: subtracted instead
@@ -113,11 +115,10 @@ describe('what is said is short: the child wants to tap on', () => {
   it('after a wrong answer: the slip in a few words, then where to look', () => {
     expect(wrongAnswerSpeech(ex(3, '+', 3), 0, 1)).toBe('Ні. Тут плюс.');
     expect(wrongAnswerSpeech(ex(7, '-', 4), 11, 1)).toBe('Ні. Тут мінус.');
-    expect(wrongAnswerSpeech(ex(3, '+', 3), 5, 1)).toBe('Майже!');
     expect(wrongAnswerSpeech(ex(3, '+', 3), 2, 1)).toBe('Ні. Має бути більше.');
     expect(wrongAnswerSpeech(ex(9, '-', 3), 10, 1)).toBe('Ні. Має бути менше.');
     expect(wrongAnswerSpeech(ex(3, '+', 3), 9, 1)).toBe('Ні, спробуй ще.');
-    expect(wrongAnswerSpeech(ex(3, '+', 3), 5, 2)).toBe('Майже! Подивись на промені.');
+    expect(wrongAnswerSpeech(ex(3, '+', 3), 5, 2)).toBe('Ні, спробуй ще. Подивись на промені.');
     expect(wrongAnswerSpeech(ex(13, '-', 6), 9, 2)).toBe('Ні, спробуй ще. Доповни до десяти.');
   });
 

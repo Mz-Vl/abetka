@@ -2,13 +2,15 @@ import { speechManager } from '../audio/speech.js';
 import { LINE_MAX, RANGES } from '../data/numbers.js';
 import { SIGNS, compareHint, compareHintSpeech, compareQuestion, compareSentence, compareSentenceDigits, makeComparison, signOf } from '../data/compare.js';
 import { MathProgress } from '../state/math-progress.js';
+import { flashWrong } from '../ui/dom.js';
 
 const capLabel = (sign) => SIGNS[sign].label.charAt(0).toUpperCase() + SIGNS[sign].label.slice(1);
 
 /**
- * Comparing numbers («Порівняння»): two numbers 0–10, a row of objects under each (lined up from the left,
- * so the pairs are plain to see), and the signs «>», «<», «=» to pick from. A wrong sign is crossed out and
- * the objects without a pair light up: there are more on that side.
+ * Comparing numbers («Порівняння»): two numbers 0–10, and the signs «>», «<», «=» to pick from — the numbers are
+ * compared in the head. A row of objects under each (lined up from the left, so the pairs are plain to see) comes
+ * only after a wrong sign, or with the right one: the objects without a pair light up — there are more on that side.
+ * A wrong sign shakes and can be picked again: no guessing by crossing out.
  */
 export class CompareTrainer {
   constructor({ max = LINE_MAX, rnd = Math.random } = {}) {
@@ -73,6 +75,8 @@ export class CompareTrainer {
     this.fillRow(this.rowA, a, left);
     this.fillRow(this.rowB, b, right);
     this.rowsEl.classList.remove('pairs');
+    // the objects help only when needed: they would be counted instead of comparing the numbers
+    this.rowsEl.hidden = true;
     this.rowsEl.setAttribute('aria-label', `Предмети: зліва ${a}, справа ${b}`);
     this.signBtns.forEach((btn) => {
       btn.classList.remove('wrong', 'right', 'shake');
@@ -108,6 +112,7 @@ export class CompareTrainer {
   showPairs() {
     const { a, b } = this.task;
     this.rowsEl.classList.add('pairs');
+    this.rowsEl.hidden = false;
     const mark = (row, from) => [...row.querySelectorAll('.cmp-item')].forEach((it, i) => it.classList.toggle('extra', i >= from));
     mark(this.rowA, b);
     mark(this.rowB, a);
@@ -120,7 +125,7 @@ export class CompareTrainer {
   answer(sign) {
     if (this.solved) return;
     const btn = this.signBtns.find((b) => b.dataset.sign === sign);
-    if (!btn || btn.classList.contains('wrong')) return;
+    if (!btn) return;
     const right = signOf(this.task.a, this.task.b);
     if (sign === right) {
       this.solved = true;
@@ -129,6 +134,7 @@ export class CompareTrainer {
       this.slotEl.textContent = right;
       this.taskEl.classList.add('solved');
       this.taskEl.setAttribute('aria-label', compareSentenceDigits(this.task));
+      this.signBtns.forEach((b) => b.classList.remove('wrong'));
       btn.classList.add('right');
       this.signBtns.forEach((b) => { if (b !== btn) b.setAttribute('aria-disabled', 'true'); });
       this.showPairs();
@@ -142,10 +148,7 @@ export class CompareTrainer {
     }
     this.mistakes += 1;
     this.run = 0;
-    btn.classList.add('wrong', 'shake');
-    btn.setAttribute('aria-disabled', 'true');
-    btn.setAttribute('aria-label', `${capLabel(sign)} — неправильно`);
-    btn.addEventListener('animationend', () => btn.classList.remove('shake'), { once: true });
+    flashWrong(btn); // red for a moment, not crossed out: no guessing by elimination
     this.showPairs();
     const hint = compareHint(this.task, sign, this.mistakes);
     const said = compareHintSpeech(this.task, sign, this.mistakes);
@@ -156,7 +159,7 @@ export class CompareTrainer {
 
   goNext() {
     if (!this.solved) {
-      const text = 'Спершу постав знак. Склади пари з предметів — і побачиш, де більше.';
+      const text = 'Спершу постав знак.';
       this.setHint(text, 'Спершу постав знак.');
       speechManager.speak('Спершу постав знак.', null, true);
       return;

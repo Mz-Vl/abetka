@@ -68,27 +68,32 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   often. The line still shows 11 numbers — the stretch the example sits in the middle of (8 + 5 → 6–16), with the
   line running on to the left edge — so the numbers stay big enough to tap; 10 is drawn in green.
 - **Examples:** a random example within 10 («+», «−» or both) is shown and asked aloud («Скільки буде три плюс
-  чотири?»); the child picks the answer on a pad 0–10. A wrong answer is crossed out and the hint names the slip:
-  the other operation («Тут мінус — віднімаємо»), a miss by one («Майже! Перелічи ще раз»), or the wrong side of the
-  first number. After a mistake «🐸 На промені» lights up: it opens the number line with this very example, and
+  чотири?»); the child picks the answer on a pad 0–10. A wrong answer shakes and goes red for a moment, then stays
+  a button like the others (no guessing by crossing the answers out), and the hint names the slip: the other operation
+  («Тут мінус — віднімаємо») or the wrong side of the first number. A miss by one is not named: «Майже» would give
+  the answer away. After a mistake «🐸 На промені» lights up: it opens the number line with this very example, and
   «← До прикладу» brings the child back to it. Solved examples, the ones without a mistake and the longest run
   without mistakes are kept in `abetka-math-v1` (`examples`); the maths screen shows them.
   «10 / 20» is the same setting as on the number line (`mathMax`): within 20 the examples are those of the number line
   and the pad is 0–20. For an example that goes over ten (8 + 5, 13 − 6) the second mistake shows the way through
   ten instead of the usual hint, without the answer: «Доповни до 10: 8 + 2 = 10, потім додай ще 3.»
-- **Comparing:** two numbers 0–10 (about one task in four is equal) with a row of objects under each, lined up from
-  the left so the pairs stand one under another; asked aloud («Порівняй: сім і три.»). The child picks «>», «<» or
-  «=». A wrong sign is crossed out and the objects without a pair light up — there are more on that side; from the
+- **Comparing:** two numbers 0–10 (about one task in four is equal), asked aloud («Порівняй: сім і три.»); the child
+  compares them in the head and picks «>», «<» or «=». The rows of objects under the numbers (lined up from the left so
+  the pairs stand one under another) come only after a wrong sign, or with the right one — shown first, they would be
+  counted instead. A wrong sign shakes and is not crossed out, and the objects without a pair light up — there are
+  more on that side; from the
   second mistake the hint adds that the sign opens towards the bigger number. The right sign goes into the slot and
   the whole sentence is said («Сім більше, ніж три.»). Counted in `abetka-math-v1` (`compare`) like the examples.
   «10 / 20» is the same setting as on the number line and in «Приклади». Within 20 the bigger number is in the second
   ten; the objects go ten to a line, so the first line of each row is a ten and the pairs still stand one under
   another. When both numbers are past ten, the last hint says to compare what comes after the ten («17 і 13 → 7 і 3»).
 - **Number bonds:** a «house» with the whole (2–10) on the roof and its two parts in the windows, one of them «?»;
-  asked aloud («Сім — це п’ять і скільки?»). Under it, as many circles as the whole in rows of five: the known part
-  filled in green, the missing part as empty orange circles to count. The child picks the missing part on a pad 0–10.
-  A wrong answer is crossed out and the hint says what it makes with the known part («3 і 2 — це лише 5, а треба
-  7»); from the second mistake the empty circles pulse and the hint asks to count them. Counted in
+  asked aloud («Сім — це п’ять і скільки?»). The child thinks of the missing part and picks it on a pad 0–10. The
+  circles under the house (as many as the whole in rows of five: the known part filled in green, the missing part as
+  empty orange circles to count) come only after a wrong answer, or with the right one — shown first, the empty ones
+  would just be counted. A wrong answer shakes and is not crossed out, and the hint says what it makes with the known
+  part («3 і 2 — це лише 5, а треба 7»); from the second mistake the empty circles pulse and the hint asks to count
+  them. Counted in
   `abetka-math-v1` (`bonds`). «🏠 Будиночок / ⚖️ Терези» in the bar switches between the house and the scales.
 - **Number bonds on the scales («Терези»):** the number (2–10) stands on the left pan as a big dark kettlebell; the
   child drags weights from the tray onto the right pan, or taps them (a tap on the pan takes one back to its place in
@@ -105,9 +110,10 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
 - **Schulte table:** the numbers scattered over a square grid, never in order (forwards or backwards) and never
   the same table twice in a row. Three switches, kept in the settings: the size «3×3 / 4×4», the way «Вперед /
   Назад» (1, 2, 3… or 16, 15, 14…) and what is counted «по 1 / по 10 / по 100» (1–16, 10–160, 100–1600; long
-  numbers get a smaller font). «Знайди: N» shows the number to find; a found number stays green. A wrong tap
-  shakes and says which number it was («Це 7. Шукай 5.» — words up to 20, digits after); after three wrong taps
-  for one number its cell pulses. The task is said with the right forms («від шістнадцяти до одного», «почни зі
+  numbers get a smaller font). Only the task names the first number («Почни з 1»): the next one is never shown or said
+  — the child keeps it in mind instead of looking for its shape — and no cell shows itself. A found number stays
+  green. A wrong tap shakes and says only which number it was («Ні, це 7.» — words up to 20, digits after); the next
+  right tap brings the task back, silently. The task is said with the right forms («від шістнадцяти до одного», «почни зі
   ста»). The clock starts with the first tap and stops on the last number; the result is said aloud and compared
   with the record of that kind of table («Новий рекорд: 20 с! 🏆»). Leaving the screen or «Нова таблиця» mid-way
   starts a fresh table. Kept in `abetka-math-v1` (`schulte`: tables done and the best time of each kind — `4`,
@@ -250,8 +256,8 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
   and the round starts with it. **«Друковані / Писані»** — the magnets (and the letters already placed) show the
   printed letters or the copybook script ones, drawn from the same strokes as the letter trainer; the choice is kept
   (`dictationScript`).
-  The magnets are the word's letters (twice when it has a letter twice) and two it does not have — a vowel and a
-  consonant — mixed; vowels are red, consonants blue. A tap on the next letter makes the magnet fly to its place (its
+  The magnets are the word's letters (twice when it has a letter twice) and four it does not have — vowels and
+  consonants by turns — mixed (with only two, the word could be half guessed from what is left); vowels are red, consonants blue. A tap on the next letter makes the magnet fly to its place (its
   spot in the bank stays empty); a wrong one shakes and stays, and the voice says the word slowly by syllables
   («Послухай ще раз: со, ва.»); after 2 wrong ones for a place the right magnet lights up. The built word counts with
   the words read. The reading tabs are six now: one row on a wider screen, two rows of three on a phone (up to 480 px).
@@ -367,8 +373,8 @@ cards pinned to the board. On wide landscape screens these four exercises use on
 (the two-column layout is kept for exercises with something on the left, such as «Склади»).
 
 In maths the answer buttons, the comparison signs and the Schulte cells are number magnets: white
-tiles outlined in ink, digits in the magnet font. A wrong answer is crossed out and pressed into the
-board (no edge), the right one turns green; a found Schulte number leaves a green outline. The letter
+tiles outlined in ink, digits in the magnet font. A wrong answer shakes red for a moment, the right
+one turns green; a found Schulte number leaves a green outline. The letter
 or digit being learned is a magnet in its colour in the bar on top (smaller on narrow phones, so the
 bar stays on one line).
 

@@ -15,11 +15,11 @@ async function open(page, url) {
 const SCHULTE = '/#/math/schulte';
 const cell = (page, n) => page.locator(`#schulte-grid .schulte-cell[data-n="${n}"]`);
 const hint = (page) => page.locator('#hint-text-schulte');
-const target = (page) => page.locator('#schulte-target');
 const clock = (page) => page.locator('#schulte-time');
 
 /** What was said: the speech runs on timers too, so the paused clock is moved on while waiting. */
 const said = (page) => async () => { await page.clock.runFor(300); return spoken(page); };
+const TASK = 'Знайди числа від 1 до 16 по порядку. Почни з 1.';
 
 /** Taps the numbers in the given order, `ms` apart. */
 async function tapAll(page, numbers, ms = 1000) {
@@ -33,7 +33,7 @@ const upTo = (last, step = 1) => Array.from({ length: last }, (_, i) => (i + 1) 
 const solve = (page, last, ms) => tapAll(page, upTo(last), ms);
 
 test.describe('Maths: the Schulte table', () => {
-  test('opens from the maths screen: 1–16 scattered, find 1, asked aloud', async ({ page }) => {
+  test('opens from the maths screen: 1–16 scattered, the task asked aloud; the number to find is not shown', async ({ page }) => {
     await open(page, '/#/math');
     await expect(page.locator('#schulte-done-count')).toBeHidden();
     await page.locator('#btn-open-schulte').click();
@@ -46,33 +46,35 @@ test.describe('Maths: the Schulte table', () => {
     const numbers = (await cells.allTextContents()).map(Number);
     expect([...numbers].sort((a, b) => a - b)).toEqual(Array.from({ length: 16 }, (_, i) => i + 1));
     expect(numbers, 'not in order').not.toEqual(Array.from({ length: 16 }, (_, i) => i + 1));
-    await expect(target(page)).toHaveText('1');
+    // only the task names the first number: no «Знайди: 1» to look at
+    await expect(page.locator('#screen-schulte')).not.toContainText('Знайди:');
     await expect(clock(page)).toHaveText('0 с');
     await expect(page.getByRole('button', { name: '4×4' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(hint(page)).toHaveText('Знайди числа від 1 до 16 по порядку. Почни з 1.');
+    await expect(hint(page)).toHaveText(TASK);
     await expect.poll(said(page)).toContain('Знайди числа від одного до шістнадцяти по порядку.');
   });
 
-  test('found numbers stay coloured; the clock goes from the first tap; the end is praised and kept', async ({ page }) => {
+  test('found numbers stay coloured; the next number is neither shown nor said; the end is praised and kept', async ({ page }) => {
     await open(page, SCHULTE);
     await page.clock.runFor(5000); // looking before the first tap is not counted
     await expect(clock(page)).toHaveText('0 с');
     await cell(page, 1).click();
     await expect(cell(page, 1)).toHaveClass(/found/);
     await expect(cell(page, 1)).toHaveAttribute('aria-disabled', 'true');
-    await expect(target(page)).toHaveText('2');
-    await expect(hint(page)).toHaveText('Молодець! Тепер шукай 2.');
+    // the child keeps the next number in mind: the task stays, nothing is said
+    const before = (await said(page)()).length;
+    await expect(hint(page)).toHaveText(TASK);
     await page.clock.runFor(3000);
     await expect(clock(page)).toHaveText('3 с');
+    expect(await spoken(page)).toHaveLength(before);
     await cell(page, 1).dispatchEvent('click'); // found already: nothing happens
-    await expect(hint(page)).toHaveText('Молодець! Тепер шукай 2.');
+    await expect(hint(page)).toHaveText(TASK);
     await expect(page.locator('#btn-next-schulte')).not.toHaveClass(/ready/);
 
     for (let n = 2; n <= 16; n++) await cell(page, n).click();
     await expect(page.locator('#schulte-grid .schulte-cell.found')).toHaveCount(16);
     await expect(hint(page)).toHaveText('Готово! Твій час: 3 с ⭐');
     await expect(clock(page)).toHaveText('3 с');
-    await expect(target(page)).toHaveText('✓');
     await expect(page.locator('#hint-schulte')).toHaveClass(/success-banner/);
     await expect(page.locator('#btn-next-schulte')).toHaveClass(/ready/);
     await expect(page.locator('#schulte-best')).toHaveText('Рекорд: 3 с');
@@ -86,23 +88,26 @@ test.describe('Maths: the Schulte table', () => {
     await expect(page.locator('#schulte-done-count')).toHaveText('Таблиць пройдено: 1 ⭐ · рекорд 1–16: 3 с');
   });
 
-  test('a wrong tap shakes and says which number it was; after three the right cell calls', async ({ page }) => {
+  test('a wrong tap shakes and says only which number it was — not which to find; no cell calls', async ({ page }) => {
     await open(page, SCHULTE);
     await cell(page, 7).click();
     await expect(cell(page, 7)).not.toHaveClass(/found/);
-    await expect(hint(page)).toHaveText('Це 7. Шукай 1.');
-    await expect.poll(said(page)).toContain('Це сім.');
-    await expect(target(page)).toHaveText('1');
+    await expect(cell(page, 7)).toHaveClass(/shake/);
+    await expect(hint(page)).toHaveText('Ні, це 7.');
+    await expect.poll(said(page)).toContain('це сім.');
+    expect(await spoken(page)).not.toMatch(/Шукай/u);
+    // however many slips, the right cell does not show itself
     await cell(page, 9).click();
-    await expect(cell(page, 1)).not.toHaveClass(/nudge/);
     await cell(page, 12).click();
-    await expect(cell(page, 1)).toHaveClass(/nudge/);
+    await cell(page, 14).click();
+    await expect(hint(page)).toHaveText('Ні, це 14.');
+    await expect(page.locator('#schulte-grid .schulte-cell.nudge')).toHaveCount(0);
+    // the right one: the «Ні» goes, the task is back, said no more
+    const before = (await said(page)()).length;
     await cell(page, 1).click();
-    await expect(cell(page, 1)).not.toHaveClass(/nudge/);
-    // the count of misses starts again for the next number
-    await cell(page, 5).click();
-    await cell(page, 6).click();
-    await expect(cell(page, 2)).not.toHaveClass(/nudge/);
+    await expect(hint(page)).toHaveText(TASK);
+    await page.clock.runFor(300);
+    expect(await spoken(page)).toHaveLength(before);
   });
 
   test('1–9: a 3×3 table, kept after a reload, with its own record', async ({ page }) => {
@@ -150,7 +155,7 @@ test.describe('Maths: the Schulte table', () => {
     const before = await page.locator('#schulte-grid .schulte-cell').allTextContents();
     await page.locator('#btn-next-schulte').click();
     await expect(page.locator('#schulte-grid .schulte-cell.found')).toHaveCount(0);
-    await expect(target(page)).toHaveText('1');
+    await expect(hint(page)).toHaveText(TASK);
     await expect(clock(page)).toHaveText('0 с');
     expect(await page.locator('#schulte-grid .schulte-cell').allTextContents()).not.toEqual(before);
 
@@ -168,22 +173,23 @@ test.describe('Maths: the Schulte table', () => {
     await open(page, SCHULTE);
     await page.getByRole('button', { name: 'Назад' }).click();
     await expect(page.getByRole('button', { name: 'Назад' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(target(page)).toHaveText('16');
-    await expect(hint(page)).toHaveText('Знайди числа від 16 до 1 у зворотному порядку. Почни з 16.');
+    const back = 'Знайди числа від 16 до 1 у зворотному порядку. Почни з 16.';
+    await expect(hint(page)).toHaveText(back);
     await expect.poll(said(page)).toContain('від шістнадцяти до одного у зворотному порядку.');
     await cell(page, 1).click();
-    await expect(hint(page)).toHaveText('Це 1. Шукай 16.');
+    await expect(hint(page)).toHaveText('Ні, це 1.');
     await cell(page, 16).click();
-    await expect(target(page)).toHaveText('15');
+    await expect(hint(page)).toHaveText(back);
     await cell(page, 16).dispatchEvent('click'); // found already
-    await expect(hint(page)).toHaveText('Молодець! Тепер шукай 15.');
+    await expect(hint(page)).toHaveText(back);
+    await expect(cell(page, 16)).toHaveClass(/found/);
     await page.clock.runFor(1000);
     await tapAll(page, upTo(15).reverse(), 1000);
     await expect(hint(page)).toHaveText('Готово! Твій час: 15 с ⭐');
     await expect(page.locator('#schulte-best')).toHaveText('Рекорд: 15 с');
     // forwards has no record yet
     await page.getByRole('button', { name: 'Вперед' }).click();
-    await expect(target(page)).toHaveText('1');
+    await expect(hint(page)).toHaveText(TASK);
     await expect(page.locator('#schulte-best')).toBeHidden();
     await page.goto('/#/math');
     await expect(page.locator('#schulte-done-count')).toHaveText('Таблиць пройдено: 1 ⭐ · рекорд 16–1: 15 с');
@@ -196,13 +202,12 @@ test.describe('Maths: the Schulte table', () => {
     const cells = page.locator('#schulte-grid .schulte-cell');
     await expect(cells).toHaveCount(9);
     expect((await cells.allTextContents()).map(Number).sort((a, b) => a - b)).toEqual(upTo(9, 10));
-    await expect(target(page)).toHaveText('10');
     await expect(hint(page)).toHaveText('Знайди десятки від 10 до 90 по порядку. Почни з 10.');
     await expect.poll(said(page)).toContain('Знайди десятки від десяти до дев’яноста по порядку.');
     await cell(page, 40).click();
-    await expect(hint(page)).toHaveText('Це 40. Шукай 10.');
+    await expect(hint(page)).toHaveText('Ні, це 40.');
     await page.clock.runFor(1000); // the clock is going: a fixed second, so the time stays exact
-    expect(await spoken(page)).toContain('Шукай десять.');
+    expect(await spoken(page)).toContain('це 40.');
     await tapAll(page, upTo(9, 10), 1000);
     await expect(hint(page)).toHaveText('Готово! Твій час: 9 с ⭐');
 
@@ -221,7 +226,6 @@ test.describe('Maths: the Schulte table', () => {
     await page.getByRole('button', { name: 'Назад' }).click();
     await page.getByRole('button', { name: 'по 100' }).click();
     await expect(page.locator('#schulte-grid .schulte-cell')).toHaveCount(16);
-    await expect(target(page)).toHaveText('1600');
     await expect(hint(page)).toHaveText('Знайди сотні від 1600 до 100 у зворотному порядку. Почни з 1600.');
     await expect.poll(said(page)).toContain('Почни з тисячі шестисот.');
     // four digits stay inside the cell, also on the smallest phone
@@ -230,7 +234,7 @@ test.describe('Maths: the Schulte table', () => {
     expect(fits).toBe(true);
     await cell(page, 1600).click();
     await cell(page, 1400).click();
-    await expect(hint(page)).toHaveText('Це 1400. Шукай 1500.');
-    await expect.poll(said(page)).toContain('Шукай 1500.');
+    await expect(hint(page)).toHaveText('Ні, це 1400.');
+    await expect.poll(said(page)).toContain('це 1400.');
   });
 });

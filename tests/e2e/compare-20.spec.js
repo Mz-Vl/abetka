@@ -30,6 +30,9 @@ test.describe('Maths: comparing within 20', () => {
     await expect(page.locator('#cmp-row-a .cmp-item')).toHaveCount(17);
     await expect(page.locator('#cmp-row-b .cmp-item')).toHaveCount(13);
     await expect.poll(() => spoken(page)).toContain('Порівняй: сімнадцять і тринадцять.');
+    // the objects come after a wrong sign
+    await page.getByRole('button', { name: 'Менше', exact: true }).click();
+    await expect(page.locator('#cmp-rows')).toBeVisible();
     // the 11th object starts a new line, right under the first: a ten per line
     const first = await page.locator('#cmp-row-a .cmp-item').nth(0).boundingBox();
     const eleventh = await page.locator('#cmp-row-a .cmp-item').nth(10).boundingBox();

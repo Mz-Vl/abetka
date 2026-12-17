@@ -3,11 +3,13 @@ import {
   BOND_ANSWERS, bondHint, bondHintSpeech, bondQuestion, bondSentence, bondSentenceDigits, knownOf, makeBond, missingOf,
 } from '../data/bonds.js';
 import { MathProgress } from '../state/math-progress.js';
+import { flashWrong } from '../ui/dom.js';
 
 /**
  * Number bonds («Склад числа»): a «house» with the whole on the roof and the parts in two windows, one of them «?».
- * Under it — as many circles as the whole: the known part filled in, the missing part empty, so it can be counted.
- * The child picks the missing part on a pad 0–10; a wrong answer is crossed out with a hint.
+ * The child picks the missing part on a pad 0–10, thinking of it first: the circles under the house (as many as the
+ * whole, the known part filled in, the missing part empty, so it can be counted) come only after a wrong answer, or
+ * with the right one. A wrong answer shakes with a hint and can be picked again: no guessing by crossing out.
  */
 export class BondsTrainer {
   constructor({ rnd = Math.random } = {}) {
@@ -74,6 +76,8 @@ export class BondsTrainer {
     const t = this.task;
     this.dotsEl.innerHTML = '';
     this.dotsEl.classList.remove('nudge-on');
+    // counted only when the child needs them: after a wrong answer (or to show the right one)
+    this.dotsEl.hidden = true;
     for (let i = 0; i < t.n; i++) {
       const part = i < t.a ? 'a' : 'b';
       const dot = document.createElement('span');
@@ -93,7 +97,7 @@ export class BondsTrainer {
   answer(n) {
     if (this.solved) return;
     const btn = this.buttons[n];
-    if (!btn || btn.classList.contains('wrong')) return;
+    if (!btn) return;
     const t = this.task;
     if (n === missingOf(t)) {
       this.solved = true;
@@ -106,6 +110,8 @@ export class BondsTrainer {
       this.houseEl.setAttribute('aria-label', bondSentenceDigits(t));
       this.dotsEl.querySelectorAll('.bond-dot.empty').forEach((d) => d.classList.replace('empty', 'filled'));
       this.dotsEl.classList.remove('nudge-on');
+      this.dotsEl.hidden = false;
+      this.buttons.forEach((b) => b.classList.remove('wrong'));
       btn.classList.add('right');
       this.buttons.forEach((b) => { if (b !== btn) b.setAttribute('aria-disabled', 'true'); });
       const speech = `Правильно! ${bondSentence(t)}`;
@@ -117,11 +123,9 @@ export class BondsTrainer {
     }
     this.mistakes += 1;
     this.run = 0;
-    btn.classList.add('wrong', 'shake');
-    btn.setAttribute('aria-disabled', 'true');
-    btn.setAttribute('aria-label', `Відповідь ${n} — неправильна`);
-    btn.addEventListener('animationend', () => btn.classList.remove('shake'), { once: true });
-    // from the second mistake: the empty circles call to be counted
+    flashWrong(btn); // red for a moment, not crossed out: no guessing by elimination
+    // the circles come to help; from the second mistake they call to be counted
+    this.dotsEl.hidden = false;
     if (this.mistakes >= 2) this.dotsEl.classList.add('nudge-on');
     const hint = bondHint(t, n, this.mistakes);
     const said = bondHintSpeech(t, n, this.mistakes);
@@ -132,7 +136,7 @@ export class BondsTrainer {
 
   goNext() {
     if (!this.solved) {
-      const text = 'Спершу знайди, скільки замість «?». Порахуй порожні кружечки.';
+      const text = 'Спершу знайди, скільки замість «?».';
       this.setHint(text, 'Спершу знайди число.');
       speechManager.speak('Спершу знайди число.', null, true);
       return;

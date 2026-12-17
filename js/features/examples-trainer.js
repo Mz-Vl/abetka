@@ -2,6 +2,7 @@ import { speechManager } from '../audio/speech.js';
 import { answersFor, questionSpeech, questionText, rightAnswerSpeech, wrongAnswer } from '../data/examples.js';
 import { LINE_MAX, OPS, RANGES, exampleText, makeExample, resultOf } from '../data/numbers.js';
 import { MathProgress } from '../state/math-progress.js';
+import { flashWrong } from '../ui/dom.js';
 
 /**
  * Examples within 10 («Приклади»): the child picks the answer on a pad 0–10.
@@ -111,7 +112,6 @@ export class ExamplesTrainer {
     if (this.solved) return;
     const ex = this.example;
     const btn = this.padButtons[n];
-    if (btn.classList.contains('wrong')) return;
     if (n === resultOf(ex)) {
       this.solved = true;
       if (this.mistakes === 0) this.run += 1; else this.run = 0;
@@ -132,10 +132,7 @@ export class ExamplesTrainer {
     }
     this.mistakes += 1;
     this.run = 0;
-    btn.classList.add('wrong', 'shake');
-    btn.setAttribute('aria-disabled', 'true');
-    btn.setAttribute('aria-label', `Відповідь ${n} — неправильна`);
-    btn.addEventListener('animationend', () => btn.classList.remove('shake'), { once: true });
+    flashWrong(btn); // red for a moment, not crossed out: no guessing by elimination
     // after a wrong answer the number line is the way to find it
     this.lineBtn.classList.add('nudge-on');
     const hint = wrongAnswer(ex, n, this.mistakes);

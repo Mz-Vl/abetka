@@ -9,8 +9,6 @@ import { NUMBER_WORDS } from './numbers.js';
 
 export const SCHULTE_SIZES = [3, 4];
 export const SCHULTE_DEFAULT_SIZE = 4;
-/** Wrong taps while looking for one number before its cell is shown (a gentle pulse). */
-export const SCHULTE_NUDGE_AFTER = 3;
 
 export const schulteSize = (size) => (SCHULTE_SIZES.includes(Number(size)) ? Number(size) : SCHULTE_DEFAULT_SIZE);
 
