@@ -271,8 +271,8 @@ js/state/             progress, maths progress, lessons, settings (localStorage)
 js/features/          exercises: letter trainer (letters and digits), tracing, forms & game, words, number line, examples, comparing, number bonds, the scales, Schulte table, finding script letters, чистомовки, lesson editor
 js/ui/                router, header sections and DOM helpers
 js/utils/             small helpers (Ukrainian plural forms)
-tests/unit/           Vitest: geometry baseline, words and syllables (their kinds and rounds), digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, comparing, number bonds and the scales, the Schulte table, finding script letters, чистомовки, word pictures (a drawing for every word), speech text, router, site build, CI config
-tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, reading (where the syllables come from, picked letters, kinds), counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, the scales: tap, drag, keyboard, too much, balanced, the look, Schulte table), script letters, чистомовки, word pictures (load, fall back to the emoji), own words (pick, type, read, the picture switch), settings, the board look (self-hosted fonts, colours, magnet letters, section tiles, reading exercises, maths and the letter bar, settings, lessons and the «Свої» pickers, the reading tiles and the last old colours), accessibility (axe)
+tests/unit/           Vitest: geometry baseline, words and syllables (their kinds and rounds), digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, comparing, number bonds and the scales, the Schulte table, finding script letters, чистомовки, word pictures (a drawing for every word), speech text, router, the theme choice, site build, CI config
+tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, reading (where the syllables come from, picked letters, kinds), counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, the scales: tap, drag, keyboard, too much, balanced, the look, Schulte table), script letters, чистомовки, word pictures (load, fall back to the emoji), own words (pick, type, read, the picture switch), settings, the dark theme (the system choice and the setting, no white flash, the green board, the paper stays light, the light board unchanged), the board look (self-hosted fonts, colours, magnet letters, section tiles, reading exercises, maths and the letter bar, settings, lessons and the «Свої» pickers, the reading tiles and the last old colours), accessibility (axe, in both themes)
 tests/golden/         geometry baseline captured from the old single-file version
 ```
 
@@ -336,6 +336,23 @@ light blue with a blue outline. On a phone all five stand in one row (three, the
 cards are white cards outlined in ink (a wrong one red, the right one green), the lesson strip over a letter is green
 like the other lesson cards, the steps to come are white dots in the frame colour, and the last iOS colours are gone:
 the counting dots, the number line, the crossed-out answers and the picked letters in the lesson dialog use the tokens.
+
+### The green chalkboard (dark theme)
+
+In the evening the white board turns into a green school chalkboard: a deep green board (`--bg-app`) in a wooden frame
+(`--wood`, under the header and over the tabs), chalk-white text and outlines (`--ink`, `--text-main`), cards a shade
+lighter like a wiped patch of the board. The magnets keep their colours, so white text on them stays AA; text in a
+colour uses its `--*-fg` token (the colour itself on the white board, a lighter chalky shade on the green one). The
+paper — tracing, the forms, the pairs game, the script letters, the picture cards, the number line — stays a light
+sheet with dark ink (`--paper`, `--paper-cool`, `--paper-ink`), so the drawn grid and strokes need no second set of
+colours; a drawn word picture outside the paper gets a little sheet of its own.
+
+**Налаштування → Тема**: «🌗 Як у системі» (the default: it follows the phone or computer, also while the app is
+open), «☀️ Світла», «🌙 Темна» (`theme` in `abetka-settings-v1`). The theme is `data-theme="light|dark"` on `<html>`:
+a tiny script in `<head>` sets it before the first paint (no white flash), then `js/ui/theme.js` keeps it in step
+with the setting and the system and sets the browser bar colour (`theme-color`). Every token the dark board changes is
+in one block, `:root[data-theme="dark"]`; the light board is exactly as it was. Checked by axe on every page in both
+themes (`a11y (dark)`) and by `tests/e2e/dark-theme.spec.js`.
 
 ## Sounds
 

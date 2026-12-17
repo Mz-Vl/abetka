@@ -53,6 +53,7 @@ import { $, setPressed } from './ui/dom.js';
 import { pluralUk } from './utils/plural.js';
 import { STEPS, digitHref, letterHref, navigate, parseHash, readWithHref, screenHref } from './ui/router.js';
 import { SECTIONS, sectionOf, pageTitle } from './ui/sections.js';
+import { applyTheme } from './ui/theme.js';
 
 const STEP_TITLES = { upper: 'Велика', lower: 'Маленька', forms: 'Порівняй', game: 'Гра', words: 'Слова' };
 const isKnownLetter = (ch) => Boolean(ALPHABET_DATA[ch]);
@@ -60,6 +61,7 @@ const letterName = (ch) => (ch === 'Ь' ? 'знак «Ь»' : `літера «${
 
 // ---------- State ----------
 const app = { screen: null, letter: 'А', step: 'upper', digit: '1', lineFromExample: false };
+applyTheme(Settings.get('theme'));
 
 // ---------- Exercises ----------
 const upperTrainer = new LetterTrainerController(1, app.letter, 'uppercase');
@@ -1237,6 +1239,7 @@ function syncSettingsUI() {
   setPressed(document.querySelectorAll('[data-sound]'), (b) => (b.dataset.sound === 'on') === speechManager.isEnabled);
   setPressed(document.querySelectorAll('[data-grouping]'), (b) => b.dataset.grouping === Settings.get('grouping'));
   setPressed(document.querySelectorAll('[data-speed]'), (b) => (b.dataset.speed === 'slow') === Boolean(Settings.get('slow')));
+  setPressed(document.querySelectorAll('[data-theme-choice]'), (b) => b.dataset.themeChoice === (Settings.get('theme') || 'auto'));
   const text = ownText(OwnReading.get());
   $('own-syllables').value = text.syllables;
   $('own-words').value = text.words;
@@ -1282,6 +1285,13 @@ document.querySelectorAll('[data-sound]').forEach((btn) => {
 });
 document.querySelectorAll('[data-speed]').forEach((btn) => {
   btn.addEventListener('click', () => applySpeed(btn.dataset.speed === 'slow'));
+});
+document.querySelectorAll('[data-theme-choice]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    Settings.set({ theme: btn.dataset.themeChoice });
+    applyTheme(btn.dataset.themeChoice);
+    setPressed(document.querySelectorAll('[data-theme-choice]'), (b) => b === btn);
+  });
 });
 $('btn-reset-progress').addEventListener('click', () => {
   if (!window.confirm('Скинути всі зірочки й прогрес?')) return;

@@ -47,6 +47,24 @@ for (const [name, url, random] of pages) {
   });
 }
 
+// the dark board: the same pages, the system asking for dark (the setting is «Як у системі» by default)
+test.describe('dark theme', () => {
+  test.use({ colorScheme: 'dark' });
+  for (const [name, url, random] of pages) {
+    test(`a11y (dark): ${name} has no serious violations`, async ({ page }) => {
+      if (random !== undefined) await page.addInitScript((v) => { Math.random = () => v; }, random);
+      await page.goto(url);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+      await page.waitForTimeout(300);
+      const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+      const serious = violations
+        .filter((v) => ['serious', 'critical'].includes(v.impact))
+        .map((v) => `${v.id}: ${v.help} (${v.nodes.length}) → ${v.nodes.slice(0, 4).map((n) => n.target.join(' ')).join(', ')}`);
+      expect(serious).toEqual([]);
+    });
+  }
+});
+
 test('every icon button has an accessible name', async ({ page }) => {
   await page.goto(letterUrl('А', 'upper'));
   const unlabeled = await page.locator('.icon-btn:visible').evaluateAll((els) =>
