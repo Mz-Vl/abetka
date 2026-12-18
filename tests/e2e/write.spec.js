@@ -47,7 +47,7 @@ test.describe('Letters: «Письмо» — write a printed letter by hand', ()
     await expect(page.locator('#write-count-home')).toBeHidden();
     await page.locator('#btn-open-write').click();
     await expect(page).toHaveURL(/#\/write$/);
-    await expect(page.getByRole('heading', { name: 'Напиши друковану літеру' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Пиши друкованими літерами' })).toBeVisible();
     await expect(page.locator('[data-nav="home"]')).toHaveAttribute('aria-current', 'page');
     await expect(page).toHaveTitle('Письмо · Літери · Першачок');
     await expect(target(page)).toHaveText('А');
@@ -249,5 +249,100 @@ test.describe('Letters: «Письмо» — write a printed letter by hand', ()
       await page.clock.runFor(1700);
     }
     expect(seen.join('')).not.toBe('АБВ');
+  });
+});
+
+/** The strokes of a syllable or a word, each letter in its cell (CELL = 120 sheet units wide); skip — cells left empty. */
+const cellStrokes = (page, text, { skip = [], swap = {} } = {}) => page.evaluate(async ([t, skipped, swapped]) => {
+  const { untraced } = await import('/js/recognize/printed.js');
+  const { RAW_LETTERS_SHAPES } = await import('/js/data/letters.js');
+  return [...t].flatMap((ch, i) => (skipped.includes(i) ? [] : untraced(RAW_LETTERS_SHAPES[(swapped[i] || ch).toUpperCase()].lower.print)
+    .map((s) => s.map(([x, y]) => [x - 180 + (i + 0.5) * 120, y]))));
+}, [text, skip, swap]);
+const cells = (page) => sheet(page).locator('.wr-marks rect');
+
+test.describe('«Письмо»: syllables and words, a letter in each cell', () => {
+  test('syllables: a cell for each letter, small letters only; written well → the next one', async ({ page }) => {
+    await page.goto(WRITE);
+    await page.getByRole('button', { name: 'Склади', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Склади', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    // capitals and the order are for single letters
+    await expect(page.locator('#wr-letter-modes')).toBeHidden();
+    await expect(page.locator('#wr-count')).toHaveText('0 / 5');
+    const text = await target(page).textContent();
+    expect(text).toMatch(/^[а-щьюяєіїґ]{2,3}$/);
+    await expect(sheet(page)).toHaveAttribute('data-cells', String([...text].length));
+    await expect(sheet(page).locator('.wr-cell-line')).toHaveCount([...text].length - 1);
+    await expect.poll(() => spoken(page)).toContain(`Напиши склад: ${text}.`);
+    await write(page, await cellStrokes(page, text));
+    await done(page).click();
+    await expect(sheet(page)).toHaveAttribute('data-result', 'ok');
+    await expect(hint(page)).toHaveText(`Так! «${text}» ⭐`);
+    await expect(cells(page).and(page.locator('.wr-cell-ok'))).toHaveCount([...text].length);
+    await page.clock.runFor(1700);
+    await expect(page.locator('#wr-count')).toHaveText('1 / 5');
+    await expect(target(page)).not.toHaveText(text);
+    await expect(await statsRow(page, 'Письмо', 'Склади з першої спроби')).toHaveText('1 склад');
+    // back to letters: the letter modes are there again
+    await page.goto(WRITE);
+    await page.getByRole('button', { name: 'Літери', exact: true }).click();
+    await expect(page.locator('#wr-letter-modes')).toBeVisible();
+    await expect(sheet(page)).toHaveAttribute('data-cells', '1');
+  });
+
+  test('words: an empty cell and a wrong letter are marked; the right ones stay, only the marked ones are written again', async ({ page }) => {
+    await page.goto(WRITE);
+    await page.getByRole('button', { name: 'Слова', exact: true }).click();
+    const text = await target(page).textContent();
+    const n = [...text].length;
+    expect(n).toBeGreaterThanOrEqual(3);
+    await expect.poll(() => spoken(page)).toContain(`Напиши слово: ${text}.`);
+    // the second cell left empty
+    await write(page, await cellStrokes(page, text, { skip: [1] }));
+    await done(page).click();
+    await expect(hint(page)).toHaveText('Не всі клітинки заповнені: одна літера — одна клітинка.');
+    await expect(sheet(page).locator('.wr-cell-wrong')).toHaveCount(1);
+    await expect(sheet(page).locator('.wr-cell-ok')).toHaveCount(n - 1);
+    const inkLeft = await sheet(page).locator('.wr-ink > *').count();
+    expect(inkLeft).toBeGreaterThan(0);
+    // the second cell with another letter: «not like it», marked; the ink of the right cells stays
+    const other = [...text][1] === 'о' ? 'с' : 'о';
+    await write(page, (await cellStrokes(page, text, { swap: { 1: other } })).filter((s) => s[0][0] > 120 && s[0][0] < 240));
+    await done(page).click();
+    await expect(hint(page)).toHaveText('Одна літера не вийшла — вона позначена. Перепиши її. Подивись, як її пишуть.');
+    // the model only in the marked cell
+    const modelXs = await sheet(page).locator('.wr-model path, .wr-model circle').evaluateAll((els) => els.map((el) => el.getBBox().x));
+    expect(modelXs.length).toBeGreaterThan(0);
+    expect(modelXs.every((x) => x > 120 && x < 240)).toBe(true);
+    await expect(sheet(page).locator('.wr-ink > *')).toHaveCount(inkLeft);
+    // the letter now: all well
+    await write(page, (await cellStrokes(page, text)).filter((s) => s[0][0] > 120 && s[0][0] < 240));
+    await done(page).click();
+    await expect(hint(page)).toHaveText(`Так! «${text}» ⭐`);
+    await expect(sheet(page).locator('.wr-model *')).toHaveCount(0);
+    await expect(await statsRow(page, 'Письмо', 'Слова з першої спроби')).toHaveText('0 слів');
+  });
+
+  test('words by ear: only «Послухай і напиши слово»; the hint shows the word', async ({ page }) => {
+    await page.goto(WRITE);
+    await page.getByRole('button', { name: 'Слова', exact: true }).click();
+    await page.getByRole('button', { name: '👂 На слух' }).click();
+    await expect(target(page)).toHaveText('?');
+    await expect(target(page)).toHaveAttribute('aria-label', 'Послухай і напиши слово');
+    // the sheet has as many cells as the word has letters: the child counts the sounds
+    const n = Number(await sheet(page).getAttribute('data-cells'));
+    expect(n).toBeGreaterThanOrEqual(3);
+    await page.getByRole('button', { name: 'Підказка' }).click();
+    const text = await target(page).textContent();
+    expect([...text]).toHaveLength(n);
+    await write(page, await cellStrokes(page, text));
+    await done(page).click();
+    await expect(hint(page)).toHaveText(`Так! «${text}» ⭐`);
+    // with the hint: not at the first try
+    await expect(await statsRow(page, 'Письмо', 'Слова з першої спроби')).toHaveText('0 слів');
+    // the choice is kept
+    await page.goto(WRITE);
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Слова', exact: true })).toHaveAttribute('aria-pressed', 'true');
   });
 });

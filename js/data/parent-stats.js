@@ -10,7 +10,8 @@ import { SELF_CHECK_EXERCISES, cleanSelfCheck } from './self-check.js';
  *   letters: { "А": { status: 'done' | 'partial' | 'none', times } },   // ProgressStore
  *   reading: { syllables, words, sentences },                           // ReadingProgress
  *   script: { letters: { "Д": { right, wrong } }, rounds },              // ScriptProgress
- *   write: { letters: { "Д": { right, wrong, mirror }, "д": … }, rounds }, // WriteProgress: «М» and «м» apart
+ *   write: { letters: { "Д": { right, wrong, mirror }, "д": … }, rounds,  // WriteProgress: «М» and «м» apart
+ *            items: { syllables: { right, wrong }, words: { right, wrong } } },
  *   tongue: { done, total },                                            // TongueProgress: rhymes said / all rhymes
  *   selfCheck: { ladder: { easy, practice } },                           // SelfCheck: the child's own answers
  *   math: { digits: { "3": times }, line, examples, compare, bonds: { solved, firstTry, best }, schulte: { key: { done, best } } },
@@ -84,8 +85,12 @@ export function parentStats(snapshot = {}) {
     .filter(([key]) => WRITE_KEYS.includes(key))
     .map(([key, e]) => ({ key, right: sane(e?.right), wrong: sane(e?.wrong), mirror: sane(e?.mirror) }));
   const byOrder = (a, b) => WRITE_KEYS.indexOf(a.key) - WRITE_KEYS.indexOf(b.key);
+  const item = (k) => ({ right: sane(w.items?.[k]?.right), wrong: sane(w.items?.[k]?.wrong) });
+  const items = { syllables: item('syllables'), words: item('words') };
   const write = {
-    tried: writeLetters.some((e) => e.right || e.wrong),
+    tried: writeLetters.some((e) => e.right || e.wrong) || Object.values(items).some((e) => e.right || e.wrong),
+    syllables: items.syllables.right,
+    words: items.words.right,
     rounds: sane(w.rounds),
     written: writeLetters.reduce((sum, e) => sum + e.right, 0),
     hard: writeLetters

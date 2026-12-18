@@ -181,7 +181,7 @@
           <dt>Писані літери</dt>
           <dd>Уся писана абетка в одній таблиці. Почуй літеру — знайди її серед писаних. Помилився? Літера покаже, яка вона друкована.</dd>
           <dt>Письмо</dt>
-          <dd>Друкована літера — і чистий аркуш у лінійку. Дитина пише її пальцем сама, без обведення, а застосунок перевіряє, чи це та літера. Помилки підказує, але відповіді не каже.</dd>
+          <dd>Друкована літера, склад чи слово — і чистий аркуш у лінійку. Дитина пише пальцем сама, без обведення (склад і слово — по літері в клітинку), а застосунок перевіряє кожну літеру. Можна й на слух: завдання лише звучить. Помилки підказує, але відповіді не каже.</dd>
         </dl>
       </details>
     </section>
@@ -827,9 +827,15 @@
       <section class="stage-panel active" id="panel-write" aria-labelledby="heading-wr">
         <div class="trainer-card">
           <div class="trainer-top-bar" data-work-start>
-            <h1 class="stage-heading" id="heading-wr">Напиши друковану літеру</h1>
+            <h1 class="stage-heading" id="heading-wr">Пиши друкованими літерами</h1>
           </div>
           <div class="sf-modes">
+            <div class="segmented small" role="group" aria-label="Що пишемо">
+              <button type="button" class="segmented-btn" data-wr-kind="letters" aria-pressed="true">Літери</button>
+              <button type="button" class="segmented-btn" data-wr-kind="syllables" aria-pressed="false">Склади</button>
+              <button type="button" class="segmented-btn" data-wr-kind="words" aria-pressed="false">Слова</button>
+            </div>
+            <div class="sf-modes wr-letter-modes" id="wr-letter-modes">
             <div class="segmented small" role="group" aria-label="Які літери">
               <button type="button" class="segmented-btn" data-wr-case="upper" aria-pressed="true">А</button>
               <button type="button" class="segmented-btn" data-wr-case="lower" aria-pressed="false">а</button>
@@ -839,7 +845,8 @@
               <button type="button" class="segmented-btn" data-wr-order="alpha" aria-pressed="true">А–Я</button>
               <button type="button" class="segmented-btn" data-wr-order="mixed" aria-pressed="false">🔀 Перемішати</button>
             </div>
-            <div class="segmented small" role="group" aria-label="Як дати літеру">
+            </div>
+            <div class="segmented small" role="group" aria-label="Як дати завдання">
               <button type="button" class="segmented-btn" data-wr-show="see" aria-pressed="true">👀 Бачу</button>
               <button type="button" class="segmented-btn" data-wr-show="ear" aria-pressed="false">👂 На слух</button>
             </div>

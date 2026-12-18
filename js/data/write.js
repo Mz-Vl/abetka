@@ -1,5 +1,7 @@
 import { LETTER_PHONETICS, UKRAINIAN_ALPHABET_ORDER, spokenCase } from './alphabet.js';
 import { shuffled } from './script-find.js';
+import { blendSyllables, closedSyllables, randomPick, readingLetters } from './reading.js';
+import { dictationLetters, dictationWords } from './dictation.js';
 
 /**
  * «Письмо»: a printed letter is shown, the child writes it by hand on a clean lined sheet, the app checks it.
@@ -14,6 +16,11 @@ export const wrOrder = (o) => (WR_ORDERS.includes(o) ? o : 'alpha');
 /** The letter is shown («see»), or only said — the child recalls how it looks («ear»). */
 export const WR_SHOWS = ['see', 'ear'];
 export const wrShow = (v) => (WR_SHOWS.includes(v) ? v : 'see');
+/** What to write: one letter at a time, syllables or words — each letter in its own cell. */
+export const WR_KINDS = ['letters', 'syllables', 'words'];
+export const wrKind = (k) => (WR_KINDS.includes(k) ? k : 'letters');
+/** Syllables or words in a round. */
+export const WR_ITEMS_ROUND = 5;
 /** Mistakes before the model of the letter is shown on the sheet. */
 export const WR_MODEL_AFTER = 2;
 
@@ -82,5 +89,72 @@ export function wrRoundDone(firstTry, total) {
   return {
     text: all ? `Усі літери написано з першого разу! 🏆` : `Усі літери написано! З першого разу — ${firstTry} з ${total} ⭐`,
     speech: all ? 'Молодець! Усі літери з першого разу!' : 'Молодець! Усі літери написано.',
+  };
+}
+
+/**
+ * A round of syllables or words, from the letters the child has started (as in «Читання»: the first ones of the
+ * NUSH order while they make too few): WR_ITEMS_ROUND items, each { kind, text, cells: [{ letter, caseKey }] } —
+ * small letters, one cell for each. Syllables: open ones («ма») and closed ones («ам», «мак»); words: 3–5 letters.
+ */
+export function makeItemTasks(kind, learned = [], rnd = Math.random) {
+  const pick = randomPick(rnd);
+  const pool = wrKind(kind) === 'words'
+    ? dictationWords(dictationLetters(learned).letters).map((w) => w.word)
+    : (() => {
+      const letters = readingLetters(learned).letters;
+      return [...blendSyllables(letters), ...closedSyllables(letters)].map((x) => x.text);
+    })();
+  const unique = [...new Set(pool)].map((text) => ({ text }));
+  return pick(unique, Math.min(WR_ITEMS_ROUND, unique.length)).map(({ text }) => ({
+    kind: wrKind(kind),
+    text,
+    cells: [...text].map((ch) => ({ letter: ch.toUpperCase(), caseKey: 'lower' })),
+  }));
+}
+
+const itemNoun = (kind) => (kind === 'words' ? 'слово' : 'склад');
+
+/** The task: «Напиши «мама»» on the screen, «Напиши слово: мама.» aloud; by ear the screen does not tell it. */
+export function wrItemQuestion(task, { hidden = false } = {}) {
+  const noun = itemNoun(task.kind);
+  return {
+    text: hidden ? `Послухай і напиши ${noun}` : `Напиши «${task.text}»`,
+    speech: `Напиши ${noun}: ${task.text}.`,
+  };
+}
+
+/** Written well: every cell. */
+export function wrItemRight(task) {
+  return { text: `Так! «${task.text}» ⭐`, speech: `Молодець! ${task.text}.` };
+}
+
+/**
+ * Not yet, for a syllable or a word: results — the recognizer's reason for each cell ('ok' for a cell written well).
+ * The cells that are not right are marked on the sheet; the words say what to do, not how the letters go.
+ */
+export function wrItemFeedback(results, mistakes = 1) {
+  const wrong = results.filter((r) => r !== 'ok');
+  const one = wrong.length === 1;
+  let say;
+  if (results.every((r) => r === 'empty')) say = 'Напиши кожну літеру у своїй клітинці.';
+  else if (wrong.includes('empty')) say = 'Не всі клітинки заповнені: одна літера — одна клітинка.';
+  else if (wrong.every((r) => r === 'mirror')) say = one ? 'Позначена літера дивиться в інший бік. Перепиши її.' : 'Позначені літери дивляться в інший бік. Перепиши їх.';
+  else if (wrong.every((r) => r === 'small')) say = one ? 'Позначену літеру напиши більшою.' : 'Позначені літери напиши більшими.';
+  else if (wrong.every((r) => r === 'big')) say = one ? 'Позначену літеру напиши меншою.' : 'Позначені літери напиши меншими.';
+  else say = one ? 'Одна літера не вийшла — вона позначена. Перепиши її.' : `Не вийшло літер: ${wrong.length}. Вони позначені — перепиши їх.`;
+  const empty = results.every((r) => r === 'empty');
+  if (empty || mistakes < WR_MODEL_AFTER) return { text: say, speech: say.replace(' — ', ', '), model: false };
+  const more = one ? ' Подивись, як її пишуть.' : ' Подивись, як їх пишуть.';
+  return { text: say + more, speech: say.replace(' — ', ', ') + more, model: true };
+}
+
+/** The end of a round of syllables or words. */
+export function wrItemsDone(kind, firstTry, total) {
+  const all = firstTry === total;
+  const what = kind === 'words' ? 'слова' : 'склади';
+  return {
+    text: all ? `Усі ${what} написано з першого разу! 🏆` : `Усі ${what} написано! З першого разу — ${firstTry} з ${total} ⭐`,
+    speech: all ? `Молодець! Усі ${what} з першого разу!` : `Молодець! Усі ${what} написано.`,
   };
 }

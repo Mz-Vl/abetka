@@ -125,9 +125,12 @@ sfTrainer.onMode = ({ caseMode, order }) => {
   Settings.set({ sfCase: caseMode, sfOrder: order });
   revealWork('scriptfind', { onlyIfHidden: true });
 };
-const writeTrainer = new WriteTrainer({ caseMode: Settings.get('writeCase'), order: Settings.get('writeOrder'), show: Settings.get('writeShow') });
-writeTrainer.onMode = ({ caseMode, order, show }) => {
-  Settings.set({ writeCase: caseMode, writeOrder: order, writeShow: show });
+const writeTrainer = new WriteTrainer({
+  caseMode: Settings.get('writeCase'), order: Settings.get('writeOrder'), show: Settings.get('writeShow'), kind: Settings.get('writeKind'),
+  learned: () => learnedLetters(),
+});
+writeTrainer.onMode = ({ kind, caseMode, order, show }) => {
+  Settings.set({ writeKind: kind, writeCase: caseMode, writeOrder: order, writeShow: show });
   revealWork('write', { onlyIfHidden: true });
 };
 const tongueTrainer = new TongueTrainer();
@@ -1485,7 +1488,7 @@ function renderStats() {
     letters: Object.fromEntries(UKRAINIAN_ALPHABET_ORDER.map((ch) => [ch, { status: ProgressStore.status(ch), times: ProgressStore.times(ch) }])),
     reading: { syllables: ReadingProgress.syllablesRead(), words: ReadingProgress.wordsRead(), sentences: ReadingProgress.sentencesRead() },
     script: { letters: ScriptProgress.stats(), rounds: ScriptProgress.rounds() },
-    write: { letters: WriteProgress.stats(), rounds: WriteProgress.rounds() },
+    write: { letters: WriteProgress.stats(), rounds: WriteProgress.rounds(), items: WriteProgress.items() },
     tongue: { done: TongueProgress.count(), total: TWISTERS.length },
     selfCheck: SelfCheck.all(),
     math: {

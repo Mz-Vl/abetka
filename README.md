@@ -18,7 +18,7 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
 | Letter | `#/letter/А/<step>` | 5 steps: `upper` → `lower` → `forms` → `game` → `words` |
 | Чистомовки | `#/say`, `#/say/<letter>`, `#/say/<letter>/<n>` | short rhymes on one sound («Ма-ма-ма — в нас іде зима.»): the voice says a line, the child says it after it |
 | Script letters | `#/script` | the whole script alphabet in a table: hear a letter, see it printed, find its script form |
-| Writing | `#/write` | «Письмо»: write a printed letter by hand on a clean lined sheet; the app checks it |
+| Writing | `#/write` | «Письмо»: write a printed letter, a syllable or a word by hand on a clean lined sheet; the app checks every letter |
 | Maths | `#/math` | «Продовжити: Лічба» / «…: цифра 3» (or «Почати з цифри 1») and nine tiles: «Цифри» and the eight exercises |
 | Digits | `#/math/digits` | digits 0–9 in the school order (1 … 9, 0) with how many times each was written |
 | Digit | `#/math/<0–9>` | how to write the digit: morph → strokes → trace, then the next digit |
@@ -250,6 +250,15 @@ Tests: `tests/e2e/blend-source.spec.js`, `tests/e2e/own-add.spec.js`.
   the letter too). Kept in `abetka-write-v1`, by the letter as written («Б» and «б» apart): written well at the first
   try, a first try gone wrong, written mirrored; the tile shows «⭐ N», the parent page the hard and the mirrored
   letters, with a tip.
+  **Syllables and words** («Літери · Склади · Слова»): five syllables (open «ма», closed «ам», «мак») or five
+  words of 3–5 letters (as in the dictation), from the letters the child has started (the first NUSH ones while they
+  make too few); in small letters, the sheet cut into a cell for each letter (120 sheet units wide; a stroke belongs
+  to the cell of the middle of its box). Every cell is checked by the same recognizer. Not all right: the cells
+  are marked — green the right ones, red the others — the right ones keep their ink and only the marked ones are
+  cleared for a new try; «Не всі клітинки заповнені», «Одна літера не вийшла — вона позначена», «Позначена літера
+  дивиться в інший бік»…; after two wrong tries the model shows in the marked cells only. By ear: «Напиши слово:
+  лампа.» and a «?»; the cells tell how many letters. Kept apart in `abetka-write-v1` (`items`): syllables and words
+  written at the first try or not (a hint counts as not); the parent page shows both.
 - **The printed letter recognizer** (`js/recognize/printed.js`, strict on purpose): the writing and every template
   (the app's own printed letters, with lines the data draws twice taken once — `untraced`) become point clouds,
   moved to their centroid and scaled to size 1; the $P greedy cloud distance ranks the letters (a dot is a short
