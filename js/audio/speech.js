@@ -4,6 +4,8 @@ import { prepareSpeechText } from './speech-text.js';
 export const VOICE_HINT_KEY = 'abetka-voice-hint-v1';
 /** The voice list loads in parts on some devices: it counts as settled after this long without changes. */
 export const VOICE_SETTLE_MS = 4000;
+/** The browser lets the voice speak only after the first tap on the page. */
+export const TAP_FOR_SOUND = '🔊 Торкніться будь-якої кнопки 🔊 — браузер дозволяє звук лише після дотику.';
 export const NO_UK_VOICE_HINT = 'ℹ️ На цьому пристрої немає українського голосу, тому звучить стандартний. Щоб додати: Налаштування → Мова → Синтез мовлення → рушій Google → голос «Українська».';
 
 /**
@@ -213,6 +215,14 @@ export class UkrainianSpeechManager {
       return;
     }
 
+    // Before the first tap on the page (a page opened by a link or reloaded) the browser refuses the voice, and Chrome
+    // warns that such a call is deprecated: say what to do instead of trying
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) {
+      this.showNotice(TAP_FOR_SOUND);
+      onEnd?.();
+      return;
+    }
+
     try {
       if (!this.ukVoice) this.loadVoices();
 
@@ -263,7 +273,7 @@ export class UkrainianSpeechManager {
             speakPhraseAt(index);
             return;
           }
-          if (code === 'not-allowed') this.showNotice('🔊 Торкніться будь-якої кнопки 🔊 — браузер дозволяє звук лише після дотику.');
+          if (code === 'not-allowed') this.showNotice(TAP_FOR_SOUND);
           this.clearActiveVisuals();
           onEnd?.();
         };

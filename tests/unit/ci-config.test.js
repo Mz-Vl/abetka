@@ -59,6 +59,22 @@ describe('CI workflow', () => {
     expect(update).toMatch(/git add tests\/visual\/__screenshots__/);
   });
 
+  it('runs Lighthouse on the built site with a pinned lhci, and keeps the scores and the reports', () => {
+    expect(ci).toMatch(/lighthouse:\s*\n(?:\s*#.*\n)*\s*runs-on/);
+    expect(ci).toMatch(/npm run lighthouse\b/);
+    expect(ci).toMatch(/node scripts\/lighthouse-summary\.mjs/);
+    expect(ci).toMatch(/name: lighthouse-report/);
+    // an exact version: a new lhci (and the Lighthouse inside it) can change the scores by itself
+    expect(pkg.scripts.lighthouse).toMatch(/node scripts\/build-site\.mjs .*&& npx --yes @lhci\/cli@\d+\.\d+\.\d+ autorun/);
+    const rc = JSON.parse(readFileSync(join(root, 'lighthouserc.json'), 'utf8')).ci;
+    expect(rc.collect.staticDistDir).toBe('_site');
+    expect(rc.collect.numberOfRuns).toBeGreaterThanOrEqual(3);
+    expect(rc.upload.target).toBe('filesystem'); // the reports stay with the run, not on a public server
+    for (const category of ['performance', 'accessibility', 'best-practices', 'seo']) {
+      expect(rc.assert.assertions[`categories:${category}`]?.[0]).toBe('error');
+    }
+  });
+
   it('has a job timeout so a hung step cannot run for hours', () => {
     expect(ci).toMatch(/timeout-minutes:\s*\d+/);
   });

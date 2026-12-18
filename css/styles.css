@@ -87,7 +87,7 @@
   --glass: rgba(247, 248, 246, 0.88); --glass-strong: rgba(247, 248, 246, 0.92);
   --warn-bg: #fff8e6; --warn-text: #7a4a00; --accent-soft: #fff8eb; --streak-bg: #fff4e0; --tint-cool: #f7f9fc;
   --tint-extra: #ffe9b8; --tint-rhyme: #fffaf0; --error-bg-hover: #ffd9dd; --tip-text: #0b3a75;
-  --dash: #9aa2ad; --text-faint: #8a8a8e; --syl-faint: #c7c7cc; --math-dash: #9bd3ab;
+  --dash: #9aa2ad; --text-faint: #68686d; --syl-faint: #c7c7cc; --math-dash: #9bd3ab;
   color-scheme: light;
 }
 
@@ -110,7 +110,7 @@
   --separator: rgba(228, 236, 228, 0.18);
   --text-main: #f1f5ef;
   --text-muted: #c3d3c8;
-  --text-faint: #a6bcae;
+  --text-faint: #b4c8bb;
   --primary-light: #2b4f6b;
   --primary-soft: #24475a;
   --primary-text: #bcd6ff;
@@ -270,6 +270,7 @@ body.audio-muted .form-card-speaker { opacity: 0.5; filter: grayscale(1); }
 .segmented-btn:hover:not([aria-pressed="true"]) { background: rgba(255, 255, 255, 0.5); }
 .segmented-btn[aria-pressed="true"] { background: var(--seg-on); color: var(--text-main); font-weight: 700; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.04); }
 /* A mode that opens later (guided order: morph → strokes → trace) */
+/* a locked mode still answers a tap (it says what to do first), so its text keeps the 4.5:1 contrast of any text */
 .segmented-btn.locked { color: var(--text-faint); }
 .segmented-btn.locked::after { content: ' 🔒'; font-size: 0.8em; }
 .segmented-btn.shake { animation: shakeWrong 0.35s ease; }

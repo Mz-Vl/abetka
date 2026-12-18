@@ -538,6 +538,29 @@ npm run test:e2e:coverage   # e2e tests with coverage (coverage/e2e/)
 - **CI** (`.github/workflows/ci.yml`): unit tests in one job; the e2e suite in two parallel shards
   (`--shard=1/2`, `--shard=2/2`), so neither runs into its time limit. Locally: `npx playwright test --shard=1/2`.
 
+### Lighthouse
+
+```bash
+npm run lighthouse    # builds _site/ and runs lhci: 5 pages × 3 runs, a phone (needs Chrome or Chromium)
+```
+
+- `lighthouserc.json`: the built site (`_site/`, what Pages serves) on a phone, three runs a page —
+  `#/`, a letter (`#/letter/М/upper`), `#/reading`, `#/math/shapes`, `#/stats`.
+- **Thresholds** (the job fails below them):
+  - accessibility, best practices and SEO: **100**;
+  - performance: **70** for the median run. Performance moves from run to run, so the threshold is a guard against a
+    big step back, not a target. On the day it was added the medians were 84–92.
+  - no deprecated browser API and no errors in the console.
+- **CI**: the `lighthouse` job puts the table of scores into the job summary and the HTML reports into the
+  `lighthouse-report` artifact. The reports stay with the run (`upload.target: filesystem`), not on a public server.
+- `@lhci/cli` is pinned in the npm script: a newer Lighthouse can change the scores by itself.
+- **What it found on the day it was added:**
+  - the voice was called before the first tap on a page opened by a link — Chrome refuses it and warns that it is
+    deprecated. Now the app shows «Торкніться будь-якої кнопки» instead (`tests/e2e/voice-activation.spec.js`).
+  - the text of a locked mode button («✏️ Штрихи») had a contrast of 2.9:1 (4.2:1 on the dark board). axe in the e2e
+    tests skips it (`aria-disabled`), Lighthouse's axe does not. Now 4.7:1 in both themes
+    (`tests/e2e/locked-modes.spec.js`).
+
 ### Visual regression
 
 ```bash
