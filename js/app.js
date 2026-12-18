@@ -248,6 +248,7 @@ function render() {
     if (letterChanged) applyLetter(route.letter);
     app.step = route.step;
     showStep(route.step, letterChanged || stepChanged);
+    syncSwipeTip();
     Settings.set({ lastLetter: app.letter, lastStep: app.step });
     document.title = pageTitle('letter', `${STEP_TITLES[app.step]} — ${letterName(app.letter)}`);
     if (stepChanged || letterChanged) revealWork(route.step, { smooth: !isFirstRender });
@@ -403,13 +404,14 @@ function render() {
     if (route.screen === 'home') renderHome();
     if (route.screen === 'lessons') renderLessonList();
     if (route.screen === 'settings') syncSettingsUI();
+    if (route.screen === 'own') syncOwnUI();
     if (route.screen === 'pick') syllablePicker.open();
     if (route.screen === 'pickwords') wordPicker.open();
     if (route.screen === 'picksentences') sentencePicker.open();
     if (route.screen === 'math') renderMath();
     if (route.screen === 'voicecheck') renderVoiceCheck($('voicecheck-groups'), $('voicecheck-voice-name'));
     if (route.screen === 'stats') renderStats();
-    document.title = pageTitle(route.screen, { home: 'Літери', parents: 'Батькам', lessons: 'Уроки', settings: 'Налаштування', voicecheck: 'Перевірка голосу', stats: 'Успіхи дитини', pick: 'Свої склади', pickwords: 'Свої слова', picksentences: 'Свої речення' }[route.screen]);
+    document.title = pageTitle(route.screen, { home: 'Літери', parents: 'Батькам', own: 'Свої склади й слова', lessons: 'Уроки', settings: 'Налаштування', voicecheck: 'Перевірка голосу', stats: 'Успіхи дитини', pick: 'Свої склади', pickwords: 'Свої слова', picksentences: 'Свої речення' }[route.screen]);
     if (screenChanged) window.scrollTo({ top: 0 });
   }
   renderLessonSteps();
@@ -850,9 +852,9 @@ function applyReadingLetters() {
     if (mode === 'own') {
       // nothing of the parent's for this exercise yet: read from the learned letters, and say where to add them
       const link = document.createElement('a');
-      link.href = '#/settings';
-      link.textContent = 'Налаштуваннях';
-      note.textContent = `Своїх ${ownWhat} для цієї вправи ще немає — додайте їх у `;
+      link.href = '#/own';
+      link.textContent = 'Свої склади й слова';
+      note.textContent = `Своїх ${ownWhat} для цієї вправи ще немає — додайте їх у розділі «Батькам» → `;
       note.append(link, `. Поки читаємо з ${fallback ? letters.join(', ') : 'вивчених літер'}.`);
       // the dictation adds its words right here
       if (trainer === dictationTrainer) note.textContent = `Своїх ${ownWhat} ще немає — додай їх кнопкою «✏️ Своє слово». Поки пишемо з ${fallback ? letters.join(', ') : 'вивчених літер'}.`;
@@ -1604,6 +1606,10 @@ function syncSettingsUI() {
   setPressed(document.querySelectorAll('[data-grouping]'), (b) => b.dataset.grouping === Settings.get('grouping'));
   setPressed(document.querySelectorAll('[data-speed]'), (b) => (b.dataset.speed === 'slow') === Boolean(Settings.get('slow')));
   setPressed(document.querySelectorAll('[data-theme-choice]'), (b) => b.dataset.themeChoice === (Settings.get('theme') || 'auto'));
+}
+
+// ---------- «Свої склади й слова» (#/own, under «Батькам») ----------
+function syncOwnUI() {
   const text = ownText(OwnReading.get());
   $('own-syllables').value = text.syllables;
   $('own-words').value = text.words;
@@ -1686,6 +1692,15 @@ function animatePanel(step) {
   void panel.offsetWidth;
   panel.classList.add(step > 0 ? 'swipe-left' : 'swipe-right');
 }
+// The tip about swipes and ← → stands on the letter screen until it is understood:
+// «Зрозуміло» or the first swipe (or arrow key) to a neighbour letter hides it for good.
+function syncSwipeTip() { $('swipe-tip').hidden = Boolean(Settings.get('swipeTipSeen')); }
+function swipeTipLearned() {
+  if (!Settings.get('swipeTipSeen')) Settings.set({ swipeTipSeen: true });
+  syncSwipeTip();
+}
+$('btn-swipe-tip-ok').addEventListener('click', swipeTipLearned);
+
 function swipeStep(step) {
   if (app.screen === 'digit') {
     const next = neighbourDigit(step);
@@ -1698,6 +1713,7 @@ function swipeStep(step) {
     return;
   }
   if (app.screen !== 'letter') return;
+  swipeTipLearned();
   if (app.step === 'words') {
     const w = wordTrainer.stepWord(step);
     if (w) showToast(`Слово «${w}»`);

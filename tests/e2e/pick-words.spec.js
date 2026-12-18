@@ -60,7 +60,7 @@ test.describe('reading: own words picked by a tap or typed in («Свої сло
     await expect(page).toHaveURL(/#\/reading\/pick\/words$/);
   });
 
-  test('a tap picks a word with its picture, a second tap takes it away; the list is the own words of the settings', async ({ page }) => {
+  test('a tap picks a word with its picture, a second tap takes it away; the list is the own words of «Свої склади й слова»', async ({ page }) => {
     await page.goto('/#/reading/pick/words');
     await expect(page.locator('#pickw-count')).toHaveText('Ще нічого не вибрано');
     await expect(page.getByRole('button', { name: 'Читати' })).toBeDisabled();
@@ -80,7 +80,7 @@ test.describe('reading: own words picked by a tap or typed in («Свої сло
     await expect(page.getByRole('button', { name: 'Читати' })).toBeDisabled();
 
     await word(page, 'сова').click();
-    await page.goto('/#/settings');
+    await page.goto('/#/own');
     await expect(page.locator('#own-words')).toHaveValue('сова 🦉');
   });
 

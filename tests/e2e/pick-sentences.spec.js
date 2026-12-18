@@ -50,7 +50,7 @@ test.describe('reading: own sentences picked by a tap or typed in («Свої р
     await expect(page).toHaveURL(/#\/reading\/sentences$/);
   });
 
-  test('a tap picks a sentence with its picture, a second tap takes it away; the list is the one of the settings', async ({ page }) => {
+  test('a tap picks a sentence with its picture, a second tap takes it away; the list is the one of «Свої склади й слова»', async ({ page }) => {
     await page.goto('/#/reading/pick/sentences');
     await expect(page.locator('#picks-count')).toHaveText('Ще нічого не вибрано');
     await expect(page.getByRole('button', { name: 'Читати' })).toBeDisabled();
@@ -69,7 +69,7 @@ test.describe('reading: own sentences picked by a tap or typed in («Свої р
     await expect(page.getByRole('button', { name: 'Читати' })).toBeDisabled();
 
     await sentence(page, 'Ми на морі.').click();
-    await page.goto('/#/settings');
+    await page.goto('/#/own');
     await expect(page.locator('#own-sentences')).toHaveValue('Ми на морі. 🌊');
   });
 
@@ -116,8 +116,8 @@ test.describe('reading: own sentences picked by a tap or typed in («Свої р
     expect(await hint.textContent()).toBe('Мама пише. Молодець — прочитано 2 речення ⭐');
   });
 
-  test('the settings keep the own sentences beside the syllables and words', async ({ page }) => {
-    await page.goto('/#/settings');
+  test('«Свої склади й слова» keep the own sentences beside the syllables and words', async ({ page }) => {
+    await page.goto('/#/own');
     await page.getByRole('textbox', { name: 'Речення' }).fill('кіт спить 😺\nКіт 1');
     await page.getByRole('button', { name: 'Зберегти' }).click();
     const st = page.locator('#own-status');

@@ -25,6 +25,7 @@ const pages = [
   ['чистомовки', '/#/say'],
   ['parents', '/#/parents'],
   ['lessons', '/#/lessons'],
+  ['own', '/#/own'],
   ['settings', '/#/settings'],
   ['voice check', '/#/voice-check'],
   ['parent stats', '/#/stats'],

@@ -5,7 +5,7 @@ turns into a handwritten one, trace it with a finger or stylus, play "Find the p
 letters in words. The «Математика» section teaches writing digits 0–9 the same way, in a squared notebook, and adding and
 subtracting within 10 on a number line («числовий промінь»). Runs in the browser with no build step and no runtime dependencies; published on GitHub Pages.
 The user interface is in Ukrainian. The app is called «Першачок». Four tabs group it: «Літери», «Читання» and
-«Математика» for the child, and «Батькам» (`#/parents`) for the grown-up — the progress, the lessons, the settings and
+«Математика» for the child, and «Батькам» (`#/parents`) for the grown-up — the progress, the own syllables and words, the lessons, the settings and
 the voice check. The header shows the section the child is in under the same name as its tab (with «Першачок» under it
 on wide screens), and the page title reads «what is open · section · Першачок». `js/ui/sections.js` maps every screen
 to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
@@ -34,9 +34,10 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
 | Word by syllables | `#/reading/words` | a word under syllable arcs («со‿ва»): read syllable by syllable, then the whole word, and check yourself |
 | Find the picture | `#/reading/pictures` | read a word on your own (the voice does not say it first) and tap its picture among three look-alikes («кіт» 🐱 / «кит» 🐳); a miss shows the word by syllables |
 | Dictation | `#/reading/dictation` | the voice says a word («Склади слово: сова.»), the child builds it from magnet letters, sound by sound |
-| For parents | `#/parents` | «Батькам»: links to the progress, the lessons, the settings and the voice check |
+| For parents | `#/parents` | «Батькам»: links to the progress, the own syllables and words, the lessons, the settings and the voice check; each of them leads back here |
+| Own syllables and words | `#/own` | «Свої склади й слова»: the parent's own syllables, words and sentences for «Мої» in the reading exercises |
 | Lessons | `#/lessons` | lessons of steps — letters, words, reading, the dictation, a чистомовка — managed by a parent or teacher |
-| Settings | `#/settings` | sound, letter order, animation speed, progress reset |
+| Settings | `#/settings` | only what is set once: sound, animation speed, letter order, theme, offline, progress reset |
 | For parents | `#/stats` | the child's progress: tips on what to do next, letters learned and started, syllables, words and sentences read, script letters mixed up, maths solved (and how many at the first try), Schulte records, the child's own answers after reading rounds; from «Батькам» and «Твої успіхи» |
 | Voice check | `#/voice-check` | from «Батькам»: a parent listens how the device voice says single sounds, stretched syllables and slow words before the reading trainer is built |
 
@@ -47,6 +48,9 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
   Once traced in this visit, every mode is open and "Next" goes to the next step.
 - **Scrolling:** a new step, letter or word scrolls its task into view (modes → canvas → "Next"); the canvas gives
   way to the screen height, so the whole task fits on one screen on common phones.
+- **Swipe tip:** under the task on the letter screen stands «💡 Проведи пальцем ліворуч або праворуч (або натисни ← →)…»
+  until «Зрозуміло» or the first swipe or arrow key to a neighbour letter (`swipeTipSeen` in the settings store;
+  `tests/e2e/swipe-tip.spec.js`). It used to sit at the bottom of the settings, where nobody looked for it.
 - **Words step:** each word is guided too: watch how it is written → «Обведи» (locked until the animation ends) →
   the next word or letter.
 - **Words:** about 20% of suggested words and syllables start with a capital letter (names are always
@@ -226,7 +230,7 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
   is read at once and checked with «🔊 Перевір себе»; its picture appears. Words come from the learned letters (or NUSH
   stages 1–2 while they make fewer than 3 words); a round is 3 words, fewer syllables first. A double consonant is
   split between the syllables («го‿дин‿ник»), and «ь» stays with its consonant («по‿віль‿но»).
-- **Reading — own syllables and words («Мої»):** in the settings a parent types their own syllables («ла, ло, ал,
+- **Reading — own syllables and words («Мої»):** in «Батькам» → «Свої склади й слова» (`#/own`) a parent types their own syllables («ла, ло, ал,
   лак») and words, one per line, with an emoji picture if they like («лампа 💡»). Each entry is checked
   (`js/data/own-reading.js`): syllables are 2–3 letters with one vowel, made only of the letters the slide can read
   (no й, ь or apostrophe yet; я, ю, є, ї — see above); words are one Ukrainian word of 2–12 letters, and a picture must be an emoji.
@@ -235,7 +239,7 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
   «Вивчені / Усі / Вибрані / Мої» in the reading exercises: «Вибрані» — the letters picked on «Склади»; with «Мої» each
   exercise takes its share — «Склади» the syllables (open first, then the other kinds), the ladder all the words, «По складах» those
   of two syllables or more, «Картинки» those with a picture (the other two pictures come from the own and built-in
-  words). An exercise with nothing of its own reads the learned letters and links to the settings.
+  words). An exercise with nothing of its own reads the learned letters and links to «Свої склади й слова».
 - **Reading — sentences (`#/reading/sentences`):** a short sentence with a picture («Кіт на килимі.», `js/data/sentences.js`,
   about 70 of them) is read word by word (`js/features/sentence-trainer.js`): the word to read now is marked, the child
   reads it aloud and taps it — it is said (a check) and turns green; a later word is not taken out of turn. After the
@@ -259,7 +263,7 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
   shown to the parent and cleared with the rest of the progress. Tests: `tests/unit/self-check.test.js`.
 - **Reading — add your own right there («✏️ Свої», `js/ui/own-add.js`):** «✏️ Свої» on «Склади», the ladder,
   «По складах», «Картинки» and «Речення» opens a field on the card: a syllable, word or sentence typed there
-  («сом», «лампа 💡», «Кіт спить.») is checked as in the settings and for the exercise (`addOwnEntry`: «По складах» takes
+  («сом», «лампа 💡», «Кіт спить.») is checked as in «Свої склади й слова» and for the exercise (`addOwnEntry`: «По складах» takes
   words of two syllables or more, «Картинки» words with a picture — a built-in word gets its own), saved to the own
   lists, the exercise switches to «Мої» and reads it first (`startWith`); one already there is read first too. What
   does not fit is said with the reason, and nothing is saved. «📋 Вибрати зі списку» under the field opens the picker.
@@ -269,7 +273,7 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
   with its drawing, in groups — one syllable, two, three or more, and «Без картинки» for the plain words
   (`pickWordGroups`). A tap picks a word (with
   its picture) or takes it away; words can be typed in too («лото, море 🌊»): a built-in word typed without a
-  picture gets its own, what is not taken is listed with the reason. The list is the own words of the settings
+  picture gets its own, what is not taken is listed with the reason. The list is the own words of «Свої склади й слова»
   (`abetka-reading-own-v1`, at most 100), saved at every change. «Читати» switches to «Мої» and opens «По складах»
   (the ladder when all the words are of one syllable). «Показувати картинку, коли слово прочитано» (`wordPictures`)
   turns the picture after a word on the ladder and in «По складах» on or off — to read without the hint of a
@@ -278,7 +282,7 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
   all the built-in sentences, each with its picture, in three groups by the letters they need — the first ones (NUSH
   stages 1–2), then with Д З Б Г Ґ Ч Х Ж Ш, then all (`pickSentenceGroups`). A tap picks one or takes it away; own
   ones are typed in, one per line (Enter adds them, Shift+Enter starts a new line), with a picture-emoji if you like
-  («Кіт спить. 😺»), or in the «Речення» field of the settings. `parseOwnSentences` takes 2–8 Ukrainian words
+  («Кіт спить. 😺»), or in the «Речення» field of «Свої склади й слова». `parseOwnSentences` takes 2–8 Ukrainian words
   (a hyphen and «, : ;» inside are fine, digits, quotes and dashes are not), puts in the capital letter and the full
   stop when missing and keeps «!», «?», «…»; several sentences on one line are split after «.», «!», «?» or a picture.
   A built-in sentence typed without a picture gets its own; one without a picture shows none when read. They are kept
@@ -291,8 +295,8 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
   the other exercises do), shorter first, 5 a round, from the reading «bag». A round with fewer words of its own (two
   own words, a few chosen letters) has all of them and is topped up to 5 from the learned and the starter letters; the
   note says so («Твоїх слів для диктанту: 2, ще 3 — з вивчених літер.»). «Читай з літерою» is not topped up.
-  **«✏️ Своє слово»** opens a field right on the card: the typed word («кіт 🐱») is checked as in the settings and for
-  3–5 letters, joins the own words (the same list as the settings and «Свої слова»), the dictation switches to «Мої»
+  **«✏️ Своє слово»** opens a field right on the card: the typed word («кіт 🐱») is checked as in «Свої склади й слова» and for
+  3–5 letters, joins the own words (the same list as «Свої склади й слова» and «Свої слова»), the dictation switches to «Мої»
   and the round starts with it. **«Друковані / Писані»** — the magnets (and the letters already placed) show the
   printed letters or the copybook script ones, drawn from the same strokes as the letter trainer; the choice is kept
   (`dictationScript`).
@@ -317,8 +321,8 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
   (й, ь) opens «По складах» instead («📖 Читай з Й», `readWithScreen`).
 - **Reading — «Свої склади» (`#/reading/pick`):** «📋 Вибрати зі списку» under «✏️ Свої» on «Склади» opens a screen to pick the syllables to read:
   a tap on the grid (the open syllables of every consonant, a row each: «ма мо му ми мі ме») picks one, a second tap
-  or its × above the grid takes it away; others («сом», «ал») are typed in and checked as in the settings. It is the
-  same list as the own syllables of the settings, saved at every change (`js/features/syllable-picker.js`).
+  or its × above the grid takes it away; others («сом», «ал») are typed in and checked as in «Свої склади й слова». It is the
+  same list as the own syllables of «Свої склади й слова», saved at every change (`js/features/syllable-picker.js`).
   «Читати» switches the reading to «Мої» and reads them; «Очистити» asks first.
 - **Reading — «📖 Прочитай» on the «Слова» step:** the word or syllable being written opens in the reading exercise
   that suits it (`readingRouteFor`): a syllable the slide can read («ма», «сом») in «Склади», a word of two syllables

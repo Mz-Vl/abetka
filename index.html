@@ -325,6 +325,7 @@
           </div>
         </div>
       </section>
+      <p class="swipe-tip" id="swipe-tip" hidden>💡 Проведи пальцем ліворуч або праворуч (або натисни ← →), щоб перейти до сусідньої літери. <button type="button" class="swipe-tip-ok" id="btn-swipe-tip-ok">Зрозуміло</button></p>
     </section>
 
 
@@ -933,7 +934,10 @@
     <!-- ========== УРОКИ (для дорослого) ========== -->
     <section class="screen" id="screen-lessons" data-screen="lessons" hidden aria-labelledby="lessons-title">
       <div class="card">
-        <h1 class="screen-title" id="lessons-title">Уроки</h1>
+        <div class="stats-head">
+          <a class="icon-btn" href="#/parents" aria-label="До розділу «Батькам»" title="Батькам"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></a>
+          <h1 class="screen-title" id="lessons-title">Уроки</h1>
+        </div>
         <p class="screen-lead">Урок — це кілька літер і слів, які дитина проходить по черзі. Зручно, щоб повторити те, що вчили в класі.</p>
         <div class="button-row">
           <button type="button" class="ctrl-btn btn-primary small" id="btn-lesson-new">＋ Новий урок</button>
@@ -1392,7 +1396,7 @@
       </div>
     </section>
 
-    <!-- ========== ДЛЯ БАТЬКІВ: ПОСТУП ДИТИНИ ========== -->
+    <!-- ========== БАТЬКАМ: УСПІХИ ДИТИНИ ========== -->
     <section class="screen" id="screen-stats" data-screen="stats" hidden aria-labelledby="stats-title">
       <div class="card settings-card stats-card">
         <div class="stats-head">
@@ -1404,7 +1408,6 @@
       </div>
     </section>
 
-    <!-- ========== НАЛАШТУВАННЯ ========== -->
     <!-- ========== БАТЬКАМ: усе для дорослого в одному місці ========== -->
     <section class="screen" id="screen-parents" data-screen="parents" hidden aria-labelledby="parents-title">
       <div class="card">
@@ -1420,6 +1423,14 @@
           </div>
           <p class="line-card-text">Скільки прочитано й розв’язано, які літери вивчено, що поки плутає і що варто зробити далі.</p>
         </section>
+        <section class="card line-card" aria-labelledby="parents-own-title">
+          <span class="card-magnets" aria-hidden="true"><span class="magnet m-green">Ма</span></span>
+          <div class="card-head">
+            <h2 class="card-title" id="parents-own-title">Свої склади й слова</h2>
+            <a class="ctrl-btn btn-next small" id="btn-parents-own" href="#/own">✏️ Додати</a>
+          </div>
+          <p class="line-card-text">Склади, слова й речення, які дитина читатиме у вправах, коли обере «Мої».</p>
+        </section>
         <section class="card line-card" aria-labelledby="parents-lessons-title">
           <span class="card-magnets" aria-hidden="true"><span class="magnet m-red">У</span></span>
           <div class="card-head">
@@ -1434,7 +1445,7 @@
             <h2 class="card-title" id="parents-settings-title">Налаштування</h2>
             <a class="ctrl-btn btn-next small" id="btn-parents-settings" href="#/settings">⚙️ Змінити</a>
           </div>
-          <p class="line-card-text">Звук, тема, порядок абетки, швидкість, свої склади й слова, робота без інтернету.</p>
+          <p class="line-card-text">Звук, швидкість, порядок абетки, тема, робота без інтернету і скидання прогресу.</p>
         </section>
         <section class="card line-card" aria-labelledby="parents-voice-title">
           <span class="card-magnets" aria-hidden="true"><span class="magnet m-blue">🔊</span></span>
@@ -1447,15 +1458,37 @@
       </div>
     </section>
 
+    <!-- ========== БАТЬКАМ: СВОЇ СКЛАДИ Й СЛОВА ========== -->
+    <section class="screen" id="screen-own" data-screen="own" hidden aria-labelledby="own-title">
+      <div class="card settings-card own-card">
+        <div class="stats-head">
+          <a class="icon-btn" href="#/parents" aria-label="До розділу «Батькам»" title="Батькам"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></a>
+          <h1 class="screen-title" id="own-title">Свої склади й слова</h1>
+        </div>
+        <div class="own-reading">
+          <p class="stats-intro">Для читання: у вправах оберіть «Мої». Склади — через кому («ла, ло, ал, лак»), слова й речення — кожне з нового рядка, можна з картинкою-емодзі («лампа 💡», «Кіт спить. 😺»).</p>
+          <label class="own-field" for="own-syllables"><span class="own-label">Склади</span>
+            <textarea id="own-syllables" rows="2" placeholder="ла, ло, лу, ал, лак" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+          </label>
+          <label class="own-field" for="own-words"><span class="own-label">Слова</span>
+            <textarea id="own-words" rows="4" placeholder="лампа 💡&#10;лото&#10;малина" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+          </label>
+          <label class="own-field" for="own-sentences"><span class="own-label">Речення</span>
+            <textarea id="own-sentences" rows="3" placeholder="Кіт спить. 😺&#10;Мама несе молоко." autocomplete="off" spellcheck="false"></textarea>
+          </label>
+          <button type="button" class="ctrl-btn btn-primary small" id="btn-own-save">Зберегти</button>
+          <div class="own-status" id="own-status" role="status" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== БАТЬКАМ: НАЛАШТУВАННЯ ========== -->
     <section class="screen" id="screen-settings" data-screen="settings" hidden aria-labelledby="settings-title">
       <div class="card settings-card">
-        <h1 class="screen-title" id="settings-title">Налаштування</h1>
-
-        <div class="setting-row">
-          <div class="setting-text"><div class="setting-name">Успіхи дитини</div><div class="setting-hint">Для батьків: скільки прочитано й розв’язано, які літери почато, що дитина плутає, і поради, що робити далі.</div></div>
-          <a class="ctrl-btn btn-secondary" id="btn-open-stats" href="#/stats">📊 Відкрити</a>
+        <div class="stats-head">
+          <a class="icon-btn" href="#/parents" aria-label="До розділу «Батькам»" title="Батькам"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></a>
+          <h1 class="screen-title" id="settings-title">Налаштування</h1>
         </div>
-
         <div class="setting-row">
           <div class="setting-text"><div class="setting-name">Озвучення</div><div class="setting-hint">Голос читає підказки й хвалить за правильні відповіді.</div></div>
           <div class="segmented" role="group" aria-label="Озвучення">
@@ -1464,6 +1497,21 @@
           </div>
         </div>
 
+        <div class="setting-row">
+          <div class="setting-text"><div class="setting-name">Швидкість анімації</div><div class="setting-hint">Повільно — коли дитина тільки знайомиться з літерою.</div></div>
+          <div class="segmented" role="group" aria-label="Швидкість анімації">
+            <button type="button" class="segmented-btn" data-speed="normal" aria-pressed="true">🐰 Звичайно</button>
+            <button type="button" class="segmented-btn" data-speed="slow" aria-pressed="false">🐢 Повільно</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-text"><div class="setting-name">Порядок літер</div><div class="setting-hint">За програмою НУШ (Грибчук, Ткачук) або за алфавітом.</div></div>
+          <div class="segmented" role="group" aria-label="Порядок літер у налаштуваннях">
+            <button type="button" class="segmented-btn" data-grouping="nush" aria-pressed="true">За НУШ</button>
+            <button type="button" class="segmented-btn" data-grouping="alphabet" aria-pressed="false">За алфавітом</button>
+          </div>
+        </div>
 
         <div class="setting-row">
           <div class="setting-text"><div class="setting-name">Тема</div><div class="setting-hint">Темна дошка — увечері, щоб екран не сліпив. «Як у системі» — так само, як телефон чи комп’ютер.</div></div>
@@ -1479,43 +1527,11 @@
           <p class="offline-status" id="offline-status" role="status"></p>
         </div>
 
-        <div class="setting-row">
-          <div class="setting-text"><div class="setting-name">Порядок літер</div><div class="setting-hint">За програмою НУШ (Грибчук, Ткачук) або за алфавітом.</div></div>
-          <div class="segmented" role="group" aria-label="Порядок літер у налаштуваннях">
-            <button type="button" class="segmented-btn" data-grouping="nush" aria-pressed="true">За НУШ</button>
-            <button type="button" class="segmented-btn" data-grouping="alphabet" aria-pressed="false">За алфавітом</button>
-          </div>
-        </div>
-
-        <div class="setting-row">
-          <div class="setting-text"><div class="setting-name">Швидкість анімації</div><div class="setting-hint">Повільно — коли дитина тільки знайомиться з літерою.</div></div>
-          <div class="segmented" role="group" aria-label="Швидкість анімації">
-            <button type="button" class="segmented-btn" data-speed="normal" aria-pressed="true">🐰 Звичайно</button>
-            <button type="button" class="segmented-btn" data-speed="slow" aria-pressed="false">🐢 Повільно</button>
-          </div>
-        </div>
-
-        <div class="setting-row own-reading">
-          <div class="setting-text"><div class="setting-name">Мої склади, слова й речення</div><div class="setting-hint">Для читання: у вправах оберіть «Мої». Склади — через кому («ла, ло, ал, лак»), слова й речення — кожне з нового рядка, можна з картинкою-емодзі («лампа 💡», «Кіт спить. 😺»).</div></div>
-          <label class="own-field" for="own-syllables"><span class="own-label">Склади</span>
-            <textarea id="own-syllables" rows="2" placeholder="ла, ло, лу, ал, лак" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
-          </label>
-          <label class="own-field" for="own-words"><span class="own-label">Слова</span>
-            <textarea id="own-words" rows="4" placeholder="лампа 💡&#10;лото&#10;малина" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
-          </label>
-          <label class="own-field" for="own-sentences"><span class="own-label">Речення</span>
-            <textarea id="own-sentences" rows="3" placeholder="Кіт спить. 😺&#10;Мама несе молоко." autocomplete="off" spellcheck="false"></textarea>
-          </label>
-          <button type="button" class="ctrl-btn btn-primary small" id="btn-own-save">Зберегти</button>
-          <div class="own-status" id="own-status" role="status" hidden></div>
-        </div>
-
         <div class="setting-row danger-zone">
           <div class="setting-text"><div class="setting-name">Прогрес</div><div class="setting-hint">Зірочки зберігаються лише в цьому браузері.</div></div>
           <button type="button" class="ctrl-btn btn-danger small" id="btn-reset-progress">Скинути прогрес</button>
         </div>
 
-        <p class="settings-tip">💡 На екрані літери проведи пальцем ліворуч або праворуч (або натисни ← →), щоб перейти до сусідньої літери.</p>
       </div>
     </section>
   </main>

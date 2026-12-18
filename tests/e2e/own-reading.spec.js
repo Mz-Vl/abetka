@@ -1,7 +1,7 @@
 import { expect, test } from './fixtures.js';
 import { stubSpeech } from './helpers.js';
 
-/** The parent's own lists, stored as the settings page stores them. */
+/** The parent's own lists, stored as «Свої склади й слова» (#/own) stores them. */
 async function own(page, value) {
   await page.addInitScript((v) => {
     if (sessionStorage.getItem('own-seeded')) return;
@@ -14,8 +14,8 @@ async function own(page, value) {
 test.describe('reading: own syllables and words («Мої»)', () => {
   test.beforeEach(async ({ page }) => { await stubSpeech(page); });
 
-  test('the settings save what is right and say what was not taken, and why', async ({ page }) => {
-    await page.goto('/#/settings');
+  test('«Свої склади й слова» save what is right and say what was not taken, and why', async ({ page }) => {
+    await page.goto('/#/own');
     await page.getByRole('textbox', { name: 'Склади' }).fill('ла, ЛО лу; ал, лак, ль');
     await page.getByRole('textbox', { name: 'Слова' }).fill('лампа 💡\nлото\nкіт cat');
     await page.getByRole('button', { name: 'Зберегти' }).click();
@@ -27,14 +27,14 @@ test.describe('reading: own syllables and words («Мої»)', () => {
     ]);
     // opened again: the saved lists, tidied
     await page.goto('/#/');
-    await page.goto('/#/settings');
+    await page.goto('/#/own');
     await expect(page.getByRole('textbox', { name: 'Склади' })).toHaveValue('ла, ло, лу, ал, лак');
     await expect(page.getByRole('textbox', { name: 'Слова' })).toHaveValue('лампа 💡\nлото');
     await expect(page.locator('#own-status')).toBeHidden();
   });
 
   test('«Мої» reads only the own syllables, and the choice is kept for the other exercises', async ({ page }) => {
-    await page.goto('/#/settings');
+    await page.goto('/#/own');
     await page.getByRole('textbox', { name: 'Склади' }).fill('ла, ал, лак');
     await page.getByRole('button', { name: 'Зберегти' }).click();
     await page.goto('/#/reading');
@@ -53,9 +53,11 @@ test.describe('reading: own syllables and words («Мої»)', () => {
     await page.getByRole('link', { name: 'Драбинка' }).click();
     await expect(page.getByRole('button', { name: 'Мої' })).toHaveAttribute('aria-pressed', 'true');
     const note = page.locator('#ladder-note');
-    await expect(note).toHaveText('Своїх слів для цієї вправи ще немає — додайте їх у Налаштуваннях. Поки читаємо з А, О, У, И, І, М, Н, В, Л, С, К, П, Р, Т, Е.');
-    await note.getByRole('link', { name: 'Налаштуваннях' }).click();
-    await expect(page).toHaveURL(/#\/settings$/);
+    await expect(note).toHaveText('Своїх слів для цієї вправи ще немає — додайте їх у розділі «Батькам» → Свої склади й слова. Поки читаємо з А, О, У, И, І, М, Н, В, Л, С, К, П, Р, Т, Е.');
+    await note.getByRole('link', { name: 'Свої склади й слова' }).click();
+    await expect(page).toHaveURL(/#\/own$/);
+    await expect(page).toHaveTitle('Свої склади й слова · Батькам · Першачок');
+    await expect(page.locator('[data-nav="parents"]')).toHaveAttribute('aria-current', 'page');
   });
 
   test('own words: the ladder, by syllables and the pictures each take theirs', async ({ page }) => {
@@ -92,7 +94,7 @@ test.describe('reading: own syllables and words («Мої»)', () => {
     expect(['кіт', 'лото', 'лампа']).toContain(await climb());
 
     // other own words: the exercises take them at once
-    await page.goto('/#/settings');
+    await page.goto('/#/own');
     await page.getByRole('textbox', { name: 'Слова' }).fill('мило 🧼');
     await page.getByRole('button', { name: 'Зберегти' }).click();
     await page.getByRole('link', { name: 'Літери' }).first().click();
@@ -107,7 +109,7 @@ test.describe('reading: own syllables and words («Мої»)', () => {
     await expect(page.locator('#blend-syl')).toHaveAttribute('aria-label', 'Склад ма');
     await page.goto('/#/reading/pictures');
     await expect(page.locator('#pic-word')).toHaveText('кіт');
-    await page.goto('/#/settings');
+    await page.goto('/#/own');
     await expect(page.getByRole('textbox', { name: 'Склади' })).toHaveValue('ма');
     await expect(page.getByRole('textbox', { name: 'Слова' })).toHaveValue('кіт 🐱');
   });

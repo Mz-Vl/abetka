@@ -28,8 +28,8 @@ const row = (page, section, name) => page.locator(`section[aria-labelledby="${se
 test.describe('for parents: the child’s progress (#/stats)', () => {
   test.beforeEach(async ({ page }) => { await stubSpeech(page); });
 
-  test('opens from the settings; the «Батькам» tab stays current; back leads to «Батькам»', async ({ page }) => {
-    await page.goto('/#/settings');
+  test('opens from «Батькам»; the «Батькам» tab stays current; back leads to «Батькам»', async ({ page }) => {
+    await page.goto('/#/parents');
     await page.getByRole('link', { name: '📊 Відкрити' }).click();
     await expect(page).toHaveURL(/#\/stats$/);
     await expect(page.getByRole('heading', { name: 'Успіхи дитини', level: 1 })).toBeVisible();

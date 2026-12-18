@@ -26,6 +26,7 @@ const SCREENS = [
   ['math-schulte', '/#/math/schulte', {}, { mask: ['#schulte-time'] }],
   ['parents', '/#/parents', {}],
   ['lessons', '/#/lessons', {}],
+  ['own', '/#/own', {}],
   ['settings', '/#/settings', {}],
   ['stats-empty', '/#/stats', {}],
   ['stats', '/#/stats', {
