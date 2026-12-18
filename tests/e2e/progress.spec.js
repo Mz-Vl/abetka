@@ -65,12 +65,12 @@ test.describe('Progress counter', () => {
 });
 
 test.describe('How many times a letter was practised', () => {
-  test('the chip badge has at most two digits; the exact number is in the hint', async ({ page }) => {
+  test('the chip badge in «Поступ» has at most two digits; the exact number is in the hint', async ({ page }) => {
     await seed(page, {
       'А': { upper: 3, lower: 3, game: [], upperTimes: 1500, lowerTimes: 1234 },
       'О': { upper: 3, lower: 3, game: [], upperTimes: 42, lowerTimes: 42 },
     });
-    await page.goto('/');
+    await page.goto('/#/stats');
     const a = page.getByRole('link', { name: /^Літера А,/ });
     await expect(a.locator('.chip-count')).toHaveText('99+');
     // the thousands separator is a no-break space

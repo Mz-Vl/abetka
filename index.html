@@ -143,13 +143,12 @@
             </div>
           </div>
         </div>
-        <div class="type-legend" aria-label="Позначення кольорами">
+        <div class="type-legend" aria-label="Позначення на літерах">
           <span><b class="type-vowel">А</b> голосні</span>
           <span><b class="type-consonant">Б</b> приголосні</span>
           <span><b class="type-sign">Ь</b> знак</span>
           <span><b class="legend-letter legend-started" aria-hidden="true">А</b> почато</span>
           <span><b class="legend-letter legend-done" aria-hidden="true">А</b> пройдено: обидві форми й гра</span>
-          <span><b class="legend-count">2</b> скільки разів написано</span>
         </div>
       </section>
 
@@ -208,10 +207,6 @@
         <a class="step" data-step="game" href="#/"><span class="step-dot" aria-hidden="true">4</span><span class="step-label">Гра</span></a>
         <a class="step" data-step="words" href="#/"><span class="step-dot" aria-hidden="true">5</span><span class="step-label">Слова</span></a>
       </nav>
-      <div class="read-letter-row">
-        <a class="ctrl-btn btn-secondary small read-letter-btn" id="btn-say-letter" href="#/say" hidden>🗣 Чистомовка</a>
-        <a class="ctrl-btn btn-secondary small read-letter-btn" id="btn-read-letter" href="#/reading">📖 Читай з літерою</a>
-      </div>
 
       <!-- КРОК 1: ВЕЛИКА ЛІТЕРА -->
       <section class="stage-panel" id="panel-stage-1" data-step="upper" aria-labelledby="heading-stage-1">
@@ -233,10 +228,10 @@
             <span class="hint-banner-text" id="hint-text-1" aria-live="polite">Дивись, як друкована «А» перетворюється на писану!</span>
           </div>
           <div class="controls-bar" data-work-end>
-            <button type="button" class="icon-btn lg" id="btn-play-pause-1" aria-label="Пауза" title="Пауза"><span id="icon-play-pause-1" aria-hidden="true">⏸</span></button>
-            <button type="button" class="icon-btn lg" id="btn-restart-1" aria-label="Почати спочатку" title="Почати спочатку"><span aria-hidden="true">🔄</span></button>
-            <button type="button" class="icon-btn lg" id="btn-speed-1" aria-label="Швидкість: звичайно" title="Швидкість: звичайно"><span id="icon-speed-1" aria-hidden="true">🐰</span></button>
-            <button type="button" class="icon-btn lg" id="btn-demo-1" aria-label="Покажи, як писати" title="Покажи, як писати" hidden><span aria-hidden="true">👀</span></button>
+            <button type="button" class="icon-btn lg tool-btn" id="btn-play-pause-1" title="Пауза"><span class="tool-icon" id="icon-play-pause-1" aria-hidden="true">⏸</span><span class="tool-label">Пауза</span></button>
+            <button type="button" class="icon-btn lg tool-btn" id="btn-restart-1" title="Спочатку"><span class="tool-icon" aria-hidden="true">🔄</span><span class="tool-label">Спочатку</span></button>
+            <button type="button" class="icon-btn lg tool-btn" aria-pressed="false" id="btn-speed-1" title="Повільно"><span class="tool-icon" id="icon-speed-1" aria-hidden="true">🐢</span><span class="tool-label">Повільно</span></button>
+            <button type="button" class="icon-btn lg tool-btn" id="btn-demo-1" title="Покажи" hidden><span class="tool-icon" aria-hidden="true">👀</span><span class="tool-label">Покажи</span></button>
             <span class="controls-spacer"></span>
             <button type="button" class="ctrl-btn btn-next" id="btn-next-stage-1">
               <span id="text-next-stage-1">Далі</span><span class="nudge" aria-hidden="true">➡️</span>
@@ -265,10 +260,10 @@
             <span class="hint-banner-text" id="hint-text-2" aria-live="polite">Дивись, як маленька друкована «а» стає писаною!</span>
           </div>
           <div class="controls-bar" data-work-end>
-            <button type="button" class="icon-btn lg" id="btn-play-pause-2" aria-label="Пауза" title="Пауза"><span id="icon-play-pause-2" aria-hidden="true">⏸</span></button>
-            <button type="button" class="icon-btn lg" id="btn-restart-2" aria-label="Почати спочатку" title="Почати спочатку"><span aria-hidden="true">🔄</span></button>
-            <button type="button" class="icon-btn lg" id="btn-speed-2" aria-label="Швидкість: звичайно" title="Швидкість: звичайно"><span id="icon-speed-2" aria-hidden="true">🐰</span></button>
-            <button type="button" class="icon-btn lg" id="btn-demo-2" aria-label="Покажи, як писати" title="Покажи, як писати" hidden><span aria-hidden="true">👀</span></button>
+            <button type="button" class="icon-btn lg tool-btn" id="btn-play-pause-2" title="Пауза"><span class="tool-icon" id="icon-play-pause-2" aria-hidden="true">⏸</span><span class="tool-label">Пауза</span></button>
+            <button type="button" class="icon-btn lg tool-btn" id="btn-restart-2" title="Спочатку"><span class="tool-icon" aria-hidden="true">🔄</span><span class="tool-label">Спочатку</span></button>
+            <button type="button" class="icon-btn lg tool-btn" aria-pressed="false" id="btn-speed-2" title="Повільно"><span class="tool-icon" id="icon-speed-2" aria-hidden="true">🐢</span><span class="tool-label">Повільно</span></button>
+            <button type="button" class="icon-btn lg tool-btn" id="btn-demo-2" title="Покажи" hidden><span class="tool-icon" aria-hidden="true">👀</span><span class="tool-label">Покажи</span></button>
             <span class="controls-spacer"></span>
             <button type="button" class="ctrl-btn btn-next" id="btn-next-stage-2">
               <span id="text-next-stage-2">Далі</span><span class="nudge" aria-hidden="true">➡️</span>
@@ -360,13 +355,19 @@
             <span class="hint-banner-text" id="hint-text-4" aria-live="polite">Дивись, як букви з’єднуються в слові.</span>
           </div>
           <div class="controls-bar" data-work-end>
-            <button type="button" class="icon-btn lg" id="btn-restart-4" aria-label="Почати спочатку" title="Почати спочатку"><span aria-hidden="true">🔄</span></button>
-            <button type="button" class="icon-btn lg" id="btn-demo-4" aria-label="Покажи, як писати" title="Покажи, як писати" hidden><span aria-hidden="true">👀</span></button>
-            <button type="button" class="icon-btn lg" id="btn-join-toggle" aria-pressed="true" aria-label="Виділяти з’єднання кольором" title="Виділяти з’єднання кольором"><span aria-hidden="true">🎨</span></button>
+            <button type="button" class="icon-btn lg tool-btn" id="btn-restart-4" title="Спочатку"><span class="tool-icon" aria-hidden="true">🔄</span><span class="tool-label">Спочатку</span></button>
+            <button type="button" class="icon-btn lg tool-btn" id="btn-demo-4" title="Покажи" hidden><span class="tool-icon" aria-hidden="true">👀</span><span class="tool-label">Покажи</span></button>
+            <button type="button" class="icon-btn lg tool-btn" id="btn-join-toggle" aria-pressed="true" title="Кольори"><span class="tool-icon" aria-hidden="true">🎨</span><span class="tool-label">Кольори</span></button>
             <span class="controls-spacer"></span>
             <button type="button" class="ctrl-btn btn-next" id="btn-next-letter-words">
               <span id="text-next-letter-words">Наступна літера</span><span class="nudge" aria-hidden="true">➡️</span>
             </button>
+          </div>
+          <!-- after the letter: its tongue-twister and reading with it (not on the first steps: they would distract) -->
+          <div class="read-letter-row" id="letter-more" role="group" aria-labelledby="letter-more-title">
+            <span class="read-letter-title" id="letter-more-title">Ще з літерою:</span>
+            <a class="ctrl-btn btn-secondary small read-letter-btn" id="btn-say-letter" href="#/say" hidden>🗣 Чистомовка</a>
+            <a class="ctrl-btn btn-secondary small read-letter-btn" id="btn-read-letter" href="#/reading">📖 Читай з літерою</a>
           </div>
         </div>
       </section>
@@ -402,7 +403,7 @@
           <span class="tile-count" id="shapes-solved-count" hidden></span>
         </a>
         <a class="tile" id="btn-open-line" href="#/math/line">
-          <span class="tile-pic" aria-hidden="true"><span class="magnet m-green">3</span><span class="magnet-sign">+</span><span class="magnet m-yellow">1</span></span>
+          <span class="tile-pic" aria-hidden="true"><svg class="line-pic" viewBox="0 0 76 44"><path class="line-pic-hop" d="M30 27Q39 8 48 27" fill="none" stroke-width="2.6" stroke-linecap="round"></path><path class="line-pic-hop" d="M44 22.5l4 4.5 1.2-5.8" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M3 30h66"></path><path d="M66 26.5l4 3.5-4 3.5"></path><path d="M3 26v8M12 27v6M21 27v6M30 27v6M39 27v6M48 27v6M57 27v6"></path></g><g fill="currentColor" font-family="Nunito, sans-serif" font-size="9.5" font-weight="800" text-anchor="middle"><text x="3" y="43">0</text><text x="30" y="43">3</text><text x="48" y="43">5</text></g></svg></span>
           <span class="tile-name">Числовий промінь</span>
           <span class="tile-count" id="line-solved-count" hidden></span>
         </a>
@@ -830,15 +831,18 @@
               <button type="button" class="segmented-btn" data-sf-order="mixed" aria-pressed="false">🔀 Перемішати</button>
             </div>
           </div>
+          <!-- what to find stays in sight while the table scrolls, and so does the answer to a tap -->
+          <div class="sf-sticky">
           <div class="sf-task">
             <span class="sf-find">Знайди: <b class="sf-target" id="sf-target" role="status">А</b></span>
             <button type="button" class="icon-btn speak-btn" id="btn-speak-sf" aria-label="Послухати ще раз" title="Послухати"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg></button>
             <span class="sf-count" id="sf-count" aria-label="Знайдено">0 / 33</span>
           </div>
-          <div class="sf-grid" id="sf-grid" role="group" aria-label="Писані літери"></div>
-          <div class="hint-banner" id="hint-sf">
+          <div class="hint-banner sf-feedback" id="hint-sf" hidden>
             <span class="hint-banner-text" id="hint-text-sf" aria-live="polite"></span>
           </div>
+          </div>
+          <div class="sf-grid" id="sf-grid" role="group" aria-label="Писані літери"></div>
           <div class="controls-bar" data-work-end>
             <span class="controls-spacer"></span>
             <button type="button" class="ctrl-btn btn-next" id="btn-next-sf" hidden>
@@ -917,10 +921,10 @@
             <span class="hint-banner-text" id="hint-text-digit" aria-live="polite"></span>
           </div>
           <div class="controls-bar" data-work-end>
-            <button type="button" class="icon-btn lg" id="btn-play-pause-digit" aria-label="Пауза" title="Пауза"><span id="icon-play-pause-digit" aria-hidden="true">⏸</span></button>
-            <button type="button" class="icon-btn lg" id="btn-restart-digit" aria-label="Почати спочатку" title="Почати спочатку"><span aria-hidden="true">🔄</span></button>
-            <button type="button" class="icon-btn lg" id="btn-speed-digit" aria-label="Швидкість: звичайно" title="Швидкість: звичайно"><span id="icon-speed-digit" aria-hidden="true">🐰</span></button>
-            <button type="button" class="icon-btn lg" id="btn-demo-digit" aria-label="Покажи, як писати" title="Покажи, як писати" hidden><span aria-hidden="true">👀</span></button>
+            <button type="button" class="icon-btn lg tool-btn" id="btn-play-pause-digit" title="Пауза"><span class="tool-icon" id="icon-play-pause-digit" aria-hidden="true">⏸</span><span class="tool-label">Пауза</span></button>
+            <button type="button" class="icon-btn lg tool-btn" id="btn-restart-digit" title="Спочатку"><span class="tool-icon" aria-hidden="true">🔄</span><span class="tool-label">Спочатку</span></button>
+            <button type="button" class="icon-btn lg tool-btn" aria-pressed="false" id="btn-speed-digit" title="Повільно"><span class="tool-icon" id="icon-speed-digit" aria-hidden="true">🐢</span><span class="tool-label">Повільно</span></button>
+            <button type="button" class="icon-btn lg tool-btn" id="btn-demo-digit" title="Покажи" hidden><span class="tool-icon" aria-hidden="true">👀</span><span class="tool-label">Покажи</span></button>
             <span class="controls-spacer"></span>
             <button type="button" class="ctrl-btn btn-next" id="btn-next-stage-digit">
               <span id="text-next-stage-digit">Далі</span><span class="nudge" aria-hidden="true">➡️</span>
@@ -967,7 +971,7 @@
             <span class="hint-banner-text" id="hint-text-numline" aria-live="polite"></span>
           </div>
           <div class="controls-bar" data-work-end>
-            <button type="button" class="icon-btn lg" id="btn-restart-numline" aria-label="Почати спочатку" title="Почати спочатку"><span aria-hidden="true">🔄</span></button>
+            <button type="button" class="icon-btn lg tool-btn" id="btn-restart-numline" title="Спочатку"><span class="tool-icon" aria-hidden="true">🔄</span><span class="tool-label">Спочатку</span></button>
             <span class="controls-spacer"></span>
             <button type="button" class="ctrl-btn btn-next" id="btn-next-numline">
               <span id="text-next-numline">Далі</span><span class="nudge" aria-hidden="true">➡️</span>
@@ -997,7 +1001,6 @@
         <div class="type-legend" aria-label="Позначення на літерах">
           <span><b class="legend-letter legend-started" aria-hidden="true">А</b> почато</span>
           <span><b class="legend-letter legend-done" aria-hidden="true">А</b> пройдено: обидві форми й гра</span>
-          <span><b class="legend-count">2</b> скільки разів написано</span>
         </div>
       </div>
     </section>

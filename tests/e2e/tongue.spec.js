@@ -211,15 +211,19 @@ test.describe('Letters: чистомовки', () => {
     expect(await states(page)).toEqual(['active', 'later', 'later']);
   });
 
-  test('the letter screen has a «🗣 Чистомовка» button for letters with a rhyme', async ({ page }) => {
+  test('the letter screen has a «🗣 Чистомовка» button for letters with a rhyme: on its last step, not the first', async ({ page }) => {
     await page.goto(letterUrl('Г'));
+    await expect(page.locator('#screen-letter h1').first()).toBeVisible();
+    await expect(page.getByRole('link', { name: '🗣 Чистомовка' })).toBeHidden();
+    await page.goto(letterUrl('Г', 'words'));
+    await expect(page.getByRole('group', { name: 'Ще з літерою Г:' })).toBeVisible();
     const btn = page.getByRole('link', { name: '🗣 Чистомовка' });
     await expect(btn).toBeVisible();
     await expect(btn).toHaveAttribute('href', '#/say/%D0%B3');
     await btn.click();
     await expect(page.locator('#tw-title')).toHaveText('Гг');
-    await page.goto(letterUrl('А'));
-    await expect(page.locator('#screen-letter h1').first()).toBeVisible();
+    await page.goto(letterUrl('А', 'words'));
+    await expect(page.locator('#heading-stage-4')).toBeVisible();
     await expect(page.locator('#btn-say-letter')).toBeHidden();
     // no rhyme for «А», but reading with it is still offered
     await expect(page.getByRole('link', { name: '📖 Читай з А' })).toBeVisible();

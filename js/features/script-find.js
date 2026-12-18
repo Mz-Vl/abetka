@@ -111,7 +111,8 @@ export class ScriptFindTrainer {
     this.targetEl.textContent = shownTarget(this.target, this.caseMode);
     this.targetEl.setAttribute('aria-label', q.text);
     this.countEl.textContent = `${this.done} / ${this.total}`;
-    this.setHint(q.text, q.speech);
+    // the question is in the sticky row already («Знайди: Аа»): the answer line stays away until a tap
+    this.setHint(q.text, q.speech, false, false);
     this.nextBtn.classList.remove('ready');
     this.nextBtn.hidden = true;
   }
@@ -274,9 +275,10 @@ export class ScriptFindTrainer {
     }
   }
 
-  setHint(text, speech = text, success = false) {
+  setHint(text, speech = text, success = false, shown = true) {
     this.hintTextEl.textContent = text;
     this.speechText = speech;
+    this.hintEl.hidden = !shown;
     this.hintEl.classList.toggle('success-banner', success);
   }
 }

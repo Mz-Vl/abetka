@@ -64,7 +64,7 @@ export function renderParentStats(root, stats, { letterChip }) {
   tips.after(tiles);
 
   const letters = section('Літери', 'stats-letters-title');
-  letters.append(el('p', 'stats-note', `Вивчено ${stats.done.length}, почато ${stats.partial.length}. Число в кутику — скільки разів написали обидві форми.`));
+  letters.append(el('p', 'stats-note', `Вивчено ${stats.done.length}, почато ${stats.partial.length}. ✓ — пройдено, крапка — почато; число внизу — скільки разів написали обидві форми.`));
   const grid = el('div', 'letter-chips-row stats-letters');
   for (const { letter } of stats.letters) grid.append(letterChip(letter));
   letters.append(grid);

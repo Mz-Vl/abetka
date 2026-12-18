@@ -14,7 +14,7 @@ for (const [screen, url, names] of [
   ['letters', '/', ['Чистомовки', 'Писані літери']],
   ['maths', '/#/math', ['Цифри', 'Лічба', 'Сусіди числа', 'Фігури', 'Числовий промінь', 'Приклади', 'Порівняння', 'Склад числа', 'Таблиця Шульте']],
 ]) {
-  test(`${screen}: every exercise is a tile on an inked card — magnets, then its name; «Продовжити» is a blue magnet`, async ({ page }) => {
+  test(`${screen}: every exercise is a tile on an inked card — a picture, then its name; «Продовжити» is a blue magnet`, async ({ page }) => {
     await page.goto(url);
     const grid = page.locator('.screen:not([hidden]) .tile-grid');
     expect(await css(grid, 'borderTopStyle')).toBe('solid');
@@ -25,7 +25,7 @@ for (const [screen, url, names] of [
       // the magnets are a picture only: screen readers hear the name, not «Р А»
       const pic = tile.locator('.tile-pic');
       await expect(pic).toHaveAttribute('aria-hidden', 'true');
-      expect(await pic.locator('.magnet, .magnet-grid').count()).toBeGreaterThan(0);
+      expect(await pic.locator('.magnet, .magnet-grid, .line-pic').count()).toBeGreaterThan(0);
       const [p, n] = await Promise.all([pic, tile.locator('.tile-name')].map(box));
       expect(p.y + p.height).toBeLessThanOrEqual(n.y + 1);
     }

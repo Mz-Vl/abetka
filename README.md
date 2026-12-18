@@ -51,7 +51,12 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
   card has its own «▶ Продовжити урок» and the letters' one is hidden.
 - **The exercises as tiles:** a picture, one or two words and a «⭐ N» count (hidden while there is nothing to count),
   three in a row on a phone, all in one row on a wide screen. Records, runs without mistakes and the letters mixed up are
-  for the grown-up, in «Успіхи дитини».
+  for the grown-up, in «Успіхи дитини». Each picture says what the exercise is: «Числовий промінь» shows the ray with
+  a hop from 3 to 5 (it had «3 + 1» magnets, like «2 + 3» of «Приклади» next to it).
+- **One mark on a letter** (UX review П11): the colour says vowel, consonant or sign, and one mark how far the child
+  is — none, a dot (started), ✓ (done: both forms and the game). How many times a letter was written is for the
+  grown-up: the number is only on the letters of «Успіхи дитини» (`letterChip(ch, { count: true })`), in the bottom
+  corner under the mark. Digits keep their frame and count: written or not is all they have.
 - **«ℹ️ Для батьків: що тут є»** at the bottom, folded: what each exercise is for.
 - **«Читання»** has no home of its own — its exercises are the tiles on top of each of them — so its tab continues: it
   opens the exercise read last (`lastReading`). «Склади» is one centred column on a wide screen, like the others.
@@ -86,6 +91,14 @@ Tests: `tests/e2e/blend-source.spec.js`, `tests/e2e/own-add.spec.js`.
   Once traced in this visit, every mode is open and "Next" goes to the next step.
 - **Scrolling:** a new step, letter or word scrolls its task into view (modes → canvas → "Next"); the canvas gives
   way to the screen height, so the whole task fits on one screen on common phones.
+- **The letter screen is kept light** (UX review П5, П6):
+  - the tools under the canvas are an icon with a caption — «⏸ Пауза / ▶️ Продовжити / 🔄 Ще раз», «🔄 Спочатку»,
+    «🐢 Повільно» (a toggle, `aria-pressed`, the same setting as «Швидкість анімації»), «👀 Покажи» and «🎨 Кольори»
+    on the words step. The caption is the button's name: no `aria-label` that says something else
+    (`setButtonLabel` writes the caption; WCAG 2.5.3 «Label in Name»). On a phone they and «Далі» stay one row
+    (`tests/e2e/tool-captions.spec.js`).
+  - «🗣 Чистомовка» and «📖 Читай з М» are not over the steps any more, where they pulled the child away from the
+    letter: they close the last step, «Слова» («Ще з літерою М:»).
 - **Swipe tip:** under the task on the letter screen stands «💡 Проведи пальцем ліворуч або праворуч (або натисни ← →)…»
   until «Зрозуміло» or the first swipe or arrow key to a neighbour letter (`swipeTipSeen` in the settings store;
   `tests/e2e/swipe-tip.spec.js`). It used to sit at the bottom of the settings, where nobody looked for it.
@@ -206,14 +219,17 @@ Tests: `tests/e2e/blend-source.spec.js`, `tests/e2e/own-add.spec.js`.
   alone, from the time of one rhyme a letter, counts as its first rhyme): its number turns green with ✓, the letter
   chip gets a green dot, and ✓ once all five are said. «Далі» opens the next rhyme not said — the rest of the same
   sound first, then the next sound; with everything said, simply the next one. `#/say/р` opens the first rhyme of Р
-  not said yet, `#/say` — the rhyme left last. On a letter screen «🗣 Чистомовка» opens the rhymes of the letter.
+  not said yet, `#/say` — the rhyme left last. On a letter screen «🗣 Чистомовка» (at the end of its «Слова» step) opens the
+  rhymes of the letter.
   The «Чистомовки» tile («⭐ 1 з 90») and the parent page count the rhymes said out of 90. The speech
   manager got an `onEnd` callback for this: called when the text is said to the end (or at once with the sound off).
 - **Script letters («Знайди писану літеру»):** all 33 script letters in one table — as pairs «Аа», only capitals or
   only small ones («Аа / А / а»), in alphabet order or shuffled («А–Я / 🔀 Перемішати»; every press shuffles again,
   never in alphabet order and never the layout before, so the child does not learn where a letter stands). Both
   choices are kept in the settings. The voice asks for a letter by its name («Знайди маленьку букву Пе.») and the
-  printed letter is shown in a bar that stays in sight while the table scrolls. A right tap: the tile turns green,
+  printed letter is shown in a bar that stays in sight while the table scrolls — right under the header (its height
+  in `--app-bar-h`), on the card colour, with the answer to a tap in it («Це «Ьь». Шукай «Щщ».»): a child tapping
+  low in the table sees it there. While it would only repeat the question, the answer line is hidden (UX review П9). A right tap: the tile turns green,
   changes into the printed letter and back (the same morph as in the lesson), and the next letter comes on its own.
   A wrong tap: the tapped tile changes into its printed form — «it is П, not Н» — said aloud, and changes back; after
   two wrong taps the asked letter pulses, and it is asked again three questions later. The tiles are labelled by
@@ -349,7 +365,7 @@ Tests: `tests/e2e/blend-source.spec.js`, `tests/e2e/own-add.spec.js`.
   `js/ui/picture.js`), so a sentence or an own word with the same emoji gets the same drawing; an emoji with no drawing
   (or a drawing that does not load) is shown as the emoji. The drawings are decorative (`alt=""`): the picture options
   stay «Картинка 1–3», so a screen reader does not give the word away. The emoji stays in `data-picture`.
-- **Reading — «Читай з літерою» (`#/reading/with/г`):** «📖 Читай з Г» under the steps of a letter opens the reading
+- **Reading — «Читай з літерою» (`#/reading/with/г`):** «📖 Читай з Г» at the end of a letter's «Слова» step opens the reading
   of that letter, as on a page of a primer (`js/data/letter-reading.js`, `letterSource`): «Склади» of its syllables
   only — open («га»), closed («аг») and of three letters («гам»), a round like the usual one — made of the learned
   letters and it (with the first NUSH letters while they make fewer than 3); the ladder, «По складах» and «Картинки»
@@ -570,7 +586,8 @@ npm run test:e2e:coverage   # e2e tests with coverage (coverage/e2e/)
   with the baseline of the old version. If a letter shape is changed on purpose,
   re-capture it: `npm run golden:capture -- <path to the index.html to capture from>`.
 - **E2E tests** stub `speechSynthesis`, so they assert *what exactly* the voice would say.
-- **Accessibility**: axe-core (WCAG 2.1 AA) on every screen; every icon button must have an `aria-label`.
+- **Accessibility**: axe-core (WCAG 2.1 AA) on every screen; every icon button must have a name — an `aria-label`,
+  or, for the tools under a canvas, its visible caption.
 - **Coverage**:
   - `npm run test:coverage` — the unit tests over the pure layers (`js/data`, `js/geometry`, `js/utils`,
     `js/config`, `scripts/build-site.mjs`), with thresholds in `vitest.config.js` (lines 97 %, branches 93 %).

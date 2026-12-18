@@ -17,7 +17,7 @@ test.describe('reading with one letter («Читай з літерою»)', () =
 
   test('«📖 Читай з Г» on the letter opens «Склади» of «г»: every syllable has it', async ({ page }) => {
     await learn(page, LEARNED);
-    await page.goto('/#/letter/Г/upper');
+    await page.goto('/#/letter/Г/words');
     await page.getByRole('link', { name: '📖 Читай з Г' }).click();
     await expect(page).toHaveURL(/#\/reading\/with\/%D0%B3$/);
     await expect(page).toHaveTitle('Склади з літерою Г · Читання · Першачок');
@@ -68,11 +68,11 @@ test.describe('reading with one letter («Читай з літерою»)', () =
 
   test('«↩ До літери Г» goes back to the step it was opened from', async ({ page }) => {
     await learn(page, LEARNED);
-    await page.goto('/#/letter/Г/game');
+    await page.goto('/#/letter/Г/words');
     await page.getByRole('link', { name: '📖 Читай з Г' }).click();
     await tabs(page, 'reading').getByText('Драбинка').click();
     await page.locator('#ladder-note').getByRole('link', { name: '↩ До літери Г' }).click();
-    await expect(page).toHaveURL(/#\/letter\/%D0%93\/game$/);
+    await expect(page).toHaveURL(/#\/letter\/%D0%93\/words$/);
   });
 
   test('the way back of a lesson word (another letter) is not taken: back to the letter itself', async ({ page }) => {
@@ -94,20 +94,20 @@ test.describe('reading with one letter («Читай з літерою»)', () =
   });
 
   test('й, ь — no syllables yet: their words by syllables («малий»); «я» reads its soft syllables', async ({ page }) => {
-    await page.goto('/#/letter/Й/upper');
-    await expect(page.locator('#screen-letter h1').first()).toBeVisible();
+    await page.goto('/#/letter/Й/words');
+    await expect(page.locator('#heading-stage-4')).toBeVisible();
     await page.getByRole('link', { name: '📖 Читай з Й' }).click();
     await expect(page).toHaveURL(/#\/reading\/words\/with\/%D0%B9$/u);
     await expect(page.locator('#sw-word')).toHaveAttribute('aria-label', /й/u);
     await expect(page.locator('#sw-note')).toContainText('Читаємо з літерою Й.');
-    await page.goto('/#/letter/Я/upper');
+    await page.goto('/#/letter/Я/words');
     await page.getByRole('link', { name: '📖 Читай з Я' }).click();
     await expect(page).toHaveURL(/#\/reading\/with\/%D1%8F$|#\/reading\/with\/я$/u);
     await expect(page.locator('#blend-syl .blend-letter').nth(1)).toHaveText('я');
     await expect(page.locator('#blend-syl .blend-letter').first()).toHaveClass(/is-soft/);
-    await page.goto('/#/letter/Ь/upper');
+    await page.goto('/#/letter/Ь/words');
     await expect(page.getByRole('link', { name: '📖 Читай з Ь' })).toHaveAttribute('href', '#/reading/words/with/%D1%8C');
-    await page.goto('/#/letter/Б/upper');
+    await page.goto('/#/letter/Б/words');
     await expect(page.getByRole('link', { name: '📖 Читай з Б' })).toBeVisible();
   });
 
