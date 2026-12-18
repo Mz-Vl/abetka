@@ -17,6 +17,7 @@ const SCREENS = [
   ['reading-dictation', '/#/reading/dictation', { learned: STAGES_1_2 }],
   ['reading-pick-words', '/#/reading/pick/words', {}],
   ['write', '/#/write', {}],
+  ['write-words', '/#/write', { learned: STAGES_1_2, store: { 'abetka-settings-v1': { writeKind: 'words' } } }],
   ['math', '/#/math', {}],
   ['digits', '/#/math/digits', {}],
   ['math-count', '/#/math/count', {}],

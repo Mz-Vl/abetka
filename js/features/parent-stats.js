@@ -93,6 +93,8 @@ export function renderParentStats(root, stats, { letterChip }) {
   const write = section('Письмо', 'stats-write-title');
   write.append(list([
     ['Написано з першої спроби', n(stats.write.written, ['раз', 'рази', 'разів'])],
+    ['Склади з першої спроби', n(stats.write.syllables, ['склад', 'склади', 'складів'])],
+    ['Слова з першої спроби', n(stats.write.words, ['слово', 'слова', 'слів'])],
     ['Усі літери пройдено', n(stats.write.rounds, ['раз', 'рази', 'разів'])],
     ['Важко написати', stats.write.hard.length ? joinUk(stats.write.hard) : '—'],
     ['Пише дзеркально', stats.write.mirrored.length ? joinUk(stats.write.mirrored) : '—'],

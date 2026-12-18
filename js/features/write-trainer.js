@@ -1,28 +1,39 @@
 import { speechManager } from '../audio/speech.js';
 import { GRID_CONFIG } from '../config/grid.js';
 import { RAW_LETTERS_SHAPES } from '../data/letters.js';
-import { makeTasks, shown, wrCase, wrFeedback, wrOrder, wrQuestion, wrRight, wrRoundDone, wrShow } from '../data/write.js';
+import {
+  makeItemTasks, makeTasks, shown, wrCase, wrFeedback, wrItemFeedback, wrItemQuestion, wrItemRight, wrItemsDone, wrKind,
+  wrOrder, wrQuestion, wrRight, wrRoundDone, wrShow,
+} from '../data/write.js';
 import { recognize, untraced } from '../recognize/printed.js';
 import { pointsToPathD } from '../render/path.js';
 import { createSvgElement } from '../render/svg.js';
 import { WriteProgress } from '../state/write-progress.js';
 
-/** After a letter written well the next task comes after this pause. */
+/** After a task written well the next one comes after this pause. */
 export const WR_NEXT_DELAY = 1600;
 const INK = '#1e3a8a';
 const INK_RIGHT = '#15803d';
 const MODEL = '#94a3b8';
 /** A finger that moves less than this (in sheet units) between two points adds no point. */
 const MIN_STEP = 1.5;
+/** A cell of a syllable or a word, in sheet units (a small printed letter is at most 90 wide). */
+export const CELL = 120;
+/** The rows of the sheet a syllable or a word needs: from above the top line to below the bottom one. */
+const ROWS = { y: 45, h: 255 };
+
+/** Strokes moved by dx (sheet units). */
+const shifted = (strokes, dx) => strokes.map((s) => s.map(([x, y]) => [x + dx, y]));
 
 /**
- * «Письмо»: the printed letter is shown and said; the child writes it with a finger on a clean lined sheet and
- * presses «Готово». The recognizer says whether it is that letter: well → the ink turns green and the next letter
- * comes; not yet → what is wrong (never how the letter goes); after WR_MODEL_AFTER mistakes the model shows faintly
- * on the sheet. «На слух»: the letter is only said; the child recalls how it looks, and «💡 Підказка» shows it.
+ * «Письмо»: a printed letter, a syllable or a word is shown and said; the child writes it with a finger on a clean
+ * lined sheet (a syllable or a word letter by letter, a cell for each) and presses «Готово». The recognizer checks
+ * every letter: all well → the ink turns green and the next task comes; not yet → what is wrong (never how a letter
+ * goes), the cells not right are marked and cleared for a new try; after WR_MODEL_AFTER mistakes the model shows
+ * faintly in them. «На слух»: the task is only said; the child recalls how it looks, and «💡 Підказка» shows it.
  */
 export class WriteTrainer {
-  constructor({ rnd = Math.random, caseMode, order, show } = {}) {
+  constructor({ rnd = Math.random, caseMode, order, show, kind, learned = () => [] } = {}) {
     this.svg = document.getElementById('svg-write');
     this.targetEl = document.getElementById('wr-target');
     this.countEl = document.getElementById('wr-count');
@@ -34,47 +45,63 @@ export class WriteTrainer {
     this.clearBtn = document.getElementById('btn-clear-wr');
     this.nextBtn = document.getElementById('btn-next-wr');
     this.peekBtn = document.getElementById('btn-peek-wr');
+    this.letterModes = document.getElementById('wr-letter-modes');
+    this.kindBtns = [...document.querySelectorAll('[data-wr-kind]')];
     this.showBtns = [...document.querySelectorAll('[data-wr-show]')];
     this.caseBtns = [...document.querySelectorAll('[data-wr-case]')];
     this.orderBtns = [...document.querySelectorAll('[data-wr-order]')];
     this.rnd = rnd;
+    this.learned = learned;
     this.caseMode = wrCase(caseMode);
     this.order = wrOrder(order);
     this.show = wrShow(show);
+    this.kind = wrKind(kind);
     this.tasks = null;
     this.strokes = [];
     this.pen = null;
     this.timers = new Set();
     this.speechText = '';
-    /** Called with { caseMode, order, show } when the child changes them. */
+    /** Called with { kind, caseMode, order, show } when the child changes them. */
     this.onMode = null;
 
-    this.drawSheet();
-    // the loudspeaker by the letter says the task again (by ear it is all the child has)
+    // the loudspeaker by the task says it again (by ear it is all the child has)
     this.speakBtn.addEventListener('click', () => speechManager.speak(this.roundOver ? this.speechText : this.taskSpeech(), this.speakBtn));
     this.doneBtn.addEventListener('click', () => this.check());
     this.undoBtn.addEventListener('click', () => { this.strokes.pop(); this.afterInk(); });
-    this.clearBtn.addEventListener('click', () => { this.strokes = []; this.afterInk(); });
+    this.clearBtn.addEventListener('click', () => { this.strokes = []; this.marks.innerHTML = ''; this.afterInk(); });
     this.nextBtn.addEventListener('click', () => {
       if (!this.roundOver) return;
       this.newRound();
       this.ask();
     });
-    this.caseBtns.forEach((b) => b.addEventListener('click', () => this.setMode({ caseMode: wrCase(b.dataset.wrCase) })));
+    this.kindBtns.forEach((b) => b.addEventListener('click', () => {
+      const kind = wrKind(b.dataset.wrKind);
+      // syllables and words are picked anew on every press
+      if (kind === 'letters' && this.kind === 'letters') return;
+      this.kind = kind;
+      this.changed();
+    }));
+    this.caseBtns.forEach((b) => b.addEventListener('click', () => {
+      const caseMode = wrCase(b.dataset.wrCase);
+      if (caseMode === this.caseMode) return;
+      this.caseMode = caseMode;
+      this.changed();
+    }));
     this.orderBtns.forEach((b) => b.addEventListener('click', () => {
       const order = wrOrder(b.dataset.wrOrder);
       // «🔀» shuffles again on every press
       if (order === 'alpha' && this.order === 'alpha') return;
-      this.setMode({ order });
+      this.order = order;
+      this.changed();
     }));
     this.showBtns.forEach((b) => b.addEventListener('click', () => {
       const show = wrShow(b.dataset.wrShow);
       if (show === this.show) return;
       this.show = show;
       this.syncButtons();
-      this.onMode?.({ caseMode: this.caseMode, order: this.order, show });
+      this.tell();
       if (!this.tasks || this.roundOver) return;
-      // the same letter, shown or hidden now
+      // the same task, shown or hidden now
       this.peeked = false;
       this.showTask();
       this.ask();
@@ -84,45 +111,65 @@ export class WriteTrainer {
     this.syncButtons();
   }
 
-  /** By ear and not peeked yet: the screen does not tell the letter. */
+  tell() { this.onMode?.({ kind: this.kind, caseMode: this.caseMode, order: this.order, show: this.show }); }
+
+  /** A mode changed: a new round of it. */
+  changed() {
+    this.syncButtons();
+    this.tell();
+    this.newRound();
+    this.ask();
+  }
+
+  /** By ear and not peeked yet: the screen does not tell the task. */
   get hidden() { return this.show === 'ear' && !this.peeked; }
 
-  /** «💡 Підказка»: by ear, the letter is shown; the task no longer counts as written from memory. */
+  get isLetter() { return this.task.kind === 'letters'; }
+
+  /** «💡 Підказка»: by ear, the task is shown; it no longer counts as written from memory. */
   peek() {
     if (!this.hidden || this.roundOver) return;
     this.peeked = true;
     this.showTask();
   }
 
-  setMode({ caseMode = this.caseMode, order = this.order }) {
-    if (caseMode === this.caseMode && order === this.order && order === 'alpha') return;
-    this.caseMode = caseMode;
-    this.order = order;
-    this.syncButtons();
-    this.onMode?.({ caseMode, order, show: this.show });
-    this.newRound();
-    this.ask();
-  }
-
   syncButtons() {
+    this.kindBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.wrKind === this.kind)));
     this.caseBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.wrCase === this.caseMode)));
     this.orderBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.wrOrder === this.order)));
     this.showBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.wrShow === this.show)));
+    // capitals and the order are for letters; syllables and words are written in small letters
+    this.letterModes.hidden = this.kind !== 'letters';
   }
 
-  /** The clean sheet: the four lines of a school notebook, no slant (printed letters stand upright). */
+  /** The width of a cell: the whole sheet for one letter, CELL for the letters of a syllable or a word. */
+  get cellW() { return this.isLetter ? GRID_CONFIG.width : CELL; }
+
+  /**
+   * The clean sheet: the four lines of a school notebook, no slant (printed letters stand upright); for a syllable
+   * or a word a cell for each letter.
+   */
   drawSheet() {
-    const { width, height } = GRID_CONFIG;
+    const n = this.task.cells.length;
+    const width = this.cellW * n;
+    const { y, h } = this.isLetter ? { y: 0, h: GRID_CONFIG.height } : ROWS;
     this.svg.innerHTML = '';
+    this.svg.setAttribute('viewBox', `0 ${y} ${width} ${h}`);
+    this.svg.dataset.cells = String(n);
+    this.svg.closest('.canvas-wrapper')?.style.setProperty('--wr-aspect', `${width} / ${h}`);
+    this.svg.closest('.canvas-wrapper')?.classList.toggle('wr-cells', !this.isLetter);
     const lines = createSvgElement('g', { class: 'wr-lines', 'aria-hidden': 'true' });
     [
       [GRID_CONFIG.topAscenderY, 'wr-line-top'], [GRID_CONFIG.midLineY, 'wr-line-mid'],
       [GRID_CONFIG.baseLineY, 'wr-line-base'], [GRID_CONFIG.bottomDescenderY, 'wr-line-bottom'],
-    ].forEach(([y, cls]) => lines.appendChild(createSvgElement('line', { x1: 0, x2: width, y1: y, y2: y, class: cls })));
+    ].forEach(([ly, cls]) => lines.appendChild(createSvgElement('line', { x1: 0, x2: width, y1: ly, y2: ly, class: cls })));
+    for (let i = 1; i < n; i++) {
+      lines.appendChild(createSvgElement('line', { x1: i * CELL, x2: i * CELL, y1: y, y2: y + h, class: 'wr-cell-line' }));
+    }
+    this.marks = createSvgElement('g', { class: 'wr-marks', 'pointer-events': 'none' });
     this.modelLayer = createSvgElement('g', { class: 'wr-model', 'pointer-events': 'none' });
     this.inkLayer = createSvgElement('g', { class: 'wr-ink', 'pointer-events': 'none' });
-    this.svg.append(lines, this.modelLayer, this.inkLayer);
-    this.svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    this.svg.append(this.marks, lines, this.modelLayer, this.inkLayer);
   }
 
   listen() {
@@ -164,6 +211,21 @@ export class WriteTrainer {
     svg.addEventListener('pointercancel', up);
   }
 
+  /** The cell a stroke is in: by the middle of its box. */
+  cellOf(stroke) {
+    const xs = stroke.map((p) => p[0]);
+    const mid = (Math.min(...xs) + Math.max(...xs)) / 2;
+    return Math.max(0, Math.min(this.task.cells.length - 1, Math.floor(mid / this.cellW)));
+  }
+
+  /** The strokes of each cell, moved onto the letter canvas (its middle at the canvas middle). */
+  cellStrokes() {
+    const cells = this.task.cells.map(() => []);
+    for (const s of this.strokes) cells[this.cellOf(s)].push(s);
+    if (this.isLetter) return cells;
+    return cells.map((list, i) => shifted(list, GRID_CONFIG.width / 2 - (i + 0.5) * CELL));
+  }
+
   drawInk(color = INK) {
     this.inkLayer.innerHTML = '';
     for (const s of this.strokes) {
@@ -187,22 +249,40 @@ export class WriteTrainer {
     this.doneBtn.classList.toggle('ready', has && !this.locked);
   }
 
-  showModel(on) {
+  /** The model of the letters in the given cells, faint and dotted. */
+  showModel(cellIndexes = []) {
     this.modelLayer.innerHTML = '';
-    if (!on) return;
-    for (const s of untraced(RAW_LETTERS_SHAPES[this.task.letter][this.task.caseKey].print)) {
-      const dot = s.every((p) => p[0] === s[0][0] && p[1] === s[0][1]);
-      this.modelLayer.appendChild(dot
-        ? createSvgElement('circle', { cx: s[0][0], cy: s[0][1], r: 7, fill: MODEL })
-        : createSvgElement('path', {
-          d: pointsToPathD(s), fill: 'none', stroke: MODEL, 'stroke-width': 12, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-dasharray': '2 14',
-        }));
+    for (const i of cellIndexes) {
+      const { letter, caseKey } = this.task.cells[i];
+      const dx = this.isLetter ? 0 : (i + 0.5) * CELL - GRID_CONFIG.width / 2;
+      for (const s of shifted(untraced(RAW_LETTERS_SHAPES[letter][caseKey].print), dx)) {
+        const dot = s.every((p) => p[0] === s[0][0] && p[1] === s[0][1]);
+        this.modelLayer.appendChild(dot
+          ? createSvgElement('circle', { cx: s[0][0], cy: s[0][1], r: 7, fill: MODEL })
+          : createSvgElement('path', {
+            d: pointsToPathD(s), fill: 'none', stroke: MODEL, 'stroke-width': 12, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-dasharray': '2 14',
+          }));
+      }
     }
+  }
+
+  /** Marks the cells after a check: right ones green, the others red (a syllable or a word only). */
+  markCells(results) {
+    this.marks.innerHTML = '';
+    if (this.isLetter) return;
+    const { y, h } = ROWS;
+    results.forEach((r, i) => {
+      this.marks.appendChild(createSvgElement('rect', {
+        x: i * CELL + 3, y: y + 3, width: CELL - 6, height: h - 6, rx: 10, class: r === 'ok' ? 'wr-cell-ok' : 'wr-cell-wrong',
+      }));
+    });
   }
 
   newRound() {
     this.clearTimers();
-    this.tasks = makeTasks(this.caseMode, this.order, this.rnd);
+    this.tasks = this.kind === 'letters'
+      ? makeTasks(this.caseMode, this.order, this.rnd).map((t) => ({ kind: 'letters', cells: [t] }))
+      : makeItemTasks(this.kind, this.learned(), this.rnd);
     this.total = this.tasks.length;
     this.done = 0;
     this.firstTry = 0;
@@ -214,19 +294,25 @@ export class WriteTrainer {
     this.task = this.tasks.shift();
     this.mistakes = 0;
     this.peeked = false;
-    this.mirrorCounted = false;
+    this.mirrorCounted = new Set();
     this.locked = false;
     this.strokes = [];
-    this.showModel(false);
+    this.drawSheet();
+    this.svg.removeAttribute('data-result');
     this.afterInk();
     this.showTask();
   }
 
+  question(hidden = false) {
+    return this.isLetter ? wrQuestion(this.task.cells[0], { hidden }) : wrItemQuestion(this.task, { hidden });
+  }
+
   showTask() {
     const hidden = this.hidden;
-    const q = wrQuestion(this.task, { hidden });
-    this.targetEl.textContent = hidden ? '?' : shown(this.task);
+    const q = this.question(hidden);
+    this.targetEl.textContent = hidden ? '?' : this.isLetter ? shown(this.task.cells[0]) : this.task.text;
     this.targetEl.classList.toggle('wr-hidden', hidden);
+    this.targetEl.classList.toggle('wr-item', !this.isLetter && !hidden);
     this.targetEl.setAttribute('aria-label', q.text);
     this.peekBtn.hidden = this.show !== 'ear' || this.roundOver;
     this.peekBtn.disabled = !hidden;
@@ -242,62 +328,91 @@ export class WriteTrainer {
     if (!this.roundOver) speechManager.speak(this.taskSpeech(), null, true);
   }
 
-  taskSpeech() { return wrQuestion(this.task).speech; }
+  taskSpeech() { return this.question().speech; }
 
   check() {
     if (this.locked || !this.strokes.length) return;
-    const key = shown(this.task);
-    const r = recognize(this.strokes, { target: this.task.letter, caseKey: this.task.caseKey });
-    this.svg.dataset.result = r.ok ? 'ok' : r.reason;
-    if (r.ok) {
-      // by ear the letter is seen now; written from memory only when no hint was needed
-      if (this.mistakes === 0 && !this.peeked) { this.firstTry += 1; WriteProgress.right(key); }
-      if (this.hidden) { this.peeked = true; this.showTask(); }
-      this.peekBtn.disabled = true;
-      this.done += 1;
-      this.locked = true;
-      this.afterInk();
-      this.drawInk(INK_RIGHT);
-      this.countEl.textContent = `${this.done} / ${this.total}`;
-      const m = wrRight(this.task);
-      this.setHint(m.text, m.speech, true);
-      speechManager.speak(m.speech, null, true);
-      this.later(() => {
-        if (!this.tasks.length) { this.finishRound(); return; }
-        this.nextTask();
-        this.ask();
-      }, WR_NEXT_DELAY);
-      return;
-    }
-    if (r.reason !== 'empty') {
-      if (this.mistakes === 0) WriteProgress.missed(key);
-      if (r.reason === 'mirror' && !this.mirrorCounted) { WriteProgress.mirrored(key); this.mirrorCounted = true; }
+    const byCell = this.cellStrokes();
+    const results = this.task.cells.map((cell, i) => {
+      const r = recognize(byCell[i], { target: cell.letter, caseKey: cell.caseKey });
+      return r.ok ? 'ok' : r.reason;
+    });
+    const ok = results.every((r) => r === 'ok');
+    this.svg.dataset.result = this.isLetter ? results[0] : ok ? 'ok' : results.join(' ');
+    this.markCells(results);
+    if (ok) { this.right(); return; }
+
+    const anyInk = results.some((r) => r !== 'empty');
+    if (anyInk) {
+      if (this.mistakes === 0) this.countMissed();
+      results.forEach((r, i) => {
+        const key = shown(this.task.cells[i]);
+        if (r === 'mirror' && !this.mirrorCounted.has(key)) { WriteProgress.mirrored(key); this.mirrorCounted.add(key); }
+      });
       this.mistakes += 1;
     }
     const hidden = this.hidden;
-    const f = wrFeedback(r.reason, this.task, this.mistakes, { hidden });
+    const f = this.isLetter
+      ? wrFeedback(results[0], this.task.cells[0], this.mistakes, { hidden })
+      : wrItemFeedback(results, this.mistakes);
+    const wrongCells = results.map((r, i) => (r === 'ok' ? -1 : i)).filter((i) => i >= 0);
     if (f.model) {
-      this.showModel(true);
-      // the model tells the letter: show it above too
+      this.showModel(wrongCells);
+      // the model tells the task: show it above too
       if (hidden) { this.peeked = true; this.showTask(); }
     }
-    // a new try starts on a clean sheet
-    this.strokes = [];
+    // a new try: the cells not right are cleared, the right ones stay
+    this.strokes = this.strokes.filter((s) => results[this.cellOf(s)] === 'ok');
     this.afterInk();
     this.setHint(f.text, f.speech);
-    // by ear the letter is said again, as it is not on the screen
-    const speech = hidden && !f.model && r.reason !== 'empty' ? `${f.speech} ${wrQuestion(this.task).speech}` : f.speech;
+    // by ear the task is said again, as it is not on the screen
+    const speech = hidden && !f.model && anyInk ? `${f.speech} ${this.question().speech}` : f.speech;
     speechManager.speak(speech, null, true);
+  }
+
+  countMissed() {
+    if (this.isLetter) WriteProgress.missed(shown(this.task.cells[0]));
+    else WriteProgress.item(this.task.kind, false);
+  }
+
+  right() {
+    // by ear the task is seen now; written from memory only when no hint was needed
+    const first = this.mistakes === 0 && !this.peeked;
+    if (first) this.firstTry += 1;
+    if (first) {
+      if (this.isLetter) WriteProgress.right(shown(this.task.cells[0])); else WriteProgress.item(this.task.kind, true);
+    } else if (this.mistakes === 0) {
+      // with the hint and no mistake: done, but not from memory
+      this.countMissed();
+    }
+    if (this.hidden) { this.peeked = true; this.showTask(); }
+    this.peekBtn.disabled = true;
+    this.done += 1;
+    this.locked = true;
+    this.afterInk();
+    this.drawInk(INK_RIGHT);
+    this.showModel([]);
+    this.countEl.textContent = `${this.done} / ${this.total}`;
+    const m = this.isLetter ? wrRight(this.task.cells[0]) : wrItemRight(this.task);
+    this.setHint(m.text, m.speech, true);
+    speechManager.speak(m.speech, null, true);
+    this.later(() => {
+      if (!this.tasks.length) { this.finishRound(); return; }
+      this.nextTask();
+      this.ask();
+    }, WR_NEXT_DELAY);
   }
 
   finishRound() {
     this.roundOver = true;
     this.locked = true;
     WriteProgress.roundDone();
-    const r = wrRoundDone(this.firstTry, this.total);
+    const r = this.kind === 'letters' ? wrRoundDone(this.firstTry, this.total) : wrItemsDone(this.kind, this.firstTry, this.total);
     this.targetEl.textContent = '🎉';
-    this.targetEl.setAttribute('aria-label', 'Усі літери написано');
+    this.targetEl.classList.remove('wr-hidden', 'wr-item');
+    this.targetEl.setAttribute('aria-label', r.text);
     this.strokes = [];
+    this.marks.innerHTML = '';
     this.afterInk();
     this.setHint(r.text, r.speech, true);
     speechManager.speak(r.speech, null, true);

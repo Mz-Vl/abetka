@@ -70,3 +70,57 @@ describe('«Письмо» for the grown-up', () => {
     expect(parentStats({}).empty).toBe(true);
   });
 });
+
+describe('«Письмо»: syllables and words', () => {
+  let seed = 11;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+
+  it('picks five different syllables of the letters started, small letters, a cell for each', async () => {
+    const { makeItemTasks, WR_ITEMS_ROUND } = await import('../../js/data/write.js');
+    const tasks = makeItemTasks('syllables', ['М', 'А', 'О', 'Л'], rnd);
+    expect(tasks).toHaveLength(WR_ITEMS_ROUND);
+    expect(new Set(tasks.map((t) => t.text)).size).toBe(WR_ITEMS_ROUND);
+    for (const t of tasks) {
+      expect(t.kind).toBe('syllables');
+      expect([...t.text].every((ch) => 'мало'.includes(ch))).toBe(true);
+      expect(t.cells).toEqual([...t.text].map((ch) => ({ letter: ch.toUpperCase(), caseKey: 'lower' })));
+    }
+  });
+
+  it('words: 3–5 letters of the letters started; the first NUSH ones while they make too few', async () => {
+    const { makeItemTasks } = await import('../../js/data/write.js');
+    for (const t of makeItemTasks('words', [], rnd)) {
+      expect([...t.text].length).toBeGreaterThanOrEqual(3);
+      expect([...t.text].length).toBeLessThanOrEqual(5);
+      expect(t.text).toMatch(/^[а-щьюяєіїґ]+$/);
+    }
+  });
+
+  it('says the task; by ear only «a syllable» or «a word»', async () => {
+    const { wrItemQuestion, wrItemRight } = await import('../../js/data/write.js');
+    const word = { kind: 'words', text: 'мама' };
+    expect(wrItemQuestion(word)).toEqual({ text: 'Напиши «мама»', speech: 'Напиши слово: мама.' });
+    expect(wrItemQuestion({ kind: 'syllables', text: 'ма' }, { hidden: true })).toEqual({ text: 'Послухай і напиши склад', speech: 'Напиши склад: ма.' });
+    expect(wrItemRight(word).text).toBe('Так! «мама» ⭐');
+  });
+
+  it('tells what to do with the marked cells, never how a letter goes', async () => {
+    const { wrItemFeedback, wrItemsDone } = await import('../../js/data/write.js');
+    expect(wrItemFeedback(['empty', 'empty']).text).toBe('Напиши кожну літеру у своїй клітинці.');
+    expect(wrItemFeedback(['ok', 'empty', 'ok']).text).toBe('Не всі клітинки заповнені: одна літера — одна клітинка.');
+    expect(wrItemFeedback(['ok', 'other']).text).toBe('Одна літера не вийшла — вона позначена. Перепиши її.');
+    expect(wrItemFeedback(['missing', 'other', 'ok']).text).toBe('Не вийшло літер: 2. Вони позначені — перепиши їх.');
+    expect(wrItemFeedback(['mirror', 'ok']).text).toBe('Позначена літера дивиться в інший бік. Перепиши її.');
+    expect(wrItemFeedback(['small', 'small']).text).toBe('Позначені літери напиши більшими.');
+    expect(wrItemFeedback(['ok', 'other'], 2)).toMatchObject({ model: true, text: 'Одна літера не вийшла — вона позначена. Перепиши її. Подивись, як її пишуть.' });
+    expect(wrItemFeedback(['empty', 'empty'], 3).model).toBe(false);
+    expect(wrItemsDone('words', 5, 5).text).toBe('Усі слова написано з першого разу! 🏆');
+    expect(wrItemsDone('syllables', 3, 5).text).toBe('Усі склади написано! З першого разу — 3 з 5 ⭐');
+  });
+
+  it('the grown-up sees the syllables and words written at the first try', () => {
+    const s = parentStats({ write: { items: { syllables: { right: 4, wrong: 1 }, words: { right: 2, wrong: 0 } } } });
+    expect(s.write).toMatchObject({ syllables: 4, words: 2, tried: true });
+    expect(s.empty).toBe(false);
+  });
+});
