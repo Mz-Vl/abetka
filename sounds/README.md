@@ -26,11 +26,14 @@ the letter at the start of a syllable («ям») and after a consonant too («л
 yet, so «л» in «ля» is the hard `l.mp3`, and the [й] start of `ya.mp3` after it is what makes the syllable heard as
 «ля»: a plain `a.mp3` there was heard as «ла». The device voice says the whole soft syllable after the slide.
 
-These four recordings are short: [й] glides into the vowel, and the vowel lasts about a tenth of a second before it
-fades. Held like the other sounds (back and forth over the middle, even over the vowel only), they were heard as
-«я-я-я» or with a strange sound at the end on a real phone. So each is played once, whole, as recorded
-(`IOTATED_SOUNDS` in `js/audio/slide-sound.js`); a finger that stays longer hears silence after it, and the next
-letter waits until it ends. Longer recordings of the vowel after [й] («йааааа», a second or more) could be held.
+These four recordings are long, «йааааа» (about 1.6 s, recorded again in December 2026): [й] in the first 0.15–0.25 s,
+then the vowel held steady for 0.6 s or more, then it fades. They are held like the other vowels (`sustainData` in
+`js/audio/slide-sound.js`): the first quarter of the sound is played once — that is where [й] is — and a finger that
+stays goes back and forth over the steady vowel in the middle. On these files the hold starts at 0.32–0.37 s, after [й].
+The first recordings were short (the vowel lasted about a tenth of a second); held, they were heard as «я-я-я», so they
+were played once and a longer finger heard silence. A new recording of я, ю, є, ї must keep [й] short and at the
+start, within the first quarter of the sound: otherwise [й] comes back in the hold. `tests/unit/slide-sound.test.js`
+checks that the files are the long ones and that the hold of such a sound has no [й] in it.
 
 File names are Latin letters only (г → `h`, ґ → `g`, и → `y`, і → `i`, х → `kh`, ц → `ts`, ч → `ch`, щ → `shch`), with no spaces: they are
 loaded by URL on GitHub Pages, and Cyrillic or decomposed letters (й, ї) in a file name break that.

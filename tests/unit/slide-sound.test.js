@@ -3,7 +3,7 @@ import { existsSync, statSync } from 'node:fs';
 import {
   SlideSound,
   AUDIBLE_LEVEL, MIN_LAST, MIN_LONG, SHORT_SOUND, SOUND_FILES, TARGET_LEVEL, highPass, soundRegion, soundUrl,
-  sustainData, IOTATED_SOUNDS,
+  sustainData,
 } from '../../js/audio/slide-sound.js';
 import { BLEND_VOWELS, LONG_CONSONANTS, SHORT_CONSONANTS } from '../../js/data/reading.js';
 
@@ -335,40 +335,48 @@ describe('SlideSound: every letter is heard, however quick the finger', () => {
   });
 });
 
-/** Like a recording of «я»: silence, [й] (a pitch falling from 2400 to 1200 Hz), the vowel (1200 Hz) fading, silence. */
+/**
+ * Like a recording of «я»: silence, [й] (a pitch falling from 2400 to 1200 Hz in 0.15 s), the vowel (1200 Hz) held
+ * for 1.1 s and fading in its last 0.3 s, silence.
+ */
 function iotatedTone() {
-  const x = new Float32Array(Math.round(0.6 * SR));
+  const x = new Float32Array(Math.round(1.6 * SR));
   let phase = 0;
-  const from = Math.round(0.1 * SR);
-  const g = Math.round(0.12 * SR);
-  const v = Math.round(0.2 * SR);
+  const from = Math.round(0.05 * SR);
+  const g = Math.round(0.15 * SR);
+  const v = Math.round(1.1 * SR);
+  const fade = Math.round(0.3 * SR);
   for (let i = 0; i < g + v; i++) {
     const freq = i < g ? 2400 - (1200 * i) / g : 1200;
-    const amp = i < g ? 0.4 : 0.4 * (1 - (i - g) / v);
+    const amp = i < g + v - fade ? 0.4 : 0.4 * ((g + v - i) / fade);
     phase += (2 * Math.PI * freq) / SR;
     x[from + i] = amp * Math.sin(phase);
   }
   return x;
 }
 
-describe('я, ю, є, ї: the recording is played once, whole (held, it was heard as «я-я-я»)', () => {
-  it('the whole sound as recorded — [й] and the vowel — with no loop and a quick fade out', () => {
-    const x = iotatedTone();
-    const { start, end } = soundRegion(x, SR);
-    const { data, loopStart, loopEnd } = sustainData(x, SR, { iotated: true });
-    expect(loopStart).toBeNull();
-    expect(loopEnd).toBeNull();
-    // all of it: from where the sound starts to where it ends (not SHORT_SOUND, not three quarters)
-    expect(data.length).toBe(Math.round(end * SR) - Math.round(start * SR));
-    expect(crossings(data.subarray(0, Math.round(0.04 * SR))) / 2).toBeGreaterThan(1800);
-    expect(Math.abs(crossings(data.subarray(Math.round(0.14 * SR), Math.round(0.2 * SR))) / 2 - 1200)).toBeLessThan(120);
-    expect(Math.abs(data[data.length - 1])).toBeLessThan(1e-3);
-    // a vowel like «а» is held as usual
-    expect(sustainData(x, SR).loopStart).not.toBeNull();
+describe('я, ю, є, ї: [й] once at the start, then the vowel held («йааааа», not «я-я-я»)', () => {
+  it('their recordings are the long ones (about 1.6 s: [й] and a held vowel), not the old tenth-of-a-second vowel', () => {
+    // 128 kbit/s mono: 16 kB a second; the short ones were 0.6–0.7 s (under 28 kB)
+    for (const ch of ['я', 'ю', 'є', 'ї']) expect(statSync(new URL(`../../${soundUrl(ch)}`, import.meta.url)).size, ch).toBeGreaterThan(35000);
   });
 
-  it('the page loads я, ю, є, ї this way, the other letters as usual', async () => {
-    expect(IOTATED_SOUNDS).toEqual(['я', 'ю', 'є', 'ї']);
+  it('starts with [й], and the loop goes back and forth over the vowel only', () => {
+    const x = iotatedTone();
+    const { data, loopStart, loopEnd } = sustainData(x, SR);
+    expect(loopStart).not.toBeNull();
+    // [й] is heard once: the first moments are its high pitch
+    expect(crossings(data.subarray(0, Math.round(0.04 * SR))) / 2).toBeGreaterThan(1800);
+    // the loop starts after [й] (0.15 s) and holds 1200 Hz all along, both ways
+    expect(loopStart).toBeGreaterThan(0.15);
+    const loop = data.subarray(Math.round(loopStart * SR), Math.round(loopEnd * SR));
+    for (let i = 0; i + Math.round(0.05 * SR) <= loop.length; i += Math.round(0.05 * SR)) {
+      const hz = crossings(loop.subarray(i, i + Math.round(0.05 * SR))) / 2;
+      expect(Math.abs(hz - 1200), `${i / SR} s`).toBeLessThan(80);
+    }
+  });
+
+  it('the page loads я, ю, є, ї like the other vowels: held', async () => {
     const x = iotatedTone();
     const sound = new SlideSound();
     sound.offline = {
@@ -378,10 +386,7 @@ describe('я, ю, є, ї: the recording is played once, whole (held, it was hear
     const realFetch = globalThis.fetch;
     globalThis.fetch = () => Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(new ArrayBuffer(8)) });
     try {
-      const ya = await sound.load('Я', true);
-      const a = await sound.load('а', true);
-      expect(ya.loopStart).toBeNull();
-      expect(a.loopStart).not.toBeNull();
+      for (const ch of ['Я', 'ю', 'є', 'ї']) expect((await sound.load(ch, true)).loopStart, ch).not.toBeNull();
     } finally {
       globalThis.fetch = realFetch;
     }
