@@ -32,14 +32,14 @@ test.describe('for parents: the child’s progress (#/stats)', () => {
     await page.goto('/#/settings');
     await page.getByRole('link', { name: '📊 Відкрити' }).click();
     await expect(page).toHaveURL(/#\/stats$/);
-    await expect(page.getByRole('heading', { name: 'Поступ дитини', level: 1 })).toBeVisible();
-    await expect(page).toHaveTitle('Поступ дитини · Батькам · Першачок');
+    await expect(page.getByRole('heading', { name: 'Успіхи дитини', level: 1 })).toBeVisible();
+    await expect(page).toHaveTitle('Успіхи дитини · Батькам · Першачок');
     await expect(page.locator('[data-nav="parents"]')).toHaveAttribute('aria-current', 'page');
     await page.getByRole('link', { name: 'До розділу «Батькам»' }).click();
     await expect(page).toHaveURL(/#\/parents$/);
   });
 
-  test('opens from «Твій поступ» too', async ({ page }) => {
+  test('opens from «Твої успіхи» too', async ({ page }) => {
     await page.goto('/#/');
     await page.locator('#progress-counter').click();
     await page.getByRole('link', { name: '📊 Для батьків' }).click();

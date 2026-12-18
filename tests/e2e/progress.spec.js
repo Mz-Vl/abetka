@@ -14,7 +14,7 @@ test.describe('Progress counter', () => {
     await page.goto('/');
     const counter = page.locator('#progress-counter');
     await expect(counter).toHaveText('0/33');
-    await expect(counter).toHaveAccessibleName('Вивчено 0 з 33 літер. Показати поступ');
+    await expect(counter).toHaveAccessibleName('Вивчено 0 з 33 літер. Показати успіхи');
   });
 
   test('a letter counts once both forms are traced and the game is solved', async ({ page }) => {
@@ -42,7 +42,7 @@ test.describe('Progress counter', () => {
     await expect(page.locator('#progress-counter')).toHaveText('2/33');
     await page.locator('#progress-counter').click();
 
-    const sheet = page.getByRole('dialog', { name: 'Твій поступ' });
+    const sheet = page.getByRole('dialog', { name: 'Твої успіхи' });
     await expect(sheet).toBeVisible();
     await expect(sheet).toContainText('Вивчено 2 з 33 літер. Почато ще 1.');
     await expect(sheet).toContainText('знайшли всі 4 пари в грі');
@@ -59,7 +59,7 @@ test.describe('Progress counter', () => {
     await page.locator('#progress-counter').click();
     await expect(page.locator('#btn-progress-next')).toHaveText('▶ Почати літеру «А»');
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog', { name: 'Твій поступ' })).toBeHidden();
+    await expect(page.getByRole('dialog', { name: 'Твої успіхи' })).toBeHidden();
     await expect(page.locator('#progress-counter')).toBeFocused();
   });
 });

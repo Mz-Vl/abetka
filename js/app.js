@@ -409,7 +409,7 @@ function render() {
     if (route.screen === 'math') renderMath();
     if (route.screen === 'voicecheck') renderVoiceCheck($('voicecheck-groups'), $('voicecheck-voice-name'));
     if (route.screen === 'stats') renderStats();
-    document.title = pageTitle(route.screen, { home: 'Літери', parents: 'Батькам', lessons: 'Уроки', settings: 'Налаштування', voicecheck: 'Перевірка голосу', stats: 'Поступ дитини', pick: 'Свої склади', pickwords: 'Свої слова', picksentences: 'Свої речення' }[route.screen]);
+    document.title = pageTitle(route.screen, { home: 'Літери', parents: 'Батькам', lessons: 'Уроки', settings: 'Налаштування', voicecheck: 'Перевірка голосу', stats: 'Успіхи дитини', pick: 'Свої склади', pickwords: 'Свої слова', picksentences: 'Свої речення' }[route.screen]);
     if (screenChanged) window.scrollTo({ top: 0 });
   }
   renderLessonSteps();
@@ -1402,7 +1402,7 @@ function renderProgressCounter() {
   const done = ProgressStore.doneCount();
   $('progress-counter-text').textContent = `${done}/${TOTAL_LETTERS}`;
   setRing($('progress-ring-fill'), done);
-  $('progress-counter').setAttribute('aria-label', `Вивчено ${learnedLabel(done)}. Показати поступ`);
+  $('progress-counter').setAttribute('aria-label', `Вивчено ${learnedLabel(done)}. Показати успіхи`);
   $('progress-counter').classList.toggle('all-done', done === TOTAL_LETTERS);
 }
 

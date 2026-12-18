@@ -116,7 +116,7 @@ test.describe('Tab bar', () => {
     await page.goto('/#/parents');
     const tabs = page.getByRole('navigation', { name: 'Розділи' });
     for (const [link, url, heading] of [
-      ['📊 Відкрити', /#\/stats$/, 'Поступ дитини'],
+      ['📊 Відкрити', /#\/stats$/, 'Успіхи дитини'],
       ['📚 Уроки', /#\/lessons$/, 'Уроки'],
       ['⚙️ Змінити', /#\/settings$/, 'Налаштування'],
       ['🔊 Перевірити', /#\/voice-check$/, null],
