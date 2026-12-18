@@ -1772,5 +1772,10 @@ updateLetterTitles();
 renderLessonStrip();
 refreshProgress();
 syncSettingsUI();
+// the header's height for what sticks under it («Знайди: Аа» in «Писані літери»)
+const appBar = document.querySelector('.app-bar');
+const setAppBarHeight = () => document.documentElement.style.setProperty('--app-bar-h', `${appBar.offsetHeight}px`);
+if (appBar && typeof ResizeObserver === 'function') new ResizeObserver(setAppBarHeight).observe(appBar);
+
 window.addEventListener('hashchange', render);
 render();

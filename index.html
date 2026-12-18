@@ -831,15 +831,18 @@
               <button type="button" class="segmented-btn" data-sf-order="mixed" aria-pressed="false">🔀 Перемішати</button>
             </div>
           </div>
+          <!-- what to find stays in sight while the table scrolls, and so does the answer to a tap -->
+          <div class="sf-sticky">
           <div class="sf-task">
             <span class="sf-find">Знайди: <b class="sf-target" id="sf-target" role="status">А</b></span>
             <button type="button" class="icon-btn speak-btn" id="btn-speak-sf" aria-label="Послухати ще раз" title="Послухати"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg></button>
             <span class="sf-count" id="sf-count" aria-label="Знайдено">0 / 33</span>
           </div>
-          <div class="sf-grid" id="sf-grid" role="group" aria-label="Писані літери"></div>
-          <div class="hint-banner" id="hint-sf">
+          <div class="hint-banner sf-feedback" id="hint-sf" hidden>
             <span class="hint-banner-text" id="hint-text-sf" aria-live="polite"></span>
           </div>
+          </div>
+          <div class="sf-grid" id="sf-grid" role="group" aria-label="Писані літери"></div>
           <div class="controls-bar" data-work-end>
             <span class="controls-spacer"></span>
             <button type="button" class="ctrl-btn btn-next" id="btn-next-sf" hidden>

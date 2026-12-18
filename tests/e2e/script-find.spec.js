@@ -65,6 +65,32 @@ test.describe('Letters: find a script letter', () => {
     await expect(page.locator('#sf-count-home')).toHaveText('⭐ 1');
   });
 
+  test('what to find and the answer to a tap stay in sight at the bottom of the table; the question is not shown twice', async ({ page }) => {
+    await page.goto(SF);
+    const l = await asked(page);
+    // the question is in the sticky row only: no second «Знайди писану …» under the table
+    await expect(page.locator('#hint-sf')).toBeHidden();
+    await expect(hint(page)).toHaveText(`Знайди писану «${l}${l.toLowerCase()}»`);
+    const w = l === 'Я' ? 'Ю' : 'Я'; // the last tile: far down on a phone
+    await tile(page, w).scrollIntoViewIfNeeded();
+    await tile(page, w).click();
+    const bar = page.locator('.sf-sticky');
+    await expect(page.locator('#hint-sf')).toBeVisible();
+    await expect(bar.locator('#hint-sf')).toContainText(`Шукай «${l}${l.toLowerCase()}»`);
+    // the row is on the screen, right under the header, with the tapped tile
+    const header = await page.locator('.app-bar').boundingBox();
+    const box = await bar.boundingBox();
+    const view = page.viewportSize();
+    expect(box.y).toBeGreaterThanOrEqual(header.y + header.height - 1);
+    expect(box.y + box.height).toBeLessThanOrEqual(view.height);
+    await expect(page.locator('#sf-target')).toBeInViewport();
+    await expect(tile(page, w)).toBeInViewport();
+    // the next question hides the answer line again
+    await tile(page, l).click();
+    await page.clock.runFor(1500);
+    await expect(page.locator('#hint-sf')).toBeHidden();
+  });
+
   test('a wrong tap shows its printed form and says it; the asked letter pulses, then comes again later', async ({ page }) => {
     await page.goto(SF);
     const l = await asked(page);
