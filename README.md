@@ -588,6 +588,16 @@ npm run test:e2e:coverage   # e2e tests with coverage (coverage/e2e/)
 - **E2E tests** stub `speechSynthesis`, so they assert *what exactly* the voice would say.
 - **Accessibility**: axe-core (WCAG 2.1 AA) on every screen; every icon button must have a name — an `aria-label`,
   or, for the tools under a canvas, its visible caption.
+- **Label in Name (WCAG 2.5.3)**: a control's name holds the text it shows, so a voice-control user can say what they
+  see. axe leaves this rule off (it is experimental), so `tests/e2e/label-in-name.spec.js` checks every visible control
+  with an `aria-label` / `aria-labelledby` on 37 screens: its visible text (without `aria-hidden` parts, spaces and
+  punctuation) must be inside the name. What it found and how it reads now:
+  - the header: «Літери Першачок» was named «Першачок — на головну» → no `aria-label`, the text and a hidden
+    « — на головну»;
+  - the letters counter «5/33» → «5/33 літер вивчено. Показати успіхи»;
+  - the rhyme chips «Мм» → «Мм: чистомовки на М, повторено 1 з 5»;
+  - the cards of «Порівняй» → their title and « — послухати» (the badge repeating the title is `aria-hidden`);
+  - «Ь» → «Ь — знак м’якшення».
 - **Coverage**:
   - `npm run test:coverage` — the unit tests over the pure layers (`js/data`, `js/geometry`, `js/utils`,
     `js/config`, `scripts/build-site.mjs`), with thresholds in `vitest.config.js` (lines 97 %, branches 93 %).

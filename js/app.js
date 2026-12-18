@@ -653,7 +653,7 @@ function letterChip(ch, { href = letterHref(ch, 'upper'), small = false, active 
   }
   const status = st === 'done' ? ', пройдено' : st === 'partial' ? ', почато' : '';
   const timesText = times >= 1 ? `, написано ${timesLabel(times)}` : '';
-  a.setAttribute('aria-label', `${ch === 'Ь' ? 'Знак м’якшення' : `Літера ${ch}`}${status}${timesText}`);
+  a.setAttribute('aria-label', `${ch === 'Ь' ? 'Ь — знак м’якшення' : `Літера ${ch}`}${status}${timesText}`);
   if (active) a.setAttribute('aria-current', 'true');
   return a;
 }
@@ -1423,7 +1423,8 @@ function renderProgressCounter() {
   const done = ProgressStore.doneCount();
   $('progress-counter-text').textContent = `${done}/${TOTAL_LETTERS}`;
   setRing($('progress-ring-fill'), done);
-  $('progress-counter').setAttribute('aria-label', `Вивчено ${learnedLabel(done)}. Показати успіхи`);
+  // starts with what is seen («5/33»): Label in Name
+  $('progress-counter').setAttribute('aria-label', `${done}/${TOTAL_LETTERS} літер вивчено. Показати успіхи`);
   $('progress-counter').classList.toggle('all-done', done === TOTAL_LETTERS);
 }
 
