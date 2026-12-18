@@ -109,3 +109,19 @@ export async function watchWordAndOpenTrace(page) {
   await next.click();
   await expect(page.locator('.mode-btn[data-stage="4"][data-mode="trace"]')).toHaveAttribute('aria-pressed', 'true');
 }
+
+/** «Що читаємо» on the reading exercise on screen: its button, opened if closed. */
+export async function openSource(page) {
+  const btn = page.locator('.reading-source-btn:visible');
+  if ((await btn.getAttribute('aria-expanded')) !== 'true') await btn.click();
+  return btn;
+}
+
+/** Chooses in «Що читаємо» what the exercise on screen reads: «Вивчені літери», «Усі літери», «Мої слова»… */
+export async function readFrom(page, name) {
+  await openSource(page);
+  await page.locator('.reading-source-panel:visible').getByRole('button', { name, exact: true }).click();
+}
+
+/** What «Що читаємо» on the exercise on screen says is read: «вивчені літери», «мої склади»… */
+export const sourceValue = (page) => page.locator('.reading-source-btn:visible .reading-source-value');

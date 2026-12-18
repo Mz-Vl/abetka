@@ -22,6 +22,8 @@ test.describe('reading with one letter («Читай з літерою»)', () =
     await expect(page).toHaveURL(/#\/reading\/with\/%D0%B3$/);
     await expect(page).toHaveTitle('Склади з літерою Г · Читання · Першачок');
     await expect(page.locator('#blend-note')).toHaveText('Читаємо з літерою Г. ↩ До літери Г');
+    // «Що читаємо» says the letter and keeps only the kind of syllables
+    await expect(page.locator('#btn-source-reading .reading-source-value')).toHaveText('літера Г');
     await expect(page.locator('#screen-reading .reading-letters')).toBeHidden();
     const kinds = [];
     for (let i = 0; i < 5; i++) {
@@ -109,12 +111,12 @@ test.describe('reading with one letter («Читай з літерою»)', () =
     await expect(page.getByRole('link', { name: '📖 Читай з Б' })).toBeVisible();
   });
 
-  test('the usual reading after it: the usual tabs and «Вивчені / Усі / Мої»', async ({ page }) => {
+  test('the usual reading after it: the usual tabs and «Що читаємо»', async ({ page }) => {
     await learn(page, LEARNED);
     await page.goto('/#/reading/with/г');
     await expect(page.locator('#blend-note')).toBeVisible();
     await page.evaluate(() => { location.hash = '#/reading'; });
-    await expect(page.locator('#screen-reading .reading-letters')).toBeVisible();
+    await expect(page.locator('#btn-source-reading')).toBeVisible();
     await expect(page.locator('#blend-note')).toBeHidden();
     await expect(tabs(page, 'reading').nth(1)).toHaveAttribute('href', '#/reading/ladder');
     await expect(tabs(page, 'reading').locator('.mode-name')).toHaveText(['Склади', 'Драбинка', 'По складах', 'Картинки', 'Речення', 'Диктант']);

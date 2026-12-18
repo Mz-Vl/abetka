@@ -373,6 +373,8 @@ function render() {
       app.readingLetter = route.letter;
       app.readingLesson = lesson;
       stopAllExercises();
+      // «Що читаємо» opens when asked, not by itself on another exercise
+      if (screenChanged) setSourceOpen(false);
       applyReadingLetters();
       trainer.lessonMode = lesson;
       setNextText(trainer, 'Далі');
@@ -673,9 +675,42 @@ function updateReadingTabs(letterSrc, lesson = false) {
     a.setAttribute('href', href);
     a.hidden = Boolean(lists) && !lists[screen].length;
   });
-  // «Вивчені / Усі / Мої» are about the usual exercises
-  document.querySelectorAll('.reading-letters').forEach((el) => { el.hidden = Boolean(lists); });
+  // «Що читаємо» is about the usual exercises; with one letter «Склади» keeps it for the kind of syllables
+  const keep = (screen) => screen === 'reading' && !lesson;
+  document.querySelectorAll('.reading-source').forEach((el) => { el.hidden = Boolean(lists) && !keep(el.closest('.screen').dataset.screen); });
+  document.querySelectorAll('.reading-source-title, .reading-source-panel .reading-letters').forEach((el) => { el.hidden = Boolean(lists); });
+  if (lists && !keep(app.screen)) setSourceOpen(false);
+  if (lists && !lesson) $('btn-source-reading').querySelector('.reading-source-value').textContent = `літера ${app.readingLetter}`;
 }
+
+/**
+ * «Що читаємо: вивчені літери ▾» on each reading exercise: one place to choose what is read (the learned, all or
+ * picked letters, or the own lists), pick the letters and the kind of syllables, and add one's own.
+ */
+let sourceOpen = false;
+function setSourceOpen(open) {
+  sourceOpen = open;
+  document.querySelectorAll('.reading-source-btn').forEach((b) => b.setAttribute('aria-expanded', String(open)));
+  document.querySelectorAll('.reading-source-panel').forEach((p) => { p.hidden = !open; });
+}
+/** What the button says is read now: «вивчені літери», «мої слова»… */
+function renderSourceValue(mode) {
+  document.querySelectorAll('.reading-source').forEach((box) => {
+    const own = box.nextElementSibling.querySelector('[data-reading-letters="own"]').textContent.toLowerCase();
+    box.querySelector('.reading-source-value').textContent = { learned: 'вивчені літери', all: 'усі літери', chosen: 'вибрані літери', own }[mode];
+  });
+}
+document.querySelectorAll('.reading-source-btn').forEach((btn) => btn.addEventListener('click', () => setSourceOpen(!sourceOpen)));
+document.querySelectorAll('.reading-source-done').forEach((btn) => btn.addEventListener('click', () => {
+  setSourceOpen(false);
+  btn.closest('.letter-bar').querySelector('.reading-source-btn').focus();
+}));
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !sourceOpen) return;
+  const panel = e.target.closest?.('.reading-source-panel');
+  setSourceOpen(false);
+  panel?.closest('.letter-bar').querySelector('.reading-source-btn').focus();
+});
 
 /** The letters the «Склади» slide reads, in alphabet order: those that can be picked for it. */
 const SLIDE_LETTERS = UKRAINIAN_ALPHABET_ORDER.filter((ch) => [...BLEND_VOWELS, ...IOTATED_VOWELS, ...LONG_CONSONANTS, ...SHORT_CONSONANTS].includes(ch.toLowerCase()));
@@ -687,8 +722,6 @@ const chosenLetters = () => {
   return SLIDE_LETTERS.filter((ch) => set.has(ch));
 };
 const blendKind = () => (BLEND_KINDS.includes(Settings.get('blendKind')) ? Settings.get('blendKind') : 'mix');
-/** Whether the «✏️ Змінити» panel of «Склади» is open. */
-let blendEditorOpen = false;
 
 /**
  * «Склади»: where the syllables come from (the letters, or the own syllables, or one letter), the panel to change
@@ -715,14 +748,8 @@ function renderBlendSource({ mode, letters, letterSrc, own, source, fallback = f
     }
     chips.setAttribute('aria-label', shown.join(', '));
   }
-  const edit = $('btn-blend-edit');
-  edit.setAttribute('aria-expanded', String(blendEditorOpen));
-  edit.textContent = blendEditorOpen ? '✔ Готово' : '✏️ Змінити';
-  $('blend-editor').hidden = !blendEditorOpen;
   // the letters can be picked when the syllables are made of letters
   $('blend-letters-part').hidden = Boolean(letterSrc || own);
-  // the own syllables are changed on «Свої склади»: the panel leads there
-  $('blend-own-part').hidden = !own;
   const grid = $('blend-letter-grid');
   if (!grid.children.length) {
     for (const ch of SLIDE_LETTERS) {
@@ -746,7 +773,7 @@ function renderBlendSource({ mode, letters, letterSrc, own, source, fallback = f
   return kind === 'mix' ? Infinity : blendKindCount(source, kind);
 }
 
-/** A tap on a letter in «✏️ Змінити»: the syllables are read from the picked letters («Вибрані») from now on. */
+/** A tap on a letter in «Що читаємо»: the syllables are read from the picked letters («Вибрані») from now on. */
 function toggleBlendLetter(ch) {
   const mode = Settings.get('readingLetters');
   const from = mode === 'chosen' ? chosenLetters() : blendTrainer.letters.map((l) => l.toUpperCase());
@@ -758,6 +785,7 @@ function toggleBlendLetter(ch) {
 function applyReadingLetters() {
   const mode = ['all', 'own', 'chosen'].includes(Settings.get('readingLetters')) ? Settings.get('readingLetters') : 'learned';
   setPressed(document.querySelectorAll('[data-reading-letters]'), (b) => b.dataset.readingLetters === mode);
+  renderSourceValue(mode);
   const all = { letters: UKRAINIAN_ALPHABET_ORDER, fallback: false };
   const learned = learnedLetters();
   const own = ownPools(OwnReading.get());
@@ -767,7 +795,7 @@ function applyReadingLetters() {
   // a lesson reads its own letters: own words are added out of it
   $('btn-dict-own').hidden = Boolean(lessonSrc);
   if (lessonSrc && !$('dict-own-form').hidden) dictationTrainer.toggleOwnForm(false);
-  // «✏️ Свої» adds to the own lists: not while reading a lesson, a letter or one item
+  // «✏️ Додати своє» adds to the own lists: not while reading a lesson, a letter or one item
   ownAdds.forEach((a) => a.setAvailable(!lessonSrc && !letterSrc && !app.readingItem));
   // each exercise falls back to its own starter letters; only the open one makes its round (the reading «bag»
   // counts a word as shown when its round is made). own — what it takes from the parent's lists, and what it is
@@ -859,7 +887,7 @@ function applyReadingLetters() {
       note.textContent = `Своїх ${ownWhat} для цієї вправи ще немає — додайте їх у розділі «Батькам» → `;
       note.append(link, `. Поки читаємо з ${fallback ? letters.join(', ') : 'вивчених літер'}.`);
       // the dictation adds its words right here
-      if (trainer === dictationTrainer) note.textContent = `Своїх ${ownWhat} ще немає — додай їх кнопкою «✏️ Своє слово». Поки пишемо з ${fallback ? letters.join(', ') : 'вивчених літер'}.`;
+      if (trainer === dictationTrainer) note.textContent = `Своїх ${ownWhat} ще немає — додай їх у «Що читаємо» → «✏️ Додати своє слово». Поки пишемо з ${fallback ? letters.join(', ') : 'вивчених літер'}.`;
     }
     if (trainer === blendTrainer) blendNote(note, renderBlendSource({ mode, letters, source: letters, fallback }));
     // the dictation tops a short round up from these letters and the starter ones
@@ -889,7 +917,6 @@ document.querySelectorAll('[data-reading-letters]').forEach((btn) => btn.addEven
     // nothing picked yet: start from the letters read with now, and show where to pick them
     Settings.set({ readingChosen: readingLetters(learnedLetters()).letters.map((l) => l.toUpperCase()) });
   }
-  if (mode === 'chosen' && app.screen === 'reading') blendEditorOpen = true;
   Settings.set({ readingLetters: mode });
   applyReadingLetters();
   ({ ladder: ladderTrainer, sylwords: syllableWordTrainer, pictures: pictureTrainer, sentences: sentenceTrainer, dictation: dictationTrainer }[app.screen] || blendTrainer).ask();
@@ -925,10 +952,6 @@ const sentencePicker = new SentencePicker({
 });
 ladderTrainer.withPictures = wordPictures.get;
 syllableWordTrainer.withPictures = wordPictures.get;
-$('btn-blend-edit').addEventListener('click', () => {
-  blendEditorOpen = !blendEditorOpen;
-  applyReadingLetters();
-});
 document.querySelectorAll('[data-blend-kind]').forEach((btn) => btn.addEventListener('click', () => {
   Settings.set({ blendKind: btn.dataset.blendKind });
   applyReadingLetters();
@@ -953,7 +976,7 @@ dictationTrainer.onAddWord = (text) => {
   return { word: fit[0].word };
 };
 /**
- * «✏️ Свої» on the reading exercises: a syllable, word or sentence typed right there goes to the own lists (as in the
+ * «✏️ Додати своє» on the reading exercises: a syllable, word or sentence typed right there goes to the own lists (as in the
  * settings), the exercise switches to «Мої» and reads it first. check — what the exercise needs of a word.
  */
 const ownAdds = [
@@ -992,7 +1015,10 @@ const roundEnds = new Map([
   [pictureTrainer, { id: 'pic', list: 'pictures', more: '🔁 Ще слова', pick: '✏️ Вибрати свої слова', pickHref: '#/reading/pick/words' }],
   [sentenceTrainer, { id: 'sent', list: 'sentences', more: '🔁 Ще речення', pick: '✏️ Вибрати інші речення', pickHref: '#/reading/pick/sentences' }],
   // the dictation adds its words right on the card
-  [dictationTrainer, { id: 'dict', list: 'dictation', more: '🔁 Ще слова', pick: '✏️ Додати своє слово', onPick: () => dictationTrainer.toggleOwnForm(true) }],
+  [dictationTrainer, { id: 'dict', list: 'dictation', more: '🔁 Ще слова', pick: '✏️ Додати своє слово', onPick: () => {
+    setSourceOpen(true);
+    dictationTrainer.toggleOwnForm(true);
+  } }],
 ].map(([trainer, o]) => [trainer, {
   ...o,
   end: createRoundEnd({

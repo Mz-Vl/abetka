@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.js';
-import { stubSpeech } from './helpers.js';
+import { readFrom, sourceValue, stubSpeech } from './helpers.js';
 
 /** The parent's own lists, stored as «Свої склади й слова» (#/own) stores them. */
 async function own(page, value) {
@@ -38,8 +38,9 @@ test.describe('reading: own syllables and words («Мої»)', () => {
     await page.getByRole('textbox', { name: 'Склади' }).fill('ла, ал, лак');
     await page.getByRole('button', { name: 'Зберегти' }).click();
     await page.goto('/#/reading');
-    await page.getByRole('button', { name: 'Мої' }).click();
-    await expect(page.getByRole('button', { name: 'Мої' })).toHaveAttribute('aria-pressed', 'true');
+    await readFrom(page, 'Мої склади');
+    await expect(page.getByRole('button', { name: 'Мої склади', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(sourceValue(page)).toHaveText('мої склади');
     await expect(page.locator('#blend-note')).toBeHidden();
     const seen = new Set();
     for (let i = 0; i < 5; i++) {
@@ -51,7 +52,7 @@ test.describe('reading: own syllables and words («Мої»)', () => {
     expect([...seen].sort()).toEqual(['ал', 'ла', 'лак']);
     // no own words: the ladder reads the learned letters and says where to add words
     await page.getByRole('link', { name: 'Драбинка' }).click();
-    await expect(page.getByRole('button', { name: 'Мої' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(sourceValue(page)).toHaveText('мої слова');
     const note = page.locator('#ladder-note');
     await expect(note).toHaveText('Своїх слів для цієї вправи ще немає — додайте їх у розділі «Батькам» → Свої склади й слова. Поки читаємо з А, О, У, И, І, М, Н, В, Л, С, К, П, Р, Т, Е.');
     await note.getByRole('link', { name: 'Свої склади й слова' }).click();

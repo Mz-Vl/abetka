@@ -1,7 +1,7 @@
 /**
- * «✏️ Свої» on a reading exercise: a field to add an own syllable, word or sentence right there (it is read first),
- * and the way to the picker of all of them. The button `#btn-${id}-own` is in the exercise's top bar; the form goes
- * under the bar. onAdd(text) → { item, added } or { error }.
+ * «✏️ Додати своє» on a reading exercise: a field to add an own syllable, word or sentence right there (it is read first),
+ * and the way to the picker of all of them. The button `#btn-${id}-own` is in the exercise's «Що читаємо» panel; the
+ * form goes right under it. onAdd(text) → { item, added } or { error }.
  */
 export function createOwnAdd({ id, label, placeholder, pickHref, onAdd }) {
   const btn = document.getElementById(`btn-${id}-own`);
@@ -35,7 +35,7 @@ export function createOwnAdd({ id, label, placeholder, pickHref, onAdd }) {
   pick.href = pickHref;
   pick.textContent = '📋 Вибрати зі списку';
   form.append(labelEl, row, status, pick);
-  btn.closest('.trainer-top-bar').after(form);
+  btn.after(form);
 
   /** Opens (or closes) the field. */
   function toggle(open = form.hidden) {

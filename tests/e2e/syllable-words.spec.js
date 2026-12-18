@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.js';
-import { spoken, stubSpeech, statsRow } from './helpers.js';
+import { readFrom, sourceValue, spoken, stubSpeech, statsRow } from './helpers.js';
 
 /** Letters the child has started: the words come from them. */
 async function learn(page, letters) {
@@ -168,9 +168,9 @@ test.describe('reading: a word by syllables', () => {
 
   test('«Усі» is shared with the other reading exercises', async ({ page }) => {
     await page.goto('/#/reading/words');
-    await page.getByRole('button', { name: 'Усі' }).click();
+    await readFrom(page, 'Усі літери');
     await expect(page.locator('#sw-note')).toBeHidden();
     await page.getByRole('link', { name: 'Драбинка' }).click();
-    await expect(page.getByRole('button', { name: 'Усі' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(sourceValue(page)).toHaveText('усі літери');
   });
 });

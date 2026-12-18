@@ -956,11 +956,38 @@
           <a class="reading-mode" href="#/reading/sentences"><span aria-hidden="true" class="mode-pic mode-sentence">Ми тут.</span><span class="mode-name">Речення</span></a>
           <a class="reading-mode" href="#/reading/dictation"><span aria-hidden="true" class="mode-pic mode-dictation"><i>🔊</i><span class="magnet m-blue">К</span></span><span class="mode-name">Диктант</span></a>
         </nav>
-        <div class="segmented small reading-letters" role="group" aria-label="З яких літер читати">
-          <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені</button>
-          <button type="button" class="segmented-btn" data-reading-letters="all" aria-pressed="false">Усі</button>
-          <button type="button" class="segmented-btn" data-reading-letters="chosen" aria-pressed="false">Вибрані</button>
-          <button type="button" class="segmented-btn" data-reading-letters="own" aria-pressed="false">Мої</button>
+        <div class="reading-source">
+          <button type="button" class="ctrl-btn btn-secondary small reading-source-btn" id="btn-source-reading" aria-expanded="false" aria-controls="source-panel-reading"><span class="reading-source-what">Що читаємо:</span> <b class="reading-source-value">вивчені літери</b> <span class="reading-source-caret" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="reading-source-panel" id="source-panel-reading" hidden>
+          <p class="reading-source-title">З чого читати:</p>
+          <div class="segmented small reading-letters" role="group" aria-label="З чого читати">
+            <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені літери</button>
+            <button type="button" class="segmented-btn" data-reading-letters="all" aria-pressed="false">Усі літери</button>
+            <button type="button" class="segmented-btn" data-reading-letters="chosen" aria-pressed="false">Вибрані літери</button>
+            <button type="button" class="segmented-btn" data-reading-letters="own" aria-pressed="false">Мої склади</button>
+          </div>
+          <div class="blend-editor" id="blend-editor">
+            <div class="blend-editor-part" id="blend-letters-part">
+              <p class="blend-editor-title">Літери — натисни, щоб додати чи прибрати:</p>
+              <div class="blend-letter-grid" id="blend-letter-grid" role="group" aria-label="Літери для складів"></div>
+            </div>
+            <div class="blend-editor-part">
+              <p class="blend-editor-title">Які склади читати:</p>
+              <div class="segmented small blend-kinds" role="group" aria-label="Які склади читати">
+                <button type="button" class="segmented-btn blend-kind-btn" data-blend-kind="mix" aria-pressed="true" title="Усі види складів упереміш"><span class="blend-kind-title">Мікс</span><span class="blend-kind-ex">усі види</span></button>
+                <button type="button" class="segmented-btn blend-kind-btn" data-blend-kind="open" aria-pressed="false" title="Відкритий склад-злиття: приголосний + голосний"><span class="blend-kind-title">Злиття</span><span class="blend-kind-ex">ма</span></button>
+                <button type="button" class="segmented-btn blend-kind-btn" data-blend-kind="soft" aria-pressed="false" title="М’який приголосний + я, ю, є, ї"><span class="blend-kind-title">М’які</span><span class="blend-kind-ex">ля</span></button>
+                <button type="button" class="segmented-btn blend-kind-btn" data-blend-kind="closed" aria-pressed="false" title="Склад, що починається з голосного: голосний + приголосний"><span class="blend-kind-title">З голосної</span><span class="blend-kind-ex">ам</span></button>
+                <button type="button" class="segmented-btn blend-kind-btn" data-blend-kind="cvc" aria-pressed="false" title="Закритий склад: приголосний + голосний + приголосний"><span class="blend-kind-title">Закриті</span><span class="blend-kind-ex">мак</span></button>
+                <button type="button" class="segmented-btn blend-kind-btn" data-blend-kind="vcv" aria-pressed="false" title="Голосний + приголосний + голосний"><span class="blend-kind-title">Два склади</span><span class="blend-kind-ex">ама</span></button>
+                <button type="button" class="segmented-btn blend-kind-btn" data-blend-kind="cluster" aria-pressed="false" title="Збіг приголосних: два приголосні + голосний"><span class="blend-kind-title">Збіг</span><span class="blend-kind-ex">сто</span></button>
+              </div>
+              <p class="blend-kind-name" id="blend-kind-name"></p>
+            </div>
+          </div>
+          <button type="button" class="ctrl-btn btn-secondary small own-add-btn" id="btn-blend-own" aria-expanded="false" aria-controls="blend-own-form">✏️ Додати своє</button>
+          <button type="button" class="ctrl-btn btn-next small reading-source-done">✔ Готово</button>
         </div>
       </div>
 
@@ -968,37 +995,12 @@
         <div class="trainer-card">
           <div class="trainer-top-bar" data-work-start>
             <h1 class="stage-heading" id="heading-reading">Злий звуки</h1>
-            <button type="button" class="ctrl-btn btn-secondary small pick-open-btn" id="btn-blend-own" aria-expanded="false" aria-controls="blend-own-form">✏️ Свої</button>
             <span class="ex-streak blend-count" id="blend-count">1 / 5</span>
           </div>
           <div class="blend-source" id="blend-source">
             <div class="blend-from">
               <span class="blend-from-label" id="blend-from-label">Склади з літер:</span>
               <span class="blend-from-letters" id="blend-from-letters"></span>
-              <button type="button" class="ctrl-btn btn-secondary small blend-edit-btn" id="btn-blend-edit" aria-expanded="false" aria-controls="blend-editor">✏️ Змінити</button>
-            </div>
-            <div class="blend-editor" id="blend-editor" hidden>
-              <div class="blend-editor-part" id="blend-letters-part">
-                <p class="blend-editor-title">Літери — натисни, щоб додати чи прибрати:</p>
-                <div class="blend-letter-grid" id="blend-letter-grid" role="group" aria-label="Літери для складів"></div>
-              </div>
-              <div class="blend-editor-part" id="blend-own-part" hidden>
-                <p class="blend-editor-title">Мої склади — додай нові, напиши свої чи прибери зайві:</p>
-                <a class="ctrl-btn btn-secondary small" id="btn-blend-own-edit" href="#/reading/pick">✏️ Додати чи змінити мої склади</a>
-              </div>
-              <div class="blend-editor-part">
-                <p class="blend-editor-title">Які склади читати:</p>
-                <div class="segmented small blend-kinds" role="group" aria-label="Які склади читати">
-                  <button type="button" class="segmented-btn blend-kind-btn" data-blend-kind="mix" aria-pressed="true" title="Усі види складів упереміш"><span class="blend-kind-title">Мікс</span><span class="blend-kind-ex">усі види</span></button>
-                  <button type="button" class="segmented-btn blend-kind-btn" data-blend-kind="open" aria-pressed="false" title="Відкритий склад-злиття: приголосний + голосний"><span class="blend-kind-title">Злиття</span><span class="blend-kind-ex">ма</span></button>
-                  <button type="button" class="segmented-btn blend-kind-btn" data-blend-kind="soft" aria-pressed="false" title="М’який приголосний + я, ю, є, ї"><span class="blend-kind-title">М’які</span><span class="blend-kind-ex">ля</span></button>
-                  <button type="button" class="segmented-btn blend-kind-btn" data-blend-kind="closed" aria-pressed="false" title="Склад, що починається з голосного: голосний + приголосний"><span class="blend-kind-title">З голосної</span><span class="blend-kind-ex">ам</span></button>
-                  <button type="button" class="segmented-btn blend-kind-btn" data-blend-kind="cvc" aria-pressed="false" title="Закритий склад: приголосний + голосний + приголосний"><span class="blend-kind-title">Закриті</span><span class="blend-kind-ex">мак</span></button>
-                  <button type="button" class="segmented-btn blend-kind-btn" data-blend-kind="vcv" aria-pressed="false" title="Голосний + приголосний + голосний"><span class="blend-kind-title">Два склади</span><span class="blend-kind-ex">ама</span></button>
-                  <button type="button" class="segmented-btn blend-kind-btn" data-blend-kind="cluster" aria-pressed="false" title="Збіг приголосних: два приголосні + голосний"><span class="blend-kind-title">Збіг</span><span class="blend-kind-ex">сто</span></button>
-                </div>
-                <p class="blend-kind-name" id="blend-kind-name"></p>
-              </div>
             </div>
             <ol class="blend-round" id="blend-round" aria-label="Склади цього кола"></ol>
           </div>
@@ -1152,11 +1154,19 @@
           <a class="reading-mode" href="#/reading/sentences"><span aria-hidden="true" class="mode-pic mode-sentence">Ми тут.</span><span class="mode-name">Речення</span></a>
           <a class="reading-mode" href="#/reading/dictation"><span aria-hidden="true" class="mode-pic mode-dictation"><i>🔊</i><span class="magnet m-blue">К</span></span><span class="mode-name">Диктант</span></a>
         </nav>
-        <div class="segmented small reading-letters" role="group" aria-label="З яких літер читати">
-          <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені</button>
-          <button type="button" class="segmented-btn" data-reading-letters="all" aria-pressed="false">Усі</button>
-          <button type="button" class="segmented-btn" data-reading-letters="chosen" aria-pressed="false">Вибрані</button>
-          <button type="button" class="segmented-btn" data-reading-letters="own" aria-pressed="false">Мої</button>
+        <div class="reading-source">
+          <button type="button" class="ctrl-btn btn-secondary small reading-source-btn" id="btn-source-ladder" aria-expanded="false" aria-controls="source-panel-ladder"><span class="reading-source-what">Що читаємо:</span> <b class="reading-source-value">вивчені літери</b> <span class="reading-source-caret" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="reading-source-panel" id="source-panel-ladder" hidden>
+          <p class="reading-source-title">З чого читати:</p>
+          <div class="segmented small reading-letters" role="group" aria-label="З чого читати">
+            <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені літери</button>
+            <button type="button" class="segmented-btn" data-reading-letters="all" aria-pressed="false">Усі літери</button>
+            <button type="button" class="segmented-btn" data-reading-letters="chosen" aria-pressed="false">Вибрані літери</button>
+            <button type="button" class="segmented-btn" data-reading-letters="own" aria-pressed="false">Мої слова</button>
+          </div>
+          <button type="button" class="ctrl-btn btn-secondary small own-add-btn" id="btn-ladder-own" aria-expanded="false" aria-controls="ladder-own-form">✏️ Додати своє</button>
+          <button type="button" class="ctrl-btn btn-next small reading-source-done">✔ Готово</button>
         </div>
       </div>
 
@@ -1164,7 +1174,6 @@
         <div class="trainer-card">
           <div class="trainer-top-bar" data-work-start>
             <h1 class="stage-heading" id="heading-ladder">Драбинка слів</h1>
-            <button type="button" class="ctrl-btn btn-secondary small pick-open-btn" id="btn-ladder-own" aria-expanded="false" aria-controls="ladder-own-form">✏️ Свої</button>
             <span class="ex-streak ladder-count" id="ladder-count">1 / 3</span>
           </div>
           <p class="blend-note" id="ladder-note" hidden></p>
@@ -1194,11 +1203,19 @@
           <a class="reading-mode" href="#/reading/sentences"><span aria-hidden="true" class="mode-pic mode-sentence">Ми тут.</span><span class="mode-name">Речення</span></a>
           <a class="reading-mode" href="#/reading/dictation"><span aria-hidden="true" class="mode-pic mode-dictation"><i>🔊</i><span class="magnet m-blue">К</span></span><span class="mode-name">Диктант</span></a>
         </nav>
-        <div class="segmented small reading-letters" role="group" aria-label="З яких літер читати">
-          <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені</button>
-          <button type="button" class="segmented-btn" data-reading-letters="all" aria-pressed="false">Усі</button>
-          <button type="button" class="segmented-btn" data-reading-letters="chosen" aria-pressed="false">Вибрані</button>
-          <button type="button" class="segmented-btn" data-reading-letters="own" aria-pressed="false">Мої</button>
+        <div class="reading-source">
+          <button type="button" class="ctrl-btn btn-secondary small reading-source-btn" id="btn-source-sylwords" aria-expanded="false" aria-controls="source-panel-sylwords"><span class="reading-source-what">Що читаємо:</span> <b class="reading-source-value">вивчені літери</b> <span class="reading-source-caret" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="reading-source-panel" id="source-panel-sylwords" hidden>
+          <p class="reading-source-title">З чого читати:</p>
+          <div class="segmented small reading-letters" role="group" aria-label="З чого читати">
+            <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені літери</button>
+            <button type="button" class="segmented-btn" data-reading-letters="all" aria-pressed="false">Усі літери</button>
+            <button type="button" class="segmented-btn" data-reading-letters="chosen" aria-pressed="false">Вибрані літери</button>
+            <button type="button" class="segmented-btn" data-reading-letters="own" aria-pressed="false">Мої слова</button>
+          </div>
+          <button type="button" class="ctrl-btn btn-secondary small own-add-btn" id="btn-sw-own" aria-expanded="false" aria-controls="sw-own-form">✏️ Додати своє</button>
+          <button type="button" class="ctrl-btn btn-next small reading-source-done">✔ Готово</button>
         </div>
       </div>
 
@@ -1206,7 +1223,6 @@
         <div class="trainer-card">
           <div class="trainer-top-bar" data-work-start>
             <h1 class="stage-heading" id="heading-sylwords">Слово по складах</h1>
-            <button type="button" class="ctrl-btn btn-secondary small pick-open-btn" id="btn-sw-own" aria-expanded="false" aria-controls="sw-own-form">✏️ Свої</button>
             <span class="ex-streak sw-count" id="sw-count">1 / 3</span>
           </div>
           <p class="blend-note" id="sw-note" hidden></p>
@@ -1241,11 +1257,19 @@
           <a class="reading-mode" href="#/reading/sentences"><span aria-hidden="true" class="mode-pic mode-sentence">Ми тут.</span><span class="mode-name">Речення</span></a>
           <a class="reading-mode" href="#/reading/dictation"><span aria-hidden="true" class="mode-pic mode-dictation"><i>🔊</i><span class="magnet m-blue">К</span></span><span class="mode-name">Диктант</span></a>
         </nav>
-        <div class="segmented small reading-letters" role="group" aria-label="З яких літер читати">
-          <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені</button>
-          <button type="button" class="segmented-btn" data-reading-letters="all" aria-pressed="false">Усі</button>
-          <button type="button" class="segmented-btn" data-reading-letters="chosen" aria-pressed="false">Вибрані</button>
-          <button type="button" class="segmented-btn" data-reading-letters="own" aria-pressed="false">Мої</button>
+        <div class="reading-source">
+          <button type="button" class="ctrl-btn btn-secondary small reading-source-btn" id="btn-source-pictures" aria-expanded="false" aria-controls="source-panel-pictures"><span class="reading-source-what">Що читаємо:</span> <b class="reading-source-value">вивчені літери</b> <span class="reading-source-caret" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="reading-source-panel" id="source-panel-pictures" hidden>
+          <p class="reading-source-title">З чого читати:</p>
+          <div class="segmented small reading-letters" role="group" aria-label="З чого читати">
+            <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені літери</button>
+            <button type="button" class="segmented-btn" data-reading-letters="all" aria-pressed="false">Усі літери</button>
+            <button type="button" class="segmented-btn" data-reading-letters="chosen" aria-pressed="false">Вибрані літери</button>
+            <button type="button" class="segmented-btn" data-reading-letters="own" aria-pressed="false">Мої слова</button>
+          </div>
+          <button type="button" class="ctrl-btn btn-secondary small own-add-btn" id="btn-pic-own" aria-expanded="false" aria-controls="pic-own-form">✏️ Додати своє</button>
+          <button type="button" class="ctrl-btn btn-next small reading-source-done">✔ Готово</button>
         </div>
       </div>
 
@@ -1253,7 +1277,6 @@
         <div class="trainer-card">
           <div class="trainer-top-bar" data-work-start>
             <h1 class="stage-heading" id="heading-pictures">Знайди картинку</h1>
-            <button type="button" class="ctrl-btn btn-secondary small pick-open-btn" id="btn-pic-own" aria-expanded="false" aria-controls="pic-own-form">✏️ Свої</button>
             <span class="ex-streak pic-count" id="pic-count">1 / 5</span>
           </div>
           <p class="blend-note" id="pic-note" hidden></p>
@@ -1284,21 +1307,18 @@
           <a class="reading-mode" href="#/reading/sentences"><span aria-hidden="true" class="mode-pic mode-sentence">Ми тут.</span><span class="mode-name">Речення</span></a>
           <a class="reading-mode" aria-current="page" href="#/reading/dictation"><span aria-hidden="true" class="mode-pic mode-dictation"><i>🔊</i><span class="magnet m-blue">К</span></span><span class="mode-name">Диктант</span></a>
         </nav>
-        <div class="segmented small reading-letters" role="group" aria-label="З яких літер читати">
-          <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені</button>
-          <button type="button" class="segmented-btn" data-reading-letters="all" aria-pressed="false">Усі</button>
-          <button type="button" class="segmented-btn" data-reading-letters="chosen" aria-pressed="false">Вибрані</button>
-          <button type="button" class="segmented-btn" data-reading-letters="own" aria-pressed="false">Мої</button>
+        <div class="reading-source">
+          <button type="button" class="ctrl-btn btn-secondary small reading-source-btn" id="btn-source-dictation" aria-expanded="false" aria-controls="source-panel-dictation"><span class="reading-source-what">Що читаємо:</span> <b class="reading-source-value">вивчені літери</b> <span class="reading-source-caret" aria-hidden="true">▾</span></button>
         </div>
-      </div>
-
-      <section class="stage-panel active" id="panel-dictation" aria-labelledby="heading-dictation">
-        <div class="trainer-card">
-          <div class="trainer-top-bar" data-work-start>
-            <h1 class="stage-heading" id="heading-dictation">Диктант</h1>
-            <button type="button" class="ctrl-btn btn-secondary small pick-open-btn" id="btn-dict-own" aria-expanded="false" aria-controls="dict-own-form">✏️ Своє слово</button>
-            <span class="ex-streak dict-count" id="dict-count">1 / 5</span>
+        <div class="reading-source-panel" id="source-panel-dictation" hidden>
+          <p class="reading-source-title">З чого читати:</p>
+          <div class="segmented small reading-letters" role="group" aria-label="З чого читати">
+            <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені літери</button>
+            <button type="button" class="segmented-btn" data-reading-letters="all" aria-pressed="false">Усі літери</button>
+            <button type="button" class="segmented-btn" data-reading-letters="chosen" aria-pressed="false">Вибрані літери</button>
+            <button type="button" class="segmented-btn" data-reading-letters="own" aria-pressed="false">Мої слова</button>
           </div>
+          <button type="button" class="ctrl-btn btn-secondary small own-add-btn" id="btn-dict-own" aria-expanded="false" aria-controls="dict-own-form">✏️ Додати своє слово</button>
           <form class="pick-form dict-own-form" id="dict-own-form" hidden>
             <label class="own-label" for="dict-own-input">Слово з 3–5 літер, можна з картинкою</label>
             <div class="pick-form-row">
@@ -1307,6 +1327,16 @@
             </div>
             <div class="own-status" id="dict-own-status" role="status" hidden></div>
           </form>
+          <button type="button" class="ctrl-btn btn-next small reading-source-done">✔ Готово</button>
+        </div>
+      </div>
+
+      <section class="stage-panel active" id="panel-dictation" aria-labelledby="heading-dictation">
+        <div class="trainer-card">
+          <div class="trainer-top-bar" data-work-start>
+            <h1 class="stage-heading" id="heading-dictation">Диктант</h1>
+            <span class="ex-streak dict-count" id="dict-count">1 / 5</span>
+          </div>
           <div class="segmented small dict-face" role="group" aria-label="Які літери на магнітах">
             <button type="button" class="segmented-btn" data-dict-script="print" aria-pressed="true">Друковані</button>
             <button type="button" class="segmented-btn" data-dict-script="script" aria-pressed="false">Писані</button>
@@ -1343,11 +1373,19 @@
           <a class="reading-mode" aria-current="page" href="#/reading/sentences"><span aria-hidden="true" class="mode-pic mode-sentence">Ми тут.</span><span class="mode-name">Речення</span></a>
           <a class="reading-mode" href="#/reading/dictation"><span aria-hidden="true" class="mode-pic mode-dictation"><i>🔊</i><span class="magnet m-blue">К</span></span><span class="mode-name">Диктант</span></a>
         </nav>
-        <div class="segmented small reading-letters" role="group" aria-label="З яких літер читати">
-          <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені</button>
-          <button type="button" class="segmented-btn" data-reading-letters="all" aria-pressed="false">Усі</button>
-          <button type="button" class="segmented-btn" data-reading-letters="chosen" aria-pressed="false">Вибрані</button>
-          <button type="button" class="segmented-btn" data-reading-letters="own" aria-pressed="false">Мої</button>
+        <div class="reading-source">
+          <button type="button" class="ctrl-btn btn-secondary small reading-source-btn" id="btn-source-sentences" aria-expanded="false" aria-controls="source-panel-sentences"><span class="reading-source-what">Що читаємо:</span> <b class="reading-source-value">вивчені літери</b> <span class="reading-source-caret" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="reading-source-panel" id="source-panel-sentences" hidden>
+          <p class="reading-source-title">З чого читати:</p>
+          <div class="segmented small reading-letters" role="group" aria-label="З чого читати">
+            <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені літери</button>
+            <button type="button" class="segmented-btn" data-reading-letters="all" aria-pressed="false">Усі літери</button>
+            <button type="button" class="segmented-btn" data-reading-letters="chosen" aria-pressed="false">Вибрані літери</button>
+            <button type="button" class="segmented-btn" data-reading-letters="own" aria-pressed="false">Мої речення</button>
+          </div>
+          <button type="button" class="ctrl-btn btn-secondary small own-add-btn" id="btn-sent-own" aria-expanded="false" aria-controls="sent-own-form">✏️ Додати своє</button>
+          <button type="button" class="ctrl-btn btn-next small reading-source-done">✔ Готово</button>
         </div>
       </div>
 
@@ -1355,7 +1393,6 @@
         <div class="trainer-card">
           <div class="trainer-top-bar" data-work-start>
             <h1 class="stage-heading" id="heading-sentences">Прочитай речення</h1>
-            <button type="button" class="ctrl-btn btn-secondary small pick-open-btn" id="btn-sent-own" aria-expanded="false" aria-controls="sent-own-form">✏️ Свої</button>
             <span class="ex-streak sent-count" id="sent-count">1 / 3</span>
           </div>
           <p class="blend-note" id="sent-note" hidden></p>
