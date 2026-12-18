@@ -242,13 +242,15 @@ test.describe('«Склади»: where the syllables come from', () => {
 
 test.describe('«Склади» on a wide screen', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
-  test('where the syllables come from is on the left, the syllable on the right', async ({ page }, info) => {
+  test('one centred column: where the syllables come from above the syllable, no empty half', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'the desktop layout');
     await stubSpeech(page);
     await page.goto('/#/reading');
+    const card = await page.locator('#panel-reading .trainer-card').boundingBox();
     const source = await page.locator('#blend-source').boundingBox();
     const syl = await page.locator('#blend-syl').boundingBox();
-    expect(source.x + source.width).toBeLessThanOrEqual(syl.x);
-    expect(source.y).toBeLessThan(syl.y + syl.height);
+    expect(source.y + source.height).toBeLessThanOrEqual(syl.y);
+    expect(source.width).toBeGreaterThan(card.width * 0.85);
+    expect(Math.abs(syl.x + syl.width / 2 - (card.x + card.width / 2))).toBeLessThan(30);
   });
 });

@@ -29,7 +29,7 @@ export class LadderTrainer {
     this.reached = 1; // the rung to read now (rung 0 — the first letter — is known)
     this.done = false;
     this.speechText = LADDER_TASK_SPEECH;
-    this.onRead = null; // app.js updates the count on the home screen
+    this.onRead = null; // optional: called after every item read
 
     this.nextBtn.addEventListener('click', () => this.goNext());
     this.speakBtn.addEventListener('click', () => speechManager.speak(this.speechText, this.speakBtn));

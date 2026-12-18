@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.js';
-import { stubSpeech } from './helpers.js';
+import { stubSpeech, statsRow } from './helpers.js';
 
 const STAGES_1_2 = ['А', 'О', 'У', 'И', 'І', 'М', 'Н', 'В', 'Л', 'С', 'К', 'П', 'Р', 'Т', 'Е'];
 
@@ -107,8 +107,7 @@ test.describe('reading: sentences, word by word', () => {
     await expect(words(page).nth(0)).toHaveAttribute('data-state', 'active');
     await expect(words(page).nth(0)).toBeFocused();
     expect(seen).not.toContain((await words(page).allTextContents()).join(' '));
-    await page.goto('/#/');
-    await expect(page.locator('#reading-count')).toHaveText('Прочитано 3 речення ⭐');
+    await expect(await statsRow(page, 'Читання', 'Речення')).toHaveText('3 речення');
   });
 
   test('a parent\'s three sentences: «Прочитати ще раз» reads them again; «Завершити» leads home', async ({ page }) => {

@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.js';
-import { spoken, stubSpeech } from './helpers.js';
+import { spoken, stubSpeech, statsRow } from './helpers.js';
 
 test.beforeEach(async ({ page }) => stubSpeech(page));
 
@@ -120,8 +120,9 @@ test.describe('Maths: number bonds on the scales', () => {
     expect(await target(page)).not.toBe(n);
     await expect(page.getByRole('group', { name: 'Терези' })).toBeVisible();
     await page.goto('/#/math');
-    await expect(page.locator('#scales-solved-count')).toBeVisible();
-    await expect(page.locator('#scales-solved-count')).toHaveText('Врівноважено терезів: 1 ⚖️');
+    // the scales are counted on the «Склад числа» tile, together with the houses
+    await expect(page.locator('#bonds-solved-count')).toHaveText('⭐ 1');
+    await expect(await statsRow(page, 'Математика', 'Склад числа: терези')).toContainText('розв’язано 1');
   });
 
   test('too much on the pan: the beam goes down on the right, «Забагато!», and the run without mistakes starts again', async ({ page }) => {

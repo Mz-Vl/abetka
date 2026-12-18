@@ -69,7 +69,7 @@ test.describe('Maths: shapes («Фігури»)', () => {
     await expect(page.locator('#shapes-field .found')).toHaveCount(0);
     await page.goto('/#/math');
     await expect(page.locator('#shapes-solved-count')).toBeVisible();
-    await expect(page.locator('#shapes-solved-count')).toHaveText('Завдань із фігурами: 1 ⭐');
+    await expect(page.locator('#shapes-solved-count')).toHaveText('⭐ 1');
   });
 
   test('the next task asks another kind, even when the shapes come out the same way', async ({ page }) => {

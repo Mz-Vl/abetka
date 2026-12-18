@@ -169,6 +169,8 @@ test.describe('App shell: section name and the tab bar', () => {
     await page.locator('[data-nav="math"]').click();
     await expect(title).toHaveText('Математика');
     await expect(page.locator('#brand-badge')).toHaveText('12');
+    await page.getByRole('link', { name: 'Цифри', exact: true }).click();
+    await expect(title).toHaveText('Математика');
     await page.getByRole('link', { name: 'Цифра 3, три' }).click();
     await expect(title).toHaveText('Математика');
     await page.locator('[data-nav="reading"]').click();

@@ -21,9 +21,6 @@ test('settings: the cards sit on the board, outlined in marker ink', async ({ pa
   expect(await css(card, 'borderTopColor')).toBe(INK);
   expect(await css(card, 'borderTopWidth')).toBe('2px');
   expect(await css(card, 'boxShadow')).toContain(FRAME);
-  // the home hero stays a bare heading, not a card
-  await page.goto('/#/');
-  expect(await css(page.locator('.home-hero').first(), 'borderTopWidth')).toBe('0px');
 });
 
 test('own syllables: empty dashed places to fill; a picked one is a blue magnet', async ({ page }) => {

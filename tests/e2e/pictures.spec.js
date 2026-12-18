@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.js';
-import { spoken, stubSpeech } from './helpers.js';
+import { spoken, stubSpeech, statsRow } from './helpers.js';
 
 /** Letters the child has started: the words come from them. */
 async function learn(page, letters) {
@@ -87,8 +87,7 @@ test.describe('reading: find the picture', () => {
     await right(page, word).click();
     await expect.poll(() => page.evaluate((w) => window.__spoken.filter((s) => s === w).length, word)).toBe(2);
     await expect(page.locator('#btn-next-pic')).toHaveClass(/ready/);
-    await page.goto('/#/');
-    await expect(page.locator('#reading-count')).toHaveText('Прочитано 1 слово ⭐');
+    await expect(await statsRow(page, 'Читання', 'Слова')).toHaveText('1 слово');
   });
 
   test('a round of three words ends with praise, then a new round starts', async ({ page }) => {
@@ -108,8 +107,7 @@ test.describe('reading: find the picture', () => {
     await page.getByRole('button', { name: '🔁 Ще слова' }).click();
     await expect(page.locator('#pic-count')).toHaveText('1 / 3');
     await expect(hint(page)).toHaveText('Прочитай слово сам і натисни на його картинку.');
-    await page.goto('/#/');
-    await expect(page.locator('#reading-count')).toHaveText('Прочитано 3 слова ⭐');
+    await expect(await statsRow(page, 'Читання', 'Слова')).toHaveText('3 слова');
   });
 
   test('works with the keyboard: after a miss the focus goes to a picture still left', async ({ page }) => {

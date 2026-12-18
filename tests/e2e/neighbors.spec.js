@@ -54,7 +54,7 @@ test.describe('Maths: neighbours of a number («Сусіди числа»)', () 
     expect(await num(page)).not.toBe(n);
     await page.goto('/#/math');
     await expect(page.locator('#neighbors-solved-count')).toBeVisible();
-    await expect(page.locator('#neighbors-solved-count')).toHaveText('Знайдено сусідів: 1 ⭐');
+    await expect(page.locator('#neighbors-solved-count')).toHaveText('⭐ 1');
   });
 
   test('a wrong number: red for a moment, the hint never tells it — count, then one less; the number itself is named so', async ({ page }) => {

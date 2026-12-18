@@ -115,7 +115,7 @@ test.describe('Letters: чистомовки', () => {
     await expect(rhymes(page).nth(1)).toHaveAttribute('aria-pressed', 'true');
     await expect.poll(() => spoken(page)).toContain('Мо, | мо, | мо — | ми в садок ідемо.');
     await page.goto('/#/');
-    await expect(page.locator('#tw-count-home')).toHaveText('Повторено чистомовок: 1 з 90 ⭐');
+    await expect(page.locator('#tw-count-home')).toHaveText('⭐ 1 з 90');
   });
 
   test('«Далі» skips the rhymes already said; after the last rhyme of a sound — the next sound', async ({ page }) => {

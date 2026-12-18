@@ -35,7 +35,7 @@ async function jumpTo(page, ex) {
 test.describe('Maths: the number line', () => {
   test('opens from the maths screen; the tab stays on «Математика»', async ({ page }) => {
     await page.goto('/#/math');
-    await page.getByRole('link', { name: '🐸 Стрибати' }).click();
+    await page.getByRole('link', { name: 'Числовий промінь' }).click();
     await expect(page).toHaveURL(/#\/math\/line$/);
     await expect(page.getByRole('heading', { name: 'Числовий промінь' })).toBeVisible();
     await expect(page.locator('[data-nav="math"]')).toHaveAttribute('aria-current', 'page');
@@ -103,7 +103,7 @@ test.describe('Maths: the number line', () => {
     await expect(next(page)).toHaveClass(/ready/);
 
     await page.goto('/#/math');
-    await expect(page.locator('#line-solved-count')).toHaveText('Розв’язано на промені: 1 ⭐');
+    await expect(page.locator('#line-solved-count')).toHaveText('⭐ 1');
   });
 
   test('«Спробуй»: a jump too far or the wrong way gets a hint and the frog stays', async ({ page }) => {

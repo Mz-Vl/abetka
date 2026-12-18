@@ -11,6 +11,7 @@ const pages = [
   ['game step', letterUrl('А', 'game')],
   ['words step', letterUrl('А', 'words')],
   ['maths', '/#/math'],
+  ['digits', '/#/math/digits'],
   ['digit screen', '/#/math/7'],
   ['number line', '/#/math/line'],
   ['examples', '/#/math/examples'],

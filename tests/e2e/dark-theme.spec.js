@@ -64,13 +64,13 @@ test.describe('dark theme: the green chalkboard', () => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
     expect(await css(page.locator('body'), 'color')).toBe('rgb(241, 245, 239)');
-    const card = page.locator('.line-card').first();
+    const card = page.locator('#screen-home .card:visible').first();
     expect(await css(card, 'backgroundColor')).toBe('rgb(36, 71, 58)');
     expect(await css(card, 'borderTopColor')).toBe('rgb(228, 236, 228)');
     expect(await css(page.locator('.app-bar'), 'borderBottomColor')).toBe('rgb(138, 101, 65)');
     expect(await css(page.locator('.tab-bar'), 'borderTopColor')).toBe('rgb(138, 101, 65)');
     // a blue button stays the blue magnet with white text
-    const btn = page.locator('#btn-open-tw');
+    const btn = page.locator('#btn-continue');
     expect(await css(btn, 'backgroundColor')).toBe('rgb(30, 91, 184)');
     expect(await css(btn, 'color')).toBe('rgb(255, 255, 255)');
   });
@@ -127,7 +127,7 @@ test.describe('dark theme: the green chalkboard', () => {
   test('the light board is not changed by any of it', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/');
-    const card = page.locator('.line-card').first();
+    const card = page.locator('#screen-home .card:visible').first();
     expect(await css(card, 'backgroundColor')).toBe('rgb(255, 255, 255)');
     expect(await css(card, 'borderTopColor')).toBe('rgb(34, 40, 49)');
     expect(await css(page.locator('.app-bar'), 'borderBottomColor')).toBe('rgb(197, 203, 209)');

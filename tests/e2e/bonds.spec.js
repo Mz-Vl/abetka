@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.js';
-import { spoken, stubSpeech } from './helpers.js';
+import { spoken, stubSpeech, statsRow } from './helpers.js';
 
 test.beforeEach(async ({ page }) => stubSpeech(page));
 
@@ -63,7 +63,7 @@ test.describe('Maths: number bonds', () => {
     await expect(next(page)).not.toHaveClass(/ready/);
 
     await page.goto('/#/math');
-    await expect(page.locator('#bonds-solved-count')).toHaveText('Складено чисел: 1 ⭐');
+    await expect(page.locator('#bonds-solved-count')).toHaveText('⭐ 1');
   });
 
   test('a wrong answer shakes with a hint and brings the circles; it is not crossed out; the second one points to them', async ({ page }) => {
@@ -110,6 +110,7 @@ test.describe('Maths: number bonds', () => {
     }
     await expect(page.locator('#bond-streak')).toHaveText('Поспіль без помилок: 3 ⭐');
     await page.goto('/#/math');
-    await expect(page.locator('#bonds-solved-count')).toHaveText('Складено чисел: 3 ⭐ · найбільше поспіль: 3');
+    await expect(page.locator('#bonds-solved-count')).toHaveText('⭐ 3');
+    await expect(await statsRow(page, 'Математика', 'Склад числа')).toContainText('підряд без помилок 3');
   });
 });

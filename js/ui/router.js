@@ -29,6 +29,7 @@
  *   #/say, #/say/<letter>     — чистомовки: the voice says a line, the child says it after it
  *   #/reading/…/lesson, #/say/<letter>/lesson — the same exercise as a step of the active lesson (its letters)
  *   #/lessons                — lessons
+ *   #/math/digits            — the ten digits to pick one to write
  *   #/parents                — «Батькам»: links to everything for the grown-up
  *   #/own                    — the parent's own syllables, words and sentences for reading
  *   #/settings               — settings
@@ -81,6 +82,7 @@ export function parseHash(hash, isKnownLetter = () => true) {
   if (parts[0] === 'stats') return { screen: 'stats' };
   if (parts[0] === 'voice-check') return { screen: 'voicecheck' };
   if (parts[0] === 'math') {
+    if (parts[1] === 'digits') return { screen: 'digits' };
     if (parts[1] === 'count') return { screen: 'count' };
     if (parts[1] === 'neighbors') return { screen: 'neighbors' };
     if (parts[1] === 'shapes') return { screen: 'shapes' };

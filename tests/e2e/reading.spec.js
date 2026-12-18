@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.js';
-import { spoken, stubSpeech } from './helpers.js';
+import { spoken, stubSpeech, statsRow } from './helpers.js';
 
 /** Letters the child has started: the reading takes its syllables from them. */
 async function learn(page, letters) {
@@ -41,9 +41,9 @@ const lastSaid = (page) => page.evaluate(() => window.__spoken.at(-1));
 test.describe('reading: blending two sounds', () => {
   test.beforeEach(async ({ page }) => { await stubSpeech(page); });
 
-  test('opens from the letters screen; without learned letters reads the first NUSH letters', async ({ page }) => {
+  test('opens from the «Читання» tab; without learned letters reads the first NUSH letters', async ({ page }) => {
     await page.goto('/#/');
-    await page.getByRole('link', { name: '📖 Читати' }).click();
+    await page.getByRole('navigation', { name: 'Розділи' }).getByRole('link', { name: 'Читання' }).click();
     await expect(page).toHaveURL(/#\/reading$/);
     await expect(page.getByRole('heading', { name: 'Злий звуки' })).toBeVisible();
     await expect(page.locator('[data-nav="reading"]')).toHaveAttribute('aria-current', 'page');
@@ -78,8 +78,7 @@ test.describe('reading: blending two sounds', () => {
     await expect(page.locator('#blend-count')).toHaveText('2 / 5');
     await expect(page.locator('#blend-track')).toHaveAttribute('aria-valuenow', '0');
 
-    await page.goto('/#/');
-    await expect(page.locator('#reading-count')).toHaveText('Прочитано 1 склад ⭐');
+    await expect(await statsRow(page, 'Читання', 'Склади')).toHaveText('1 склад');
   });
 
   test('a slide too fast to stretch the sound starts again', async ({ page }) => {
@@ -89,8 +88,7 @@ test.describe('reading: blending two sounds', () => {
     await expect(hint(page)).toHaveText('Повільніше — щоб устигнути протягнути «мммааа».');
     await expect.poll(() => lastSaid(page)).toBe('Повільніше.');
     await expect(page.locator('#blend-track')).toHaveAttribute('aria-valuenow', '0');
-    await page.goto('/#/');
-    await expect(page.locator('#reading-count')).toBeHidden();
+    await expect(await statsRow(page, 'Читання', 'Склади')).toHaveText('0 складів');
   });
 
   test('a tap far along the path or «Далі» before reading does not read the syllable', async ({ page }) => {

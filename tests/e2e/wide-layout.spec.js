@@ -11,6 +11,7 @@ const exercises = [
   ['«Приклади»', '#/math/examples', '#ex-pad', '#ex-equation'],
   ['«Порівняй»', '#/math/compare', '#cmp-signs', '#cmp-a'],
   ['«Диктант»', '#/reading/dictation', '#dict-bank', '#dict-bank > *'],
+  ['«Склади»', '#/reading', '#blend-track', '#blend-syl'],
 ];
 
 test.beforeEach(async ({ page }) => stubSpeech(page));

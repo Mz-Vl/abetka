@@ -51,7 +51,7 @@ export class SyllableWordTrainer {
     this.reached = 0; // the syllable to read now
     this.done = false;
     this.speechText = SYLLABLE_TASK_SPEECH;
-    this.onRead = null; // app.js updates the count on the home screen
+    this.onRead = null; // optional: called after every item read
 
     this.checkBtn.addEventListener('click', () => this.checkWord());
     this.nextBtn.addEventListener('click', () => this.goNext());
