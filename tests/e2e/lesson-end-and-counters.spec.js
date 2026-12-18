@@ -140,14 +140,25 @@ test.describe('How many times a letter was written', () => {
     await page.addInitScript((p) => localStorage.setItem('abetka-progress-v1', JSON.stringify(p)), progress);
   };
 
-  test('shows how many times each letter was written instead of a star', async ({ page }) => {
+  test('the child sees one mark per letter (a dot: started, ✓: done); the count is for the grown-up in «Поступ»', async ({ page }) => {
     await seed({
       'А': { upper: 3, lower: 2, upperTimes: 4, lowerTimes: 3, game: [0, 1, 2, 3] },
       'О': { upper: 3, lower: 3, upperTimes: 1, lowerTimes: 1, game: [0, 1, 2, 3] },
       'М': { upper: 2, lower: 0, game: [] }, // saved before the counter existed
     })({ page });
     await page.goto('/');
-    const chip = (ch) => page.locator('#letter-groups-container .letter-chip-btn', { hasText: new RegExp(`^${ch}`) });
+    const home = (ch) => page.locator('#letter-groups-container .letter-chip-btn', { hasText: new RegExp(`^${ch}`) });
+    await expect(home('А')).toHaveClass(/progress-done/);
+    await expect(home('А')).toHaveAccessibleName('Літера А, пройдено');
+    await expect(home('М')).toHaveClass(/progress-partial/);
+    await expect(page.locator('#letter-groups-container .chip-count')).toHaveCount(0);
+    await expect(page.locator('#screen-home .type-legend')).not.toContainText('скільки разів');
+    // the ✓ is drawn on the done letter, the dot on the started one
+    expect(await home('А').evaluate((a) => getComputedStyle(a, '::after').content)).toBe('"✓"');
+    expect(await home('М').evaluate((a) => getComputedStyle(a, '::after').content)).toBe('""');
+
+    await page.goto('/#/stats');
+    const chip = (ch) => page.locator('.stats-letters .letter-chip-btn', { hasText: new RegExp(`^${ch}`) });
     await expect(chip('А').locator('.chip-count')).toHaveText('3');
     await expect(chip('А')).toHaveAttribute('aria-label', 'Літера А, пройдено, написано 3 рази');
     await expect(chip('О').locator('.chip-count')).toHaveText('1');

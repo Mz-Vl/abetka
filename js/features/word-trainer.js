@@ -8,7 +8,6 @@ import { buildWordItems, mergeContinuousStrokes } from '../geometry/joins.js';
 import { pointsToPathD } from '../render/path.js';
 import { createSvgElement, renderCalligraphyGrid } from '../render/svg.js';
 import { LessonStore, wordListFor } from '../state/lessons.js';
-import { setButtonLabel } from '../ui/dom.js';
 
 /**
  * "Words" step: syllables and words with joined letters
@@ -52,7 +51,6 @@ export class WordTrainer {
     this.joinToggle.addEventListener('click', () => {
       this.highlightJoins = !this.highlightJoins;
       this.joinToggle.setAttribute('aria-pressed', String(this.highlightJoins));
-      setButtonLabel(this.joinToggle, this.highlightJoins ? 'Виділяти з’єднання кольором' : 'Усе одним кольором');
       this.restart();
     });
     this.setLetter(letterKey, false);

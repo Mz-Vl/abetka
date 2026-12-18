@@ -73,7 +73,7 @@ test.describe('Lessons', () => {
     await expect(legend).toBeVisible();
     await expect(legend).toContainText('почато');
     await expect(legend).toContainText('пройдено: обидві форми й гра');
-    await expect(legend).toContainText('скільки разів написано');
+    await expect(legend).not.toContainText('скільки разів написано');
   });
 
   test('a lesson without letters is not saved', async ({ page }) => {
@@ -97,8 +97,14 @@ test.describe('Settings', () => {
     await page.goto('/#/settings');
     await page.locator('[data-speed="slow"]').click();
     await page.goto(letterUrl('А'));
-    await expect(page.locator('#btn-speed-1')).toHaveAttribute('aria-label', 'Швидкість: повільно');
-    await expect(page.locator('#icon-speed-1')).toHaveText('🐢');
+    const slow = page.locator('#btn-speed-1');
+    await expect(slow).toHaveAccessibleName('Повільно');
+    await expect(slow).toHaveAttribute('aria-pressed', 'true');
+    // and back from the trainer: the setting follows the button
+    await slow.click();
+    await expect(slow).toHaveAttribute('aria-pressed', 'false');
+    await page.goto('/#/settings');
+    await expect(page.locator('[data-speed="normal"]')).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('resetting progress asks for confirmation', async ({ page }) => {

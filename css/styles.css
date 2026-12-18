@@ -222,6 +222,13 @@ button { font-family: inherit; }
 .icon-btn[aria-current="page"] { background: var(--primary-light); color: var(--primary-fg); }
 .icon-btn.is-active, .icon-btn[aria-pressed="true"]#btn-join-toggle { background: var(--accent-light); box-shadow: inset 0 0 0 2px var(--accent); }
 .icon-btn.slow-active { background: var(--accent-light); box-shadow: inset 0 0 0 2px var(--accent); }
+/* an icon with its caption under it («🔄 Спочатку»): the child and the parent see what a button does */
+.icon-btn.tool-btn {
+  width: auto; min-width: 62px; height: 62px; padding: 6px 8px 5px;
+  flex-direction: column; gap: 3px; border-radius: 18px;
+}
+.tool-btn .tool-icon { font-size: 22px; line-height: 1; }
+.tool-btn .tool-label { font-size: 12px; font-weight: 800; line-height: 1.1; white-space: nowrap; }
 
 .speak-btn { background: var(--primary-bright); color: #fff; box-shadow: 0 4px 0 var(--primary-hover); }
 .speak-btn:hover { background: var(--primary); }
@@ -301,12 +308,18 @@ body.audio-muted .form-card-speaker { opacity: 0.5; filter: grayscale(1); }
 .letter-chip-btn.type-vowel { color: var(--vowel-fg); background: var(--vowel-bg); --chip-edge: var(--vowel-edge); }
 .letter-chip-btn.type-consonant { color: var(--consonant-fg); background: var(--consonant-bg); --chip-edge: var(--consonant-edge); }
 .letter-chip-btn.type-sign { color: var(--sign-fg); background: var(--sign-bg); --chip-edge: var(--sign-edge); }
-.letter-chip-btn.progress-done:not(.active) { box-shadow: inset 0 0 0 2.5px var(--accent), 0 3px 0 var(--chip-edge); }
+/* one mark of how far a letter is: none → a dot (started) → ✓ (done); a digit written is framed (its count says more) */
+.letter-chip-btn.digit-chip.progress-done:not(.active) { box-shadow: inset 0 0 0 2.5px var(--accent), 0 3px 0 var(--chip-edge); }
+.letter-chip-btn.progress-done:not(.digit-chip)::after {
+  content: '✓'; position: absolute; top: -6px; right: -6px; width: 19px; height: 19px; border-radius: 50%;
+  background: var(--success); color: #fff; box-shadow: 0 0 0 2px var(--bg-card);
+  font-family: system-ui, sans-serif; font-size: 12px; font-weight: 900; line-height: 19px; text-align: center;
+}
+.letter-chip-btn.small.progress-done:not(.digit-chip)::after { top: -5px; right: -5px; width: 16px; height: 16px; font-size: 10px; line-height: 16px; }
 .letter-chip-btn.progress-partial::after {  /* started, not written in both forms yet: a small dot */
   content: ''; position: absolute; top: -3px; right: -3px; width: 11px; height: 11px; border-radius: 50%;
   background: #ffc46b; box-shadow: 0 0 0 2px var(--bg-card);
 }
-.letter-chip-btn:has(.chip-count)::after { display: none; }
 /* How many times the letter was written (in both forms): a small orange badge in the corner */
 .chip-count {
   position: absolute; top: -7px; right: -7px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
@@ -314,6 +327,8 @@ body.audio-muted .form-card-speaker { opacity: 0.5; filter: grayscale(1); }
   font-size: 12px; font-weight: 800; line-height: 20px; text-align: center; pointer-events: none;
 }
 .letter-chip-btn.small .chip-count { top: -6px; right: -6px; min-width: 17px; height: 17px; line-height: 17px; font-size: 11px; padding: 0 4px; }
+/* a letter's count (only in «Поступ» for the grown-up) goes under its mark, to the bottom corner */
+.letter-chip-btn:not(.digit-chip) .chip-count { top: auto; bottom: -7px; }
 .letter-chip-btn.active { color: #fff; transform: scale(1.06); box-shadow: 0 3px 0 var(--chip-edge), var(--shadow-lift); }
 .letter-chip-btn.type-vowel.active { background: var(--vowel); --chip-edge: var(--vowel-shade); }
 .letter-chip-btn.type-consonant.active { background: var(--consonant); --chip-edge: var(--consonant-shade); }
@@ -420,7 +435,7 @@ b.type-vowel { color: var(--vowel-fg); background: var(--vowel-bg); }
 b.type-consonant { color: var(--consonant-fg); background: var(--consonant-bg); }
 b.type-sign { color: var(--sign-fg); background: var(--sign-bg); }
 b.legend-letter { position: relative; color: var(--text-muted); background: var(--sign-bg); }
-b.legend-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
+b.legend-done::after { content: '✓'; position: absolute; top: -5px; right: -5px; width: 15px; height: 15px; border-radius: 50%; background: var(--success); color: #fff; box-shadow: 0 0 0 2px var(--bg-card); font-family: system-ui, sans-serif; font-size: 10px; font-weight: 900; line-height: 15px; text-align: center; }
 b.legend-started::after { content: ''; position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border-radius: 50%; background: #ffc46b; box-shadow: 0 0 0 2px var(--bg-card); }
 .lesson-legend .type-legend { border-top: 0; padding-top: 0; }
 b.legend-count { color: #3a1f00; background: #ffb340; border-radius: 50%; font-size: 13px; }
@@ -1215,8 +1230,9 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .sent-picture[hidden] { display: none; }
 
 /* «Читай з літерою»: under the steps of a letter */
-.read-letter-row { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: -4px; }
-.read-letter-row:not(:has(> :not([hidden]))) { display: none; }
+.read-letter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; padding-top: 12px; border-top: 2px dashed var(--fill); }
+.read-letter-row:not(:has(> a:not([hidden]))) { display: none; }
+.read-letter-title { font-weight: 800; color: var(--text-muted); margin-right: 4px; }
 .read-letter-btn[hidden] { display: none; }
 
 /* «Свої склади»: the syllables to read, picked by a tap or typed in */
@@ -1630,6 +1646,10 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
   /* one row of controls: smaller round buttons and a compact "Next" */
   .controls-bar { gap: 8px; flex-wrap: nowrap; }
   .controls-bar .icon-btn.lg { width: 46px; height: 46px; font-size: 20px; flex: 0 0 auto; }
+  .controls-bar .icon-btn.tool-btn { width: auto; min-width: 46px; height: 54px; padding: 5px 3px 4px; border-radius: 14px; }
+  .controls-bar .tool-btn .tool-icon { font-size: 18px; }
+  .controls-bar .tool-btn .tool-label { font-size: 10px; letter-spacing: -0.2px; }
+  .controls-bar:has(.tool-btn) { gap: 6px; }
   .controls-bar .btn-next { padding: 10px 12px; font-size: 16px; min-height: 50px; min-width: 0; }
   .controls-bar .btn-next > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .icon-btn.lg { width: 54px; height: 54px; font-size: 23px; }

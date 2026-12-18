@@ -5,6 +5,14 @@ export const $ = (id) => document.getElementById(id);
 /** Icon button: the label lives in aria-label (screen readers) and title (tooltip). */
 export function setButtonLabel(btn, label) {
   if (!btn) return;
+  // a button with a visible caption under its icon: the caption is its name (WCAG 2.5.3 «Label in Name»)
+  const caption = btn.querySelector('.tool-label');
+  if (caption) {
+    caption.textContent = label;
+    btn.removeAttribute('aria-label');
+    btn.setAttribute('title', label);
+    return;
+  }
   btn.setAttribute('aria-label', label);
   btn.setAttribute('title', label);
 }

@@ -52,7 +52,6 @@ export class LetterTrainerController {
     this.playPauseIcon = document.getElementById(`icon-play-pause-${stageId}`);
     this.restartBtn = document.getElementById(`btn-restart-${stageId}`);
     this.speedBtn = document.getElementById(`btn-speed-${stageId}`);
-    this.speedIcon = document.getElementById(`icon-speed-${stageId}`);
     this.nextStageBtn = document.getElementById(`btn-next-stage-${stageId}`);
     this.demoBtn = document.getElementById(`btn-demo-${stageId}`);
     this.onNextStage = null;
@@ -261,8 +260,8 @@ export class LetterTrainerController {
   setSlowMode(isSlow) {
     this.isSlow = isSlow;
     this.speedMultiplier = this.isSlow ? 0.45 : 1.0;
-    this.speedIcon.textContent = this.isSlow ? '🐢' : '🐰';
-    setButtonLabel(this.speedBtn, this.isSlow ? 'Швидкість: повільно' : 'Швидкість: звичайно');
+    // a toggle «🐢 Повільно»: pressed while the animation is slow
+    this.speedBtn.setAttribute('aria-pressed', String(this.isSlow));
     this.speedBtn.classList.toggle('slow-active', this.isSlow);
   }
 
@@ -306,7 +305,7 @@ export class LetterTrainerController {
     }
     if (this.isFinished) {
       this.playPauseIcon.textContent = '🔄';
-      setButtonLabel(this.playPauseBtn, 'Показати ще раз');
+      setButtonLabel(this.playPauseBtn, 'Ще раз');
     } else if (this.isPaused) {
       this.playPauseIcon.textContent = '▶️';
       setButtonLabel(this.playPauseBtn, 'Продовжити');

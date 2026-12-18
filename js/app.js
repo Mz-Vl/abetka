@@ -516,6 +516,7 @@ function updateLetterTitles() {
   readBtn.hidden = !canReadWith(ch, learnedLetters());
   readBtn.href = readWithHref(ch, readWithScreen(ch, learnedLetters()));
   readBtn.textContent = `📖 Читай з ${ch}`;
+  $('letter-more-title').textContent = `Ще з літерою ${ch === 'Ь' ? 'ь' : ch}:`;
   const sayBtn = $('btn-say-letter');
   sayBtn.hidden = !twisterOf(ch);
   sayBtn.href = `#/say/${encodeURIComponent(ch.toLowerCase())}`;
@@ -629,21 +630,25 @@ function refreshProgress() {
 
 const timesLabel = (n) => `${numberUk(n)} ${pluralUk(n, ['раз', 'рази', 'разів'])}`;
 
-function letterChip(ch, { href = letterHref(ch, 'upper'), small = false, active = false } = {}) {
+/**
+ * A letter button with its progress mark (a dot: started, ✓: done). count: also how many times it was written —
+ * for the grown-up in «Поступ»; the child's screens show only the mark.
+ */
+function letterChip(ch, { href = letterHref(ch, 'upper'), small = false, active = false, count = false } = {}) {
   const a = document.createElement('a');
   const st = ProgressStore.status(ch);
   a.href = href;
   a.className = `letter-chip-btn type-${letterType(ch)}` + (small ? ' small' : '') + (active ? ' active' : '') + (st !== 'none' ? ` progress-${st}` : '');
   a.textContent = ch;
   // A small counter in the corner: how many times the letter was written in both forms
-  const times = ProgressStore.times(ch);
+  const times = count ? ProgressStore.times(ch) : 0;
   if (times >= 1) {
-    const count = document.createElement('span');
-    count.className = 'chip-count';
-    count.setAttribute('aria-hidden', 'true');
+    const badge = document.createElement('span');
+    badge.className = 'chip-count';
+    badge.setAttribute('aria-hidden', 'true');
     // at most two digits in the badge; the exact number is in the hint and in the letter's info sheet
-    count.textContent = times > 99 ? '99+' : String(times);
-    a.appendChild(count);
+    badge.textContent = times > 99 ? '99+' : String(times);
+    a.appendChild(badge);
     a.title = `Написано ${timesLabel(times)}`;
   }
   const status = st === 'done' ? ', пройдено' : st === 'partial' ? ', почато' : '';
@@ -1477,7 +1482,7 @@ function renderStats() {
       schulte: Object.fromEntries(SCHULTE_KEYS.map((k) => [k, MathProgress.schulte(k)])),
     },
   };
-  renderParentStats($('stats-body'), parentStats(snapshot), { letterChip: (ch) => letterChip(ch, { small: true }) });
+  renderParentStats($('stats-body'), parentStats(snapshot), { letterChip: (ch) => letterChip(ch, { small: true, count: true }) });
 }
 progressModal.addEventListener('click', (e) => { if (e.target === progressModal) closeProgress(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeProgress(); });

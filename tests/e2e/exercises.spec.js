@@ -9,15 +9,18 @@ test.describe('Exercises', () => {
     await expect(page.locator('#hint-stage-1')).toHaveClass(/success-banner/, { timeout: 8000 });
     await expect(page.locator('#hint-text-1')).toHaveText('Це та сама буква «О»');
     await expect(page.locator('#btn-next-stage-1')).toHaveClass(/ready/);
-    await expect(page.locator('#btn-play-pause-1')).toHaveAttribute('aria-label', 'Показати ще раз');
+    await expect(page.locator('#btn-play-pause-1')).toHaveAccessibleName('Ще раз');
   });
 
   test('pause updates the button icon and label', async ({ page }) => {
     await page.goto(letterUrl('О'));
     const btn = page.locator('#btn-play-pause-1');
-    await expect(btn).toHaveAttribute('aria-label', 'Пауза');
+    // the caption under the icon is the name (Label in Name)
+    await expect(btn).toHaveAccessibleName('Пауза');
+    await expect(btn.locator('.tool-label')).toHaveText('Пауза');
     await btn.click();
-    await expect(btn).toHaveAttribute('aria-label', 'Продовжити');
+    await expect(btn).toHaveAccessibleName('Продовжити');
+    await expect(btn.locator('.tool-label')).toHaveText('Продовжити');
     await expect(page.locator('#icon-play-pause-1')).toHaveText('▶️');
   });
 
