@@ -15,8 +15,8 @@ test.describe('reading: own syllables picked on the «Склади» screen («�
     await page.getByRole('link', { name: '📋 Вибрати зі списку' }).click();
     await expect(page).toHaveURL(/#\/reading\/pick$/);
     await expect(page.getByRole('heading', { name: 'Свої склади' })).toBeVisible();
-    await expect(page).toHaveTitle('Свої склади · Абетка · Першачок');
-    await expect(page.locator('[data-nav="home"]')).toHaveAttribute('aria-current', 'page');
+    await expect(page).toHaveTitle('Свої склади · Читання · Першачок');
+    await expect(page.locator('[data-nav="reading"]')).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('#pick-count')).toHaveText('Ще нічого не вибрано');
     await expect(page.getByRole('button', { name: 'Читати' })).toBeDisabled();
     await expect(page.getByRole('group', { name: 'Склади з «м»' }).getByRole('button')).toHaveText(['ма', 'мо', 'му', 'ми', 'мі', 'ме']);

@@ -46,7 +46,7 @@ test.describe('reading: blending two sounds', () => {
     await page.getByRole('link', { name: '📖 Читати' }).click();
     await expect(page).toHaveURL(/#\/reading$/);
     await expect(page.getByRole('heading', { name: 'Злий звуки' })).toBeVisible();
-    await expect(page.locator('[data-nav="home"]')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('[data-nav="reading"]')).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('#blend-note')).toHaveText('Вивчених літер поки замало, тому читаємо з А, О, У, И, І, М, Н.');
     await expect(page.locator('#blend-syl')).toHaveAttribute('aria-label', /^Склад [мн][аоуиі]$/);
     await expect(page.locator('#blend-count')).toHaveText('1 / 5');

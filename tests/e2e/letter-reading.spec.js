@@ -20,7 +20,7 @@ test.describe('reading with one letter («Читай з літерою»)', () =
     await page.goto('/#/letter/Г/upper');
     await page.getByRole('link', { name: '📖 Читай з Г' }).click();
     await expect(page).toHaveURL(/#\/reading\/with\/%D0%B3$/);
-    await expect(page).toHaveTitle('Читання з літерою Г · Абетка · Першачок');
+    await expect(page).toHaveTitle('Склади з літерою Г · Читання · Першачок');
     await expect(page.locator('#blend-note')).toHaveText('Читаємо з літерою Г. ↩ До літери Г');
     await expect(page.locator('#screen-reading .reading-letters')).toBeHidden();
     const kinds = [];

@@ -33,7 +33,7 @@ test.describe('Letters: find a script letter', () => {
     await expect(page).toHaveURL(/#\/script$/);
     await expect(page.getByRole('heading', { name: 'Знайди писану літеру' })).toBeVisible();
     await expect(page.locator('[data-nav="home"]')).toHaveAttribute('aria-current', 'page');
-    await expect(page).toHaveTitle('Писані літери · Абетка · Першачок');
+    await expect(page).toHaveTitle('Писані літери · Літери · Першачок');
     await expect(tiles(page)).toHaveCount(33);
     expect(await layout(page)).toEqual(ABC);
     await expect(tile(page, 'Н').locator('svg')).toHaveCount(2);

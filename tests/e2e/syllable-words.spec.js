@@ -38,7 +38,7 @@ test.describe('reading: a word by syllables', () => {
     await expect(page).toHaveURL(/#\/reading\/words$/);
     await expect(page.getByRole('heading', { name: 'Слово по складах' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'По складах' })).toHaveAttribute('aria-current', 'page');
-    await expect(page.locator('[data-nav="home"]')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('[data-nav="reading"]')).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('#sw-note'))
       .toHaveText('Вивчених літер поки замало, тому читаємо з А, О, У, И, І, М, Н, В, Л, С, К, П, Р, Т, Е.');
     await expect(page.locator('#sw-count')).toHaveText('1 / 3');

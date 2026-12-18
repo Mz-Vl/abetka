@@ -72,6 +72,7 @@ export function parseHash(hash, isKnownLetter = () => true) {
     if (parts[1] === 'one' && parts[2]) return { screen: 'reading', item: parts[2] };
     return { screen: 'reading' };
   }
+  if (parts[0] === 'parents') return { screen: 'parents' };
   if (parts[0] === 'settings') return { screen: 'settings' };
   if (parts[0] === 'stats') return { screen: 'stats' };
   if (parts[0] === 'voice-check') return { screen: 'voicecheck' };

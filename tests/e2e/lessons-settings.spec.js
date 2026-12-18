@@ -6,7 +6,8 @@ test.beforeEach(async ({ page }) => stubSpeech(page));
 test.describe('Lessons', () => {
   test('create a lesson, walk through its letters and exit', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('link', { name: 'Уроки' }).click();
+    await page.locator('[data-nav="parents"]').click();
+    await page.getByRole('link', { name: '📚 Уроки' }).click();
     await expect(page.locator('.lesson-empty')).toBeVisible();
     await page.locator('#btn-lesson-new').click();
     const dialog = page.getByRole('dialog', { name: 'Новий урок' });

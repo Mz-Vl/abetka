@@ -24,6 +24,7 @@ const SCREENS = [
   ['math-compare', '/#/math/compare', {}],
   ['math-bonds', '/#/math/bonds', {}],
   ['math-schulte', '/#/math/schulte', {}, { mask: ['#schulte-time'] }],
+  ['parents', '/#/parents', {}],
   ['lessons', '/#/lessons', {}],
   ['settings', '/#/settings', {}],
   ['stats-empty', '/#/stats', {}],

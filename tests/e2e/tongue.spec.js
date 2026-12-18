@@ -31,7 +31,7 @@ test.describe('Letters: чистомовки', () => {
     await expect(page).toHaveURL(/#\/say$/);
     await expect(page.getByRole('heading', { name: 'Повторюй за мною' })).toBeVisible();
     await expect(page.locator('[data-nav="home"]')).toHaveAttribute('aria-current', 'page');
-    await expect(page).toHaveTitle('Чистомовка на М, 1 з 5 · Абетка · Першачок');
+    await expect(page).toHaveTitle('Чистомовка на М, 1 з 5 · Літери · Першачок');
     await expect(page.locator('#tw-chips .tw-chip')).toHaveCount(18);
     await expect(page.locator('#tw-chips .tw-chip').first()).toHaveAttribute('aria-pressed', 'true');
     // five rhymes for the sound, the first one open
@@ -111,7 +111,7 @@ test.describe('Letters: чистомовки', () => {
     await expect(page).toHaveURL(/#\/say\/%D0%BC\/2$/);
     await expect(page.locator('#tw-title')).toHaveText('Мм');
     await expect(lines(page)).toHaveText(['Мо-мо-мо — ми в садок ідемо.', 'Ме-ме-ме — мама нас обійме.']);
-    await expect(page).toHaveTitle('Чистомовка на М, 2 з 5 · Абетка · Першачок');
+    await expect(page).toHaveTitle('Чистомовка на М, 2 з 5 · Літери · Першачок');
     await expect(rhymes(page).nth(1)).toHaveAttribute('aria-pressed', 'true');
     await expect.poll(() => spoken(page)).toContain('Мо, | мо, | мо — | ми в садок ідемо.');
     await page.goto('/#/');

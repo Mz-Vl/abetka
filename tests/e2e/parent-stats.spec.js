@@ -28,15 +28,15 @@ const row = (page, section, name) => page.locator(`section[aria-labelledby="${se
 test.describe('for parents: the child’s progress (#/stats)', () => {
   test.beforeEach(async ({ page }) => { await stubSpeech(page); });
 
-  test('opens from the settings; the settings tab stays current; back leads to the settings', async ({ page }) => {
+  test('opens from the settings; the «Батькам» tab stays current; back leads to «Батькам»', async ({ page }) => {
     await page.goto('/#/settings');
     await page.getByRole('link', { name: '📊 Відкрити' }).click();
     await expect(page).toHaveURL(/#\/stats$/);
     await expect(page.getByRole('heading', { name: 'Поступ дитини', level: 1 })).toBeVisible();
-    await expect(page).toHaveTitle('Поступ дитини · Першачок');
-    await expect(page.locator('[data-nav="settings"]')).toHaveAttribute('aria-current', 'page');
-    await page.getByRole('link', { name: 'До налаштувань' }).click();
-    await expect(page).toHaveURL(/#\/settings$/);
+    await expect(page).toHaveTitle('Поступ дитини · Батькам · Першачок');
+    await expect(page.locator('[data-nav="parents"]')).toHaveAttribute('aria-current', 'page');
+    await page.getByRole('link', { name: 'До розділу «Батькам»' }).click();
+    await expect(page).toHaveURL(/#\/parents$/);
   });
 
   test('opens from «Твій поступ» too', async ({ page }) => {

@@ -91,19 +91,49 @@ test.describe('Navigation', () => {
 });
 
 test.describe('Tab bar', () => {
-  test('switches sections and marks the current tab', async ({ page }) => {
+  test('four tabs: three for the child and «Батькам»; switches sections and marks the current tab', async ({ page }) => {
     await page.goto('/#/');
     const tabs = page.getByRole('navigation', { name: 'Розділи' });
+    await expect(tabs.getByRole('link')).toHaveText(['Літери', 'Читання', 'Математика', 'Батькам']);
     await expect(tabs.getByRole('link', { name: 'Літери' })).toHaveAttribute('aria-current', 'page');
 
-    await tabs.getByRole('link', { name: 'Налаштування' }).click();
-    await expect(page).toHaveURL(/#\/settings$/);
-    await expect(page.getByRole('heading', { name: 'Налаштування' })).toBeVisible();
-    await expect(tabs.getByRole('link', { name: 'Налаштування' })).toHaveAttribute('aria-current', 'page');
+    await tabs.getByRole('link', { name: 'Читання' }).click();
+    await expect(page).toHaveURL(/#\/reading$/);
+    await expect(tabs.getByRole('link', { name: 'Читання' })).toHaveAttribute('aria-current', 'page');
+    // every reading exercise keeps the reading tab current
+    await page.locator('.screen:not([hidden]) .reading-mode', { hasText: 'Драбинка' }).click();
+    await expect(page).toHaveURL(/#\/reading\/ladder$/);
+    await expect(tabs.getByRole('link', { name: 'Читання' })).toHaveAttribute('aria-current', 'page');
     await expect(tabs.getByRole('link', { name: 'Літери' })).not.toHaveAttribute('aria-current', 'page');
 
-    await tabs.getByRole('link', { name: 'Уроки' }).click();
-    await expect(page.getByRole('heading', { name: 'Уроки' })).toBeVisible();
+    await tabs.getByRole('link', { name: 'Батькам' }).click();
+    await expect(page).toHaveURL(/#\/parents$/);
+    await expect(page.getByRole('heading', { name: 'Батькам', level: 1 })).toBeVisible();
+    await expect(tabs.getByRole('link', { name: 'Батькам' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  test('«Батькам» leads to the progress, the lessons, the settings and the voice check; the tab stays current there', async ({ page }) => {
+    await page.goto('/#/parents');
+    const tabs = page.getByRole('navigation', { name: 'Розділи' });
+    for (const [link, url, heading] of [
+      ['📊 Відкрити', /#\/stats$/, 'Поступ дитини'],
+      ['📚 Уроки', /#\/lessons$/, 'Уроки'],
+      ['⚙️ Змінити', /#\/settings$/, 'Налаштування'],
+      ['🔊 Перевірити', /#\/voice-check$/, null],
+    ]) {
+      await page.goto('/#/parents');
+      await page.getByRole('link', { name: link }).click();
+      await expect(page).toHaveURL(url);
+      if (heading) await expect(page.getByRole('heading', { name: heading, level: 1 })).toBeVisible();
+      await expect(tabs.getByRole('link', { name: 'Батькам' })).toHaveAttribute('aria-current', 'page');
+    }
+  });
+
+  test('the reading screens have no button back to the letters: the reading tab is their home', async ({ page }) => {
+    for (const url of ['/#/reading', '/#/reading/ladder', '/#/reading/words', '/#/reading/pictures', '/#/reading/sentences', '/#/reading/dictation']) {
+      await page.goto(url);
+      await expect(page.locator('.screen:not([hidden]) .letter-bar a[href="#/"]')).toHaveCount(0);
+    }
   });
 
   test('keeps "Letters" highlighted while a letter is open', async ({ page }) => {
@@ -119,22 +149,26 @@ test.describe('Tab bar', () => {
 });
 
 test.describe('App shell: section name and the tab bar', () => {
-  test('the header names the section: «Абетка», «Математика» or the app name', async ({ page }) => {
+  test('the header names the section as its tab does, with the app name under it', async ({ page }) => {
     await page.goto('/');
     const title = page.locator('#brand-title');
-    await expect(title).toHaveText('Абетка');
+    await expect(title).toHaveText('Літери');
+    await expect(page.locator('.brand-subtitle')).toHaveText('Першачок');
     await page.locator('[data-nav="math"]').click();
     await expect(title).toHaveText('Математика');
     await expect(page.locator('#brand-badge')).toHaveText('12');
     await page.getByRole('link', { name: 'Цифра 3, три' }).click();
     await expect(title).toHaveText('Математика');
-    await page.locator('[data-nav="lessons"]').click();
-    await expect(title).toHaveText('Абетка');
-    await page.locator('[data-nav="settings"]').click();
-    await expect(title).toHaveText('Першачок');
-    await expect(page).toHaveTitle('Налаштування · Першачок');
-    // the letter counter belongs to «Абетка» only
+    await page.locator('[data-nav="reading"]').click();
+    await expect(title).toHaveText('Читання');
+    await expect(page).toHaveTitle('Склади · Читання · Першачок');
+    // the letter counter belongs to «Літери» only
     await expect(page.locator('#progress-counter')).toBeHidden();
+    await page.locator('[data-nav="parents"]').click();
+    await expect(title).toHaveText('Батькам');
+    await page.getByRole('link', { name: '⚙️ Змінити' }).click();
+    await expect(title).toHaveText('Батькам');
+    await expect(page).toHaveTitle('Налаштування · Батькам · Першачок');
   });
 
   for (const width of [320, 375, 390]) {
