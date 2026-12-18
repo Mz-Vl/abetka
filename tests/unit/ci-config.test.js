@@ -42,6 +42,23 @@ describe('CI workflow', () => {
     expect(ci).toMatch(/node scripts\/merge-coverage\.mjs shards\/\*/);
   });
 
+  it('runs the visual regression in the same Playwright image, and the scripts that make the screenshots use it too', () => {
+    const tag = ci.match(/mcr\.microsoft\.com\/playwright:v([\d.]+)-noble/)?.[1];
+    expect(ci).toMatch(/visual:\s*\n(?:\s*#.*\n)*\s*runs-on/);
+    expect(ci).toMatch(/npm run test:visual\b/);
+    const update = readFileSync(join(root, '.github/workflows/visual-update.yml'), 'utf8');
+    const images = [ci, update, pkg.scripts['test:visual:docker'], pkg.scripts['test:visual:update']]
+      .map((text) => [...text.matchAll(/mcr\.microsoft\.com\/playwright:v([\d.]+)-noble/g)].map((m) => m[1]));
+    for (const found of images) {
+      expect(found.length).toBeGreaterThan(0);
+      for (const t of found) expect(t).toBe(tag);
+    }
+    // the update never runs on main, and commits only the screenshots
+    expect(update).toMatch(/if: github\.ref != 'refs\/heads\/main'/);
+    expect(update).toMatch(/--update-snapshots/);
+    expect(update).toMatch(/git add tests\/visual\/__screenshots__/);
+  });
+
   it('has a job timeout so a hung step cannot run for hours', () => {
     expect(ci).toMatch(/timeout-minutes:\s*\d+/);
   });
