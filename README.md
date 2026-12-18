@@ -56,7 +56,13 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
 - **«Читання»** has no home of its own — its exercises are the tiles on top of each of them — so its tab continues: it
   opens the exercise read last (`lastReading`). «Склади» is one centred column on a wide screen, like the others.
 
-Tests: `tests/e2e/section-homes.spec.js`, `tests/e2e/wide-layout.spec.js`.
+**The letters are in `index.html`**, as the script draws them for a new pupil (by NUSH stages, nothing learned yet).
+They are seen before the ~90 modules load, so the largest content of the page is painted early and nothing under the
+letters jumps down when they are drawn (Lighthouse: LCP and CLS). `renderHome` keeps them when it would draw the same,
+and draws anew with progress or «А–Я». When the letter chips or groups change, copy what the script draws into
+`#letter-groups-container` — `tests/e2e/home-static-letters.spec.js` fails until the two are the same.
+
+Tests: `tests/e2e/section-homes.spec.js`, `tests/e2e/wide-layout.spec.js`, `tests/e2e/home-static-letters.spec.js`.
 
 ### «Що читаємо»
 

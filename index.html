@@ -85,7 +85,64 @@
             <button type="button" class="segmented-btn" data-grouping="alphabet" aria-pressed="false">А–Я</button>
           </div>
         </div>
-        <div class="letter-groups-container" id="letter-groups-container"></div>
+        <!-- The letters as the script draws them for a new pupil (by NUSH stages, nothing learned yet): they are seen
+             before the scripts load, and the page does not jump when the script draws them again with the progress.
+             Kept the same as renderHome by tests/e2e/home-static-letters.spec.js. -->
+        <div class="letter-groups-container" id="letter-groups-container">
+          <div class="letter-group-box" style="--group-accent: #007aff;">
+            <div class="letter-group-label">Етап 1 · <small>Перші голосні та сонорні</small></div>
+            <div class="letter-chips-row">
+              <a href="#/letter/%D0%90/upper" class="letter-chip-btn type-vowel" aria-label="Літера А">А</a>
+              <a href="#/letter/%D0%9E/upper" class="letter-chip-btn type-vowel" aria-label="Літера О">О</a>
+              <a href="#/letter/%D0%A3/upper" class="letter-chip-btn type-vowel" aria-label="Літера У">У</a>
+              <a href="#/letter/%D0%98/upper" class="letter-chip-btn type-vowel" aria-label="Літера И">И</a>
+              <a href="#/letter/%D0%86/upper" class="letter-chip-btn type-vowel" aria-label="Літера І">І</a>
+              <a href="#/letter/%D0%9C/upper" class="letter-chip-btn type-consonant" aria-label="Літера М">М</a>
+              <a href="#/letter/%D0%9D/upper" class="letter-chip-btn type-consonant" aria-label="Літера Н">Н</a>
+            </div>
+          </div>
+          <div class="letter-group-box" style="--group-accent: #30b0c7;">
+            <div class="letter-group-label">Етап 2 · <small>Приголосні та базові склади</small></div>
+            <div class="letter-chips-row">
+              <a href="#/letter/%D0%92/upper" class="letter-chip-btn type-consonant" aria-label="Літера В">В</a>
+              <a href="#/letter/%D0%9B/upper" class="letter-chip-btn type-consonant" aria-label="Літера Л">Л</a>
+              <a href="#/letter/%D0%A1/upper" class="letter-chip-btn type-consonant" aria-label="Літера С">С</a>
+              <a href="#/letter/%D0%9A/upper" class="letter-chip-btn type-consonant" aria-label="Літера К">К</a>
+              <a href="#/letter/%D0%9F/upper" class="letter-chip-btn type-consonant" aria-label="Літера П">П</a>
+              <a href="#/letter/%D0%A0/upper" class="letter-chip-btn type-consonant" aria-label="Літера Р">Р</a>
+              <a href="#/letter/%D0%A2/upper" class="letter-chip-btn type-consonant" aria-label="Літера Т">Т</a>
+              <a href="#/letter/%D0%95/upper" class="letter-chip-btn type-vowel" aria-label="Літера Е">Е</a>
+            </div>
+          </div>
+          <div class="letter-group-box" style="--group-accent: #ff9500;">
+            <div class="letter-group-label">Етап 3 · <small>Дзвінкі, шиплячі та проривні</small></div>
+            <div class="letter-chips-row">
+              <a href="#/letter/%D0%94/upper" class="letter-chip-btn type-consonant" aria-label="Літера Д">Д</a>
+              <a href="#/letter/%D0%97/upper" class="letter-chip-btn type-consonant" aria-label="Літера З">З</a>
+              <a href="#/letter/%D0%91/upper" class="letter-chip-btn type-consonant" aria-label="Літера Б">Б</a>
+              <a href="#/letter/%D0%93/upper" class="letter-chip-btn type-consonant" aria-label="Літера Г">Г</a>
+              <a href="#/letter/%D2%90/upper" class="letter-chip-btn type-consonant" aria-label="Літера Ґ">Ґ</a>
+              <a href="#/letter/%D0%A7/upper" class="letter-chip-btn type-consonant" aria-label="Літера Ч">Ч</a>
+              <a href="#/letter/%D0%A5/upper" class="letter-chip-btn type-consonant" aria-label="Літера Х">Х</a>
+              <a href="#/letter/%D0%96/upper" class="letter-chip-btn type-consonant" aria-label="Літера Ж">Ж</a>
+              <a href="#/letter/%D0%A8/upper" class="letter-chip-btn type-consonant" aria-label="Літера Ш">Ш</a>
+            </div>
+          </div>
+          <div class="letter-group-box" style="--group-accent: #af52de;">
+            <div class="letter-group-label">Етап 4 · <small>Йотовані, африкати та знак м’якшення</small></div>
+            <div class="letter-chips-row">
+              <a href="#/letter/%D0%87/upper" class="letter-chip-btn type-vowel" aria-label="Літера Ї">Ї</a>
+              <a href="#/letter/%D0%99/upper" class="letter-chip-btn type-consonant" aria-label="Літера Й">Й</a>
+              <a href="#/letter/%D0%A6/upper" class="letter-chip-btn type-consonant" aria-label="Літера Ц">Ц</a>
+              <a href="#/letter/%D0%AF/upper" class="letter-chip-btn type-vowel" aria-label="Літера Я">Я</a>
+              <a href="#/letter/%D0%AE/upper" class="letter-chip-btn type-vowel" aria-label="Літера Ю">Ю</a>
+              <a href="#/letter/%D0%84/upper" class="letter-chip-btn type-vowel" aria-label="Літера Є">Є</a>
+              <a href="#/letter/%D0%A9/upper" class="letter-chip-btn type-consonant" aria-label="Літера Щ">Щ</a>
+              <a href="#/letter/%D0%A4/upper" class="letter-chip-btn type-consonant" aria-label="Літера Ф">Ф</a>
+              <a href="#/letter/%D0%AC/upper" class="letter-chip-btn type-sign" aria-label="Знак м’якшення">Ь</a>
+            </div>
+          </div>
+        </div>
         <div class="type-legend" aria-label="Позначення кольорами">
           <span><b class="type-vowel">А</b> голосні</span>
           <span><b class="type-consonant">Б</b> приголосні</span>

@@ -1103,7 +1103,7 @@ function renderHome() {
     ? NUSH_LETTER_GROUPS.map((g, i) => ({ ...g, title: `Етап ${i + 1}`, subtitle: g.title.replace(/^Етап \d+:\s*/, '').replace(/\s*\(.*\)$/, '') }))
     : [{ id: 'alpha', title: 'Усі 33 літери', subtitle: 'від А до Я', accentColor: '#007aff', letters: UKRAINIAN_ALPHABET_ORDER }];
   const container = $('letter-groups-container');
-  container.innerHTML = '';
+  const next = document.createElement('div');
   groups.forEach((group) => {
     const box = document.createElement('div');
     box.className = 'letter-group-box';
@@ -1116,8 +1116,11 @@ function renderHome() {
     row.className = 'letter-chips-row';
     group.letters.forEach((ch) => row.appendChild(letterChip(ch)));
     box.append(label, row);
-    container.appendChild(box);
+    next.appendChild(box);
   });
+  // the same letters as on the page (index.html has them for a new pupil): kept, not drawn again — what the page
+  // showed before the scripts loaded stays its largest content, and nothing is laid out anew
+  if (next.innerHTML !== container.innerHTML.replace(/>\s+</g, '><').trim()) container.replaceChildren(...next.childNodes);
 
   // «Продовжити» where the child stopped, or «Почати з літери А»; a lesson has its own «▶ Продовжити урок»
   const last = Settings.get('lastLetter');
