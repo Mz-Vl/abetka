@@ -73,10 +73,11 @@ test.describe('dark theme', () => {
   }
 });
 
-test('every icon button has an accessible name', async ({ page }) => {
+test('every icon button has an accessible name: an aria-label, or the caption under its icon', async ({ page }) => {
   await page.goto(letterUrl('А', 'upper'));
   const unlabeled = await page.locator('.icon-btn:visible').evaluateAll((els) =>
-    els.filter((el) => !(el.getAttribute('aria-label') || '').trim()).map((el) => el.id || el.outerHTML.slice(0, 60)));
+    els.filter((el) => !(el.getAttribute('aria-label') || el.querySelector('.tool-label')?.textContent || '').trim())
+      .map((el) => el.id || el.outerHTML.slice(0, 60)));
   expect(unlabeled).toEqual([]);
 });
 
