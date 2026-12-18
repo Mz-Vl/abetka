@@ -37,7 +37,7 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
 | For parents | `#/parents` | «Батькам»: links to the progress, the lessons, the settings and the voice check |
 | Lessons | `#/lessons` | lessons of steps — letters, words, reading, the dictation, a чистомовка — managed by a parent or teacher |
 | Settings | `#/settings` | sound, letter order, animation speed, progress reset |
-| For parents | `#/stats` | the child's progress: tips on what to do next, letters learned and started, syllables, words and sentences read, script letters mixed up, maths solved (and how many at the first try), Schulte records, the child's own answers after reading rounds; from «Батькам» and «Твій поступ» |
+| For parents | `#/stats` | the child's progress: tips on what to do next, letters learned and started, syllables, words and sentences read, script letters mixed up, maths solved (and how many at the first try), Schulte records, the child's own answers after reading rounds; from «Батькам» and «Твої успіхи» |
 | Voice check | `#/voice-check` | from «Батькам»: a parent listens how the device voice says single sounds, stretched syllables and slow words before the reading trainer is built |
 
 ### Learning flow
@@ -376,7 +376,7 @@ tests/golden/         geometry baseline captured from the old single-file versio
 
 ## For parents: the child's progress
 
-`#/stats` («Поступ дитини», from «Батькам» → «📊 Відкрити» or «Твій поступ» → «📊 Для батьків») shows what the
+`#/stats` («Успіхи дитини», from «Батькам» → «📊 Відкрити» or «Твої успіхи» → «📊 Для батьків») shows what the
 app already keeps in this browser — nothing leaves the device. `js/data/parent-stats.js`
 (pure, unit-tested) turns a snapshot of the stores into numbers and tips; `js/features/parent-stats.js` draws them.
 

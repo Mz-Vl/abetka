@@ -3,7 +3,7 @@ import { timeText } from '../data/schulte.js';
 import { pluralUk } from '../utils/plural.js';
 
 /**
- * «Поступ дитини» (#/stats): draws parentStats() — tips first, then the numbers by section. letterChip(ch) makes a
+ * «Успіхи дитини» (#/stats): draws parentStats() — tips first, then the numbers by section. letterChip(ch) makes a
  * letter chip (with its status and count, as on the home screen) that opens the letter.
  */
 export function renderParentStats(root, stats, { letterChip }) {
