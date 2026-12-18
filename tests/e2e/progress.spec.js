@@ -14,7 +14,7 @@ test.describe('Progress counter', () => {
     await page.goto('/');
     const counter = page.locator('#progress-counter');
     await expect(counter).toHaveText('0/33');
-    await expect(counter).toHaveAccessibleName('Вивчено 0 з 33 літер. Показати успіхи');
+    await expect(counter).toHaveAccessibleName('0/33 літер вивчено. Показати успіхи');
   });
 
   test('a letter counts once both forms are traced and the game is solved', async ({ page }) => {

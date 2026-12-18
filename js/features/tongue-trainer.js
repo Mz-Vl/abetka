@@ -64,7 +64,9 @@ export class TongueTrainer {
       b.classList.toggle('done', said === all.length);
       b.classList.toggle('some', said > 0 && said < all.length);
       b.setAttribute('aria-pressed', String(b.dataset.letter === this.twister?.letter));
-      b.setAttribute('aria-label', `Чистомовки на ${b.dataset.letter}${said ? `, повторено ${said} з ${all.length}` : ''}`);
+      // «Мм: …» — what the chip shows comes first (Label in Name)
+      const ch = b.dataset.letter;
+      b.setAttribute('aria-label', `${ch}${ch.toLowerCase()}: чистомовки на ${ch}${said ? `, повторено ${said} з ${all.length}` : ''}`);
     });
     this.rhymesEl.querySelectorAll('.tw-rhyme').forEach((b) => {
       const done = TongueProgress.isDone(b.dataset.id);

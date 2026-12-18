@@ -149,7 +149,6 @@ export class ComparisonAndGameController {
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'form-card';
-      card.setAttribute('aria-label', `${form.title}. Натисни, щоб послухати`);
 
       const speakerIcon = document.createElement('span');
       speakerIcon.className = 'form-card-speaker';
@@ -163,12 +162,18 @@ export class ComparisonAndGameController {
 
       const badge = document.createElement('span');
       badge.className = 'form-sublabel';
+      badge.setAttribute('aria-hidden', 'true'); // repeats the title («Велика друкована»): not read twice
       badge.textContent = form.badge;
+      // the name is the title the child sees, then what the tap does (Label in Name)
+      const action = document.createElement('span');
+      action.className = 'visually-hidden';
+      action.textContent = ' — послухати';
 
       card.appendChild(speakerIcon);
       card.appendChild(svg);
       card.appendChild(title);
       card.appendChild(badge);
+      card.appendChild(action);
 
       card.addEventListener('click', () => {
         this.refGrid.querySelectorAll('.form-card').forEach(c => c.classList.remove('highlighted'));

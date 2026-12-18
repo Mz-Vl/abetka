@@ -103,8 +103,8 @@ test.describe('Letters: чистомовки', () => {
     await expect(rhymes(page).nth(1)).not.toHaveClass(/done/);
     await expect(chip(page, 'М')).toHaveClass(/some/);
     await expect(chip(page, 'М')).not.toHaveClass(/done/);
-    await expect(chip(page, 'М')).toHaveAttribute('aria-label', 'Чистомовки на М, повторено 1 з 5');
-    await expect(chip(page, 'Н')).toHaveAttribute('aria-label', 'Чистомовки на Н');
+    await expect(chip(page, 'М')).toHaveAttribute('aria-label', 'Мм: чистомовки на М, повторено 1 з 5');
+    await expect(chip(page, 'Н')).toHaveAttribute('aria-label', 'Нн: чистомовки на Н');
 
     // the next rhyme of the same sound
     await page.locator('#btn-next-tw').click();
@@ -138,7 +138,7 @@ test.describe('Letters: чистомовки', () => {
     // all five said: the letter is ticked, and «Далі» goes to the next sound
     await expect(chip(page, 'М')).toHaveClass(/done/);
     await expect(chip(page, 'М')).not.toHaveClass(/some/);
-    await expect(chip(page, 'М')).toHaveAttribute('aria-label', 'Чистомовки на М, повторено 5 з 5');
+    await expect(chip(page, 'М')).toHaveAttribute('aria-label', 'Мм: чистомовки на М, повторено 5 з 5');
     await expect(page.locator('#tw-rhymes .tw-rhyme.done')).toHaveCount(5);
     const order = await page.locator('#tw-chips .tw-chip').evaluateAll((els) => els.map((el) => el.dataset.letter));
     await page.locator('#btn-next-tw').click();
@@ -174,7 +174,7 @@ test.describe('Letters: чистомовки', () => {
     await page.goto(SAY);
     await expect(rhymes(page).first()).toHaveClass(/done/);
     await expect(rhymes(page).nth(1)).toHaveAttribute('aria-pressed', 'true');
-    await expect(chip(page, 'М')).toHaveAttribute('aria-label', 'Чистомовки на М, повторено 1 з 5');
+    await expect(chip(page, 'М')).toHaveAttribute('aria-label', 'Мм: чистомовки на М, повторено 1 з 5');
   });
 
   test('with every rhyme said «Далі» simply goes on to the next one', async ({ page }) => {

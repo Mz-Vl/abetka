@@ -24,15 +24,17 @@
   <!-- ШАПКА: бренд, прогрес і кнопки-іконки -->
   <header class="app-bar" id="app-header">
     <div class="app-bar-inner">
-      <a class="brand" href="#/" aria-label="Першачок — на головну">
+      <!-- the name is what is seen («Літери Першачок») and where it leads: Label in Name -->
+      <a class="brand" href="#/">
         <span class="brand-badge" id="brand-badge" aria-hidden="true">Аа</span>
         <span class="brand-text">
           <span class="brand-title" id="brand-title">Літери</span>
           <span class="brand-subtitle">Першачок</span>
         </span>
+        <span class="visually-hidden"> — на головну</span>
       </a>
       <span class="app-bar-spacer"></span>
-      <button type="button" class="progress-counter" id="progress-counter" aria-haspopup="dialog" aria-label="Вивчено 0 з 33 літер. Показати успіхи">
+      <button type="button" class="progress-counter" id="progress-counter" aria-haspopup="dialog" aria-label="0/33 літер вивчено. Показати успіхи">
         <svg class="progress-ring" viewBox="0 0 24 24" aria-hidden="true"><circle class="progress-ring-track" cx="12" cy="12" r="9"></circle><circle class="progress-ring-fill" id="progress-ring-fill" cx="12" cy="12" r="9" pathLength="100" stroke-dasharray="0 100"></circle></svg>
         <span id="progress-counter-text">0/33</span>
       </button>
@@ -139,7 +141,7 @@
               <a href="#/letter/%D0%84/upper" class="letter-chip-btn type-vowel" aria-label="Літера Є">Є</a>
               <a href="#/letter/%D0%A9/upper" class="letter-chip-btn type-consonant" aria-label="Літера Щ">Щ</a>
               <a href="#/letter/%D0%A4/upper" class="letter-chip-btn type-consonant" aria-label="Літера Ф">Ф</a>
-              <a href="#/letter/%D0%AC/upper" class="letter-chip-btn type-sign" aria-label="Знак м’якшення">Ь</a>
+              <a href="#/letter/%D0%AC/upper" class="letter-chip-btn type-sign" aria-label="Ь — знак м’якшення">Ь</a>
             </div>
           </div>
         </div>
