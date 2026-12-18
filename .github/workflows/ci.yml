@@ -93,6 +93,29 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
+  lighthouse:
+    # Lighthouse on the built site (the files Pages serves, see scripts/build-site.mjs): a phone, three runs a page,
+    # the median checked against lighthouserc.json. Chrome comes with the runner; the scripts need no npm packages.
+    # The scores go to the job summary, the HTML reports to the lighthouse-report artifact.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Lighthouse (lhci autorun)
+        run: npm run lighthouse
+      - name: Scores to the job summary
+        if: always() && hashFiles('.lighthouseci/reports/manifest.json') != ''
+        run: node scripts/lighthouse-summary.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lighthouse-report
+          path: .lighthouseci/reports/
+          retention-days: 14
+
   coverage:
     # the e2e coverage of all shards together: a table in the job summary, the HTML report as an artifact, and a
     # failure below the minimum in scripts/merge-coverage.mjs

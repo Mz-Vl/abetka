@@ -3,9 +3,13 @@ import { expect } from '@playwright/test';
 export const letterUrl = (letter, step = 'upper') => `/#/letter/${encodeURIComponent(letter)}/${step}`;
 export const digitUrl = (digit) => `/#/math/${digit}`;
 
-/** Stubs speech synthesis: everything the voice would say is collected in window.__spoken. */
-export async function stubSpeech(page) {
-  await page.addInitScript(() => {
+/**
+ * Stubs speech synthesis: everything the voice would say is collected in window.__spoken.
+ * activated — as if the page had already been tapped, so the voice is let speak (speech.js does not try before the
+ * first tap); false — a page just opened by a link.
+ */
+export async function stubSpeech(page, { activated = true } = {}) {
+  await page.addInitScript((activated) => {
     window.__spoken = [];
     window.__rates = [];
     window.__cancels = 0;
@@ -20,8 +24,11 @@ export async function stubSpeech(page) {
       cancel() { window.__cancels += 1; }, resume() {}, pause() {},
     };
     Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+    if (activated) {
+      Object.defineProperty(navigator, 'userActivation', { value: { hasBeenActive: true, isActive: true }, configurable: true });
+    }
     window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
-  });
+  }, activated);
 }
 
 export const spoken = (page) => page.evaluate(() => window.__spoken.join(' | '));
