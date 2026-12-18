@@ -173,7 +173,7 @@ test.describe('Dictation with magnets', () => {
   });
 
   test('«Мої»: every short own word (a picture or not) is in the round, which is topped up to five', async ({ page }) => {
-    await page.goto('/#/settings');
+    await page.goto('/#/own');
     await page.getByRole('textbox', { name: 'Слова' }).fill('лото 🎲\nкіт 🐱\nмалина 🍓\nліс');
     await page.getByRole('button', { name: 'Зберегти' }).click();
     await page.goto('/#/reading/dictation');
@@ -196,7 +196,7 @@ test.describe('Dictation with magnets', () => {
   });
 
   test('«Мої» with only long own words: built from the learned letters, and the note says where to add short ones', async ({ page }) => {
-    await page.goto('/#/settings');
+    await page.goto('/#/own');
     await page.getByRole('textbox', { name: 'Слова' }).fill('малина 🍓\nкартопля 🥔');
     await page.getByRole('button', { name: 'Зберегти' }).click();
     await page.goto('/#/reading/dictation');
@@ -232,8 +232,8 @@ test.describe('Dictation with magnets', () => {
     await expect(page.locator('#dict-pic')).toHaveAttribute('data-picture', '🐒');
     await expect(page.getByRole('button', { name: 'Мої' })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#dict-note')).toHaveText('Твоїх слів для диктанту: 1, ще 4 — з вивчених літер.');
-    // the same list as in the settings
-    await page.goto('/#/settings');
+    // the same list as in «Свої склади й слова»
+    await page.goto('/#/own');
     await expect(page.getByRole('textbox', { name: 'Слова' })).toHaveValue('мавпа 🐒');
     // back at the dictation the field is still open; the button closes it
     await page.goto('/#/reading/dictation');

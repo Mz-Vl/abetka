@@ -158,7 +158,7 @@ test.describe('reading: sentences, word by word', () => {
     await learn(page, STAGES_1_2);
     await page.addInitScript(() => localStorage.setItem('abetka-settings-v1', JSON.stringify({ readingLetters: 'own' })));
     await page.goto('/#/reading/sentences');
-    await expect(page.locator('#sent-note')).toHaveText('Своїх речень для цієї вправи ще немає — додайте їх у Налаштуваннях. Поки читаємо з вивчених літер.');
+    await expect(page.locator('#sent-note')).toHaveText('Своїх речень для цієї вправи ще немає — додайте їх у розділі «Батькам» → Свої склади й слова. Поки читаємо з вивчених літер.');
     await expect(words(page).first()).toBeVisible();
   });
 

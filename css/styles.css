@@ -432,6 +432,9 @@ b.legend-count { color: #3a1f00; background: #ffb340; border-radius: 50%; font-s
 .lesson-card-title { flex: 1 1 180px; font-size: 19px; font-weight: 700; color: var(--success-text); }
 
 /* 6. LETTER SCREEN */
+.swipe-tip { margin: 14px 0 0; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--primary-soft); color: var(--tip-text); font-size: 14px; font-weight: 600; }
+.swipe-tip[hidden] { display: none; }
+.swipe-tip-ok { margin-left: 6px; padding: 4px 10px; border: 0; border-radius: 999px; background: var(--primary); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .letter-bar {
   display: flex; align-items: center; gap: 8px;
   background: var(--bg-card); border-radius: var(--radius-lg); padding: 10px; box-shadow: var(--shadow-sm);
@@ -742,7 +745,7 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 }
 @media (min-width: 700px) {
   .screen[data-screen="home"], .screen[data-screen="math"] { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); align-items: stretch; }
-  .parents-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); align-items: stretch; }
+  .parents-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); align-items: stretch; }
   .screen[data-screen="home"] > :not(.line-card), .screen[data-screen="math"] > :not(.line-card) { grid-column: 1 / -1; }
 }
 
@@ -1152,6 +1155,8 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .setting-text { flex: 1 1 240px; }
 .setting-name { font-size: 17px; font-weight: 600; }
 .setting-hint { font-size: 13px; color: var(--text-muted); font-weight: 500; margin-top: 2px; }
+.own-reading { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding-bottom: 12px; }
+.own-reading .stats-intro { flex: 1 1 100%; margin-bottom: 4px; }
 .own-field { flex: 1 1 100%; display: flex; flex-direction: column; gap: 4px; }
 .own-label { font-size: 14px; font-weight: 700; color: var(--text-muted); }
 .own-field textarea {
@@ -1248,7 +1253,6 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .picks-sentence[aria-pressed="true"] { border: 3px solid var(--primary); box-shadow: 0 3px 0 var(--primary-hover); }
 .picks-sentence:focus-visible { outline: 3px solid var(--primary-soft); outline-offset: 2px; }
 #picks-chosen .pick-chip { font-family: var(--font-sans); font-size: 16px; font-weight: 700; text-align: left; }
-.settings-tip { margin: 8px 0 10px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--primary-soft); color: var(--tip-text); font-size: 14px; font-weight: 600; }
 
 /* READING — blending two sounds: the letters fill with colour as the finger slides under them */
 /* «Склади»: where the syllables come from, the panel to change it, and the row of the round */

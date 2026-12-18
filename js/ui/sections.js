@@ -16,7 +16,7 @@ const SCREEN_SECTION = {
   home: 'letters', letter: 'letters', scriptfind: 'letters', tongue: 'letters',
   reading: 'reading', ladder: 'reading', sylwords: 'reading', pictures: 'reading', sentences: 'reading', dictation: 'reading', pick: 'reading', pickwords: 'reading', picksentences: 'reading',
   math: 'math', digit: 'math', numline: 'math', count: 'math', neighbors: 'math', shapes: 'math', examples: 'math', compare: 'math', bonds: 'math', scales: 'math', schulte: 'math',
-  parents: 'parents', lessons: 'parents', settings: 'parents', stats: 'parents', voicecheck: 'parents',
+  parents: 'parents', own: 'parents', lessons: 'parents', settings: 'parents', stats: 'parents', voicecheck: 'parents',
 };
 
 /** Section key for a router screen: 'letters', 'reading', 'math', 'parents' or 'app'. */

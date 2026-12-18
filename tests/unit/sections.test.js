@@ -7,7 +7,7 @@ describe('sections: one for each tab', () => {
     for (const screen of ['reading', 'ladder', 'sylwords', 'pictures', 'sentences', 'dictation', 'pick', 'pickwords', 'picksentences']) expect(sectionOf(screen)).toBe('reading');
     for (const screen of ['math', 'digit', 'numline', 'count', 'neighbors', 'shapes', 'examples', 'compare', 'bonds', 'scales', 'schulte']) expect(sectionOf(screen)).toBe('math');
     // what the grown-up sets up
-    for (const screen of ['parents', 'lessons', 'settings', 'stats', 'voicecheck']) expect(sectionOf(screen)).toBe('parents');
+    for (const screen of ['parents', 'own', 'lessons', 'settings', 'stats', 'voicecheck']) expect(sectionOf(screen)).toBe('parents');
   });
 
   it('the header names a section exactly as its tab does', () => {

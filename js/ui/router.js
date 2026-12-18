@@ -29,8 +29,11 @@
  *   #/say, #/say/<letter>     — чистомовки: the voice says a line, the child says it after it
  *   #/reading/…/lesson, #/say/<letter>/lesson — the same exercise as a step of the active lesson (its letters)
  *   #/lessons                — lessons
+ *   #/parents                — «Батькам»: links to everything for the grown-up
+ *   #/own                    — the parent's own syllables, words and sentences for reading
  *   #/settings               — settings
- *   #/voice-check            — a parent checks how the device voice says sounds (not in the menu)
+ *   #/stats                  — the child's progress («Успіхи дитини»)
+ *   #/voice-check            — a parent checks how the device voice says sounds
  */
 export const STEPS = ['upper', 'lower', 'forms', 'game', 'words'];
 
@@ -73,6 +76,7 @@ export function parseHash(hash, isKnownLetter = () => true) {
     return { screen: 'reading' };
   }
   if (parts[0] === 'parents') return { screen: 'parents' };
+  if (parts[0] === 'own') return { screen: 'own' };
   if (parts[0] === 'settings') return { screen: 'settings' };
   if (parts[0] === 'stats') return { screen: 'stats' };
   if (parts[0] === 'voice-check') return { screen: 'voicecheck' };

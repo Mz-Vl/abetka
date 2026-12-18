@@ -112,11 +112,12 @@ test.describe('Tab bar', () => {
     await expect(tabs.getByRole('link', { name: 'Батькам' })).toHaveAttribute('aria-current', 'page');
   });
 
-  test('«Батькам» leads to the progress, the lessons, the settings and the voice check; the tab stays current there', async ({ page }) => {
+  test('«Батькам» leads to the progress, the own lists, the lessons, the settings and the voice check; the tab stays current there and «Назад» leads back', async ({ page }) => {
     await page.goto('/#/parents');
     const tabs = page.getByRole('navigation', { name: 'Розділи' });
     for (const [link, url, heading] of [
       ['📊 Відкрити', /#\/stats$/, 'Успіхи дитини'],
+      ['✏️ Додати', /#\/own$/, 'Свої склади й слова'],
       ['📚 Уроки', /#\/lessons$/, 'Уроки'],
       ['⚙️ Змінити', /#\/settings$/, 'Налаштування'],
       ['🔊 Перевірити', /#\/voice-check$/, null],
@@ -126,7 +127,18 @@ test.describe('Tab bar', () => {
       await expect(page).toHaveURL(url);
       if (heading) await expect(page.getByRole('heading', { name: heading, level: 1 })).toBeVisible();
       await expect(tabs.getByRole('link', { name: 'Батькам' })).toHaveAttribute('aria-current', 'page');
+      if (!heading) continue;
+      await page.locator('.screen:not([hidden])').getByRole('link', { name: 'До розділу «Батькам»' }).click();
+      await expect(page).toHaveURL(/#\/parents$/);
     }
+  });
+
+  test('the settings hold only what is set once: no progress, no own lists, no tips', async ({ page }) => {
+    await page.goto('/#/settings');
+    const settings = page.locator('#screen-settings');
+    await expect(settings.locator('.setting-name')).toHaveText(['Озвучення', 'Швидкість анімації', 'Порядок літер', 'Тема', 'Без інтернету', 'Прогрес']);
+    await expect(settings.getByRole('textbox')).toHaveCount(0);
+    await expect(settings.getByRole('link', { name: '📊 Відкрити' })).toHaveCount(0);
   });
 
   test('the reading screens have no button back to the letters: the reading tab is their home', async ({ page }) => {

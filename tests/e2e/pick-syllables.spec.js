@@ -88,15 +88,15 @@ test.describe('reading: own syllables picked on the «Склади» screen («�
     seen.slice(1).forEach((s, i) => expect(s).not.toBe(seen[i]));
   });
 
-  test('the picks are the own syllables of the settings: saved at once, kept after a reload', async ({ page }) => {
+  test('the picks are the own syllables of «Свої склади й слова»: saved at once, kept after a reload', async ({ page }) => {
     await page.goto('/#/reading/pick');
     await syl(page, 'ра').click();
     await syl(page, 'ру').click();
     await page.reload();
     await expect(chosen(page).getByRole('button')).toHaveText(['ра×', 'ру×']);
-    await page.goto('/#/settings');
+    await page.goto('/#/own');
     await expect(page.getByRole('textbox', { name: 'Склади' })).toHaveValue('ра, ру');
-    // and back: what the settings saved is picked here
+    // and back: what «Свої склади й слова» saved is picked here
     await page.getByRole('textbox', { name: 'Склади' }).fill('ру, ал');
     await page.getByRole('button', { name: 'Зберегти' }).click();
     await page.goto('/#/reading/pick');
@@ -112,7 +112,7 @@ test.describe('reading: own syllables picked on the «Склади» screen («�
     });
     await page.goto('/#/reading/pick');
     await syl(page, 'ла').click();
-    await page.goto('/#/settings');
+    await page.goto('/#/own');
     await expect(page.getByRole('textbox', { name: 'Слова' })).toHaveValue('лампа 💡');
     await expect(page.getByRole('textbox', { name: 'Склади' })).toHaveValue('ла');
   });
