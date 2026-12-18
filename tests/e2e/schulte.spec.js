@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.js';
-import { spoken, stubSpeech } from './helpers.js';
+import { spoken, stubSpeech, statsRow } from './helpers.js';
 
 test.beforeEach(async ({ page }) => {
   await stubSpeech(page);
@@ -85,7 +85,8 @@ test.describe('Maths: the Schulte table', () => {
     await expect(clock(page)).toHaveText('3 с');
 
     await page.goto('/#/math');
-    await expect(page.locator('#schulte-done-count')).toHaveText('Таблиць пройдено: 1 ⭐ · рекорд 1–16: 3 с');
+    await expect(page.locator('#schulte-done-count')).toHaveText('⭐ 1');
+    await expect(await statsRow(page, 'Математика', 'Таблиця Шульте 1–16')).toHaveText('1 раз · найкраще 3 с');
   });
 
   test('a wrong tap shakes and says only which number it was — not which to find; no cell calls', async ({ page }) => {
@@ -128,7 +129,8 @@ test.describe('Maths: the Schulte table', () => {
     await expect(page.locator('#schulte-grid .schulte-cell')).toHaveCount(16);
     await expect(page.locator('#schulte-best')).toBeHidden();
     await page.goto('/#/math');
-    await expect(page.locator('#schulte-done-count')).toHaveText('Таблиць пройдено: 1 ⭐ · рекорд 1–9: 16 с');
+    await expect(page.locator('#schulte-done-count')).toHaveText('⭐ 1');
+    await expect(await statsRow(page, 'Математика', 'Таблиця Шульте 1–9')).toHaveText('1 раз · найкраще 16 с');
   });
 
   test('a faster table is a new record, a slower one shows the record to beat', async ({ page }) => {
@@ -192,7 +194,8 @@ test.describe('Maths: the Schulte table', () => {
     await expect(hint(page)).toHaveText(TASK);
     await expect(page.locator('#schulte-best')).toBeHidden();
     await page.goto('/#/math');
-    await expect(page.locator('#schulte-done-count')).toHaveText('Таблиць пройдено: 1 ⭐ · рекорд 16–1: 15 с');
+    await expect(page.locator('#schulte-done-count')).toHaveText('⭐ 1');
+    await expect(await statsRow(page, 'Математика', 'Таблиця Шульте 16–1')).toHaveText('1 раз · найкраще 15 с');
   });
 
   test('by tens: 10, 20 … 90 in a 3×3 table, said in words; kept after a reload', async ({ page }) => {
@@ -218,7 +221,8 @@ test.describe('Maths: the Schulte table', () => {
     await expect(cells).toHaveCount(9);
     await expect(page.locator('#schulte-best')).toHaveText('Рекорд: 9 с');
     await page.goto('/#/math');
-    await expect(page.locator('#schulte-done-count')).toHaveText('Таблиць пройдено: 1 ⭐ · рекорд 10–90: 9 с');
+    await expect(page.locator('#schulte-done-count')).toHaveText('⭐ 1');
+    await expect(await statsRow(page, 'Математика', 'Таблиця Шульте 10–90')).toHaveText('1 раз · найкраще 9 с');
   });
 
   test('by hundreds, backwards: 1600 first; every number fits its cell', async ({ page }) => {

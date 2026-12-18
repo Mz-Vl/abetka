@@ -17,7 +17,7 @@ import { CompareTrainer } from './features/compare-trainer.js';
 import { CountTrainer } from './features/count-trainer.js';
 import { NeighborsTrainer } from './features/neighbors-trainer.js';
 import { ShapesTrainer } from './features/shapes-trainer.js';
-import { SCHULTE_KEYS, schulteKeyLabel, timeText } from './data/schulte.js';
+import { SCHULTE_KEYS } from './data/schulte.js';
 import { BondsTrainer } from './features/bonds-trainer.js';
 import { ScalesTrainer } from './features/scales-trainer.js';
 import { SchulteTrainer } from './features/schulte-trainer.js';
@@ -25,7 +25,6 @@ import { ScriptFindTrainer } from './features/script-find.js';
 import { TongueTrainer } from './features/tongue-trainer.js';
 import { TWISTERS, twisterOf } from './data/tongue-twisters.js';
 import { TongueProgress } from './state/tongue-progress.js';
-import { trickyLetters } from './data/script-find.js';
 import { ScriptProgress } from './state/script-progress.js';
 import { WordTrainer } from './features/word-trainer.js';
 import { renderVoiceCheck } from './features/voice-check.js';
@@ -238,6 +237,9 @@ function render() {
     if (el.dataset.nav === tab) el.setAttribute('aria-current', 'page');
     else el.removeAttribute('aria-current');
   });
+  // «Продовжити»: where the child was in maths and in reading
+  rememberMath(route);
+  rememberReading(route);
 
   if (route.screen !== 'digit') digitTrainer.stopLoop();
   if (route.screen !== 'numline') lineTrainer.stopLoop();
@@ -408,10 +410,10 @@ function render() {
     if (route.screen === 'pick') syllablePicker.open();
     if (route.screen === 'pickwords') wordPicker.open();
     if (route.screen === 'picksentences') sentencePicker.open();
-    if (route.screen === 'math') renderMath();
+    if (route.screen === 'math' || route.screen === 'digits') renderMath();
     if (route.screen === 'voicecheck') renderVoiceCheck($('voicecheck-groups'), $('voicecheck-voice-name'));
     if (route.screen === 'stats') renderStats();
-    document.title = pageTitle(route.screen, { home: 'Літери', parents: 'Батькам', own: 'Свої склади й слова', lessons: 'Уроки', settings: 'Налаштування', voicecheck: 'Перевірка голосу', stats: 'Успіхи дитини', pick: 'Свої склади', pickwords: 'Свої слова', picksentences: 'Свої речення' }[route.screen]);
+    document.title = pageTitle(route.screen, { home: 'Літери', digits: 'Цифри', parents: 'Батькам', own: 'Свої склади й слова', lessons: 'Уроки', settings: 'Налаштування', voicecheck: 'Перевірка голосу', stats: 'Успіхи дитини', pick: 'Свої склади', pickwords: 'Свої слова', picksentences: 'Свої речення' }[route.screen]);
     if (screenChanged) window.scrollTo({ top: 0 });
   }
   renderLessonSteps();
@@ -881,21 +883,6 @@ function blendNote(note, count, own = false) {
   note.hidden = false;
 }
 
-function renderReadingCount() {
-  const syllables = ReadingProgress.syllablesRead();
-  const words = ReadingProgress.wordsRead();
-  const sentences = ReadingProgress.sentencesRead();
-  const parts = [];
-  if (syllables) parts.push(`${syllables} ${pluralUk(syllables, ['склад', 'склади', 'складів'])}`);
-  if (words) parts.push(`${words} ${pluralUk(words, ['слово', 'слова', 'слів'])}`);
-  if (sentences) parts.push(`${sentences} ${pluralUk(sentences, ['речення', 'речення', 'речень'])}`);
-  const el = $('reading-count');
-  el.hidden = !parts.length;
-  // «2 склади і 1 слово», «2 склади, 1 слово і 3 речення»
-  const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} і ${parts.at(-1)}` : parts.join('');
-  el.textContent = `Прочитано ${list} ⭐`;
-}
-
 document.querySelectorAll('[data-reading-letters]').forEach((btn) => btn.addEventListener('click', () => {
   const mode = btn.dataset.readingLetters;
   if (mode === 'chosen' && !chosenLetters().length) {
@@ -938,7 +925,6 @@ const sentencePicker = new SentencePicker({
 });
 ladderTrainer.withPictures = wordPictures.get;
 syllableWordTrainer.withPictures = wordPictures.get;
-blendTrainer.onRead = renderReadingCount;
 $('btn-blend-edit').addEventListener('click', () => {
   blendEditorOpen = !blendEditorOpen;
   applyReadingLetters();
@@ -947,10 +933,6 @@ document.querySelectorAll('[data-blend-kind]').forEach((btn) => btn.addEventList
   Settings.set({ blendKind: btn.dataset.blendKind });
   applyReadingLetters();
 }));
-ladderTrainer.onRead = renderReadingCount;
-syllableWordTrainer.onRead = renderReadingCount;
-pictureTrainer.onRead = renderReadingCount;
-dictationTrainer.onRead = renderReadingCount;
 dictationTrainer.setScript(Settings.get('dictationScript'));
 dictationTrainer.onScript = (on) => Settings.set({ dictationScript: on });
 /**
@@ -970,7 +952,6 @@ dictationTrainer.onAddWord = (text) => {
   applyReadingLetters();
   return { word: fit[0].word };
 };
-sentenceTrainer.onRead = renderReadingCount;
 /**
  * «✏️ Свої» on the reading exercises: a syllable, word or sentence typed right there goes to the own lists (as in the
  * settings), the exercise switches to «Мої» and reads it first. check — what the exercise needs of a word.
@@ -1081,16 +1062,11 @@ const trainerOf = (screen) => ({ reading: blendTrainer, ladder: ladderTrainer, s
   };
 });
 
-/** «Писані літери» on the home screen: letters found at the first try and the ones mixed up most. */
-function renderScriptFindCount() {
-  const found = ScriptProgress.found();
-  const tricky = trickyLetters(ScriptProgress.stats());
-  const el = $('sf-count-home');
-  el.hidden = !found && !tricky.length;
-  el.textContent = [
-    `Знайдено з першого разу: ${found.toLocaleString('uk-UA')} ⭐`,
-    tricky.length ? `важче впізнати: ${tricky.join(', ')}` : '',
-  ].filter(Boolean).join(' · ');
+/** The ⭐ count on a tile of a section home: hidden while there is nothing to count. */
+function setTileCount(id, n, of = null) {
+  const el = $(id);
+  el.hidden = !n;
+  el.textContent = `⭐ ${n.toLocaleString('uk-UA')}${of ? ` з ${of}` : ''}`;
 }
 
 function renderHome() {
@@ -1117,22 +1093,20 @@ function renderHome() {
     container.appendChild(box);
   });
 
+  // «Продовжити» where the child stopped, or «Почати з літери А»; a lesson has its own «▶ Продовжити урок»
   const last = Settings.get('lastLetter');
   const cont = $('btn-continue');
-  cont.hidden = !isKnownLetter(last);
-  if (isKnownLetter(last)) {
-    cont.href = letterHref(last, Settings.get('lastStep'));
-    $('text-continue').textContent = `Продовжити: ${letterName(last)}`;
-  }
+  const known = isKnownLetter(last);
+  cont.href = known ? letterHref(last, Settings.get('lastStep')) : letterHref('А', 'upper');
+  $('text-continue').textContent = known ? `Продовжити: ${letterName(last)}` : 'Почати з літери А';
 
-  renderReadingCount();
-  renderScriptFindCount();
-  const said = TongueProgress.count();
-  $('tw-count-home').hidden = !said;
-  $('tw-count-home').textContent = `Повторено чистомовок: ${said} з ${TWISTERS.length} ⭐`;
+  // script letters found at the first try (the ones mixed up are told to the grown-up in «Успіхи дитини»)
+  setTileCount('sf-count-home', ScriptProgress.found());
+  setTileCount('tw-count-home', TongueProgress.count(), TWISTERS.length);
 
   const lesson = activeLesson();
   $('home-lesson').hidden = !lesson;
+  cont.hidden = Boolean(lesson);
   if (lesson) {
     $('home-lesson-title').textContent = `📚 Урок «${lesson.name}»`;
     const row = $('home-lesson-letters');
@@ -1174,46 +1148,57 @@ function digitChip(d) {
   return a;
 }
 
+// The reading exercises and their addresses. Reading has no home screen of its own — its exercises are the tiles on
+// top of each of them — so the «Читання» tab itself continues: it opens the exercise the child read last.
+const READING_EXERCISES = {
+  reading: '#/reading', ladder: '#/reading/ladder', sylwords: '#/reading/words',
+  pictures: '#/reading/pictures', sentences: '#/reading/sentences', dictation: '#/reading/dictation',
+};
+function rememberReading(route) {
+  if (READING_EXERCISES[route.screen]) Settings.set({ lastReading: route.screen });
+  const href = READING_EXERCISES[Settings.get('lastReading')] || READING_EXERCISES.reading;
+  document.querySelectorAll('[data-nav="reading"]').forEach((a) => { a.href = href; });
+}
+
+// The maths exercises: the screen, its address and its name on «Продовжити».
+const MATH_EXERCISES = {
+  count: ['#/math/count', 'Лічба'], neighbors: ['#/math/neighbors', 'Сусіди числа'], shapes: ['#/math/shapes', 'Фігури'],
+  numline: ['#/math/line', 'Числовий промінь'], examples: ['#/math/examples', 'Приклади'], compare: ['#/math/compare', 'Порівняння'],
+  bonds: ['#/math/bonds', 'Склад числа'], scales: ['#/math/scales', 'Склад числа: терези'], schulte: ['#/math/schulte', 'Таблиця Шульте'],
+};
+
+/** Remembers the maths exercise (or digit) the child is in, for «Продовжити» on the maths home. */
+function rememberMath(route) {
+  if (route.screen === 'digit') Settings.set({ lastMath: `digit:${route.digit}` });
+  else if (MATH_EXERCISES[route.screen]) Settings.set({ lastMath: route.screen });
+}
+
+/** «Продовжити: Лічба» / «Продовжити: цифра 3», or «Почати з цифри 1» for a new pupil. */
+function mathContinue() {
+  const last = Settings.get('lastMath') || '';
+  const digit = /^digit:(\d)$/.exec(last);
+  if (digit) return [digitHref(digit[1]), `Продовжити: цифра ${digit[1]}`];
+  if (MATH_EXERCISES[last]) return [MATH_EXERCISES[last][0], `Продовжити: ${MATH_EXERCISES[last][1]}`];
+  return [digitHref(DIGIT_ORDER[0]), `Почати з цифри ${DIGIT_ORDER[0]}`];
+}
+
 function renderMath() {
   const row = $('digit-chips');
   row.innerHTML = '';
   DIGIT_ORDER.forEach((d) => row.appendChild(digitChip(d)));
-  const solved = MathProgress.lineSolved();
-  $('line-solved-count').hidden = !solved;
-  $('line-solved-count').textContent = `Розв’язано на промені: ${solved.toLocaleString('uk-UA')} ⭐`;
-  const ex = MathProgress.examples();
-  $('examples-solved-count').hidden = !ex.solved;
-  $('examples-solved-count').textContent = `Розв’язано прикладів: ${ex.solved.toLocaleString('uk-UA')} ⭐`
-    + (ex.best >= 2 ? ` · найбільше поспіль: ${ex.best.toLocaleString('uk-UA')}` : '');
-  const cnt = MathProgress.task('count');
-  $('count-solved-count').hidden = !cnt.solved;
-  $('count-solved-count').textContent = `Пораховано: ${cnt.solved.toLocaleString('uk-UA')} ⭐`
-    + (cnt.best >= 2 ? ` · найбільше поспіль: ${cnt.best.toLocaleString('uk-UA')}` : '');
-  const nb = MathProgress.task('neighbors');
-  $('neighbors-solved-count').hidden = !nb.solved;
-  $('neighbors-solved-count').textContent = `Знайдено сусідів: ${nb.solved.toLocaleString('uk-UA')} ⭐`
-    + (nb.best >= 2 ? ` · найбільше поспіль: ${nb.best.toLocaleString('uk-UA')}` : '');
-  const sh = MathProgress.task('shapes');
-  $('shapes-solved-count').hidden = !sh.solved;
-  $('shapes-solved-count').textContent = `Завдань із фігурами: ${sh.solved.toLocaleString('uk-UA')} ⭐`
-    + (sh.best >= 2 ? ` · найбільше поспіль: ${sh.best.toLocaleString('uk-UA')}` : '');
-  const cmp = MathProgress.task('compare');
-  $('compare-solved-count').hidden = !cmp.solved;
-  $('compare-solved-count').textContent = `Порівняно пар: ${cmp.solved.toLocaleString('uk-UA')} ⭐`
-    + (cmp.best >= 2 ? ` · найбільше поспіль: ${cmp.best.toLocaleString('uk-UA')}` : '');
-  const bonds = MathProgress.task('bonds');
-  $('bonds-solved-count').hidden = !bonds.solved;
-  $('bonds-solved-count').textContent = `Складено чисел: ${bonds.solved.toLocaleString('uk-UA')} ⭐`
-    + (bonds.best >= 2 ? ` · найбільше поспіль: ${bonds.best.toLocaleString('uk-UA')}` : '');
-  const scales = MathProgress.task('scales');
-  $('scales-solved-count').hidden = !scales.solved;
-  $('scales-solved-count').textContent = `Врівноважено терезів: ${scales.solved.toLocaleString('uk-UA')} ⚖️`
-    + (scales.best >= 2 ? ` · найбільше поспіль: ${scales.best.toLocaleString('uk-UA')}` : '');
-  const tables = SCHULTE_KEYS.map((key) => [key, MathProgress.schulte(key)]);
-  const done = tables.reduce((sum, [, t]) => sum + t.done, 0);
-  $('schulte-done-count').hidden = !done;
-  $('schulte-done-count').textContent = `Таблиць пройдено: ${done.toLocaleString('uk-UA')} ⭐`
-    + tables.filter(([, t]) => t.best).map(([key, t]) => ` · рекорд ${schulteKeyLabel(key)}: ${timeText(t.best)}`).join('');
+  const [href, label] = mathContinue();
+  $('btn-math-continue').href = href;
+  $('text-math-continue').textContent = label;
+  // the ⭐ on the tiles; the records and the streaks are for the grown-up, in «Успіхи дитини»
+  setTileCount('digits-count', DIGIT_ORDER.filter((d) => MathProgress.times(d)).length, DIGIT_ORDER.length);
+  setTileCount('count-solved-count', MathProgress.task('count').solved);
+  setTileCount('neighbors-solved-count', MathProgress.task('neighbors').solved);
+  setTileCount('shapes-solved-count', MathProgress.task('shapes').solved);
+  setTileCount('line-solved-count', MathProgress.lineSolved());
+  setTileCount('examples-solved-count', MathProgress.examples().solved);
+  setTileCount('compare-solved-count', MathProgress.task('compare').solved);
+  setTileCount('bonds-solved-count', MathProgress.task('bonds').solved + MathProgress.task('scales').solved);
+  setTileCount('schulte-done-count', SCHULTE_KEYS.reduce((sum, key) => sum + MathProgress.schulte(key).done, 0));
 }
 
 // ---------- Maths: examples ----------

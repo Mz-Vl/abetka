@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.js';
-import { spoken, stubSpeech } from './helpers.js';
+import { spoken, stubSpeech, statsRow } from './helpers.js';
 
 /** Letters the child has started: the ladder takes its words from them. */
 async function learn(page, letters) {
@@ -95,8 +95,7 @@ test.describe('reading: the word ladder', () => {
     await page.getByRole('button', { name: 'Далі' }).click();
     await expect(page.locator('#ladder-count')).toHaveText('2 / 3');
     await expect(rungs(page)).toHaveCount(2);
-    await page.goto('/#/');
-    await expect(page.locator('#reading-count')).toHaveText('Прочитано 1 слово ⭐');
+    await expect(await statsRow(page, 'Читання', 'Слова')).toHaveText('1 слово');
   });
 
   test('a round of three words ends with praise; the voice never says a single sound', async ({ page }) => {
@@ -133,14 +132,14 @@ test.describe('reading: the word ladder', () => {
     await expect(rungs(page)).toHaveCount(3);
   });
 
-  test('the home card counts syllables and words; «Усі» is shared with the syllables', async ({ page }) => {
+  test('«Успіхи дитини» count syllables and words; «Усі» is shared with the syllables', async ({ page }) => {
     await page.addInitScript(() => {
       if (sessionStorage.getItem('seeded')) return;
       sessionStorage.setItem('seeded', '1');
       localStorage.setItem('abetka-reading-v1', JSON.stringify({ blend: 2, ladder: 5 }));
     });
-    await page.goto('/#/');
-    await expect(page.locator('#reading-count')).toHaveText('Прочитано 2 склади і 5 слів ⭐');
+    await expect(await statsRow(page, 'Читання', 'Склади')).toHaveText('2 склади');
+    await expect(await statsRow(page, 'Читання', 'Слова')).toHaveText('5 слів');
     await page.goto('/#/reading/ladder');
     await page.getByRole('button', { name: 'Усі' }).click();
     await expect(page.locator('#ladder-note')).toBeHidden();

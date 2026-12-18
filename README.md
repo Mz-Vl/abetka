@@ -14,11 +14,12 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
 
 | Screen | Route | What is there |
 |---|---|---|
-| Home | `#/` | letter picker, progress, "Continue", current lesson |
+| Home («Літери») | `#/` | «Продовжити: літера «М»» (or «Почати з літери А»), the current lesson, the letter picker, tiles «Чистомовки» and «Писані літери» |
 | Letter | `#/letter/А/<step>` | 5 steps: `upper` → `lower` → `forms` → `game` → `words` |
 | Чистомовки | `#/say`, `#/say/<letter>`, `#/say/<letter>/<n>` | short rhymes on one sound («Ма-ма-ма — в нас іде зима.»): the voice says a line, the child says it after it |
 | Script letters | `#/script` | the whole script alphabet in a table: hear a letter, see it printed, find its script form |
-| Maths | `#/math` | digits 0–9 in the school order (1 … 9, 0) with how many times each was written |
+| Maths | `#/math` | «Продовжити: Лічба» / «…: цифра 3» (or «Почати з цифри 1») and nine tiles: «Цифри» and the eight exercises |
+| Digits | `#/math/digits` | digits 0–9 in the school order (1 … 9, 0) with how many times each was written |
 | Digit | `#/math/<0–9>` | how to write the digit: morph → strokes → trace, then the next digit |
 | Counting | `#/math/count` | how many objects: 1–10 (or 11–20) in rows of five, pick the number on a pad |
 | Neighbours | `#/math/neighbors` | «? 7 ?»: the number before, then the one after, picked on a pad |
@@ -40,6 +41,22 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
 | Settings | `#/settings` | only what is set once: sound, animation speed, letter order, theme, offline, progress reset |
 | For parents | `#/stats` | the child's progress: tips on what to do next, letters learned and started, syllables, words and sentences read, script letters mixed up, maths solved (and how many at the first try), Schulte records, the child's own answers after reading rounds; from «Батькам» and «Твої успіхи» |
 | Voice check | `#/voice-check` | from «Батькам»: a parent listens how the device voice says single sounds, stretched syllables and slow words before the reading trainer is built |
+
+### Section homes
+
+«Літери» and «Математика» open on one template (`.section-home` in `index.html`, `css/styles.css`):
+
+- **«Продовжити» on top:** where the child stopped — the letter and its step (`lastLetter`, `lastStep`), the maths
+  exercise or digit (`lastMath`). A new pupil sees «Почати з літери А» / «Почати з цифри 1». With a lesson on, the lesson
+  card has its own «▶ Продовжити урок» and the letters' one is hidden.
+- **The exercises as tiles:** a picture, one or two words and a «⭐ N» count (hidden while there is nothing to count),
+  three in a row on a phone, all in one row on a wide screen. Records, runs without mistakes and the letters mixed up are
+  for the grown-up, in «Успіхи дитини».
+- **«ℹ️ Для батьків: що тут є»** at the bottom, folded: what each exercise is for.
+- **«Читання»** has no home of its own — its exercises are the tiles on top of each of them — so its tab continues: it
+  opens the exercise read last (`lastReading`). «Склади» is one centred column on a wide screen, like the others.
+
+Tests: `tests/e2e/section-homes.spec.js`, `tests/e2e/wide-layout.spec.js`.
 
 ### Learning flow
 
@@ -73,7 +90,7 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
   fade and one big arc from the first number to the frog shows the whole move («+3», «−2»). «Дивись»: the frog jumps by itself, the jumps are counted
   aloud and the answer is said («Два плюс три — буде п’ять!»). «Спробуй» (open after watching): the child taps the
   number the frog jumps to; skipping a step or the wrong way gets a hint. Examples are random within 10 (b ≥ 1,
-  never the same twice in a row); «+», «−» or both. Solved examples are counted on the maths screen.
+  never the same twice in a row); «+», «−» or both. Solved examples are counted on the «Числовий промінь» tile.
   «10 / 20» picks the range (kept in the settings, `mathMax`, shared with «Приклади»). Within 20 the examples are in the second ten (the sum,
   or the first number when subtracting, is 11–20; at most 10 jumps), so going over ten (8 + 5, 13 − 6) comes up
   often. The line still shows 11 numbers — the stretch the example sits in the middle of (8 + 5 → 6–16), with the
@@ -84,7 +101,7 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
   voice does not count for the child. A wrong number is red for a moment and stays a button; the hint never tells the
   number, nor whether there are more or fewer: count again touching each one, and from the second mistake (more than a
   row) «У повному рядку — 5. Рахуй рядками». The right number: «Правильно! Сім.». Counted in `abetka-math-v1`
-  (`count`) like the examples, shown on the maths screen and to the parent («Лічба»; a tip after 5 solved with fewer
+  (`count`) like the examples, shown on the «Лічба» tile and to the parent («Лічба»; a tip after 5 solved with fewer
   than 60 % at the first try). «10 / 20» is the same setting as in the other maths: within 20 there are 11–20 objects
   and the pad is 1–20 (`js/data/count.js`, `js/features/count-trainer.js`). Tests: `tests/unit/count.test.js`,
   `tests/e2e/count.spec.js`.
@@ -111,7 +128,7 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
   («Тут мінус — віднімаємо») or the wrong side of the first number. A miss by one is not named: «Майже» would give
   the answer away. After a mistake «🐸 На промені» lights up: it opens the number line with this very example, and
   «← До прикладу» brings the child back to it. Solved examples, the ones without a mistake and the longest run
-  without mistakes are kept in `abetka-math-v1` (`examples`); the maths screen shows them.
+  without mistakes are kept in `abetka-math-v1` (`examples`); the «Приклади» tile shows the solved ones, the parent page all three.
   «10 / 20» is the same setting as on the number line (`mathMax`): within 20 the examples are those of the number line
   and the pad is 0–20. For an example that goes over ten (8 + 5, 13 − 6) the second mistake shows the way through
   ten instead of the usual hint, without the answer: «Доповни до 10: 8 + 2 = 10, потім додай ще 3.»
@@ -143,7 +160,7 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
   mistake (only possible with «1, 2, 3»: with weights of 1 the scales balance first). Balanced: the beam goes level
   and green, a star pops up over the pivot, the bond is shown and said («6 = 3 + 2 + 1», «Шість — це три, два і
   один.»; with weights of 1: «Шість гир — це шість.»), and the weights are locked until «Далі». Counted in
-  `abetka-math-v1` (`scales`) — on the maths screen («Врівноважено терезів») and on the parent page («Склад числа:
+  `abetka-math-v1` (`scales`) — on the «Склад числа» tile of the maths home (with the houses) and on the parent page («Склад числа:
   терези»); the choice of weights is kept (`scalesWeights`). With reduced motion the beam moves without the swing.
 - **Schulte table:** the numbers scattered over a square grid, never in order (forwards or backwards) and never
   the same table twice in a row. Three switches, kept in the settings: the size «3×3 / 4×4», the way «Вперед /
@@ -169,7 +186,7 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
   chip gets a green dot, and ✓ once all five are said. «Далі» opens the next rhyme not said — the rest of the same
   sound first, then the next sound; with everything said, simply the next one. `#/say/р` opens the first rhyme of Р
   not said yet, `#/say` — the rhyme left last. On a letter screen «🗣 Чистомовка» opens the rhymes of the letter.
-  The home card and the parent page count the rhymes said out of 90. The speech
+  The «Чистомовки» tile («⭐ 1 з 90») and the parent page count the rhymes said out of 90. The speech
   manager got an `onEnd` callback for this: called when the text is said to the end (or at once with the sound off).
 - **Script letters («Знайди писану літеру»):** all 33 script letters in one table — as pairs «Аа», only capitals or
   only small ones («Аа / А / а»), in alphabet order or shuffled («А–Я / 🔀 Перемішати»; every press shuffles again,
@@ -181,7 +198,7 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
   two wrong taps the asked letter pulses, and it is asked again three questions later. The tiles are labelled by
   their place, not by the letter, so a screen reader does not give the answer. A round asks every letter once
   (shuffled); then «🔁 Ще раз». Kept in `abetka-script-find-v1`: for each letter asked — found at the first try or
-  not, and the rounds; the home card shows «Знайдено з першого разу: N ⭐ · важче впізнати: П, Т, И».
+  not, and the rounds; the «Писані літери» tile shows the letters found at the first try («⭐ N»), the parent page also the ones mixed up.
 - **Reading — blending:** a syllable «consonant + vowel» from the letters the child has started (or the first NUSH
   stage while they make no syllable; «Усі» — the whole alphabet). The child slides a finger along the path under it in
   one go and stretches the sound aloud («мммааа»); the letters fill with colour as the finger passes them. A slide that
@@ -222,7 +239,7 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
   is built up rung by rung, one letter more each time; the new letter is underlined. The first rung is the known first
   letter; the child reads each next rung aloud, then taps it to hear it — a check, not a model. The whole word shows
   its picture. A round is 3 words, shorter ones first. «Склади / Драбинка / По складах» switch between the reading
-  exercises; the home card counts both syllables and words.
+  exercises; «Успіхи дитини» count both syllables and words.
 - **Reading — a word by syllables:** a word of two or three syllables with an arc under each, as in school books
   («со‿ва», «мо‿ло‿ко»). Syllables are split the way a first grader reads: a single consonant between vowels starts
   the next syllable, a sonorant before a noisy consonant stays behind («сум‿ка»), other clusters go on («ка‿чка»). The
@@ -245,7 +262,7 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
   reads it aloud and taps it — it is said (a check) and turns green; a later word is not taken out of turn. After the
   last word that word is said, then the whole sentence, and its picture appears. A round is 3 sentences, from the reading «bag». Only
   sentences of the learned letters (of NUSH stages 1–2 while they make fewer than 3); with one letter — those with it.
-  Sentences read are counted on the home screen. A round does not roll into the next one by itself: after its last
+  Sentences read are counted in «Успіхи дитини». A round does not roll into the next one by itself: after its last
   sentence «Далі» gives way to «Що далі?» — «🔁 Ще речення» (a new round; «🔁 Прочитати ще раз» when the round
   had all the sentences there are, such as a parent's three), «✏️ Вибрати інші речення» (the own sentences picker)
   and «✔ Завершити» (home, or back to the letter with «Читай з літерою»).

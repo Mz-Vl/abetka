@@ -63,16 +63,10 @@
     <div class="voice-notice" id="voice-notice" role="status" aria-live="polite"></div>
 
     <!-- ========== ГОЛОВНА: ВИБІР ЛІТЕРИ ========== -->
-    <section class="screen" id="screen-home" data-screen="home" aria-labelledby="home-title">
-      <div class="card home-hero">
-        <div>
-          <h1 class="screen-title" id="home-title">Обери літеру</h1>
-          <p class="screen-lead">Подивись, як друкована літера стає писаною, обведи її пальцем, пограй і напиши слово.</p>
-        </div>
-        <a class="ctrl-btn btn-next" id="btn-continue" href="#/" hidden>
-          <span id="text-continue">Продовжити</span><span class="nudge" aria-hidden="true">➡️</span>
-        </a>
-      </div>
+    <section class="screen section-home" id="screen-home" data-screen="home" aria-labelledby="home-title">
+      <a class="ctrl-btn btn-next continue-btn" id="btn-continue" href="#/">
+        <span id="text-continue">Почати з літери А</span><span class="nudge" aria-hidden="true">➡️</span>
+      </a>
 
       <section class="card lesson-card" id="home-lesson" hidden aria-label="Поточний урок">
         <div class="lesson-card-top">
@@ -83,39 +77,9 @@
         <div class="letter-chips-row" id="home-lesson-letters"></div>
       </section>
 
-      <section class="card line-card tongue-card" aria-labelledby="tw-card-title">
-        <span class="card-magnets" aria-hidden="true"><span class="magnet m-blue">Р</span><span class="magnet m-red">А</span></span>
+      <section class="card" aria-labelledby="home-title">
         <div class="card-head">
-          <h2 class="card-title" id="tw-card-title">Чистомовки</h2>
-          <a class="ctrl-btn btn-next small" id="btn-open-tw" href="#/say">🗣 Повторювати</a>
-        </div>
-        <p class="line-card-text">Послухай рядок і повтори вголос: <b>Ма-ма-ма — в нас іде зима.</b> Так звуки вимовляються чітко й правильно.</p>
-        <p class="line-card-count" id="tw-count-home" hidden></p>
-      </section>
-
-      <section class="card line-card script-find-card" aria-labelledby="sf-card-title">
-        <span class="card-magnets" aria-hidden="true"><span class="magnet m-purple m-script">Аа</span></span>
-        <div class="card-head">
-          <h2 class="card-title" id="sf-card-title">Писані літери</h2>
-          <a class="ctrl-btn btn-next small" id="btn-open-sf" href="#/script">🔎 Шукати</a>
-        </div>
-        <p class="line-card-text">Уся писана абетка в одній таблиці. Почуй літеру — знайди її серед писаних. Помилився? Літера покаже, яка вона друкована.</p>
-        <p class="line-card-count" id="sf-count-home" hidden></p>
-      </section>
-
-      <section class="card line-card reading-card" aria-labelledby="reading-card-title">
-        <span class="card-magnets" aria-hidden="true"><span class="magnet m-blue">Н</span><span class="magnet m-red">О</span></span>
-        <div class="card-head">
-          <h2 class="card-title" id="reading-card-title">Читання</h2>
-          <a class="ctrl-btn btn-next small" id="btn-open-reading" href="#/reading">📖 Читати</a>
-        </div>
-        <p class="line-card-text">Зливай звуки в склад: <b>м</b> + <b>а</b> = <b>ма</b>. Веди пальцем і тягни голосом.</p>
-        <p class="line-card-count" id="reading-count" hidden></p>
-      </section>
-
-      <section class="card" aria-labelledby="letters-title">
-        <div class="card-head">
-          <h2 class="card-title" id="letters-title">Літери</h2>
+          <h1 class="card-title" id="home-title">Обери літеру</h1>
           <div class="segmented small" role="group" aria-label="Порядок літер">
             <button type="button" class="segmented-btn" data-grouping="nush" aria-pressed="true">За НУШ</button>
             <button type="button" class="segmented-btn" data-grouping="alphabet" aria-pressed="false">А–Я</button>
@@ -131,6 +95,30 @@
           <span><b class="legend-count">2</b> скільки разів написано</span>
         </div>
       </section>
+
+      <nav class="card tile-grid" aria-label="Ще з літерами">
+        <a class="tile" id="btn-open-tw" href="#/say">
+          <span class="tile-pic" aria-hidden="true"><span class="magnet m-blue">Р</span><span class="magnet m-red">А</span></span>
+          <span class="tile-name">Чистомовки</span>
+          <span class="tile-count" id="tw-count-home" hidden></span>
+        </a>
+        <a class="tile" id="btn-open-sf" href="#/script">
+          <span class="tile-pic" aria-hidden="true"><span class="magnet m-purple m-script">Аа</span></span>
+          <span class="tile-name">Писані літери</span>
+          <span class="tile-count" id="sf-count-home" hidden></span>
+        </a>
+      </nav>
+      <details class="card about-card">
+        <summary>ℹ️ Для батьків: що тут є</summary>
+        <dl class="about-list">
+          <dt>Літери</dt>
+          <dd>Подивись, як друкована літера стає писаною, обведи її пальцем, пограй і напиши слово. Кожна літера — 5 кроків: велика, маленька, «Порівняй», гра «Знайди пару» і слова.</dd>
+          <dt>Чистомовки</dt>
+          <dd>Послухай рядок і повтори вголос: <b>Ма-ма-ма — в нас іде зима.</b> Так звуки вимовляються чітко й правильно.</dd>
+          <dt>Писані літери</dt>
+          <dd>Уся писана абетка в одній таблиці. Почуй літеру — знайди її серед писаних. Помилився? Літера покаже, яка вона друкована.</dd>
+        </dl>
+      </details>
     </section>
 
     <!-- ========== ЕКРАН ЛІТЕРИ: 5 КРОКІВ ========== -->
@@ -330,16 +318,90 @@
 
 
     <!-- ========== МАТЕМАТИКА: ЦИФРИ ========== -->
-    <section class="screen" id="screen-math" data-screen="math" hidden aria-labelledby="math-title">
-      <div class="card home-hero">
-        <div>
-          <h1 class="screen-title" id="math-title">Математика</h1>
-          <p class="screen-lead">Рахуй предмети, шукай сусідів числа і фігури, пиши цифри в клітинці, стрибай із жабкою по числовому променю, розв’язуй приклади, порівнюй числа, складай їх у межах 10 і шукай по порядку в таблиці.</p>
-        </div>
-      </div>
-      <section class="card" aria-labelledby="digits-title">
-        <div class="card-head">
-          <h2 class="card-title" id="digits-title">Цифри</h2>
+    <section class="screen section-home" id="screen-math" data-screen="math" hidden aria-labelledby="math-title">
+      <h1 class="visually-hidden" id="math-title">Математика</h1>
+      <a class="ctrl-btn btn-next continue-btn" id="btn-math-continue" href="#/math/1">
+        <span id="text-math-continue">Почати з цифри 1</span><span class="nudge" aria-hidden="true">➡️</span>
+      </a>
+      <nav class="card tile-grid" aria-label="Вправи з математики">
+        <a class="tile" id="btn-open-digits" href="#/math/digits">
+          <span class="tile-pic" aria-hidden="true"><svg class="magnet-grid digit-pic" viewBox="0 0 44 44"><path d="M2 2h40v40H2zM2 15.3h40M2 28.6h40M15.3 2v40M28.6 2v40" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.45"></path><text x="22" y="35" text-anchor="middle" font-size="32" fill="currentColor" font-family="Pangolin, cursive">2</text></svg></span>
+          <span class="tile-name">Цифри</span>
+          <span class="tile-count" id="digits-count" hidden></span>
+        </a>
+        <a class="tile" id="btn-open-count" href="#/math/count">
+          <span class="tile-pic" aria-hidden="true"><span class="magnet m-red">1</span><span class="magnet m-yellow">2</span><span class="magnet m-green">3</span></span>
+          <span class="tile-name">Лічба</span>
+          <span class="tile-count" id="count-solved-count" hidden></span>
+        </a>
+        <a class="tile" id="btn-open-neighbors" href="#/math/neighbors">
+          <span class="tile-pic" aria-hidden="true"><span class="magnet m-yellow">6</span><span class="magnet m-blue">7</span><span class="magnet m-yellow">8</span></span>
+          <span class="tile-name">Сусіди числа</span>
+          <span class="tile-count" id="neighbors-solved-count" hidden></span>
+        </a>
+        <a class="tile" id="btn-open-shapes" href="#/math/shapes">
+          <span class="tile-pic" aria-hidden="true"><svg class="magnet-grid" viewBox="0 0 44 44"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><circle cx="11" cy="12" r="8"></circle><rect x="25" y="4" width="16" height="16" rx="1"></rect><path d="M11 26l9 15H2z"></path><rect x="24" y="29" width="18" height="10" rx="1"></rect></g></svg></span>
+          <span class="tile-name">Фігури</span>
+          <span class="tile-count" id="shapes-solved-count" hidden></span>
+        </a>
+        <a class="tile" id="btn-open-line" href="#/math/line">
+          <span class="tile-pic" aria-hidden="true"><span class="magnet m-green">3</span><span class="magnet-sign">+</span><span class="magnet m-yellow">1</span></span>
+          <span class="tile-name">Числовий промінь</span>
+          <span class="tile-count" id="line-solved-count" hidden></span>
+        </a>
+        <a class="tile" id="btn-open-examples" href="#/math/examples">
+          <span class="tile-pic" aria-hidden="true"><span class="magnet m-green">2</span><span class="magnet-sign">+</span><span class="magnet m-yellow">3</span></span>
+          <span class="tile-name">Приклади</span>
+          <span class="tile-count" id="examples-solved-count" hidden></span>
+        </a>
+        <a class="tile" id="btn-open-compare" href="#/math/compare">
+          <span class="tile-pic" aria-hidden="true"><span class="magnet m-blue">5</span><span class="magnet-sign">&gt;</span><span class="magnet m-red">3</span></span>
+          <span class="tile-name">Порівняння</span>
+          <span class="tile-count" id="compare-solved-count" hidden></span>
+        </a>
+        <a class="tile" id="btn-open-bonds" href="#/math/bonds">
+          <span class="tile-pic" aria-hidden="true"><span class="magnet m-purple">7</span><span class="magnet-sign">=</span><span class="magnet m-green">5</span><span class="magnet m-yellow">2</span></span>
+          <span class="tile-name">Склад числа</span>
+          <span class="tile-count" id="bonds-solved-count" hidden></span>
+        </a>
+        <a class="tile" id="btn-open-schulte" href="#/math/schulte">
+          <span class="tile-pic" aria-hidden="true"><svg class="magnet-grid" viewBox="0 0 44 44"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="2" y="2" width="40" height="40" rx="4"></rect><path d="M15.3 2v40M28.7 2v40M2 15.3h40M2 28.7h40"></path></g></svg></span>
+          <span class="tile-name">Таблиця Шульте</span>
+          <span class="tile-count" id="schulte-done-count" hidden></span>
+        </a>
+      </nav>
+      <details class="card about-card">
+        <summary>ℹ️ Для батьків: що тут є</summary>
+        <p class="about-lead">Рахуй предмети, шукай сусідів числа і фігури, пиши цифри в клітинці, стрибай із жабкою по числовому променю, розв’язуй приклади, порівнюй числа, складай їх у межах 10 і шукай по порядку в таблиці.</p>
+        <dl class="about-list">
+          <dt>Цифри</dt>
+          <dd>Як писати цифри 0–9 у клітинці: перетворення, штрихи, обведи — так само, як літери. Цифри йдуть у шкільному порядку: 1 … 9, 0.</dd>
+          <dt>Лічба</dt>
+          <dd>Скільки тут яблук, рибок, зірочок? Порахуй і вибери число — у межах 10 або 20.</dd>
+          <dt>Сусіди числа</dt>
+          <dd>Яке число стоїть перед, а яке — після? Назви обох сусідів у межах 10 або 20.</dd>
+          <dt>Фігури</dt>
+          <dd>Круг, квадрат, трикутник, прямокутник. Знайди всі фігури, які назвали, — серед різних кольорів і розмірів.</dd>
+          <dt>Числовий промінь</dt>
+          <dd>Жабка стрибає по числах: <b>+</b> — вправо, <b>−</b> — вліво. Так легко додавати й віднімати в межах 10.</dd>
+          <dt>Приклади</dt>
+          <dd>Додавай і віднімай у межах 10 — обери відповідь. Важко? Жабка покаже на промені.</dd>
+          <dt>Порівняння</dt>
+          <dd>Де більше, де менше? Постав знак <b>&gt;</b>, <b>&lt;</b> або <b>=</b> — предмети підкажуть.</dd>
+          <dt>Склад числа</dt>
+          <dd>З чого складається число? 7 — це 5 і 2. Кружечки в будиночку підкажуть, а на терезах число можна врівноважити гирями.</dd>
+          <dt>Таблиця Шульте</dt>
+          <dd>Числа розсипались по таблиці. Знайди їх по черзі: <b>1, 2, 3…</b>, назад <b>…3, 2, 1</b> або десятками <b>10, 20, 30…</b> — якомога швидше!</dd>
+        </dl>
+      </details>
+    </section>
+
+    <!-- ========== ЦИФРИ: усі десять, у шкільному порядку ========== -->
+    <section class="screen" id="screen-digits" data-screen="digits" hidden aria-labelledby="digits-title">
+      <div class="card">
+        <div class="stats-head">
+          <a class="icon-btn" href="#/math" aria-label="До розділу «Математика»" title="Математика"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
+          <h1 class="screen-title" id="digits-title">Цифри</h1>
         </div>
         <div class="letter-chips-row digit-chips-row" id="digit-chips"></div>
         <div class="type-legend" aria-label="Позначення">
@@ -347,80 +409,7 @@
           <span><b class="legend-digit legend-digit-done">3</b> уже писали</span>
           <span><b class="legend-count">2</b> скільки разів написано</span>
         </div>
-      </section>
-      <section class="card line-card count-card" aria-labelledby="count-card-title">
-        <span class="card-magnets" aria-hidden="true"><span class="magnet m-red">1</span><span class="magnet m-yellow">2</span><span class="magnet m-green">3</span></span>
-        <div class="card-head">
-          <h2 class="card-title" id="count-card-title">Лічба</h2>
-          <a class="ctrl-btn btn-next small" id="btn-open-count" href="#/math/count">🍎 Рахувати</a>
-        </div>
-        <p class="line-card-text">Скільки тут яблук, рибок, зірочок? Порахуй і вибери число — у межах 10 або 20.</p>
-        <p class="line-card-count" id="count-solved-count" hidden></p>
-      </section>
-      <section class="card line-card neighbors-card" aria-labelledby="neighbors-card-title">
-        <span class="card-magnets" aria-hidden="true"><span class="magnet m-yellow">6</span><span class="magnet m-blue">7</span><span class="magnet m-yellow">8</span></span>
-        <div class="card-head">
-          <h2 class="card-title" id="neighbors-card-title">Сусіди числа</h2>
-          <a class="ctrl-btn btn-next small" id="btn-open-neighbors" href="#/math/neighbors">🏘️ Шукати сусідів</a>
-        </div>
-        <p class="line-card-text">Яке число стоїть перед, а яке — після? Назви обох сусідів у межах 10 або 20.</p>
-        <p class="line-card-count" id="neighbors-solved-count" hidden></p>
-      </section>
-      <section class="card line-card shapes-card" aria-labelledby="shapes-card-title">
-        <span class="card-magnets" aria-hidden="true"><svg class="magnet-grid" viewBox="0 0 44 44"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><circle cx="11" cy="12" r="8"></circle><rect x="25" y="4" width="16" height="16" rx="1"></rect><path d="M11 26l9 15H2z"></path><rect x="24" y="29" width="18" height="10" rx="1"></rect></g></svg></span>
-        <div class="card-head">
-          <h2 class="card-title" id="shapes-card-title">Фігури</h2>
-          <a class="ctrl-btn btn-next small" id="btn-open-shapes" href="#/math/shapes">🔺 Шукати фігури</a>
-        </div>
-        <p class="line-card-text">Круг, квадрат, трикутник, прямокутник. Знайди всі фігури, які назвали, — серед різних кольорів і розмірів.</p>
-        <p class="line-card-count" id="shapes-solved-count" hidden></p>
-      </section>
-      <section class="card line-card" aria-labelledby="line-card-title">
-        <span class="card-magnets" aria-hidden="true"><span class="magnet m-green">3</span><span class="magnet-sign">+</span><span class="magnet m-yellow">1</span></span>
-        <div class="card-head">
-          <h2 class="card-title" id="line-card-title">Числовий промінь</h2>
-          <a class="ctrl-btn btn-next small" id="btn-open-line" href="#/math/line">🐸 Стрибати</a>
-        </div>
-        <p class="line-card-text">Жабка стрибає по числах: <b>+</b> — вправо, <b>−</b> — вліво. Так легко додавати й віднімати в межах 10.</p>
-        <p class="line-card-count" id="line-solved-count" hidden></p>
-      </section>
-      <section class="card line-card examples-card" aria-labelledby="examples-card-title">
-        <span class="card-magnets" aria-hidden="true"><span class="magnet m-green">2</span><span class="magnet-sign">+</span><span class="magnet m-yellow">3</span></span>
-        <div class="card-head">
-          <h2 class="card-title" id="examples-card-title">Приклади</h2>
-          <a class="ctrl-btn btn-next small" id="btn-open-examples" href="#/math/examples">🧮 Розв’язувати</a>
-        </div>
-        <p class="line-card-text">Додавай і віднімай у межах 10 — обери відповідь. Важко? Жабка покаже на промені.</p>
-        <p class="line-card-count" id="examples-solved-count" hidden></p>
-      </section>
-      <section class="card line-card compare-card" aria-labelledby="compare-card-title">
-        <span class="card-magnets" aria-hidden="true"><span class="magnet m-blue">5</span><span class="magnet-sign">&gt;</span><span class="magnet m-red">3</span></span>
-        <div class="card-head">
-          <h2 class="card-title" id="compare-card-title">Порівняння</h2>
-          <a class="ctrl-btn btn-next small" id="btn-open-compare" href="#/math/compare">⚖️ Порівнювати</a>
-        </div>
-        <p class="line-card-text">Де більше, де менше? Постав знак <b>&gt;</b>, <b>&lt;</b> або <b>=</b> — предмети підкажуть.</p>
-        <p class="line-card-count" id="compare-solved-count" hidden></p>
-      </section>
-      <section class="card line-card bonds-card" aria-labelledby="bonds-card-title">
-        <span class="card-magnets" aria-hidden="true"><span class="magnet m-purple">7</span><span class="magnet-sign">=</span><span class="magnet m-green">5</span><span class="magnet m-yellow">2</span></span>
-        <div class="card-head">
-          <h2 class="card-title" id="bonds-card-title">Склад числа</h2>
-          <a class="ctrl-btn btn-next small" id="btn-open-bonds" href="#/math/bonds">🏠 Складати</a>
-        </div>
-        <p class="line-card-text">З чого складається число? 7 — це 5 і 2. Кружечки в будиночку підкажуть, а на терезах число можна врівноважити гирями.</p>
-        <p class="line-card-count" id="bonds-solved-count" hidden></p>
-        <p class="line-card-count" id="scales-solved-count" hidden></p>
-      </section>
-      <section class="card line-card schulte-card" aria-labelledby="schulte-card-title">
-        <span class="card-magnets" aria-hidden="true"><svg class="magnet-grid" viewBox="0 0 44 44"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="2" y="2" width="40" height="40" rx="4"></rect><path d="M15.3 2v40M28.7 2v40M2 15.3h40M2 28.7h40"></path></g></svg></span>
-        <div class="card-head">
-          <h2 class="card-title" id="schulte-card-title">Таблиця Шульте</h2>
-          <a class="ctrl-btn btn-next small" id="btn-open-schulte" href="#/math/schulte">🔢 Шукати</a>
-        </div>
-        <p class="line-card-text">Числа розсипались по таблиці. Знайди їх по черзі: <b>1, 2, 3…</b>, назад <b>…3, 2, 1</b> або десятками <b>10, 20, 30…</b> — якомога швидше!</p>
-        <p class="line-card-count" id="schulte-done-count" hidden></p>
-      </section>
+      </div>
     </section>
 
     <!-- ========== ЛІЧБА ========== -->

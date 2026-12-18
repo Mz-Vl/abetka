@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.js';
-import { spoken, stubSpeech } from './helpers.js';
+import { spoken, stubSpeech, statsRow } from './helpers.js';
 
 /** Letters the child has started: the words come from them. */
 async function learn(page, letters) {
@@ -98,8 +98,7 @@ test.describe('reading: a word by syllables', () => {
     await expect(page.locator('#sw-count')).toHaveText('2 / 3');
     await expect(page.locator('#sw-whole')).toBeHidden();
     await expect(syllables(page).first()).toHaveClass(/active/);
-    await page.goto('/#/');
-    await expect(page.locator('#reading-count')).toHaveText('Прочитано 1 слово ⭐');
+    await expect(await statsRow(page, 'Читання', 'Слова')).toHaveText('1 слово');
   });
 
   test('a round of three words ends with praise; the voice says syllables and words, never a single sound', async ({ page }) => {

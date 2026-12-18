@@ -17,16 +17,19 @@ async function openDigitTrace(page) {
 }
 
 test.describe('Maths: digits', () => {
-  test('the «Математика» tab opens the digits in the school order 1 … 9, 0', async ({ page }) => {
+  test('the «Цифри» tile of the maths home opens the digits in the school order 1 … 9, 0', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('link', { name: 'Математика' }).click();
     await expect(page).toHaveURL(/#\/math$/);
-    await expect(page.getByRole('heading', { name: 'Математика' })).toBeVisible();
-    await expect(page.locator('[data-nav="math"]')).toHaveAttribute('aria-current', 'page');
-    await expect(page.locator('#digit-chips .digit-chip')).toHaveText(['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']);
     await expect(page).toHaveTitle('Математика · Першачок');
     // the header counter counts letters, so it is not shown in maths
     await expect(page.locator('#progress-counter')).toBeHidden();
+    await page.getByRole('link', { name: 'Цифри', exact: true }).click();
+    await expect(page).toHaveURL(/#\/math\/digits$/);
+    await expect(page.getByRole('heading', { name: 'Цифри', level: 1 })).toBeVisible();
+    await expect(page.locator('[data-nav="math"]')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('#digit-chips .digit-chip')).toHaveText(['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']);
+    await expect(page).toHaveTitle('Цифри · Математика · Першачок');
 
     await page.getByRole('link', { name: 'Цифра 3, три' }).click();
     await expect(page).toHaveURL(/#\/math\/3$/);
@@ -77,6 +80,8 @@ test.describe('Maths: digits', () => {
     await traceDigit(page, '1');
     await expect(page.locator('#hint-text-digit')).toContainText('Чудово!');
     await page.goto('/#/math');
+    await expect(page.locator('#digits-count')).toHaveText('⭐ 1 з 10');
+    await page.goto('/#/math/digits');
     const chip = page.getByRole('link', { name: 'Цифра 1, один, написано 1 раз' });
     await expect(chip).toHaveClass(/progress-done/);
     await expect(chip.locator('.chip-count')).toHaveText('1');

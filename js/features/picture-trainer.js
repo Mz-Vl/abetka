@@ -37,7 +37,7 @@ export class PictureTrainer {
     this.index = 0;
     this.done = false;
     this.speechText = PICTURE_TASK_SPEECH;
-    this.onRead = null; // app.js updates the count on the home screen
+    this.onRead = null; // optional: called after every item read
 
     this.nextBtn.addEventListener('click', () => this.goNext());
     this.speakBtn.addEventListener('click', () => speechManager.speak(this.speechText, this.speakBtn));

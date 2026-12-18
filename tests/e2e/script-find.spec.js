@@ -62,7 +62,7 @@ test.describe('Letters: find a script letter', () => {
     expect(next).not.toBe(l);
     await expect(hint(page)).toHaveText(new RegExp(`^Знайди писану «${next}`));
     await page.goto('/#/');
-    await expect(page.locator('#sf-count-home')).toHaveText('Знайдено з першого разу: 1 ⭐');
+    await expect(page.locator('#sf-count-home')).toHaveText('⭐ 1');
   });
 
   test('a wrong tap shows its printed form and says it; the asked letter pulses, then comes again later', async ({ page }) => {
@@ -92,7 +92,8 @@ test.describe('Letters: find a script letter', () => {
     await findAsked(page);
     expect(await asked(page)).toBe(l);
     await page.goto('/#/');
-    await expect(page.locator('#sf-count-home')).toHaveText(`Знайдено з першого разу: 2 ⭐ · важче впізнати: ${l}`);
+    // the letters mixed up are told to the grown-up in «Успіхи дитини», after a few misses (tests/e2e/parent-stats.spec.js)
+    await expect(page.locator('#sf-count-home')).toHaveText('⭐ 2');
   });
 
   test('only capitals or only small letters; the choice is kept', async ({ page }) => {
@@ -149,7 +150,7 @@ test.describe('Letters: find a script letter', () => {
     await expect(hint(page)).toHaveText(/^Знайди писану «/);
     await expect(page.locator('#btn-next-sf')).toBeHidden();
     await page.goto('/#/');
-    await expect(page.locator('#sf-count-home')).toHaveText('Знайдено з першого разу: 33 ⭐');
+    await expect(page.locator('#sf-count-home')).toHaveText('⭐ 33');
   });
 
   test('leaving right after a find: back again, the next letter is there at once', async ({ page }) => {

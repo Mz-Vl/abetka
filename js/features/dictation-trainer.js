@@ -67,7 +67,7 @@ export class DictationTrainer {
     this.speechText = '';
     this.script = false; // the magnets in script letters
     this.fill = null;
-    this.onRead = null; // app.js updates the count on the home screen
+    this.onRead = null; // optional: called after every item read
     this.onScript = null; // app.js keeps the choice of printed or script magnets
     this.onAddWord = null; // app.js adds an own word: (text) → { word } or { error }
 

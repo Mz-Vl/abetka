@@ -98,7 +98,7 @@ test.describe('Maths: counting («Лічба»)', () => {
     await expect(answerBtn(page, n)).not.toHaveClass(/right/);
     await page.goto('/#/math');
     await expect(page.locator('#count-solved-count')).toBeVisible();
-    await expect(page.locator('#count-solved-count')).toHaveText('Пораховано: 1 ⭐');
+    await expect(page.locator('#count-solved-count')).toHaveText('⭐ 1');
   });
 
   test('two right at the first try: a streak; the parent sees «Лічба»', async ({ page }) => {
