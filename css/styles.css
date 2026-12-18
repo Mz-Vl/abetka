@@ -1607,8 +1607,8 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
   #panel-stage-4 .trainer-card > .join-legend { justify-content: flex-start; }
   #panel-stage-3 .trainer-card, #panel-stage-game .trainer-card { display: flex; }
   #panel-numline .trainer-card > .line-equation { justify-self: start; }
-  /* comparing: the rows of objects on the left, the numbers and the signs on the right */
-  #panel-compare .trainer-card > .cmp-rows { grid-column: 1; grid-row: 1 / span 12; align-self: center; width: 100%; padding: 20px; gap: 14px; }
+  /* comparing: the rows of objects (after a mistake) bigger, under the numbers */
+  #panel-compare .trainer-card > .cmp-rows { width: 100%; padding: 20px; gap: 14px; }
   #panel-compare .cmp-row { min-height: 52px; }
   #panel-compare .cmp-item { font-size: 40px; }
   /* number bonds: the house and the circles on the left, the pad on the right */
@@ -1626,8 +1626,14 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
   /* the script letters: the table takes the whole card */
   #panel-scriptfind .trainer-card, #panel-tongue .trainer-card { display: block; }
   #panel-tongue .trainer-card { max-width: 760px; margin: 0 auto; }
-  /* reading exercises with one thing to read: a single centred column, no empty half */
-  #panel-ladder .trainer-card, #panel-sylwords .trainer-card, #panel-pictures .trainer-card, #panel-sentences .trainer-card { display: flex; align-items: stretch; max-width: 820px; margin: 0 auto; width: 100%; }
+  /* exercises with nothing to put on the left (one thing to read, count or answer): a single centred column, no empty
+     half. «Порівняй» too: its rows of objects show only after a mistake, and the card must not jump to two columns then */
+  #panel-ladder .trainer-card, #panel-sylwords .trainer-card, #panel-pictures .trainer-card, #panel-sentences .trainer-card,
+  #panel-dictation .trainer-card, #panel-count .trainer-card, #panel-neighbors .trainer-card, #panel-shapes .trainer-card,
+  #panel-examples .trainer-card, #panel-compare .trainer-card { display: flex; align-items: stretch; max-width: 820px; margin: 0 auto; width: 100%; }
+  /* the shapes are square: on the whole width two rows would not fit on the screen. About 470px of the height goes to
+     the bars, the title, the hint and «Далі», and two rows are half as high as they are wide */
+  #panel-shapes .shapes-field { width: 100%; max-width: clamp(320px, calc((100vh - 470px) * 2), 460px); align-self: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {

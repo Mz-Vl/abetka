@@ -410,8 +410,12 @@ current tab's icon sits in a pill.
 Every exercise card is outlined in marker ink. In «Драбинка», «По складах», «Картинки» and «Речення»
 the words are in the magnet font: the rung or word to read is a white tile outlined in blue with a dark
 edge, a read word gets a green outline, the words still to read are dashed, and the pictures are white
-cards pinned to the board. On wide landscape screens these four exercises use one centred column
-(the two-column layout is kept for exercises with something on the left, such as «Склади»).
+cards pinned to the board. On wide landscape screens these four exercises use one centred column, and so do
+«Диктант», «Лічба», «Сусіди числа», «Фігури» (the shapes only as wide as lets both rows, the hint and «Далі» fit above the tab bar), «Приклади» and
+«Порівняй» (its rows of objects, shown after a mistake, go under the numbers, so the card does not jump to two
+columns). The two-column layout is kept for exercises with something on the left: the canvas, «Склади», «Склад
+числа», «Терези», Schulte. `tests/e2e/wide-layout.spec.js` checks it: the work is in the middle of the card and the
+hint takes its whole width.
 
 In maths the answer buttons, the comparison signs and the Schulte cells are number magnets: white
 tiles outlined in ink, digits in the magnet font. A wrong answer shakes red for a moment, the right
