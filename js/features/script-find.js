@@ -77,7 +77,8 @@ export class ScriptFindTrainer {
       this.onMode?.({ caseMode: this.caseMode, order: this.order });
     }));
     this.syncButtons();
-    this.newRound();
+    // the table (33 letters drawn) is made when the screen is first opened: see ask()
+    this.queue = null;
   }
 
   syncButtons() {
@@ -116,6 +117,7 @@ export class ScriptFindTrainer {
   }
 
   ask() {
+    if (!this.queue) this.newRound();
     if (!this.roundOver) speechManager.speak(sfQuestion(this.target, this.caseMode).speech, null, true);
   }
 

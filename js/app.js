@@ -58,7 +58,7 @@ import { Settings, isStorageAvailable } from './state/settings.js';
 import { $, setPressed } from './ui/dom.js';
 import { createOwnAdd } from './ui/own-add.js';
 import { createRoundEnd } from './ui/round-end.js';
-import { pluralUk } from './utils/plural.js';
+import { numberUk, pluralUk } from './utils/plural.js';
 import { STEPS, digitHref, letterHref, navigate, parseHash, readWithHref, screenHref } from './ui/router.js';
 import { SECTIONS, sectionOf, pageTitle, tabOf } from './ui/sections.js';
 import { applyTheme } from './ui/theme.js';
@@ -627,7 +627,7 @@ function refreshProgress() {
   if (inLesson()) renderLessonStrip();
 }
 
-const timesLabel = (n) => `${n.toLocaleString('uk-UA')} ${pluralUk(n, ['раз', 'рази', 'разів'])}`;
+const timesLabel = (n) => `${numberUk(n)} ${pluralUk(n, ['раз', 'рази', 'разів'])}`;
 
 function letterChip(ch, { href = letterHref(ch, 'upper'), small = false, active = false } = {}) {
   const a = document.createElement('a');
@@ -1092,7 +1092,7 @@ const trainerOf = (screen) => ({ reading: blendTrainer, ladder: ladderTrainer, s
 function setTileCount(id, n, of = null) {
   const el = $(id);
   el.hidden = !n;
-  el.textContent = `⭐ ${n.toLocaleString('uk-UA')}${of ? ` з ${of}` : ''}`;
+  el.textContent = `⭐ ${numberUk(n)}${of ? ` з ${of}` : ''}`;
 }
 
 function renderHome() {
@@ -1485,7 +1485,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeProgr
 // ---------- Letter info: how many times it was practised ----------
 const letterInfoModal = $('letter-info-modal');
 let letterInfoReturnFocus = null;
-const formatTimes = (n) => (n ? `${n.toLocaleString('uk-UA')} ${pluralUk(n, ['раз', 'рази', 'разів'])}` : 'ще не писали');
+const formatTimes = (n) => (n ? `${numberUk(n)} ${pluralUk(n, ['раз', 'рази', 'разів'])}` : 'ще не писали');
 function showLetterInfo() {
   const ch = app.letter;
   const lower = ch.toLowerCase();

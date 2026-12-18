@@ -7,6 +7,8 @@
  * The device voice still says the whole syllable at the end: it cannot say a single sound («ем» for «м»).
  */
 
+import { afterStartup } from '../utils/after-startup.js';
+
 /**
  * The recorded sound for each letter (the file name in sounds/). я, ю, є, ї are their two sounds ([йа]), as at the
  * start of a syllable; after a consonant the syllable plays «а», «у», «е» instead (see makeSyllable). There are no
@@ -317,7 +319,8 @@ export class SlideSound {
 
   /** Loads the sounds of the given letters (long — the consonant can be stretched). */
   prepare(letters) {
-    for (const { ch, long } of letters) this.load(ch, long);
+    // not before the screen is up (see after-startup.js); a slide or a tap starts the loading at once
+    afterStartup(() => { for (const { ch, long } of letters) this.load(ch, long); });
   }
 
   load(ch, long) {

@@ -509,7 +509,8 @@ its last quarter; if the finger stays longer, it goes back and forth over its st
 peaks of the waveform), with its loudness evened out — a plain loop jumped back in level and pitch every half second and
 was heard as waves («м-м-м»). The end of a recording (a possible «мммə») is never played, and every sound is brought to
 one level. The sounds of a round are loaded when it
-starts; without them (no network) the slide works as before. When no sound plays, the audio is put to sleep, and the
+starts — but not before the page is up: at the first tap or key, or a second after the page has loaded
+(`js/utils/after-startup.js`); without them (no network) the slide works as before. When no sound plays, the audio is put to sleep, and the
 voice speaks only after that: on iPhone the speech voice is silent while Web Audio runs. iPhone also needs a real tap
 to allow sound (the first tap or click anywhere unlocks it — a touch that starts a slide may not count), the «playback»
 audio session (otherwise the silent switch mutes the sounds but not the voice), and a resume from the «interrupted»
@@ -606,6 +607,19 @@ npm run lighthouse    # builds _site/ and runs lhci: 5 pages × 3 runs, a phone 
   - the text of a locked mode button («✏️ Штрихи») had a contrast of 2.9:1 (4.2:1 on the dark board). axe in the e2e
     tests skips it (`aria-disabled`), Lighthouse's axe does not. Now 4.7:1 in both themes
     (`tests/e2e/locked-modes.spec.js`).
+- **Less work before the first paint** (`#/reading` had fallen to 62–67):
+  - the reading screen loaded six letter sounds (~250 KB) and evened them out (~120 ms of CPU on a phone) before its
+    text was painted. Lighthouse counts every request that starts before the main content (LCP) in its time, so the
+    sounds alone added about 1.5 s. They now wait for `afterStartup` (see Sounds).
+  - startup no longer builds what the opening screen does not show: the letter shapes and their data are made on first
+    use (`lazy` in `js/data/letters.js`), «Знайди писану» makes its first round when asked, the own-words picker
+    builds its grid when opened, and `wordSyllables` remembers its answers.
+  - `toLocaleString('uk-UA')` loaded the locale data on the first call (tens of ms); `numberUk` groups the digits
+    with a no-break space, as it did (`tests/unit/startup-work.test.js`). «Знайди писану» no longer draws its round at
+    startup, so the seeded «random» numbers of the visual tests go to other words: the reading baselines show other
+    words, the same layout.
+  - locally (5 pages × 3 runs) the medians went from 81 / 70 / 67 / 74 / 75 to 78 / 76 / 74 / 79 / 79; the home page
+    moves between 75 and 81 from run to run.
 
 ### Visual regression
 
