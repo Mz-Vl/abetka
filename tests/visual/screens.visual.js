@@ -68,6 +68,14 @@ test.describe('visual: the key screens', () => {
     await expectScreen(page, 'reading-round-end');
   });
 
+  test('«Що читаємо» opened on «Склади»: the choice, the letters, the kinds', async ({ page }) => {
+    await stablePage(page, { learned: STAGES_1_2 });
+    await openStill(page, '/#/reading');
+    await page.locator('#btn-source-reading').click();
+    await page.locator('#btn-source-reading').scrollIntoViewIfNeeded();
+    await expectScreen(page, 'reading-source-open');
+  });
+
   test('dark theme: home and maths', async ({ page }) => {
     await stablePage(page, { store: { 'abetka-settings-v1': { theme: 'dark' } } });
     await openStill(page, '/#/');

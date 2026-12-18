@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.js';
-import { spoken, stubSpeech } from './helpers.js';
+import { openSource, readFrom, sourceValue, spoken, stubSpeech } from './helpers.js';
 
 test.beforeEach(async ({ page }) => stubSpeech(page));
 
@@ -179,7 +179,7 @@ test.describe('Dictation with magnets', () => {
     await page.goto('/#/reading/dictation');
     await askedWord(page);
     await page.evaluate(() => { window.__spoken = []; });
-    await page.getByRole('button', { name: 'Мої' }).click();
+    await readFrom(page, 'Мої слова');
     await expect(page.locator('#dict-note')).toHaveText('Твоїх слів для диктанту: 3, ще 2 — з вивчених літер.');
     await expect(page.locator('#dict-count')).toHaveText('1 / 5');
     const words = [];
@@ -200,17 +200,19 @@ test.describe('Dictation with magnets', () => {
     await page.getByRole('textbox', { name: 'Слова' }).fill('малина 🍓\nкартопля 🥔');
     await page.getByRole('button', { name: 'Зберегти' }).click();
     await page.goto('/#/reading/dictation');
-    await page.getByRole('button', { name: 'Мої' }).click();
-    await expect(page.locator('#dict-note')).toContainText('коротких слів (3–5 літер) ще немає — додай їх кнопкою «✏️ Своє слово»');
+    await readFrom(page, 'Мої слова');
+    await expect(page.locator('#dict-note')).toContainText('коротких слів (3–5 літер) ще немає — додай їх у «Що читаємо» → «✏️ Додати своє слово»');
     await expect(slots(page).first()).toBeVisible();
     expect(['малина', 'картопля']).not.toContain(await askedWord(page));
   });
 
-  test('«✏️ Своє слово»: the word is added right here, saved to the own words and built first', async ({ page }) => {
+  test('«✏️ Додати своє слово»: the word is added right here, saved to the own words and built first', async ({ page }) => {
     await page.goto('/#/reading/dictation');
     await askedWord(page);
-    const own = page.getByRole('button', { name: '✏️ Своє слово' });
+    const own = page.locator('#btn-dict-own');
     await expect(page.locator('#dict-own-form')).toBeHidden();
+    await openSource(page);
+    await expect(own).toHaveText('✏️ Додати своє слово');
     await own.click();
     await expect(own).toHaveAttribute('aria-expanded', 'true');
     const field = page.getByRole('textbox', { name: 'Слово з 3–5 літер, можна з картинкою' });
@@ -230,13 +232,15 @@ test.describe('Dictation with magnets', () => {
     await expect(field).toHaveValue('');
     expect(await askedWord(page)).toBe('мавпа');
     await expect(page.locator('#dict-pic')).toHaveAttribute('data-picture', '🐒');
-    await expect(page.getByRole('button', { name: 'Мої' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(sourceValue(page)).toHaveText('мої слова');
     await expect(page.locator('#dict-note')).toHaveText('Твоїх слів для диктанту: 1, ще 4 — з вивчених літер.');
     // the same list as in «Свої склади й слова»
     await page.goto('/#/own');
     await expect(page.getByRole('textbox', { name: 'Слова' })).toHaveValue('мавпа 🐒');
-    // back at the dictation the field is still open; the button closes it
+    // back at the dictation «Що читаємо» is closed; opened, the field is still there; the button closes it
     await page.goto('/#/reading/dictation');
+    await expect(page.locator('#dict-own-form')).toBeHidden();
+    await openSource(page);
     await expect(page.locator('#dict-own-form')).toBeVisible();
     await own.click();
     await expect(page.locator('#dict-own-form')).toBeHidden();

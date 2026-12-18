@@ -73,7 +73,7 @@ test('source letters and picked letters are small magnets; letters off the board
   expect(c.boxShadow).toContain('rgb(18, 58, 120)');
   expect((await style(page.locator('#blend-from-letters .blend-from-chip.is-vowel').first(), 'backgroundColor')).backgroundColor).toBe(RED);
 
-  await page.locator('#btn-blend-edit').click();
+  await page.locator('#btn-source-reading').click();
   const on = await style(page.locator('.blend-pick-letter[aria-pressed="true"].is-vowel').first(), 'backgroundColor', 'color');
   expect(on).toEqual({ backgroundColor: RED, color: WHITE });
   const off = await style(page.locator('.blend-pick-letter[aria-pressed="false"]').first(), 'backgroundColor', 'borderTopStyle');

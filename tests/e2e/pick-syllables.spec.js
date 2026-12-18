@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.js';
-import { stubSpeech } from './helpers.js';
+import { openSource, stubSpeech } from './helpers.js';
 
 const grid = (page) => page.locator('#pick-grid');
 const chosen = (page) => page.getByRole('group', { name: 'Вибрані склади' });
@@ -11,7 +11,8 @@ test.describe('reading: own syllables picked on the «Склади» screen («�
 
   test('opens from «Склади»; a tap picks a syllable and a second tap takes it away', async ({ page }) => {
     await page.goto('/#/reading');
-    await page.getByRole('button', { name: '✏️ Свої' }).click();
+    await openSource(page);
+    await page.getByRole('button', { name: '✏️ Додати своє' }).click();
     await page.getByRole('link', { name: '📋 Вибрати зі списку' }).click();
     await expect(page).toHaveURL(/#\/reading\/pick$/);
     await expect(page.getByRole('heading', { name: 'Свої склади' })).toBeVisible();
@@ -135,7 +136,8 @@ test.describe('reading: own syllables picked on the «Склади» screen («�
 
   test('the phone «Back» goes back to «Склади»', async ({ page }) => {
     await page.goto('/#/reading');
-    await page.getByRole('button', { name: '✏️ Свої' }).click();
+    await openSource(page);
+    await page.getByRole('button', { name: '✏️ Додати своє' }).click();
     await page.getByRole('link', { name: '📋 Вибрати зі списку' }).click();
     await expect(page).toHaveURL(/#\/reading\/pick$/);
     await page.goBack();

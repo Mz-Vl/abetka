@@ -110,7 +110,7 @@ test.describe('A lesson of steps', () => {
     await expect(page).toHaveURL(/#\/reading\/dictation\/lesson$/);
     await expect(stepsTitle(page)).toHaveText('📚 Урок: 2 з 3');
     // own words are added out of a lesson
-    await expect(page.locator('#btn-dict-own')).toBeHidden();
+    await expect(page.locator('#btn-dict-own')).toHaveAttribute('hidden', '');
     await playDictation(page);
     await expect(page.locator('#btn-next-dict')).toContainText('Далі в уроці: Чистомовка');
     await page.locator('#btn-next-dict').click();
@@ -137,7 +137,7 @@ test.describe('A lesson of steps', () => {
     await withLesson(page, LESSON);
     await page.goto('/#/reading/pictures/lesson');
     // own words are added out of a lesson
-    await expect(page.locator('#btn-pic-own')).toBeHidden();
+    await expect(page.locator('#btn-pic-own')).toHaveAttribute('hidden', '');
     await playPictures(page);
     await steps(page).nth(2).click();
     await expect(page).toHaveURL(/#\/say\/%D0%BC\/lesson$/);
@@ -167,6 +167,8 @@ test.describe('A lesson of steps', () => {
     await expect(page).toHaveURL(/#\/reading\/dictation$/);
     await expect(page.locator('#lesson-steps')).toBeHidden();
     await expect(page.locator('#screen-dictation .reading-modes')).toBeVisible();
+    // own words can be added again: «✏️ Додати своє слово» is back in «Що читаємо»
+    await page.locator('#btn-source-dictation').click();
     await expect(page.locator('#btn-dict-own')).toBeVisible();
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('abetka-lessons-v1')).activeId)).toBeNull();
     // a lesson step link without a lesson: the usual exercise

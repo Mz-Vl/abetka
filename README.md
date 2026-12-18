@@ -58,6 +58,21 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
 
 Tests: `tests/e2e/section-homes.spec.js`, `tests/e2e/wide-layout.spec.js`.
 
+### «Що читаємо»
+
+Each reading exercise has one place to change what is read: **«Що читаємо: вивчені літери ▾»** next to the exercise
+tiles. It says what is read now («вивчені літери», «усі літери», «вибрані літери», «мої склади / слова / речення»,
+«літера Г») and opens a panel under the bar:
+
+- **«З чого читати»:** «Вивчені літери · Усі літери · Вибрані літери · Мої …» (`readingLetters`, shared by the exercises).
+- **On «Склади»:** the letters to pick by a tap (that is «Вибрані») and the kind of syllables.
+- **«✏️ Додати своє»** (the dictation: «✏️ Додати своє слово»): a field to add a syllable, word or sentence that is read
+  first, and «📋 Вибрати зі списку». The own lists as a whole are edited in «Батькам» → «Свої склади й слова».
+- **«✔ Готово»**, a second tap on the button or Esc closes it; another exercise opens with it closed.
+
+With one letter («Читай з Г») only «Склади» keeps it, for the kind of syllables; in a lesson step it is not shown.
+Tests: `tests/e2e/blend-source.spec.js`, `tests/e2e/own-add.spec.js`.
+
 ### Learning flow
 
 - **Letter steps (capital / small):** every time a letter form is opened it is shown in order:
@@ -228,11 +243,11 @@ Tests: `tests/e2e/section-homes.spec.js`, `tests/e2e/wide-layout.spec.js`.
   There are no soft consonant recordings yet: «л» in «ля» is the hard one (see `sounds/README.md`).
 - **Reading — where the syllables come from:** above the syllable (on a wide screen — on the left) the letters read
   with are shown, vowels red and consonants blue («Склади з вивчених літер: А М Н О У»), or «Мої склади: N», or
-  «Склади з літерою Г». «✏️ Змінити» opens a panel: every letter the slide reads, a tap adds or takes one away —
-  the reading switches to «Вибрані» (`readingChosen`; in the reading exercises «Вивчені / Усі / Вибрані / Мої») —
+  «Склади з літерою Г». «Що читаємо» opens a panel: every letter the slide reads, a tap adds or takes one away —
+  the reading switches to «Вибрані» (`readingChosen`) —
   and the kind of syllables (`blendKind`): each button has a name over an example — «Мікс / усі види», «Злиття / ма»,
   «М’які / ля», «З голосної / ам», «Закриті / мак», «Два склади / ама», «Збіг / сто». With «Мої» there are no letters
-  to pick: the panel leads to «Свої склади» («✏️ Додати чи змінити мої склади») to add or type more, and a kind none of
+  to pick: «✏️ Додати своє» in the panel adds one or leads to «Свої склади», and a kind none of
   the own syllables is cannot be picked (when it was picked before, the note says «серед моїх складів немає» and the
   round is a mix). The round is a row under it: read ✓, the one now, those to come.
 - **Reading — word ladder:** a word from the learned letters (or NUSH stages 1–2 while they make fewer than 3 words)
@@ -253,7 +268,7 @@ Tests: `tests/e2e/section-homes.spec.js`, `tests/e2e/wide-layout.spec.js`.
   (no й, ь or apostrophe yet; я, ю, є, ї — see above); words are one Ukrainian word of 2–12 letters, and a picture must be an emoji.
   What is not taken is listed with the reason. The lists are stored in `abetka-reading-own-v1` (at most 100 of each)
   and checked again on load. Own syllables are 2–4 letters with one vowel («ма», «сто», «стра») or «ама».
-  «Вивчені / Усі / Вибрані / Мої» in the reading exercises: «Вибрані» — the letters picked on «Склади»; with «Мої» each
+  «Що читаємо» in the reading exercises: «Вибрані» — the letters picked on «Склади»; with «Мої» each
   exercise takes its share — «Склади» the syllables (open first, then the other kinds), the ladder all the words, «По складах» those
   of two syllables or more, «Картинки» those with a picture (the other two pictures come from the own and built-in
   words). An exercise with nothing of its own reads the learned letters and links to «Свої склади й слова».
@@ -278,14 +293,14 @@ Tests: `tests/e2e/section-homes.spec.js`, `tests/e2e/wide-layout.spec.js`.
   a round, which can be changed; the next round asks afresh. The answers are counted by exercise
   (`abetka-self-check-v1`: `{ ladder: { easy: 3, practice: 1 } }`, `js/data/self-check.js`, `js/state/self-check.js`),
   shown to the parent and cleared with the rest of the progress. Tests: `tests/unit/self-check.test.js`.
-- **Reading — add your own right there («✏️ Свої», `js/ui/own-add.js`):** «✏️ Свої» on «Склади», the ladder,
-  «По складах», «Картинки» and «Речення» opens a field on the card: a syllable, word or sentence typed there
+- **Reading — add your own right there («✏️ Додати своє», `js/ui/own-add.js`):** «✏️ Додати своє» in «Що читаємо» of «Склади», the ladder,
+  «По складах», «Картинки» and «Речення» opens a field: a syllable, word or sentence typed there
   («сом», «лампа 💡», «Кіт спить.») is checked as in «Свої склади й слова» and for the exercise (`addOwnEntry`: «По складах» takes
   words of two syllables or more, «Картинки» words with a picture — a built-in word gets its own), saved to the own
   lists, the exercise switches to «Мої» and reads it first (`startWith`); one already there is read first too. What
   does not fit is said with the reason, and nothing is saved. «📋 Вибрати зі списку» under the field opens the picker.
-  There is no «✏️ Свої» on a lesson step, with one letter or for one item. Tests: `tests/e2e/own-add.spec.js`.
-- **Reading — own words picked by a tap («Свої слова», `#/reading/pick/words`):** «📋 Вибрати зі списку» under «✏️ Свої» on the ladder and
+  There is no «✏️ Додати своє» on a lesson step, with one letter or for one item. Tests: `tests/e2e/own-add.spec.js`.
+- **Reading — own words picked by a tap («Свої слова», `#/reading/pick/words`):** «📋 Вибрати зі списку» under «✏️ Додати своє» on the ladder and
   «По складах» (and the «Склади / Слова / Речення» tabs of the pickers) open a screen with all the built-in words, each
   with its drawing, in groups — one syllable, two, three or more, and «Без картинки» for the plain words
   (`pickWordGroups`). A tap picks a word (with
@@ -295,7 +310,7 @@ Tests: `tests/e2e/section-homes.spec.js`, `tests/e2e/wide-layout.spec.js`.
   (the ladder when all the words are of one syllable). «Показувати картинку, коли слово прочитано» (`wordPictures`)
   turns the picture after a word on the ladder and in «По складах» on or off — to read without the hint of a
   picture. «Свої склади», «Свої слова» and «Свої речення» share one picker (`js/features/own-picker.js`).
-- **Reading — own sentences («Свої речення», `#/reading/pick/sentences`):** «📋 Вибрати зі списку» under «✏️ Свої» on «Речення» opens a screen with
+- **Reading — own sentences («Свої речення», `#/reading/pick/sentences`):** «📋 Вибрати зі списку» under «✏️ Додати своє» on «Речення» opens a screen with
   all the built-in sentences, each with its picture, in three groups by the letters they need — the first ones (NUSH
   stages 1–2), then with Д З Б Г Ґ Ч Х Ж Ш, then all (`pickSentenceGroups`). A tap picks one or takes it away; own
   ones are typed in, one per line (Enter adds them, Shift+Enter starts a new line), with a picture-emoji if you like
@@ -312,7 +327,7 @@ Tests: `tests/e2e/section-homes.spec.js`, `tests/e2e/wide-layout.spec.js`.
   the other exercises do), shorter first, 5 a round, from the reading «bag». A round with fewer words of its own (two
   own words, a few chosen letters) has all of them and is topped up to 5 from the learned and the starter letters; the
   note says so («Твоїх слів для диктанту: 2, ще 3 — з вивчених літер.»). «Читай з літерою» is not topped up.
-  **«✏️ Своє слово»** opens a field right on the card: the typed word («кіт 🐱») is checked as in «Свої склади й слова» and for
+  **«✏️ Додати своє слово»** in «Що читаємо» (and in «Що далі?» at the end of a round) opens a field: the typed word («кіт 🐱») is checked as in «Свої склади й слова» and for
   3–5 letters, joins the own words (the same list as «Свої склади й слова» and «Свої слова»), the dictation switches to «Мої»
   and the round starts with it. **«Друковані / Писані»** — the magnets (and the letters already placed) show the
   printed letters or the copybook script ones, drawn from the same strokes as the letter trainer; the choice is kept
@@ -333,10 +348,10 @@ Tests: `tests/e2e/section-homes.spec.js`, `tests/e2e/wide-layout.spec.js`.
   only — open («га»), closed («аг») and of three letters («гам»), a round like the usual one — made of the learned
   letters and it (with the first NUSH letters while they make fewer than 3); the ladder, «По складах» and «Картинки»
   of words with it, «Речення» of sentences with it — first those of the learned letters, then of NUSH stages 1–2, then any. The reading tabs keep
-  the letter (`#/reading/ladder/with/г`…), an exercise with nothing of it is not offered, «Вивчені / Усі / Мої» are
-  hidden, and «↩ До літери Г» leads back to the step it was opened from. A letter with no syllables of its own
+  the letter (`#/reading/ladder/with/г`…), an exercise with nothing of it is not offered, «Що читаємо» is
+  hidden (on «Склади» it keeps only the kind of syllables), and «↩ До літери Г» leads back to the step it was opened from. A letter with no syllables of its own
   (й, ь) opens «По складах» instead («📖 Читай з Й», `readWithScreen`).
-- **Reading — «Свої склади» (`#/reading/pick`):** «📋 Вибрати зі списку» under «✏️ Свої» on «Склади» opens a screen to pick the syllables to read:
+- **Reading — «Свої склади» (`#/reading/pick`):** «📋 Вибрати зі списку» under «✏️ Додати своє» on «Склади» opens a screen to pick the syllables to read:
   a tap on the grid (the open syllables of every consonant, a row each: «ма мо му ми мі ме») picks one, a second tap
   or its × above the grid takes it away; others («сом», «ал») are typed in and checked as in «Свої склади й слова». It is the
   same list as the own syllables of «Свої склади й слова», saved at every change (`js/features/syllable-picker.js`).

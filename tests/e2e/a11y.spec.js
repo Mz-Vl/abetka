@@ -99,3 +99,21 @@ test('a11y: letter info sheet has no serious violations', async ({ page }) => {
   const serious = violations.filter((v) => ['serious', 'critical'].includes(v.impact)).map((v) => `${v.id}: ${v.help}`);
   expect(serious).toEqual([]);
 });
+
+// «Що читаємо» opened: the choice, the letters, the kinds and the field to add one's own
+for (const scheme of ['light', 'dark']) {
+  test(`a11y (${scheme}): «Що читаємо» opened has no serious violations`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    for (const [url, screen, own] of [['/#/reading', 'reading', 'blend'], ['/#/reading/dictation', 'dictation', 'dict']]) {
+      await page.goto(url);
+      await page.locator(`#btn-source-${screen}`).click();
+      await page.locator(`#btn-${own}-own`).click();
+      await page.waitForTimeout(300);
+      const { violations } = await new AxeBuilder({ page }).include(`#screen-${screen} .letter-bar`).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+      const serious = violations
+        .filter((v) => ['serious', 'critical'].includes(v.impact))
+        .map((v) => `${v.id}: ${v.help} (${v.nodes.length}) → ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(', ')}`);
+      expect(serious, url).toEqual([]);
+    }
+  });
+}

@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.js';
-import { stubSpeech } from './helpers.js';
+import { openSource, sourceValue, stubSpeech } from './helpers.js';
 
 test.beforeEach(async ({ page }) => stubSpeech(page));
 
@@ -17,18 +17,23 @@ async function seed(page, { own = null } = {}) {
 
 const ownLists = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('abetka-reading-own-v1') || '{}'));
 
-/** «✏️ Свої» opened on an exercise, the text typed in and added. */
+/** «✏️ Додати своє» opened in «Що читаємо» of an exercise, the text typed in and added. */
 async function addOwn(page, id, text) {
+  await openSource(page);
   if (await page.locator(`#${id}-own-form`).isHidden()) await page.locator(`#btn-${id}-own`).click();
   await page.locator(`#${id}-own-input`).fill(text);
   await page.locator(`#${id}-own-input`).press('Enter');
 }
 
-test.describe('«✏️ Свої» on the reading exercises: add your own right there', () => {
+test.describe('«✏️ Додати своє» in «Що читаємо»: add your own right there', () => {
   test('«Склади»: a syllable is added, «Мої» is on and the syllable is read first; a wrong one is not saved', async ({ page }) => {
     await seed(page);
     await page.goto('/#/reading');
     const btn = page.locator('#btn-blend-own');
+    // it is in «Що читаємо», not on the card
+    await expect(btn).toBeHidden();
+    await openSource(page);
+    await expect(btn).toHaveText('✏️ Додати своє');
     await expect(btn).toHaveAttribute('aria-expanded', 'false');
     await btn.click();
     await expect(btn).toHaveAttribute('aria-expanded', 'true');
@@ -43,7 +48,8 @@ test.describe('«✏️ Свої» on the reading exercises: add your own right 
     await addOwn(page, 'blend', 'Сом');
     await expect(page.locator('#blend-own-status')).toHaveText('Додано «сом» — читаємо першим.');
     await expect(page.locator('#blend-own-input')).toHaveValue('');
-    await expect(page.locator('[data-reading-letters="own"]').first()).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#screen-reading [data-reading-letters="own"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(sourceValue(page)).toHaveText('мої склади');
     await expect(page.locator('#blend-syl')).toHaveAttribute('aria-label', 'Склад сом');
     // the only own syllable: a round of it
     await expect(page.locator('#blend-count')).toHaveText('1 / 5');
@@ -85,7 +91,6 @@ test.describe('«✏️ Свої» on the reading exercises: add your own right 
   test('«Картинки»: a word needs a picture — a built-in one gets its own; the ladder takes any word', async ({ page }) => {
     await seed(page);
     await page.goto('/#/reading/pictures');
-    await expect(page.locator('#btn-pic-own')).toBeVisible();
     await addOwn(page, 'pic', 'мушка');
     await expect(page.locator('#pic-own-status')).toHaveText('«мушка»: для «Картинок» — слово з картинкою-емодзі, як «кіт 🐱».');
     await addOwn(page, 'pic', 'кіт');
@@ -113,6 +118,7 @@ test.describe('«✏️ Свої» on the reading exercises: add your own right 
   test('an added word ends the «Що далі?» of the round before', async ({ page }) => {
     await seed(page, { own: { syllables: [], words: [{ word: 'кіт', picture: '🐱' }], sentences: [] } });
     await page.goto('/#/reading/pictures');
+    await openSource(page);
     await page.locator('[data-reading-letters="own"]:visible').click();
     await expect(page.locator('#pic-count')).toHaveText('1 / 1');
     await page.locator('#pic-options [data-word="кіт"]').click();
@@ -131,15 +137,18 @@ test.describe('«✏️ Свої» on the reading exercises: add your own right 
     await expect(page.locator('#pic-count')).toHaveText('1 / 2');
   });
 
-  test('no «✏️ Свої» while reading with a letter or one item', async ({ page }) => {
+  test('no «✏️ Додати своє» while reading with a letter or one item', async ({ page }) => {
     await seed(page);
     await page.goto('/#/reading/pictures/with/%D0%BC');
     await expect(page.locator('#pic-word')).not.toHaveAttribute('aria-label', '');
+    await expect(page.locator('#screen-pictures .reading-source')).toBeHidden();
     await expect(page.locator('#btn-pic-own')).toBeHidden();
     await page.goto('/#/reading/one/%D0%BC%D0%B0');
     await expect(page.locator('#blend-syl')).toHaveAttribute('aria-label', 'Склад ма');
+    await openSource(page);
     await expect(page.locator('#btn-blend-own')).toBeHidden();
     await page.goto('/#/reading');
+    await openSource(page);
     await expect(page.locator('#btn-blend-own')).toBeVisible();
   });
 });

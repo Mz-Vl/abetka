@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.js';
-import { spoken, stubSpeech, statsRow } from './helpers.js';
+import { readFrom, sourceValue, spoken, stubSpeech, statsRow } from './helpers.js';
 
 /** Letters the child has started: the ladder takes its words from them. */
 async function learn(page, letters) {
@@ -141,9 +141,9 @@ test.describe('reading: the word ladder', () => {
     await expect(await statsRow(page, 'Читання', 'Склади')).toHaveText('2 склади');
     await expect(await statsRow(page, 'Читання', 'Слова')).toHaveText('5 слів');
     await page.goto('/#/reading/ladder');
-    await page.getByRole('button', { name: 'Усі' }).click();
+    await readFrom(page, 'Усі літери');
     await expect(page.locator('#ladder-note')).toBeHidden();
     await page.getByRole('link', { name: 'Склади' }).click();
-    await expect(page.getByRole('button', { name: 'Усі' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(sourceValue(page)).toHaveText('усі літери');
   });
 });

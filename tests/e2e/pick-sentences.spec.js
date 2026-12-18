@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.js';
-import { stubSpeech } from './helpers.js';
+import { openSource, stubSpeech } from './helpers.js';
 
 const sentence = (page, text) => page.locator('#picks-grid').getByRole('button', { name: text, exact: true });
 const chosen = (page) => page.getByRole('group', { name: 'Вибрані речення' });
@@ -23,7 +23,8 @@ test.describe('reading: own sentences picked by a tap or typed in («Свої р
 
   test('opens from «Речення»; the built-in sentences come with pictures, by the letters they need', async ({ page }) => {
     await page.goto('/#/reading/sentences');
-    await page.locator('#screen-sentences').getByRole('button', { name: '✏️ Свої' }).click();
+    await openSource(page);
+    await page.locator('#screen-sentences').getByRole('button', { name: '✏️ Додати своє' }).click();
     await page.locator('#screen-sentences').getByRole('link', { name: '📋 Вибрати зі списку' }).click();
     await expect(page).toHaveURL(/#\/reading\/pick\/sentences$/);
     await expect(page.getByRole('heading', { name: 'Свої речення' })).toBeVisible();

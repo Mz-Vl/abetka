@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.js';
-import { spoken, stubSpeech } from './helpers.js';
+import { readFrom, spoken, stubSpeech } from './helpers.js';
 
 test.beforeEach(async ({ page }) => stubSpeech(page));
 
@@ -104,13 +104,13 @@ test.describe('«Що далі?» at the end of a round', () => {
     await page.goto('/#/reading/pictures');
     await playPictures(page);
     await expect(page.locator('#pic-end')).toBeVisible();
-    await page.locator('#screen-pictures [data-reading-letters="all"]').click();
+    await readFrom(page, 'Усі літери');
     await expect(page.locator('#pic-end')).toBeHidden();
     await expect(page.locator('#btn-next-pic')).toBeVisible();
     await expect(page.locator('#pic-count')).toHaveText(/^1 \//);
   });
 
-  test('the dictation: «Додати своє слово» opens the field on the card; «Ще слова» says the next word', async ({ page }) => {
+  test('the dictation: «Додати своє слово» opens «Що читаємо» with the field; «Ще слова» says the next word', async ({ page }) => {
     await seed(page, { own: { words: [{ word: 'кіт', picture: '🐱' }, { word: 'сир', picture: '🧀' }, { word: 'лото', picture: '' }, { word: 'мама', picture: '' }, { word: 'сова', picture: '🦉' }] }, settings: { readingLetters: 'own' } });
     await page.goto('/#/reading/dictation');
     for (let i = 0; i < 5; i++) {
@@ -124,7 +124,8 @@ test.describe('«Що далі?» at the end of a round', () => {
     }
     // the five own words are all there are: read them again
     await expect(page.getByRole('button', { name: '🔁 Прочитати ще раз' })).toBeVisible();
-    await page.getByRole('button', { name: '✏️ Додати своє слово' }).click();
+    await page.locator('#dict-end').getByRole('button', { name: '✏️ Додати своє слово' }).click();
+    await expect(page.locator('#btn-source-dictation')).toHaveAttribute('aria-expanded', 'true');
     await expect(page.locator('#dict-own-form')).toBeVisible();
     await expect(page.getByRole('textbox', { name: 'Слово з 3–5 літер, можна з картинкою' })).toBeFocused();
     await page.getByRole('button', { name: '🔁 Прочитати ще раз' }).click();

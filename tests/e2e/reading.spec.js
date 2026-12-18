@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.js';
-import { spoken, stubSpeech, statsRow } from './helpers.js';
+import { readFrom, sourceValue, spoken, stubSpeech, statsRow } from './helpers.js';
 
 /** Letters the child has started: the reading takes its syllables from them. */
 async function learn(page, letters) {
@@ -160,11 +160,13 @@ test.describe('reading: blending two sounds', () => {
   test('«Усі» reads with the whole alphabet and is remembered; «Вивчені» goes back', async ({ page }) => {
     await learn(page, ['М', 'А']);
     await page.goto('/#/reading');
-    await page.getByRole('button', { name: 'Усі' }).click();
-    await expect(page.getByRole('button', { name: 'Усі' })).toHaveAttribute('aria-pressed', 'true');
+    await readFrom(page, 'Усі літери');
+    await expect(page.getByRole('button', { name: 'Усі літери', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(sourceValue(page)).toHaveText('усі літери');
     await page.reload();
-    await expect(page.getByRole('button', { name: 'Усі' })).toHaveAttribute('aria-pressed', 'true');
-    await page.getByRole('button', { name: 'Вивчені' }).click();
+    await expect(sourceValue(page)).toHaveText('усі літери');
+    await readFrom(page, 'Вивчені літери');
+    await expect(sourceValue(page)).toHaveText('вивчені літери');
     await expect(page.locator('#blend-syl')).toHaveAttribute('aria-label', 'Склад ма');
   });
 
