@@ -1,6 +1,6 @@
 import { joinUk } from '../data/parent-stats.js';
 import { timeText } from '../data/schulte.js';
-import { pluralUk } from '../utils/plural.js';
+import { numberUk, pluralUk } from '../utils/plural.js';
 
 /**
  * «Успіхи дитини» (#/stats): draws parentStats() — tips first, then the numbers by section. letterChip(ch) makes a
@@ -32,7 +32,7 @@ export function renderParentStats(root, stats, { letterChip }) {
     }
     return dl;
   };
-  const n = (x, forms) => `${x.toLocaleString('uk-UA')} ${pluralUk(x, forms)}`;
+  const n = (x, forms) => `${numberUk(x)} ${pluralUk(x, forms)}`;
 
   if (stats.empty) {
     const p = el('p', 'stats-empty', 'Поки що немає даних: дитина ще не пройшла жодної вправи. ');

@@ -3,8 +3,24 @@ import { H, LETTER_SPECS } from './letter-specs.js';
 import { STROKE_SAMPLES, buildStroke } from '../geometry/stroke.js';
 import { pointsToPathD } from '../render/path.js';
 
+/**
+ * Defines obj[key] as computed on first use and kept: the geometry of all 33 letters takes a while to build
+ * (≈0.1 s on a slow phone), and most screens need one letter or none of them. The key is enumerable as before.
+ */
+function lazy(obj, key, make) {
+  Object.defineProperty(obj, key, {
+    enumerable: true,
+    configurable: true,
+    get() {
+      const value = make();
+      Object.defineProperty(obj, key, { value, enumerable: true, writable: true, configurable: true });
+      return value;
+    },
+  });
+}
+
 export const RAW_LETTERS_SHAPES = {};
-Object.keys(LETTER_SPECS).forEach(char => {
+Object.keys(LETTER_SPECS).forEach(char => lazy(RAW_LETTERS_SHAPES, char, () => {
   const spec = LETTER_SPECS[char];
   const buildCase = (caseSpec, yMid, kind, scriptKind = kind, scriptMid = yMid) => ({
     print: caseSpec.p.map(sp => buildStroke(sp, false, yMid, kind)),
@@ -15,10 +31,10 @@ Object.keys(LETTER_SPECS).forEach(char => {
     }))
   });
   // The script soft sign is always lowercase, even on the "uppercase" step
-  RAW_LETTERS_SHAPES[char] = char === 'Ь'
+  return char === 'Ь'
     ? { upper: buildCase(spec.U, H / 2, 'upper', 'lower', 0.5), lower: buildCase(spec.l, 0.5, 'lower') }
     : { upper: buildCase(spec.U, H / 2, 'upper'), lower: buildCase(spec.l, 0.5, 'lower') };
-});
+}));
 
 /**
  * Builds ALPHABET_DATA with print/script strokes paired up for morphing
@@ -56,7 +72,7 @@ export function normalizeStrokesPair(printArr, scriptArr) {
 }
 
 
-UKRAINIAN_ALPHABET_ORDER.forEach(char => {
+UKRAINIAN_ALPHABET_ORDER.forEach(char => lazy(ALPHABET_DATA, char, () => {
   const raw = RAW_LETTERS_SHAPES[char];
   const phon = LETTER_PHONETICS[char];
   const isSoftSign = char === 'Ь';
@@ -70,7 +86,7 @@ UKRAINIAN_ALPHABET_ORDER.forEach(char => {
   const upperShown = `буква «${upperDisplayChar}»`;
   const lowerShown = `буква «${lowerDisplayChar}»`;
 
-  ALPHABET_DATA[char] = {
+  return {
     letter: char,
     lowerLetter: lowerDisplayChar,
     phonetic: phon,
@@ -173,5 +189,5 @@ UKRAINIAN_ALPHABET_ORDER.forEach(char => {
       }
     ]
   };
-});
+}));
 

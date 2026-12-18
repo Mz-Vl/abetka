@@ -595,6 +595,17 @@ export const SONORANTS = ['в', 'й', 'л', 'м', 'н', 'р'];
  * too («по‿віль‿но», «буль‿ба»), otherwise they all start the next syllable («ка‿чка», «ра‿кета»).
  */
 export function wordSyllables(word) {
+  // the same words are split again and again (sorting, rounds): each once
+  let split = SYLLABLES_OF.get(word);
+  if (!split) {
+    split = splitSyllables(word);
+    SYLLABLES_OF.set(word, split);
+  }
+  return split.slice();
+}
+const SYLLABLES_OF = new Map();
+
+function splitSyllables(word) {
   const chars = [...word];
   const vowels = chars.map((ch, i) => (VOWEL_SET.has(ch.toLowerCase()) ? i : -1)).filter((i) => i >= 0);
   if (vowels.length < 2) return [word];

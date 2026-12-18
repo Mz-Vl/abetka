@@ -12,6 +12,11 @@ import { pluralUk } from '../utils/plural.js';
  * text («сом, ал, мак.» by default).
  */
 export class OwnPicker {
+  get buttons() {
+    if (!this.gridButtons) this.gridButtons = this.makeGrid();
+    return this.gridButtons;
+  }
+
   constructor({ prefix, keyOf, toggle, add, forms, clearAsk, cleared, none, buildGrid, load, save, onRead, listOf = (keys) => `${keys.join(', ')}.` }) {
     Object.assign(this, { keyOf, toggleList: toggle, addList: add, forms, load, save, onRead, none, listOf });
     this.list = [];
@@ -23,7 +28,8 @@ export class OwnPicker {
     this.chosenEl = $('chosen');
     this.readBtn = document.getElementById(`btn-${prefix}-read`);
     this.clearBtn = document.getElementById(`btn-${prefix}-clear`);
-    this.buttons = buildGrid($('grid'), (item) => this.toggle(item)); // key → its grid button
+    // key → its grid button; the grid (every built-in item) is made when it is first needed, not at the start
+    this.makeGrid = () => buildGrid($('grid'), (item) => this.toggle(item));
     this.form.addEventListener('submit', (e) => { e.preventDefault(); this.addTyped(); });
     this.clearBtn.addEventListener('click', () => {
       if (!this.list.length || !window.confirm(clearAsk)) return;
