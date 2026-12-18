@@ -68,6 +68,31 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
+  visual:
+    # Visual regression: the key screens compared with tests/visual/__screenshots__. Fonts and emoji are drawn by the
+    # system, so it runs in the same Playwright image the screenshots were made in (npm run test:visual:update).
+    # On a failure the report shows the expected, the actual and the diff of each screen.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --user 1001
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Visual regression (Playwright screenshots)
+        run: npm run test:visual
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: visual-report
+          path: playwright-report/
+          retention-days: 7
+
   coverage:
     # the e2e coverage of all shards together: a table in the job summary, the HTML report as an artifact, and a
     # failure below the minimum in scripts/merge-coverage.mjs

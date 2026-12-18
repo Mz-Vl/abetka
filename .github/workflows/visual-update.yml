@@ -1,0 +1,37 @@
+name: Update visual screenshots
+
+# Run by hand on a branch (Actions → «Update visual screenshots» → Run workflow) when a change of the look is meant:
+# the screenshots are made again in the same Playwright image as the «visual» job, and committed to that branch.
+# A push by this workflow does not start the checks again: push any commit, or re-run them, to see them green.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    # never on main: the screenshots change in a pull request, where the diff can be looked at
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Make the screenshots again
+        run: npx playwright test -c playwright.visual.config.js --update-snapshots
+      - name: Commit them to the branch
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add tests/visual/__screenshots__
+          if git diff --cached --quiet; then echo 'The screenshots did not change.'; exit 0; fi
+          git commit -m 'Update the visual screenshots'
+          git push

@@ -534,6 +534,34 @@ npm run test:e2e:coverage   # e2e tests with coverage (coverage/e2e/)
 - **CI** (`.github/workflows/ci.yml`): unit tests in one job; the e2e suite in two parallel shards
   (`--shard=1/2`, `--shard=2/2`), so neither runs into its time limit. Locally: `npx playwright test --shard=1/2`.
 
+### Visual regression
+
+```bash
+npm run test:visual:docker   # compare with the baselines, in the same image as CI
+npm run test:visual:update   # re-capture the baselines after an intended change of the look
+npm run test:visual          # without docker: only inside the CI image (see below)
+```
+
+- `tests/visual/screens.visual.js` (config `playwright.visual.config.js`, its own port 4174) takes a screenshot of
+  every key screen on desktop and on mobile (Pixel 7) and compares it with
+  `tests/visual/__screenshots__/{desktop,mobile}/*.png`: home (empty and with progress), the reading exercises,
+  every maths exercise, Schulte, lessons, settings, the parents' stats (empty and filled), the end of a reading
+  round («Як тобі було?» / «Що далі?») and two screens in the dark theme. 24 screens × 2 devices.
+- **The screens are made deterministic** (`tests/visual/stable.js`): a seeded `Math.random`, a stubbed voice,
+  progress and settings seeded into `localStorage`, `uk-UA` and `Europe/Kyiv`, the fonts loaded, animations and the
+  caret off. The timer of Schulte is masked.
+- **The threshold is in pixels, not a ratio** (`maxDiffPixels: 100`): the same page draws the same pixels, and 0.2 %
+  of a desktop screen would already be 1800 pixels — a 3px change of a corner radius (~750 px) would slip through.
+  Checked: a changed colour of the «Сусіди числа» cells fails exactly that screen; a 3px corner radius of the answer
+  boxes fails exactly the four screens that have them.
+- **Fonts render differently on every OS**, so the baselines are made in the CI image
+  `mcr.microsoft.com/playwright:v1.63.0-noble` — that is why the scripts run docker. The image tag is the same as in
+  the e2e jobs, and `tests/unit/ci-config.test.js` keeps every copy of it in step.
+- **CI**: the `visual` job; on a failure it uploads `visual-report` (expected / actual / diff of every screen).
+- **Without docker**: the workflow **Update visual screenshots** (`.github/workflows/visual-update.yml`, run by hand
+  on a branch, never on `main`) re-captures the baselines in the CI image and commits them to the branch. A push by
+  `GITHUB_TOKEN` does not start the checks again: push any commit (or re-run CI) afterwards.
+
 ## Deployment
 
 After a merge into `main`, `.github/workflows/pages.yml` publishes the app to GitHub Pages.
