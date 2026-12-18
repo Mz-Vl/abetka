@@ -34,7 +34,7 @@ export async function stubSpeech(page, { activated = true } = {}) {
 /** The value of a row of «Успіхи дитини» (#/stats), e.g. statsRow(page, 'Читання', 'Слова') → «5 слів». Opens the page. */
 export async function statsRow(page, section, name) {
   if (!/#\/stats$/.test(page.url())) await page.goto('/#/stats');
-  const id = { Читання: 'stats-reading-title', Математика: 'stats-math-title', 'Писані літери': 'stats-script-title' }[section];
+  const id = { Читання: 'stats-reading-title', Математика: 'stats-math-title', 'Писані літери': 'stats-script-title', Письмо: 'stats-write-title' }[section];
   return page.locator(`section[aria-labelledby="${id}"] .stats-list > div`, { has: page.locator('dt', { hasText: new RegExp(`^${name}$`, 'u') }) }).locator('dd');
 }
 

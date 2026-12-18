@@ -16,6 +16,7 @@ const SCREENS = [
   ['reading-sentences', '/#/reading/sentences', { learned: STAGES_1_2 }],
   ['reading-dictation', '/#/reading/dictation', { learned: STAGES_1_2 }],
   ['reading-pick-words', '/#/reading/pick/words', {}],
+  ['write', '/#/write', {}],
   ['math', '/#/math', {}],
   ['digits', '/#/math/digits', {}],
   ['math-count', '/#/math/count', {}],

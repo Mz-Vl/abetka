@@ -90,6 +90,14 @@ export function renderParentStats(root, stats, { letterChip }) {
     ['Плутає', stats.script.hard.length ? joinUk(stats.script.hard) : '—'],
   ]));
 
+  const write = section('Письмо', 'stats-write-title');
+  write.append(list([
+    ['Написано з першої спроби', n(stats.write.written, ['раз', 'рази', 'разів'])],
+    ['Усі літери пройдено', n(stats.write.rounds, ['раз', 'рази', 'разів'])],
+    ['Важко написати', stats.write.hard.length ? joinUk(stats.write.hard) : '—'],
+    ['Пише дзеркально', stats.write.mirrored.length ? joinUk(stats.write.mirrored) : '—'],
+  ]));
+
   const math = section('Математика', 'stats-math-title');
   math.append(list([
     ['Цифри написано', `${stats.math.digits} з 10`],

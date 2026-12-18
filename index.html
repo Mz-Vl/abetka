@@ -165,6 +165,11 @@
           <span class="tile-name">Писані літери</span>
           <span class="tile-count" id="sf-count-home" hidden></span>
         </a>
+        <a class="tile" id="btn-open-write" href="#/write">
+          <span class="tile-pic" aria-hidden="true"><svg class="magnet-grid write-pic" viewBox="0 0 44 44"><path d="M2 9h40M2 35h40" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.45"></path><path d="M10 35V9h15M10 22h12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M27 33l9-17 4 2-9 17-5 2z" fill="currentColor" opacity="0.85"></path></svg></span>
+          <span class="tile-name">Письмо</span>
+          <span class="tile-count" id="write-count-home" hidden></span>
+        </a>
       </nav>
       <details class="card about-card">
         <summary>ℹ️ Для батьків: що тут є</summary>
@@ -175,6 +180,8 @@
           <dd>Послухай рядок і повтори вголос: <b>Ма-ма-ма — в нас іде зима.</b> Так звуки вимовляються чітко й правильно.</dd>
           <dt>Писані літери</dt>
           <dd>Уся писана абетка в одній таблиці. Почуй літеру — знайди її серед писаних. Помилився? Літера покаже, яка вона друкована.</dd>
+          <dt>Письмо</dt>
+          <dd>Друкована літера — і чистий аркуш у лінійку. Дитина пише її пальцем сама, без обведення, а застосунок перевіряє, чи це та літера. Помилки підказує, але відповіді не каже.</dd>
         </dl>
       </details>
     </section>
@@ -802,6 +809,62 @@
             <span class="controls-spacer"></span>
             <button type="button" class="ctrl-btn btn-next" id="btn-next-schulte">
               <span>🔀 Нова таблиця</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ========== ПИСЬМО ========== -->
+    <section class="screen" id="screen-write" data-screen="write" hidden aria-label="Письмо">
+      <div class="letter-bar">
+        <a class="icon-btn" href="#/" aria-label="До літер" title="До літер">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+        </a>
+        <span class="line-bar-title">Письмо</span>
+      </div>
+
+      <section class="stage-panel active" id="panel-write" aria-labelledby="heading-wr">
+        <div class="trainer-card">
+          <div class="trainer-top-bar" data-work-start>
+            <h1 class="stage-heading" id="heading-wr">Напиши друковану літеру</h1>
+          </div>
+          <div class="sf-modes">
+            <div class="segmented small" role="group" aria-label="Які літери">
+              <button type="button" class="segmented-btn" data-wr-case="upper" aria-pressed="true">А</button>
+              <button type="button" class="segmented-btn" data-wr-case="lower" aria-pressed="false">а</button>
+              <button type="button" class="segmented-btn" data-wr-case="both" aria-pressed="false">Аа</button>
+            </div>
+            <div class="segmented small" role="group" aria-label="Порядок літер">
+              <button type="button" class="segmented-btn" data-wr-order="alpha" aria-pressed="true">А–Я</button>
+              <button type="button" class="segmented-btn" data-wr-order="mixed" aria-pressed="false">🔀 Перемішати</button>
+            </div>
+            <div class="segmented small" role="group" aria-label="Як дати літеру">
+              <button type="button" class="segmented-btn" data-wr-show="see" aria-pressed="true">👀 Бачу</button>
+              <button type="button" class="segmented-btn" data-wr-show="ear" aria-pressed="false">👂 На слух</button>
+            </div>
+          </div>
+          <div class="sf-task wr-task">
+            <span class="sf-find">Напиши: <b class="sf-target wr-target" id="wr-target" role="status">А</b></span>
+            <button type="button" class="icon-btn speak-btn" id="btn-speak-wr" aria-label="Послухати ще раз" title="Послухати"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg></button>
+            <span class="sf-count" id="wr-count" aria-label="Написано">0 / 33</span>
+          </div>
+          <div class="canvas-wrapper wr-sheet">
+            <svg id="svg-write" class="calligraphy-svg write-svg" viewBox="0 0 360 320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Аркуш: пиши тут пальцем"></svg>
+          </div>
+          <div class="hint-banner" id="hint-wr" hidden>
+            <span class="hint-banner-text" id="hint-text-wr" aria-live="polite"></span>
+          </div>
+          <div class="controls-bar" data-work-end>
+            <button type="button" class="icon-btn lg tool-btn" id="btn-undo-wr" title="Назад" disabled><span class="tool-icon" aria-hidden="true">↩️</span><span class="tool-label">Назад</span></button>
+            <button type="button" class="icon-btn lg tool-btn" id="btn-clear-wr" title="Стерти" disabled><span class="tool-icon" aria-hidden="true">🧽</span><span class="tool-label">Стерти</span></button>
+            <button type="button" class="icon-btn lg tool-btn" id="btn-peek-wr" title="Підказка" hidden><span class="tool-icon" aria-hidden="true">💡</span><span class="tool-label">Підказка</span></button>
+            <span class="controls-spacer"></span>
+            <button type="button" class="ctrl-btn btn-next" id="btn-done-wr" disabled>
+              <span>✅ Готово</span>
+            </button>
+            <button type="button" class="ctrl-btn btn-next" id="btn-next-wr" hidden>
+              <span>🔁 Ще раз</span>
             </button>
           </div>
         </div>

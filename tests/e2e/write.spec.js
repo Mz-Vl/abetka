@@ -1,0 +1,253 @@
+import { expect, test } from './fixtures.js';
+import { spoken, statsRow, stubSpeech } from './helpers.js';
+
+const WRITE = '/#/write';
+
+test.beforeEach(async ({ page }) => {
+  await stubSpeech(page);
+  // the pause before the next letter is skipped with runFor
+  await page.clock.install();
+});
+
+const sheet = (page) => page.locator('#svg-write');
+const hint = (page) => page.locator('#hint-text-wr');
+const done = (page) => page.locator('#btn-done-wr');
+const target = (page) => page.locator('#wr-target');
+
+/** The letter's strokes as a hand writes them (from the app's own data), in sheet units. */
+const strokesOf = (page, letter, caseKey) => page.evaluate(async ([l, c]) => {
+  const { untraced } = await import('/js/recognize/printed.js');
+  const { RAW_LETTERS_SHAPES } = await import('/js/data/letters.js');
+  return untraced(RAW_LETTERS_SHAPES[l][c].print);
+}, [letter, caseKey]);
+
+/** Writes strokes on the sheet with the mouse: sheet units → screen, a dot as a tap. */
+async function write(page, strokes) {
+  const toScreen = await sheet(page).evaluate((svg, all) => {
+    const ctm = svg.getScreenCTM();
+    return all.map((s) => s.map(([x, y]) => { const p = new DOMPoint(x, y).matrixTransform(ctm); return [p.x, p.y]; }));
+  }, strokes);
+  for (const s of toScreen) {
+    const step = Math.max(1, Math.floor(s.length / 16));
+    const pts = s.filter((_, i) => i % step === 0 || i === s.length - 1);
+    await page.mouse.move(pts[0][0], pts[0][1]);
+    await page.mouse.down();
+    for (const [x, y] of pts.slice(1)) await page.mouse.move(x, y, { steps: 2 });
+    await page.mouse.up();
+  }
+}
+
+const move = (strokes, f) => strokes.map((s) => s.map(f));
+/** An «О»: a wrong letter for most tasks. */
+const ring = [Array.from({ length: 33 }, (_, i) => [180 + 50 * Math.cos((i / 32) * 2 * Math.PI), 138 + 82 * Math.sin((i / 32) * 2 * Math.PI)])];
+
+test.describe('Letters: «Письмо» — write a printed letter by hand', () => {
+  test('opens from the home screen: a clean lined sheet, the letter shown and said', async ({ page }) => {
+    await page.goto('/#/');
+    await expect(page.locator('#write-count-home')).toBeHidden();
+    await page.locator('#btn-open-write').click();
+    await expect(page).toHaveURL(/#\/write$/);
+    await expect(page.getByRole('heading', { name: 'Напиши друковану літеру' })).toBeVisible();
+    await expect(page.locator('[data-nav="home"]')).toHaveAttribute('aria-current', 'page');
+    await expect(page).toHaveTitle('Письмо · Літери · Першачок');
+    await expect(target(page)).toHaveText('А');
+    await expect(page.locator('#wr-count')).toHaveText('0 / 33');
+    await expect.poll(() => spoken(page)).toContain('Напиши велику букву А.');
+    // a clean sheet: the four lines, no letter to trace
+    await expect(sheet(page).locator('.wr-lines line')).toHaveCount(4);
+    await expect(sheet(page).locator('.wr-model *')).toHaveCount(0);
+    await expect(sheet(page).locator('.wr-ink *')).toHaveCount(0);
+    // nothing written yet: nothing to check or erase
+    await expect(done(page)).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Стерти' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Назад' })).toBeDisabled();
+  });
+
+  test('a letter written well: green, praised, counted; the next one comes on its own', async ({ page }) => {
+    await page.goto(WRITE);
+    await write(page, await strokesOf(page, 'А', 'upper'));
+    await expect(sheet(page).locator('.wr-ink path')).toHaveCount(3);
+    await expect(done(page)).toBeEnabled();
+    await done(page).click();
+    await expect(sheet(page)).toHaveAttribute('data-result', 'ok');
+    await expect(hint(page)).toHaveText('Так! Це «А» ⭐');
+    await expect(sheet(page).locator('.wr-ink path').first()).toHaveAttribute('stroke', '#15803d');
+    await expect(page.locator('#wr-count')).toHaveText('1 / 33');
+    await expect.poll(() => spoken(page)).toContain('Це буква А.');
+    // no more ink while the praise is on
+    await expect(done(page)).toBeDisabled();
+    await page.clock.runFor(1700);
+    await expect(target(page)).toHaveText('Б');
+    await expect(sheet(page).locator('.wr-ink *')).toHaveCount(0);
+    await expect(hint(page).locator('..')).toBeHidden();
+    // counted on the home tile and for the grown-up
+    await page.goto('/#/');
+    await expect(page.locator('#write-count-home')).toBeVisible();
+    await expect(page.locator('#write-count-home')).toContainText('1');
+    await page.goto('/#/stats');
+    await expect(page.locator('section[aria-labelledby="stats-write-title"]')).toContainText('Написано з першої спроби');
+  });
+
+  test('another letter: says it is not like it, never how it goes; after two tries the model shows', async ({ page }) => {
+    await page.goto(WRITE);
+    await write(page, ring);
+    await done(page).click();
+    await expect(sheet(page)).toHaveAttribute('data-result', 'other');
+    await expect(hint(page)).toHaveText('Не схоже на «А». Спробуй ще раз.');
+    // a new try on a clean sheet; the letter is not drawn for the child
+    await expect(sheet(page).locator('.wr-ink *')).toHaveCount(0);
+    await expect(sheet(page).locator('.wr-model *')).toHaveCount(0);
+    await expect(page.locator('#wr-count')).toHaveText('0 / 33');
+    await write(page, ring);
+    await done(page).click();
+    await expect(hint(page)).toHaveText('Не схоже на «А». Спробуй ще раз. Подивись, як її пишуть.');
+    await expect(sheet(page).locator('.wr-model path')).toHaveCount(3);
+    // written well now: counted, but not at the first try
+    await write(page, await strokesOf(page, 'А', 'upper'));
+    await done(page).click();
+    await expect(hint(page)).toHaveText('Так! Це «А» ⭐');
+    await page.clock.runFor(1700);
+    await expect(sheet(page).locator('.wr-model *')).toHaveCount(0);
+    await expect(await statsRow(page, 'Письмо', 'Написано з першої спроби')).toHaveText('0 разів');
+  });
+
+  test('a letter the other way round, a missing part, too small: each told gently', async ({ page }) => {
+    await page.goto(WRITE);
+    const a = await strokesOf(page, 'А', 'upper');
+    // too small for the lines
+    await write(page, move(a, ([x, y]) => [180 + (x - 180) * 0.35, 140 + (y - 140) * 0.35]));
+    await done(page).click();
+    await expect(sheet(page)).toHaveAttribute('data-result', 'small');
+    await expect(hint(page)).toHaveText('Напиши більшою — від лінії до лінії.');
+    await write(page, a);
+    await done(page).click();
+    await page.clock.runFor(1700);
+    // «Б» the other way round
+    const b = await strokesOf(page, 'Б', 'upper');
+    const xs = b.flat().map((p) => p[0]);
+    const mid = Math.min(...xs) + Math.max(...xs);
+    await write(page, move(b, ([x, y]) => [mid - x, y]));
+    await done(page).click();
+    await expect(sheet(page)).toHaveAttribute('data-result', 'mirror');
+    await expect(hint(page)).toHaveText('Літера дивиться в інший бік. Спробуй ще раз.');
+    await write(page, b);
+    await done(page).click();
+    await page.clock.runFor(1700);
+    // «В» with only its stem: a part is missing
+    const v = await strokesOf(page, 'В', 'upper');
+    await write(page, [v[0]]);
+    await done(page).click();
+    await expect(sheet(page)).not.toHaveAttribute('data-result', 'ok');
+    await expect(hint(page)).not.toContainText('Так!');
+    // the grown-up sees the mirrored letter only after it happens again
+    await expect(await statsRow(page, 'Письмо', 'Пише дзеркально')).toHaveText('—');
+  });
+
+  test('by ear: the letter is only said; a wrong try does not name it; «💡 Підказка» shows it', async ({ page }) => {
+    await page.goto(WRITE);
+    const peek = page.getByRole('button', { name: 'Підказка' });
+    await expect(peek).toBeHidden();
+    await page.getByRole('button', { name: '👂 На слух' }).click();
+    await expect(page.getByRole('button', { name: '👂 На слух' })).toHaveAttribute('aria-pressed', 'true');
+    // the same task, the letter hidden: a question mark, and nothing on the page names it
+    await expect(target(page)).toHaveText('?');
+    await expect(target(page)).toHaveAttribute('aria-label', 'Послухай і напиши велику літеру');
+    await expect(peek).toBeVisible();
+    await expect.poll(() => spoken(page)).toContain('Напиши велику букву А.');
+    // the loudspeaker says the task again
+    await page.evaluate(() => { window.__spoken.length = 0; });
+    await page.locator('#btn-speak-wr').click();
+    await expect.poll(() => spoken(page)).toContain('Напиши велику букву А.');
+    // a wrong letter: told so, not which one; the task is said again
+    await write(page, ring);
+    await done(page).click();
+    await expect(hint(page)).toHaveText('Це інша літера. Послухай ще раз і спробуй.');
+    await expect(page.locator('#screen-write')).not.toContainText('«А»');
+    await expect(target(page)).toHaveText('?');
+    // the hint shows the letter
+    await peek.click();
+    await expect(target(page)).toHaveText('А');
+    await expect(peek).toBeDisabled();
+    await write(page, await strokesOf(page, 'А', 'upper'));
+    await done(page).click();
+    await expect(hint(page)).toHaveText('Так! Це «А» ⭐');
+    await page.clock.runFor(1700);
+    // the next letter is hidden again
+    await expect(target(page)).toHaveText('?');
+    await expect(peek).toBeEnabled();
+    // written from memory: counted at the first try, and the letter shows with the praise
+    await write(page, await strokesOf(page, 'Б', 'upper'));
+    await done(page).click();
+    await expect(target(page)).toHaveText('Б');
+    await expect(hint(page)).toHaveText('Так! Це «Б» ⭐');
+    await expect(await statsRow(page, 'Письмо', 'Написано з першої спроби')).toHaveText('1 раз');
+    // the choice is kept
+    await page.goto(WRITE);
+    await page.reload();
+    await expect(target(page)).toHaveText('?');
+  });
+
+  test('by ear: after two wrong tries the model shows, and with it the letter', async ({ page }) => {
+    await page.goto(WRITE);
+    await page.getByRole('button', { name: '👂 На слух' }).click();
+    for (let i = 0; i < 2; i++) { await write(page, ring); await done(page).click(); }
+    await expect(sheet(page).locator('.wr-model path')).toHaveCount(3);
+    await expect(target(page)).toHaveText('А');
+    await expect(hint(page)).toContainText('Подивись, як її пишуть.');
+  });
+
+  test('«Назад» takes back the last stroke, «Стерти» the whole sheet', async ({ page }) => {
+    await page.goto(WRITE);
+    await write(page, await strokesOf(page, 'А', 'upper'));
+    await expect(sheet(page).locator('.wr-ink path')).toHaveCount(3);
+    await page.getByRole('button', { name: 'Назад' }).click();
+    await expect(sheet(page).locator('.wr-ink path')).toHaveCount(2);
+    await page.getByRole('button', { name: 'Стерти' }).click();
+    await expect(sheet(page).locator('.wr-ink *')).toHaveCount(0);
+    await expect(done(page)).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Стерти' })).toBeDisabled();
+  });
+
+  test('small letters, or both by turns; the choice is kept', async ({ page }) => {
+    await page.goto(WRITE);
+    await page.getByRole('button', { name: 'а', exact: true }).click();
+    await expect(target(page)).toHaveText('а');
+    await expect(page.locator('#wr-count')).toHaveText('0 / 33');
+    await expect.poll(() => spoken(page)).toContain('Напиши маленьку букву А.');
+    await write(page, await strokesOf(page, 'А', 'lower'));
+    await done(page).click();
+    await expect(hint(page)).toHaveText('Так! Це «а» ⭐');
+    await page.getByRole('button', { name: 'Аа', exact: true }).click();
+    await expect(target(page)).toHaveText('А');
+    await expect(page.locator('#wr-count')).toHaveText('0 / 66');
+    await write(page, await strokesOf(page, 'А', 'upper'));
+    await done(page).click();
+    await page.clock.runFor(1700);
+    await expect(target(page)).toHaveText('а');
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Аа', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#wr-count')).toHaveText('0 / 66');
+  });
+
+  test('«🔀 Перемішати» gives the letters in another order', async ({ page }) => {
+    // the same shuffle every run
+    await page.addInitScript(() => {
+      let seed = 7;
+      Math.random = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    });
+    await page.goto(WRITE);
+    await page.getByRole('button', { name: '🔀 Перемішати' }).click();
+    await expect(page.getByRole('button', { name: '🔀 Перемішати' })).toHaveAttribute('aria-pressed', 'true');
+    // 33 letters in a shuffled order: the first few are hardly «А Б В»
+    const seen = [];
+    for (let i = 0; i < 3; i++) {
+      const l = await target(page).textContent();
+      seen.push(l);
+      await write(page, await strokesOf(page, l, 'upper'));
+      await done(page).click();
+      await expect(hint(page)).toHaveText(`Так! Це «${l}» ⭐`);
+      await page.clock.runFor(1700);
+    }
+    expect(seen.join('')).not.toBe('АБВ');
+  });
+});

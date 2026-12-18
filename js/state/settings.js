@@ -3,7 +3,7 @@
  * The old "abetka-grid" key is removed on load: the app now has a single grid style.
  */
 const KEY = 'abetka-settings-v1';
-const DEFAULTS = { grouping: 'nush', sound: true, slow: false, lastLetter: null, lastStep: 'upper', mathMax: 10, schulteSize: 4, schulteOrder: 'up', schulteStep: 1, readingLetters: 'learned', readingChosen: [], blendKind: 'mix', sfCase: 'both', sfOrder: 'alpha', tongueLetter: null, wordPictures: true, scalesWeights: 'ones', theme: 'auto', dictationScript: false, swipeTipSeen: false, lastMath: null, lastReading: null };
+const DEFAULTS = { grouping: 'nush', sound: true, slow: false, lastLetter: null, lastStep: 'upper', mathMax: 10, schulteSize: 4, schulteOrder: 'up', schulteStep: 1, readingLetters: 'learned', readingChosen: [], blendKind: 'mix', sfCase: 'both', sfOrder: 'alpha', writeCase: 'upper', writeOrder: 'alpha', writeShow: 'see', tongueLetter: null, wordPictures: true, scalesWeights: 'ones', theme: 'auto', dictationScript: false, swipeTipSeen: false, lastMath: null, lastReading: null };
 
 try { localStorage.removeItem('abetka-grid'); } catch { /* storage unavailable */ }
 
