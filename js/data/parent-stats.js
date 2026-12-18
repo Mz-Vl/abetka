@@ -10,6 +10,7 @@ import { SELF_CHECK_EXERCISES, cleanSelfCheck } from './self-check.js';
  *   letters: { "А": { status: 'done' | 'partial' | 'none', times } },   // ProgressStore
  *   reading: { syllables, words, sentences },                           // ReadingProgress
  *   script: { letters: { "Д": { right, wrong } }, rounds },              // ScriptProgress
+ *   write: { letters: { "Д": { right, wrong, mirror }, "д": … }, rounds }, // WriteProgress: «М» and «м» apart
  *   tongue: { done, total },                                            // TongueProgress: rhymes said / all rhymes
  *   selfCheck: { ladder: { easy, practice } },                           // SelfCheck: the child's own answers
  *   math: { digits: { "3": times }, line, examples, compare, bonds: { solved, firstTry, best }, schulte: { key: { done, best } } },
@@ -34,6 +35,12 @@ export const LOW_FIRST_TRY = 0.6;
 export const MIN_PRACTICE_FOR_TIP = 3;
 /** A script letter is «mixed up» when it was missed this many times and more often than found. */
 export const MIN_SCRIPT_MISSES = 2;
+/** A letter is «hard to write» when its first try went wrong this many times and more often than right. */
+export const MIN_WRITE_MISSES = 2;
+/** A letter is «written the other way round» after this many mirrored tries. */
+export const MIN_MIRRORS = 2;
+
+const WRITE_KEYS = UKRAINIAN_ALPHABET_ORDER.flatMap((l) => [l, l.toLowerCase()]);
 
 const sane = (n) => (Number.isSafeInteger(n) && n >= 0 ? n : 0);
 /** «45 %»: the part of a whole, rounded (0 when there is no whole). */
@@ -72,6 +79,27 @@ export function parentStats(snapshot = {}) {
       .map((e) => e.letter),
   };
 
+  const w = snapshot.write || {};
+  const writeLetters = Object.entries(w.letters || {})
+    .filter(([key]) => WRITE_KEYS.includes(key))
+    .map(([key, e]) => ({ key, right: sane(e?.right), wrong: sane(e?.wrong), mirror: sane(e?.mirror) }));
+  const byOrder = (a, b) => WRITE_KEYS.indexOf(a.key) - WRITE_KEYS.indexOf(b.key);
+  const write = {
+    tried: writeLetters.some((e) => e.right || e.wrong),
+    rounds: sane(w.rounds),
+    written: writeLetters.reduce((sum, e) => sum + e.right, 0),
+    hard: writeLetters
+      .filter((e) => e.wrong >= MIN_WRITE_MISSES && e.wrong > e.right)
+      .sort((a, b) => b.wrong - a.wrong || byOrder(a, b))
+      .slice(0, 5)
+      .map((e) => e.key),
+    mirrored: writeLetters
+      .filter((e) => e.mirror >= MIN_MIRRORS)
+      .sort((a, b) => b.mirror - a.mirror || byOrder(a, b))
+      .slice(0, 5)
+      .map((e) => e.key),
+  };
+
   const t = snapshot.tongue || {};
   const tongue = { done: sane(t.done), total: sane(t.total) };
 
@@ -95,7 +123,7 @@ export function parentStats(snapshot = {}) {
   };
 
   const anything = done.length || partial.length || reading.syllables || reading.words || reading.sentences || script.found
-    || script.hard.length || tongue.done || selfCheck.length || math.digits || math.line || math.tasks.some((x) => x.solved) || math.schulte.length;
+    || script.hard.length || write.tried || tongue.done || selfCheck.length || math.digits || math.line || math.tasks.some((x) => x.solved) || math.schulte.length;
 
   return {
     empty: !anything,
@@ -104,21 +132,26 @@ export function parentStats(snapshot = {}) {
     partial,
     reading,
     script,
+    write,
     tongue,
     selfCheck,
     math,
-    tips: anything ? tipsFor({ done, partial, reading, script, tongue, selfCheck, math }) : [],
+    tips: anything ? tipsFor({ done, partial, reading, script, write, tongue, selfCheck, math }) : [],
   };
 }
 
 /** What to do next, most useful first: unfinished letters, mixed-up script letters, a hard maths task, the next reading step. */
-function tipsFor({ done, partial, reading, script, tongue, selfCheck, math }) {
+function tipsFor({ done, partial, reading, script, write, tongue, selfCheck, math }) {
   const tips = [];
   if (partial.length) {
     const shown = partial.slice(0, 6);
     tips.push(`Доучіть почате: ${joinUk(shown)}${partial.length > shown.length ? ' та інші' : ''} — ще не всі кроки пройдено (обвести велику й маленьку, гра).`);
   }
   if (script.hard.length) tips.push(`Писані літери, які дитина плутає: ${joinUk(script.hard)}. Повторіть їх у «Писаних літерах».`);
+  if (write.mirrored.length) {
+    tips.push(`Літери ${joinUk(write.mirrored)} дитина пише дзеркально. Напишіть їх разом великими на папері й порівняйте з книжкою.`);
+  }
+  if (write.hard.length) tips.push(`Літери, які поки важко написати: ${joinUk(write.hard)}. Повторіть їх у «Письмі» — повільно, по рисочці.`);
   for (const task of math.tasks) {
     if (task.solved >= MIN_SOLVED_FOR_TIP && task.firstTry / task.solved < LOW_FIRST_TRY) {
       const help = { examples: ' Покажіть на числовому промені, як рахувати.', count: ' Рахуйте разом, торкаючись кожного предмета.', shapes: ' Пошукайте такі фігури вдома: тарілка — круг, книжка — прямокутник.' }[task.key]

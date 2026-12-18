@@ -14,10 +14,11 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
 
 | Screen | Route | What is there |
 |---|---|---|
-| Home («Літери») | `#/` | «Продовжити: літера «М»» (or «Почати з літери А»), the current lesson, the letter picker, tiles «Чистомовки» and «Писані літери» |
+| Home («Літери») | `#/` | «Продовжити: літера «М»» (or «Почати з літери А»), the current lesson, the letter picker, tiles «Чистомовки», «Писані літери» and «Письмо» |
 | Letter | `#/letter/А/<step>` | 5 steps: `upper` → `lower` → `forms` → `game` → `words` |
 | Чистомовки | `#/say`, `#/say/<letter>`, `#/say/<letter>/<n>` | short rhymes on one sound («Ма-ма-ма — в нас іде зима.»): the voice says a line, the child says it after it |
 | Script letters | `#/script` | the whole script alphabet in a table: hear a letter, see it printed, find its script form |
+| Writing | `#/write` | «Письмо»: write a printed letter by hand on a clean lined sheet; the app checks it |
 | Maths | `#/math` | «Продовжити: Лічба» / «…: цифра 3» (or «Почати з цифри 1») and nine tiles: «Цифри» and the eight exercises |
 | Digits | `#/math/digits` | digits 0–9 in the school order (1 … 9, 0) with how many times each was written |
 | Digit | `#/math/<0–9>` | how to write the digit: morph → strokes → trace, then the next digit |
@@ -236,6 +237,33 @@ Tests: `tests/e2e/blend-source.spec.js`, `tests/e2e/own-add.spec.js`.
   their place, not by the letter, so a screen reader does not give the answer. A round asks every letter once
   (shuffled); then «🔁 Ще раз». Kept in `abetka-script-find-v1`: for each letter asked — found at the first try or
   not, and the rounds; the «Писані літери» tile shows the letters found at the first try («⭐ N»), the parent page also the ones mixed up.
+- **Letters — «Письмо» (writing):** school asks for printed letters written by hand, so a child who can read script
+  letters can also write the printed ones. A printed letter is shown and said («Напиши велику букву Бе.»); the child
+  writes it with a finger on a clean sheet with the four notebook lines — nothing to trace — and presses «✅ Готово».
+  «↩️ Назад» takes back the last stroke, «🧽 Стерти» the sheet. Modes (kept in the settings): capitals, small letters
+  or both by turns; А–Я or shuffled; «👀 Бачу» or «👂 На слух» — by ear the letter is only said (a «?» in its
+  place, the loudspeaker says it again), the child recalls how it looks; «💡 Підказка» shows it, and then the letter
+  no longer counts as written at the first try. Written well: the ink turns green, «Так! Це «Б» ⭐», the next letter
+  comes on its own. Not yet: what is wrong, never how the letter goes — «Не схоже на «Б»», «Чогось не вистачає»,
+  «Тут є щось зайве», «Літера дивиться в інший бік», «Напиши більшою» / «меншою» (by ear the words never name the
+  letter); a new try starts on a clean sheet, and after two wrong tries the model shows faintly on the sheet (by ear,
+  the letter too). Kept in `abetka-write-v1`, by the letter as written («Б» and «б» apart): written well at the first
+  try, a first try gone wrong, written mirrored; the tile shows «⭐ N», the parent page the hard and the mirrored
+  letters, with a tip.
+- **The printed letter recognizer** (`js/recognize/printed.js`, strict on purpose): the writing and every template
+  (the app's own printed letters, with lines the data draws twice taken once — `untraced`) become point clouds,
+  moved to their centroid and scaled to size 1; the $P greedy cloud distance ranks the letters (a dot is a short
+  stroke; a different number of dots costs ×1.6). The asked letter must be among the nearest (within ×1.25 of the
+  best) and near enough (≤ 0.11). Then by parts, on a denser cloud cut into runs of 6 points: the writing must cover
+  every run of the template and the template every run of the writing (else «missing» / «extra»); a close letter
+  that is this one without a part (Ш for Щ, Г for Ґ, И for Й) must not do as well — the part the asked letter has
+  beyond it must be drawn at its place (the writing laid over the template and moved a little to fit). Mirrored: the
+  writing lies on the letter flipped and clearly not on the letter itself (letters that are their own mirror image,
+  О, Н, Т…, never). Size against the lines: from 0.55 to 1.7 of the letter's height. Tested in
+  `tests/unit/printed-recognizer.test.js` on synthetic handwriting (`tests/unit/support/handwriting.js`: seeded size,
+  slant, turn, shake, dropped points, any stroke order and direction): neat writing is taken at least 97 % of the
+  time, a usual child's at least 90 %, and the same writing as another letter almost never (only Л and П, the closest
+  pair of this font, and under 1 %).
 - **Reading — blending:** a syllable «consonant + vowel» from the letters the child has started (or the first NUSH
   stage while they make no syllable; «Усі» — the whole alphabet). The child slides a finger along the path under it in
   one go and stretches the sound aloud («мммааа»); the letters fill with colour as the finger passes them. A slide that

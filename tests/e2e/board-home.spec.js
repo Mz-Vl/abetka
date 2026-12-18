@@ -11,7 +11,7 @@ const font = (loc) => css(loc, 'fontFamily').then((f) => f.split(',')[0].replace
 test.beforeEach(async ({ page }) => stubSpeech(page));
 
 for (const [screen, url, names] of [
-  ['letters', '/', ['Чистомовки', 'Писані літери']],
+  ['letters', '/', ['Чистомовки', 'Писані літери', 'Письмо']],
   ['maths', '/#/math', ['Цифри', 'Лічба', 'Сусіди числа', 'Фігури', 'Числовий промінь', 'Приклади', 'Порівняння', 'Склад числа', 'Таблиця Шульте']],
 ]) {
   test(`${screen}: every exercise is a tile on an inked card — a picture, then its name; «Продовжити» is a blue magnet`, async ({ page }) => {

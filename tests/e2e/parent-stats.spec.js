@@ -66,7 +66,7 @@ test.describe('for parents: the child’s progress (#/stats)', () => {
     ]);
     // tips, then the big numbers, then each section
     expect(await page.locator('#stats-body > *').evaluateAll((els) => els.map((e) => e.querySelector('h2')?.textContent || e.className)))
-      .toEqual(['Що варто зробити', 'stats-tiles', 'Літери', 'Читання', 'Писані літери', 'Математика']);
+      .toEqual(['Що варто зробити', 'stats-tiles', 'Літери', 'Читання', 'Писані літери', 'Письмо', 'Математика']);
     await expect(page.locator('.stats-tile')).toHaveText(['2/33літер вивчено', '64склади прочитано', '7слів прочитано', '20задач з математики']);
     // the letters as on the home screen: status and count, and they open the letter
     const chips = page.locator('.stats-letters .letter-chip-btn');

@@ -26,6 +26,7 @@
  *   #/reading/with/<letter>, #/reading/ladder/with/<letter>, #/reading/words/with/<letter>,
  *   #/reading/pictures/with/<letter>, #/reading/sentences/with/<letter>, #/reading/dictation/with/<letter> — reading with one letter: its syllables and words («Читай з літерою»)
  *   #/script                 — find a script letter among all of them («Знайди писану літеру»)
+ *   #/write                  — write a printed letter by hand on a clean sheet, the app checks it («Письмо»)
  *   #/say, #/say/<letter>     — чистомовки: the voice says a line, the child says it after it
  *   #/reading/…/lesson, #/say/<letter>/lesson — the same exercise as a step of the active lesson (its letters)
  *   #/lessons                — lessons
@@ -45,6 +46,7 @@ export function parseHash(hash, isKnownLetter = () => true) {
   const parts = path.split('/').filter(Boolean);
   if (parts[0] === 'lessons') return { screen: 'lessons' };
   if (parts[0] === 'script') return { screen: 'scriptfind' };
+  if (parts[0] === 'write') return { screen: 'write' };
   // a step of the active lesson: #/reading/pictures/lesson, #/say/м/lesson
   if (parts.length > 1 && parts[parts.length - 1] === 'lesson' && ['reading', 'say'].includes(parts[0])) {
     return { ...parseHash(`#/${parts.slice(0, -1).map(encodeURIComponent).join('/')}`, isKnownLetter), lesson: true };

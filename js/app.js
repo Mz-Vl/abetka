@@ -22,10 +22,12 @@ import { BondsTrainer } from './features/bonds-trainer.js';
 import { ScalesTrainer } from './features/scales-trainer.js';
 import { SchulteTrainer } from './features/schulte-trainer.js';
 import { ScriptFindTrainer } from './features/script-find.js';
+import { WriteTrainer } from './features/write-trainer.js';
 import { TongueTrainer } from './features/tongue-trainer.js';
 import { TWISTERS, twisterOf } from './data/tongue-twisters.js';
 import { TongueProgress } from './state/tongue-progress.js';
 import { ScriptProgress } from './state/script-progress.js';
+import { WriteProgress } from './state/write-progress.js';
 import { WordTrainer } from './features/word-trainer.js';
 import { renderVoiceCheck } from './features/voice-check.js';
 import { renderParentStats } from './features/parent-stats.js';
@@ -122,6 +124,11 @@ const sfTrainer = new ScriptFindTrainer({ caseMode: Settings.get('sfCase'), orde
 sfTrainer.onMode = ({ caseMode, order }) => {
   Settings.set({ sfCase: caseMode, sfOrder: order });
   revealWork('scriptfind', { onlyIfHidden: true });
+};
+const writeTrainer = new WriteTrainer({ caseMode: Settings.get('writeCase'), order: Settings.get('writeOrder'), show: Settings.get('writeShow') });
+writeTrainer.onMode = ({ caseMode, order, show }) => {
+  Settings.set({ writeCase: caseMode, writeOrder: order, writeShow: show });
+  revealWork('write', { onlyIfHidden: true });
 };
 const tongueTrainer = new TongueTrainer();
 // in a lesson step another rhyme stays in the lesson
@@ -344,6 +351,14 @@ function render() {
       sfTrainer.ask();
       revealWork('scriptfind', { smooth: !isFirstRender });
     }
+  } else if (route.screen === 'write') {
+    app.screen = 'write';
+    document.title = pageTitle('write', 'Письмо');
+    if (screenChanged) {
+      stopAllExercises();
+      writeTrainer.ask();
+      revealWork('write', { smooth: !isFirstRender });
+    }
   } else if (route.screen === 'schulte') {
     app.screen = 'schulte';
     document.title = pageTitle('schulte', 'Таблиця Шульте');
@@ -435,7 +450,7 @@ function render() {
 const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 function revealWork(step = app.step, { smooth = true, onlyIfHidden = false } = {}) {
   // the maths screens have one task each: the digit or the number line
-  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', count: 'panel-count', neighbors: 'panel-neighbors', shapes: 'panel-shapes', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds', scales: 'panel-scales', schulte: 'panel-schulte', scriptfind: 'panel-scriptfind', tongue: 'panel-tongue', reading: 'panel-reading', ladder: 'panel-ladder', sylwords: 'panel-sylwords', pictures: 'panel-pictures', sentences: 'panel-sentences', dictation: 'panel-dictation' }[step];
+  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', count: 'panel-count', neighbors: 'panel-neighbors', shapes: 'panel-shapes', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds', scales: 'panel-scales', schulte: 'panel-schulte', scriptfind: 'panel-scriptfind', write: 'panel-write', tongue: 'panel-tongue', reading: 'panel-reading', ladder: 'panel-ladder', sylwords: 'panel-sylwords', pictures: 'panel-pictures', sentences: 'panel-sentences', dictation: 'panel-dictation' }[step];
   const panel = single ? $(single) : panelByStep[step];
   if (!panel) return;
   requestAnimationFrame(() => {
@@ -472,6 +487,7 @@ function stopAllExercises() {
   lineTrainer.stopLoop();
   schulteTrainer.stop();
   sfTrainer.stop();
+  writeTrainer.stop();
   tongueTrainer.stop();
 }
 
@@ -1136,6 +1152,7 @@ function renderHome() {
 
   // script letters found at the first try (the ones mixed up are told to the grown-up in «Успіхи дитини»)
   setTileCount('sf-count-home', ScriptProgress.found());
+  setTileCount('write-count-home', WriteProgress.written());
   setTileCount('tw-count-home', TongueProgress.count(), TWISTERS.length);
 
   const lesson = activeLesson();
@@ -1468,6 +1485,7 @@ function renderStats() {
     letters: Object.fromEntries(UKRAINIAN_ALPHABET_ORDER.map((ch) => [ch, { status: ProgressStore.status(ch), times: ProgressStore.times(ch) }])),
     reading: { syllables: ReadingProgress.syllablesRead(), words: ReadingProgress.wordsRead(), sentences: ReadingProgress.sentencesRead() },
     script: { letters: ScriptProgress.stats(), rounds: ScriptProgress.rounds() },
+    write: { letters: WriteProgress.stats(), rounds: WriteProgress.rounds() },
     tongue: { done: TongueProgress.count(), total: TWISTERS.length },
     selfCheck: SelfCheck.all(),
     math: {
@@ -1689,6 +1707,7 @@ $('btn-reset-progress').addEventListener('click', () => {
   MathProgress.reset();
   ReadingProgress.reset();
   ScriptProgress.reset();
+  WriteProgress.reset();
   TongueProgress.reset();
   SelfCheck.reset();
   refreshProgress();
