@@ -30,7 +30,7 @@ test.describe('reading: find the picture', () => {
     await expect(page).toHaveURL(/#\/reading\/pictures$/);
     await expect(page.getByRole('heading', { name: 'Знайди картинку' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Картинки' })).toHaveAttribute('aria-current', 'page');
-    await expect(page.locator('[data-nav="home"]')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('[data-nav="reading"]')).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('#pic-note'))
       .toHaveText('Вивчених літер поки замало, тому читаємо з А, О, У, И, І, М, Н, В, Л, С, К, П, Р, Т, Е.');
     await expect(page.locator('#pic-count')).toHaveText('1 / 5');

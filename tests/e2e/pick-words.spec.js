@@ -28,8 +28,8 @@ test.describe('reading: own words picked by a tap or typed in («Свої сло
     await page.locator('#screen-sylwords').getByRole('link', { name: '📋 Вибрати зі списку' }).click();
     await expect(page).toHaveURL(/#\/reading\/pick\/words$/);
     await expect(page.getByRole('heading', { name: 'Свої слова' })).toBeVisible();
-    await expect(page).toHaveTitle('Свої слова · Абетка · Першачок');
-    await expect(page.locator('[data-nav="home"]')).toHaveAttribute('aria-current', 'page');
+    await expect(page).toHaveTitle('Свої слова · Читання · Першачок');
+    await expect(page.locator('[data-nav="reading"]')).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('navigation', { name: 'Свої склади, слова чи речення' }).getByRole('link', { name: 'Слова' })).toHaveAttribute('aria-current', 'page');
     // three groups by the number of syllables; each word with its drawing
     await expect(page.locator('#pickw-grid [role="group"]')).toHaveCount(4);

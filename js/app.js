@@ -61,7 +61,7 @@ import { createOwnAdd } from './ui/own-add.js';
 import { createRoundEnd } from './ui/round-end.js';
 import { pluralUk } from './utils/plural.js';
 import { STEPS, digitHref, letterHref, navigate, parseHash, readWithHref, screenHref } from './ui/router.js';
-import { SECTIONS, sectionOf, pageTitle } from './ui/sections.js';
+import { SECTIONS, sectionOf, pageTitle, tabOf } from './ui/sections.js';
 import { applyTheme } from './ui/theme.js';
 import { setupOffline } from './ui/offline.js';
 
@@ -218,7 +218,7 @@ const isLastLessonWord = () => {
 const goStep = (step) => navigate(letterHref(app.letter, step));
 const goLetter = (ch, step = app.step, { replace = false } = {}) => navigate(letterHref(ch, step), { replace });
 
-/** The header names the section the child is in: «Абетка», «Математика» or the app name. */
+/** The header names the section the child is in, as its tab does («Літери», «Читання»…), or the app name. */
 function showSection(key) {
   const section = SECTIONS[key];
   $('brand-title').textContent = section.title;
@@ -232,13 +232,10 @@ function render() {
   const screenChanged = route.screen !== app.screen;
 
   document.querySelectorAll('.screen').forEach((el) => { el.hidden = el.dataset.screen !== route.screen; });
+  // the tab of the section stays current on every screen of it: «Літери» while a letter is open, «Батькам» on the stats…
+  const tab = tabOf(route.screen);
   document.querySelectorAll('[data-nav]').forEach((el) => {
-    // The "Letters" tab stays highlighted while a letter is open, "Maths" while a digit is open
-    const current = el.dataset.nav === route.screen || (el.dataset.nav === 'home' && ['letter', 'reading', 'ladder', 'sylwords', 'pictures', 'sentences', 'dictation', 'pick', 'pickwords', 'picksentences', 'scriptfind', 'tongue'].includes(route.screen))
-      || (el.dataset.nav === 'math' && ['digit', 'numline', 'count', 'neighbors', 'shapes', 'examples', 'compare', 'bonds', 'scales', 'schulte'].includes(route.screen))
-      // the parent's page opens from the settings
-      || (el.dataset.nav === 'settings' && route.screen === 'stats');
-    if (current) el.setAttribute('aria-current', 'page');
+    if (el.dataset.nav === tab) el.setAttribute('aria-current', 'page');
     else el.removeAttribute('aria-current');
   });
 
@@ -354,7 +351,8 @@ function render() {
     }
   } else if (['reading', 'ladder', 'sylwords', 'pictures', 'sentences', 'dictation'].includes(route.screen)) {
     const [trainer, title] = {
-      reading: [blendTrainer, 'Читання'],
+      // the exercise's own name: the section («Читання») follows it in the page title
+      reading: [blendTrainer, 'Склади'],
       ladder: [ladderTrainer, 'Драбинка слів'],
       sylwords: [syllableWordTrainer, 'Слово по складах'],
       pictures: [pictureTrainer, 'Знайди картинку'],
@@ -411,12 +409,12 @@ function render() {
     if (route.screen === 'math') renderMath();
     if (route.screen === 'voicecheck') renderVoiceCheck($('voicecheck-groups'), $('voicecheck-voice-name'));
     if (route.screen === 'stats') renderStats();
-    document.title = pageTitle(route.screen, { home: 'Літери', lessons: 'Уроки', settings: 'Налаштування', voicecheck: 'Перевірка голосу', stats: 'Поступ дитини', pick: 'Свої склади', pickwords: 'Свої слова', picksentences: 'Свої речення' }[route.screen]);
+    document.title = pageTitle(route.screen, { home: 'Літери', parents: 'Батькам', lessons: 'Уроки', settings: 'Налаштування', voicecheck: 'Перевірка голосу', stats: 'Поступ дитини', pick: 'Свої склади', pickwords: 'Свої слова', picksentences: 'Свої речення' }[route.screen]);
     if (screenChanged) window.scrollTo({ top: 0 });
   }
   renderLessonSteps();
   showSection(sectionOf(app.screen));
-  // the counter in the header counts letters: it is shown only in «Абетка»
+  // the counter in the header counts letters: it is shown only in «Літери»
   $('progress-counter').hidden = sectionOf(app.screen) !== 'letters';
   // After switching screens move focus to the content start (keyboard and screen reader users)
   if (screenChanged && !isFirstRender) $('main').focus({ preventScroll: true });

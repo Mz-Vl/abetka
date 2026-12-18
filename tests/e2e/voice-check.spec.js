@@ -23,8 +23,13 @@ test.describe('voice check page', () => {
     await expect.poll(() => page.evaluate(() => [window.__spoken.at(-1), window.__rates.at(-1)])).toEqual(['ма', 0.5]);
   });
 
-  test('is not linked from the menu', async ({ page }) => {
-    await expect(page.locator('a[href*="voice-check"]')).toHaveCount(0);
+  test('is linked from «Батькам» only, not from the child’s screens', async ({ page }) => {
+    await page.goto('/#/');
+    await expect(page.locator('a[href*="voice-check"]:visible')).toHaveCount(0);
+    await page.goto('/#/parents');
+    await page.getByRole('link', { name: '🔊 Перевірити' }).click();
+    await expect(page).toHaveURL(/#\/voice-check$/);
+    await expect(page.locator('[data-nav="parents"]')).toHaveAttribute('aria-current', 'page');
   });
 
   test('the recorded sounds can be played and their state is shown (to find why an iPhone is silent)', async ({ page }) => {

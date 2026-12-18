@@ -4,8 +4,11 @@ A web app for first graders (Ukrainian NUSH curriculum, Hrybchuk & Tkachuk): see
 turns into a handwritten one, trace it with a finger or stylus, play "Find the pair" and practise joined
 letters in words. The «Математика» section teaches writing digits 0–9 the same way, in a squared notebook, and adding and
 subtracting within 10 on a number line («числовий промінь»). Runs in the browser with no build step and no runtime dependencies; published on GitHub Pages.
-The user interface is in Ukrainian. The app is called «Першачок»; the header shows the section the child is in —
-«Абетка» (letters and lessons, with the letter counter) or «Математика» — and the app name elsewhere (settings).
+The user interface is in Ukrainian. The app is called «Першачок». Four tabs group it: «Літери», «Читання» and
+«Математика» for the child, and «Батькам» (`#/parents`) for the grown-up — the progress, the lessons, the settings and
+the voice check. The header shows the section the child is in under the same name as its tab (with «Першачок» under it
+on wide screens), and the page title reads «what is open · section · Першачок». `js/ui/sections.js` maps every screen
+to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
 
 ## How it is organized
 
@@ -31,10 +34,11 @@ The user interface is in Ukrainian. The app is called «Першачок»; the 
 | Word by syllables | `#/reading/words` | a word under syllable arcs («со‿ва»): read syllable by syllable, then the whole word, and check yourself |
 | Find the picture | `#/reading/pictures` | read a word on your own (the voice does not say it first) and tap its picture among three look-alikes («кіт» 🐱 / «кит» 🐳); a miss shows the word by syllables |
 | Dictation | `#/reading/dictation` | the voice says a word («Склади слово: сова.»), the child builds it from magnet letters, sound by sound |
+| For parents | `#/parents` | «Батькам»: links to the progress, the lessons, the settings and the voice check |
 | Lessons | `#/lessons` | lessons of steps — letters, words, reading, the dictation, a чистомовка — managed by a parent or teacher |
 | Settings | `#/settings` | sound, letter order, animation speed, progress reset |
-| For parents | `#/stats` | the child's progress: tips on what to do next, letters learned and started, syllables, words and sentences read, script letters mixed up, maths solved (and how many at the first try), Schulte records, the child's own answers after reading rounds; from «Налаштування» and «Твій поступ» |
-| Voice check | `#/voice-check` | temporary, not in the menu: a parent listens how the device voice says single sounds, stretched syllables and slow words before the reading trainer is built |
+| For parents | `#/stats` | the child's progress: tips on what to do next, letters learned and started, syllables, words and sentences read, script letters mixed up, maths solved (and how many at the first try), Schulte records, the child's own answers after reading rounds; from «Батькам» and «Твій поступ» |
+| Voice check | `#/voice-check` | from «Батькам»: a parent listens how the device voice says single sounds, stretched syllables and slow words before the reading trainer is built |
 
 ### Learning flow
 
@@ -372,7 +376,7 @@ tests/golden/         geometry baseline captured from the old single-file versio
 
 ## For parents: the child's progress
 
-`#/stats` («Поступ дитини», from «Налаштування» → «📊 Відкрити» or «Твій поступ» → «📊 Для батьків») shows what the
+`#/stats` («Поступ дитини», from «Батькам» → «📊 Відкрити» or «Твій поступ» → «📊 Для батьків») shows what the
 app already keeps in this browser — nothing leaves the device. `js/data/parent-stats.js`
 (pure, unit-tested) turns a snapshot of the stores into numbers and tips; `js/features/parent-stats.js` draws them.
 

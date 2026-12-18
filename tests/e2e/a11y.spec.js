@@ -23,6 +23,7 @@ const pages = [
   ['schulte table', '/#/math/schulte'],
   ['script letters', '/#/script'],
   ['чистомовки', '/#/say'],
+  ['parents', '/#/parents'],
   ['lessons', '/#/lessons'],
   ['settings', '/#/settings'],
   ['voice check', '/#/voice-check'],

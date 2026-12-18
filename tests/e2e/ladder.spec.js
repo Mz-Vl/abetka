@@ -39,7 +39,7 @@ test.describe('reading: the word ladder', () => {
     await expect(page).toHaveURL(/#\/reading\/ladder$/);
     await expect(page.getByRole('heading', { name: 'Драбинка слів' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Драбинка' })).toHaveAttribute('aria-current', 'page');
-    await expect(page.locator('[data-nav="home"]')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('[data-nav="reading"]')).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('#ladder-note'))
       .toHaveText('Вивчених літер поки замало, тому читаємо з А, О, У, И, І, М, Н, В, Л, С, К, П, Р, Т, Е.');
     await expect(page.locator('#ladder-count')).toHaveText('1 / 3');

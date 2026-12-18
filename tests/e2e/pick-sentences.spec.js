@@ -27,8 +27,8 @@ test.describe('reading: own sentences picked by a tap or typed in («Свої р
     await page.locator('#screen-sentences').getByRole('link', { name: '📋 Вибрати зі списку' }).click();
     await expect(page).toHaveURL(/#\/reading\/pick\/sentences$/);
     await expect(page.getByRole('heading', { name: 'Свої речення' })).toBeVisible();
-    await expect(page).toHaveTitle('Свої речення · Абетка · Першачок');
-    await expect(page.locator('[data-nav="home"]')).toHaveAttribute('aria-current', 'page');
+    await expect(page).toHaveTitle('Свої речення · Читання · Першачок');
+    await expect(page.locator('[data-nav="reading"]')).toHaveAttribute('aria-current', 'page');
     const tabs = page.locator('#screen-picksentences').getByRole('navigation', { name: 'Свої склади, слова чи речення' });
     await expect(tabs.getByRole('link', { name: 'Речення' })).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('#picks-grid [role="group"]')).toHaveCount(3);
