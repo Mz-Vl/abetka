@@ -127,9 +127,14 @@ Tests: `tests/e2e/blend-source.spec.js`, `tests/e2e/own-add.spec.js`.
   show the quantity (five, then the rest). Digit progress is kept apart from letters (`abetka-math-v1`).
 - **Number line:** a ray 0–10; the frog stands on the first number and jumps one step at a time — right to add,
   left to subtract, each jump a small arc whose arrowhead travels with the frog. After the last jump the small arcs
-  fade and one big arc from the first number to the frog shows the whole move («+3», «−2»). «Дивись»: the frog jumps by itself, the jumps are counted
-  aloud and the answer is said («Два плюс три — буде п’ять!»). «Спробуй» (open after watching): the child taps the
-  number the frog jumps to; skipping a step or the wrong way gets a hint. Examples are random within 10 (b ≥ 1,
+  fade and one big arc from the first number to the frog shows the whole move («+3», «−2»). The child solves first:
+  every example opens in «🐸 Спробуй» with only the example said («Шість мінус один.») and «Жабка стоїть на числі 6.
+  Натискай на числа, куди вона стрибне…» — which way and how many jumps are the child's to work out (a right jump is
+  just «Так! Стрибай далі.», the jumps are counted aloud). Skipping a step or the wrong way gets a hint; after two wrong
+  taps (`DEMO_AFTER`) «👀 Дивись» opens (outlined) with «Не виходить? Натисни «👀 Дивись» — жабка покаже.». «Дивись»:
+  the frog jumps by itself, the jumps are counted aloud and the answer is said («Два плюс три — буде п’ять!»); then
+  «Далі: Спробуй» — the child does the same example. Before that «Дивись» is locked («Спершу спробуй сам…»); it is
+  open once solved, and for an example brought from «Приклади» (there it is the hint). Examples are random within 10 (b ≥ 1,
   never the same twice in a row); «+», «−» or both. Solved examples are counted on the «Числовий промінь» tile.
   «10 / 20» picks the range (kept in the settings, `mathMax`, shared with «Приклади»). Within 20 the examples are in the second ten (the sum,
   or the first number when subtracting, is 11–20; at most 10 jumps), so going over ten (8 + 5, 13 − 6) comes up

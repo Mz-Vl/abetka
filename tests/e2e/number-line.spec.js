@@ -16,12 +16,13 @@ async function readExample(page) {
   return { a: Number(a), b: Number(b), dir: op === '+' ? 1 : -1 };
 }
 
-/** Watches the jumps to the end (fake clock) and opens «Спробуй» with "Next". */
-async function watchAndOpenTry(page) {
+/** Two wrong taps (a step too far) open «Дивись»; it plays to the end (fake clock). */
+async function failTwiceAndWatch(page, ex) {
+  await num(page, ex.a + ex.dir * 2).click();
+  await num(page, ex.a + ex.dir * 2).click();
+  await expect(modeBtn(page, 'watch')).not.toHaveAttribute('aria-disabled', 'true');
+  await modeBtn(page, 'watch').dispatchEvent('click');
   await page.clock.runFor(30000);
-  await expect(next(page)).toHaveClass(/ready/);
-  await next(page).click();
-  await expect(modeBtn(page, 'try')).toHaveAttribute('aria-pressed', 'true');
 }
 
 /** Taps the jumps one by one, letting each jump finish. */
@@ -51,11 +52,43 @@ test.describe('Maths: the number line', () => {
     await expect(eq(page)).toHaveText(/^\d+ [+−] \d+ = \?$/);
   });
 
-  test('«Дивись»: a small arc per jump, then one big arc with the whole move and the answer', async ({ page }) => {
+  test('the child solves first: only the example is given, «Дивись» is locked', async ({ page }) => {
     await page.clock.install();
     await page.goto(LINE);
     const ex = await readExample(page);
-    await expect(modeBtn(page, 'try')).toHaveAttribute('aria-disabled', 'true');
+    await expect(modeBtn(page, 'try')).toHaveAttribute('aria-pressed', 'true');
+    await expect(modeBtn(page, 'watch')).toHaveAttribute('aria-disabled', 'true');
+    // the numbers are buttons at once; the frog does not jump by itself
+    await expect(page.getByRole('button', { name: `Число ${ex.a + ex.dir}`, exact: true })).toBeVisible();
+    await page.clock.runFor(30000);
+    await expect(eq(page)).toHaveText(/= \?$/);
+    await expect(page.locator('#svg-numline path[data-jump]')).toHaveCount(0);
+    // the task does not tell which way or how many jumps: only the example is said
+    const hintText = await page.locator('#hint-text-numline').textContent();
+    expect(hintText).toBe(`Жабка стоїть на числі ${ex.a}. Натискай на числа, куди вона стрибне, щоб розв’язати приклад.`);
+    expect(hintText).not.toMatch(/вправо|вліво|стриб(ок|ки|ків) /);
+    await expect.poll(() => spoken(page)).toMatch(/(плюс|мінус) [^|]+\.$/);
+    // «Дивись» is not for the start
+    await modeBtn(page, 'watch').dispatchEvent('click');
+    await expect(page.locator('#hint-text-numline')).toHaveText('Спершу спробуй сам: натискай на числа, куди стрибне жабка.');
+    await expect(modeBtn(page, 'try')).toHaveAttribute('aria-pressed', 'true');
+    await next(page).click();
+    await expect(page.locator('#hint-text-numline')).toHaveText('Спершу допоможи жабці доскакати — тоді буде новий приклад.');
+  });
+
+  test('after two wrong taps «Дивись» opens: a small arc per jump, one big arc with the whole move, then the child tries again', async ({ page }) => {
+    await page.clock.install();
+    await page.addInitScript(() => { Math.random = () => 0.3; }); // 3 + 3: room on both sides
+    await page.goto(LINE);
+    const ex = await readExample(page);
+    await num(page, ex.a + ex.dir * 2).click();
+    await expect(page.locator('#hint-text-numline')).toHaveText('Не поспішай: стрибай по одному кроку, на сусіднє число.');
+    await expect(modeBtn(page, 'watch')).toHaveAttribute('aria-disabled', 'true');
+    await num(page, ex.a + ex.dir * 2).click();
+    await expect(page.locator('#hint-text-numline')).toHaveText('Не поспішай: стрибай по одному кроку, на сусіднє число. Не виходить? Натисни «👀 Дивись» — жабка покаже.');
+    await expect(modeBtn(page, 'watch')).not.toHaveAttribute('aria-disabled', 'true');
+    await expect(modeBtn(page, 'watch')).toHaveClass(/line-demo-ready/);
+    await modeBtn(page, 'watch').dispatchEvent('click');
     await expect(page.locator('#text-next-numline')).toHaveText('Далі: Спробуй');
     await page.clock.runFor(30000);
     const result = ex.a + ex.dir * ex.b;
@@ -65,21 +98,31 @@ test.describe('Maths: the number line', () => {
     await expect(page.locator('#svg-numline .line-arcs')).toHaveClass(/faded/);
     await expect(page.locator('#svg-numline polygon[data-head]:visible')).toHaveCount(0);
     await expect(page.locator('#svg-numline text[data-label]')).toHaveCount(0);
-    // one big arc from the first number to the frog shows the whole move: «+3», «−2»
     await expect(page.locator('#svg-numline path[data-total]')).toHaveAttribute('data-total', `${ex.a}-${result}`);
     await expect(page.locator('#svg-numline polygon[data-total-head]')).toBeVisible();
     await expect(page.locator('#svg-numline text[data-total-label]')).toHaveText(`${ex.dir > 0 ? '+' : '−'}${ex.b}`);
     await expect(num(page, ex.a)).toHaveClass(/start/);
     await expect(num(page, result)).toHaveClass(/result/);
-    await expect(page.locator('#hint-numline')).toHaveClass(/success-banner/);
-    // the frog's jumps are counted aloud, then the answer is said
     await expect.poll(() => spoken(page)).toMatch(/один.*— \| [^|]+!$/);
-    await expect(modeBtn(page, 'try')).not.toHaveAttribute('aria-disabled', 'true');
+    // watched is not solved: back to «Спробуй», the same example from the start
+    await expect(next(page)).toHaveClass(/ready/);
+    await next(page).click();
+    await expect(modeBtn(page, 'try')).toHaveAttribute('aria-pressed', 'true');
+    await expect(eq(page)).toHaveText(/= \?$/);
+    await expect(page.locator('#hint-text-numline')).toHaveText('Тепер ти: натискай на числа, куди стрибне жабка.');
+    await jumpTo(page, ex);
+    await expect(eq(page)).toHaveText(new RegExp(`= ${result}$`));
+    await expect(page.locator('#hint-text-numline')).toContainText('Молодець!');
   });
 
   test('"Next" cannot skip the jumps that are still playing', async ({ page }) => {
     await page.clock.install();
+    await page.addInitScript(() => { Math.random = () => 0.3; }); // 3 + 3: room on both sides
     await page.goto(LINE);
+    const ex = await readExample(page);
+    await num(page, ex.a + ex.dir * 2).click();
+    await num(page, ex.a + ex.dir * 2).click();
+    await modeBtn(page, 'watch').dispatchEvent('click');
     await page.clock.runFor(500);
     await next(page).click();
     await expect(page.locator('#hint-text-numline')).toHaveText('Додивись до кінця — тоді спробуєш сам.');
@@ -90,16 +133,18 @@ test.describe('Maths: the number line', () => {
     await page.clock.install();
     await page.goto(LINE);
     const ex = await readExample(page);
-    await watchAndOpenTry(page);
     await expect(eq(page)).toHaveText(/= \?$/);
-    // the numbers are buttons now (keyboard and screen readers too)
+    // the numbers are buttons (keyboard and screen readers too)
     await expect(page.getByRole('button', { name: `Число ${ex.a + ex.dir}`, exact: true })).toBeVisible();
     await jumpTo(page, ex);
     const result = ex.a + ex.dir * ex.b;
     await expect(eq(page)).toHaveText(new RegExp(`= ${result}$`));
     await expect(page.locator('#hint-text-numline')).toContainText('Молодець!');
     await expect(page.locator('#svg-numline text[data-total-label]')).toHaveText(`${ex.dir > 0 ? '+' : '−'}${ex.b}`);
+    // a right jump does not tell how many are left
     await expect(page.locator('#text-next-numline')).toHaveText('Новий приклад');
+    // solved: «Дивись» is open to see it again
+    await expect(modeBtn(page, 'watch')).not.toHaveAttribute('aria-disabled', 'true');
     await expect(next(page)).toHaveClass(/ready/);
 
     await page.goto('/#/math');
@@ -112,11 +157,10 @@ test.describe('Maths: the number line', () => {
     await page.goto(LINE);
     const ex = await readExample(page);
     expect(ex.dir).toBe(1);
-    await watchAndOpenTry(page);
     await num(page, ex.a + 2).click(); // skipping a step
-    await expect(page.locator('#hint-text-numline')).toHaveText('Не поспішай: стрибай по одному кроку вправо, на сусіднє число.');
+    await expect(page.locator('#hint-text-numline')).toHaveText('Не поспішай: стрибай по одному кроку, на сусіднє число.');
     await num(page, ex.a - 1).click(); // the wrong way
-    await expect(page.locator('#hint-text-numline')).toHaveText('Жабка стрибає вправо — ми додаємо.');
+    await expect(page.locator('#hint-text-numline')).toHaveText('Жабка стрибає вправо — ми додаємо. Не виходить? Натисни «👀 Дивись» — жабка покаже.');
     await expect(page.locator('#svg-numline path[data-jump]')).toHaveCount(0);
     await next(page).click(); // not solved yet
     await expect(page.locator('#hint-text-numline')).toHaveText('Спершу допоможи жабці доскакати — тоді буде новий приклад.');
@@ -125,22 +169,25 @@ test.describe('Maths: the number line', () => {
     await page.keyboard.press('Enter');
     await page.clock.runFor(1500);
     await expect(page.locator('#svg-numline path[data-jump]')).toHaveCount(1);
+    await expect(page.locator('#hint-text-numline')).toHaveText('Так! Стрибай далі.');
     // only the jump the frog has just made carries an arrowhead (it points at the frog)
     await expect(page.locator('#svg-numline polygon[data-head]:visible')).toHaveCount(1);
   });
 
-  test('"Новий приклад" gives another example and starts with watching again', async ({ page }) => {
+  test('"Новий приклад" gives another example: the child tries first again, «Дивись» locked', async ({ page }) => {
     await page.clock.install();
+    await page.addInitScript(() => { Math.random = () => 0.3; }); // 3 + 3: room on both sides
     await page.goto(LINE);
     const ex = await readExample(page);
-    await watchAndOpenTry(page);
+    await failTwiceAndWatch(page, ex);
+    await next(page).click();
     await jumpTo(page, ex);
     const before = await eq(page).textContent();
     await next(page).click();
     await expect(eq(page)).not.toHaveText(before.replace(/= \d+$/, '= ?'));
     await expect(eq(page)).toHaveText(/= \?$/);
-    await expect(modeBtn(page, 'watch')).toHaveAttribute('aria-pressed', 'true');
-    await expect(modeBtn(page, 'try')).toHaveAttribute('aria-disabled', 'true');
+    await expect(modeBtn(page, 'try')).toHaveAttribute('aria-pressed', 'true');
+    await expect(modeBtn(page, 'watch')).toHaveAttribute('aria-disabled', 'true');
   });
 
   test('only addition or only subtraction', async ({ page }) => {
