@@ -90,6 +90,11 @@ Tests: `tests/e2e/blend-source.spec.js`, `tests/e2e/own-add.spec.js`.
 - **Letter steps (capital / small):** every time a letter form is opened it is shown in order:
   morph (printed → script) → strokes → trace; later modes are locked and "Next" leads through them.
   Once traced in this visit, every mode is open and "Next" goes to the next step.
+- **Tracing is checked strictly** (`judgeStroke` in `js/features/tracing.js`, `tests/unit/trace-judge.test.js`):
+  the line is drawn, so a stroke must start at the red dot, go the right way to the end (85 % of the guide, 80 %
+  covered), keep 85 % of the ink within 1.25 × the tolerance of the dotted line, and be no longer than 1.6 × the part
+  of the guide it went along (plus a little): a zigzag, a loop or a scribble over the line is «Веди одну рівну лінію,
+  без карлючок.». A neat stroke not finished yet is kept to be continued.
 - **Scrolling:** a new step, letter or word scrolls its task into view (modes → canvas → "Next"); the canvas gives
   way to the screen height, so the whole task fits on one screen on common phones.
 - **The letter screen is kept light** (UX review П5, П6):
@@ -259,11 +264,20 @@ Tests: `tests/e2e/blend-source.spec.js`, `tests/e2e/own-add.spec.js`.
   дивиться в інший бік»…; after two wrong tries the model shows in the marked cells only. By ear: «Напиши слово:
   лампа.» and a «?»; the cells tell how many letters. Kept apart in `abetka-write-v1` (`items`): syllables and words
   written at the first try or not (a hint counts as not); the parent page shows both.
+  **Samples and the child's own letters** (settings «Зразки письма», off by default; `js/state/write-samples.js`,
+  `abetka-write-samples-v1`, in this browser only): every check of «Готово» is kept (strokes, the letters asked, the
+  verdict per cell; the newest 400), and under the sheet «Для дорослого — написано правильно?» «✅ Так, правильна» /
+  «❌ Ні, неправильна» (a check the app took stays open until the next check). «Right» on a writing the app did not
+  take: the task counts as done (not at the first try), and those letters become the child's own models
+  (`setOwnTemplates`, the newest 5 per letter and case) — the same way of writing is taken from then on. In the
+  settings: «⬇️ Завантажити файл» (JSON: `{ app, kind: 'write-samples', version, samples, own }`, to send to the
+  developer for tuning) and «Стерти зразки». «Перевірка письма»: «Звичайна» (default) or «Строга».
 - **The printed letter recognizer** (`js/recognize/printed.js`, strict on purpose): the writing and every template
   (the app's own printed letters, with lines the data draws twice taken once — `untraced`) become point clouds,
   moved to their centroid and scaled to size 1; the $P greedy cloud distance ranks the letters (a dot is a short
   stroke; a different number of dots costs ×1.6). The asked letter must be among the nearest (within ×1.25 of the
-  best) and near enough (≤ 0.11). Then by parts, on a denser cloud cut into runs of 6 points: the writing must cover
+  best) and near enough (≤ 0.11; the ordinary check, `GENTLE`, ≤ 0.13 with a bit looser coverage and size — the
+  strict one is `THRESHOLDS`). Then by parts, on a denser cloud cut into runs of 6 points: the writing must cover
   every run of the template and the template every run of the writing (else «missing» / «extra»); a close letter
   that is this one without a part (Ш for Щ, Г for Ґ, И for Й) must not do as well — the part the asked letter has
   beyond it must be drawn at its place (the writing laid over the template and moved a little to fit). Mirrored: the

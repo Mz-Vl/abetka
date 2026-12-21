@@ -5,10 +5,11 @@ import {
   makeItemTasks, makeTasks, shown, wrCase, wrFeedback, wrItemFeedback, wrItemQuestion, wrItemRight, wrItemsDone, wrKind,
   wrOrder, wrQuestion, wrRight, wrRoundDone, wrShow,
 } from '../data/write.js';
-import { recognize, untraced } from '../recognize/printed.js';
+import { recognize, setOwnTemplates, untraced } from '../recognize/printed.js';
 import { pointsToPathD } from '../render/path.js';
 import { createSvgElement } from '../render/svg.js';
 import { WriteProgress } from '../state/write-progress.js';
+import { WriteSamples } from '../state/write-samples.js';
 
 /** After a task written well the next one comes after this pause. */
 export const WR_NEXT_DELAY = 1600;
@@ -33,7 +34,7 @@ const shifted = (strokes, dx) => strokes.map((s) => s.map(([x, y]) => [x + dx, y
  * faintly in them. «На слух»: the task is only said; the child recalls how it looks, and «💡 Підказка» shows it.
  */
 export class WriteTrainer {
-  constructor({ rnd = Math.random, caseMode, order, show, kind, learned = () => [] } = {}) {
+  constructor({ rnd = Math.random, caseMode, order, show, kind, learned = () => [], sampling = () => false, strict = () => false } = {}) {
     this.svg = document.getElementById('svg-write');
     this.targetEl = document.getElementById('wr-target');
     this.countEl = document.getElementById('wr-count');
@@ -46,6 +47,13 @@ export class WriteTrainer {
     this.nextBtn = document.getElementById('btn-next-wr');
     this.peekBtn = document.getElementById('btn-peek-wr');
     this.letterModes = document.getElementById('wr-letter-modes');
+    this.verdictRow = document.getElementById('wr-verdict');
+    this.rightBtn = document.getElementById('btn-wr-right');
+    this.wrongBtn = document.getElementById('btn-wr-wrong');
+    this.sampling = sampling;
+    this.strict = strict;
+    this.ownLoaded = false;
+    this.last = null;
     this.kindBtns = [...document.querySelectorAll('[data-wr-kind]')];
     this.showBtns = [...document.querySelectorAll('[data-wr-show]')];
     this.caseBtns = [...document.querySelectorAll('[data-wr-case]')];
@@ -107,6 +115,8 @@ export class WriteTrainer {
       this.ask();
     }));
     this.peekBtn.addEventListener('click', () => this.peek());
+    this.rightBtn.addEventListener('click', () => this.grownUpSays('right'));
+    this.wrongBtn.addEventListener('click', () => this.grownUpSays('wrong'));
     this.listen();
     this.syncButtons();
   }
@@ -292,6 +302,8 @@ export class WriteTrainer {
 
   nextTask() {
     this.task = this.tasks.shift();
+    // a check the app took stays open for the grown-up's word until the next check; a rejected one is for this task
+    if (this.last && !this.last.ok) { this.last = null; this.verdictRow.hidden = true; }
     this.mistakes = 0;
     this.peeked = false;
     this.mirrorCounted = new Set();
@@ -323,7 +335,34 @@ export class WriteTrainer {
     this.doneBtn.hidden = false;
   }
 
+  /** The child's own models of letters, read once (they are made from the samples the grown-up called right). */
+  loadOwn() {
+    if (this.ownLoaded) return;
+    this.ownLoaded = true;
+    setOwnTemplates(WriteSamples.own());
+  }
+
+  /**
+   * The grown-up's word on the last check (when samples are collected): kept with the sample. «Right» for a
+   * writing the app did not take: those letters become the child's own models, and the task counts as done.
+   */
+  grownUpSays(verdict) {
+    const last = this.last;
+    if (!last) return;
+    this.last = null;
+    this.verdictRow.hidden = true;
+    WriteSamples.verdict(last.id, verdict);
+    if (verdict !== 'right' || last.ok) return;
+    last.results.forEach((r, i) => { if (r !== 'ok' && last.byCell[i].length) WriteSamples.addOwn(shown(this.task.cells[i]), last.byCell[i]); });
+    setOwnTemplates(WriteSamples.own());
+    this.strokes = last.strokes;
+    this.markCells(last.results.map(() => 'ok'));
+    this.svg.dataset.result = 'ok';
+    this.right();
+  }
+
   ask() {
+    this.loadOwn();
     if (!this.tasks) this.newRound();
     if (!this.roundOver) speechManager.speak(this.taskSpeech(), null, true);
   }
@@ -334,10 +373,11 @@ export class WriteTrainer {
     if (this.locked || !this.strokes.length) return;
     const byCell = this.cellStrokes();
     const results = this.task.cells.map((cell, i) => {
-      const r = recognize(byCell[i], { target: cell.letter, caseKey: cell.caseKey });
+      const r = recognize(byCell[i], { target: cell.letter, caseKey: cell.caseKey, strict: this.strict() });
       return r.ok ? 'ok' : r.reason;
     });
     const ok = results.every((r) => r === 'ok');
+    this.keepSample(byCell, results, ok);
     this.svg.dataset.result = this.isLetter ? results[0] : ok ? 'ok' : results.join(' ');
     this.markCells(results);
     if (ok) { this.right(); return; }
@@ -368,6 +408,17 @@ export class WriteTrainer {
     // by ear the task is said again, as it is not on the screen
     const speech = hidden && !f.model && anyInk ? `${f.speech} ${this.question().speech}` : f.speech;
     speechManager.speak(speech, null, true);
+  }
+
+  /** Samples collected: the check is kept, and the grown-up may say if the app was right. */
+  keepSample(byCell, results, ok) {
+    this.last = null;
+    this.verdictRow.hidden = true;
+    if (!this.sampling() || results.every((r) => r === 'empty')) return;
+    const id = WriteSamples.add({ kind: this.task.kind, text: this.isLetter ? shown(this.task.cells[0]) : this.task.text, cells: this.task.cells, strokes: this.strokes, results });
+    this.last = { id, byCell, results, ok, strokes: this.strokes.map((st) => st.slice()) };
+    this.verdictRow.hidden = false;
+    this.verdictRow.dataset.ok = String(ok);
   }
 
   countMissed() {

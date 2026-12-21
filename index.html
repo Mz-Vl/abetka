@@ -862,6 +862,12 @@
           <div class="hint-banner" id="hint-wr" hidden>
             <span class="hint-banner-text" id="hint-text-wr" aria-live="polite"></span>
           </div>
+          <!-- samples collected: the grown-up says if the app judged the writing right -->
+          <div class="wr-verdict" id="wr-verdict" role="group" aria-label="Для дорослого: чи правильно перевірено" hidden>
+            <span class="wr-verdict-label">Для дорослого — написано правильно?</span>
+            <button type="button" class="ctrl-btn btn-secondary small" id="btn-wr-right">✅ Так, правильна</button>
+            <button type="button" class="ctrl-btn btn-secondary small" id="btn-wr-wrong">❌ Ні, неправильна</button>
+          </div>
           <div class="controls-bar" data-work-end>
             <button type="button" class="icon-btn lg tool-btn" id="btn-undo-wr" title="Назад" disabled><span class="tool-icon" aria-hidden="true">↩️</span><span class="tool-label">Назад</span></button>
             <button type="button" class="icon-btn lg tool-btn" id="btn-clear-wr" title="Стерти" disabled><span class="tool-icon" aria-hidden="true">🧽</span><span class="tool-label">Стерти</span></button>
@@ -1683,6 +1689,27 @@
         <div class="setting-row">
           <div class="setting-text"><div class="setting-name">Без інтернету</div><div class="setting-hint">Застосунок зберігається на пристрої й відкривається навіть без Wi‑Fi. Щоб він був як окрема програма, додайте його на головний екран: меню браузера → «Додати на головний екран» (на iPhone — «Поділитися» → «На екран “Додому”»).</div></div>
           <p class="offline-status" id="offline-status" role="status"></p>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-text"><div class="setting-name">Перевірка письма</div><div class="setting-hint">Звичайна пробачає пальцю трохи більше. Строга — для тих, хто вже пише впевнено.</div></div>
+          <div class="segmented" role="group" aria-label="Перевірка письма">
+            <button type="button" class="segmented-btn" data-wr-strict="off" aria-pressed="true">Звичайна</button>
+            <button type="button" class="segmented-btn" data-wr-strict="on" aria-pressed="false">Строга</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-text"><div class="setting-name">Зразки письма</div><div class="setting-hint">Для налаштування «Письма»: кожна перевірка зберігається в цьому браузері (нікуди не надсилається), а ви можете сказати, чи застосунок оцінив правильно. Літери, які ви назвете правильними, застосунок запам’ятає як почерк дитини. Файл зі зразками можна завантажити й надіслати розробнику.</div></div>
+          <div class="segmented" role="group" aria-label="Збирати зразки письма">
+            <button type="button" class="segmented-btn" data-wr-samples="off" aria-pressed="true">Ні</button>
+            <button type="button" class="segmented-btn" data-wr-samples="on" aria-pressed="false">Збирати</button>
+          </div>
+          <div class="wr-samples-tools">
+            <span class="wr-samples-count" id="wr-samples-count" role="status">Зразків: 0</span>
+            <button type="button" class="ctrl-btn btn-secondary small" id="btn-wr-samples-download">⬇️ Завантажити файл</button>
+            <button type="button" class="ctrl-btn btn-secondary small" id="btn-wr-samples-reset">Стерти зразки</button>
+          </div>
         </div>
 
         <div class="setting-row danger-zone">

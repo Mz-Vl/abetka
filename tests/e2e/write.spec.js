@@ -346,3 +346,83 @@ test.describe('«Письмо»: syllables and words, a letter in each cell', ()
     await expect(page.getByRole('button', { name: 'Слова', exact: true })).toHaveAttribute('aria-pressed', 'true');
   });
 });
+
+test.describe('«Письмо»: samples for the grown-up, the child’s own letters, the strict check', () => {
+  /** An «А» written loosely: wider and lower than the model, as a finger might. */
+  const loose = async (page) => {
+    const a = await strokesOf(page, 'А', 'upper');
+    return move(a, ([x, y]) => [180 + (x - 180) * 1.35, 150 + (y - 150) * 0.8 + (x - 180) * 0.15]);
+  };
+
+  test('off by default: no verdict buttons after a check', async ({ page }) => {
+    await page.goto(WRITE);
+    await write(page, ring);
+    await done(page).click();
+    await expect(sheet(page)).toHaveAttribute('data-result', /^(?!ok$)[a-z]+$/);
+    await expect(page.locator('#wr-verdict')).toBeHidden();
+  });
+
+  test('collected: every check is kept, the grown-up says if it was right, the file downloads', async ({ page }) => {
+    await page.goto('/#/settings');
+    await expect(page.locator('#wr-samples-count')).toHaveText('Зразків: 0');
+    await expect(page.locator('#btn-wr-samples-download')).toBeDisabled();
+    await page.getByRole('group', { name: 'Збирати зразки письма' }).getByRole('button', { name: 'Збирати' }).click();
+    await expect(page.locator('[data-wr-samples="on"]')).toHaveAttribute('aria-pressed', 'true');
+
+    await page.goto(WRITE);
+    await write(page, ring);
+    await done(page).click();
+    const verdict = page.getByRole('group', { name: 'Для дорослого: чи правильно перевірено' });
+    await expect(verdict).toBeVisible();
+    await verdict.getByRole('button', { name: '❌ Ні, неправильна' }).click();
+    await expect(verdict).toBeHidden();
+    // the child goes on as before: a try again
+    await expect(target(page)).toHaveText('А');
+
+    await page.goto('/#/settings');
+    await expect(page.locator('#wr-samples-count')).toHaveText('Зразків: 1');
+    const [file] = await Promise.all([page.waitForEvent('download'), page.locator('#btn-wr-samples-download').click()]);
+    expect(file.suggestedFilename()).toMatch(/^pershachok-pysmo-\d{4}-\d{2}-\d{2}\.json$/);
+    const data = JSON.parse(await (await file.createReadStream()).toArray().then((b) => Buffer.concat(b).toString('utf8')));
+    expect(data).toMatchObject({ app: 'abetka', kind: 'write-samples', version: 1 });
+    expect(data.samples).toHaveLength(1);
+    expect(data.samples[0]).toMatchObject({ kind: 'letters', text: 'А', verdict: 'wrong', results: ['other'] });
+
+    page.once('dialog', (d) => d.accept());
+    await page.locator('#btn-wr-samples-reset').click();
+    await expect(page.locator('#wr-samples-count')).toHaveText('Зразків: 0');
+  });
+
+  test('a letter the app did not take but the grown-up called right: accepted, and taken from then on', async ({ page }) => {
+    await page.goto('/#/settings');
+    await page.locator('[data-wr-samples="on"]').click();
+    await page.locator('[data-wr-strict="on"]').click();
+    await page.goto(WRITE);
+    const odd = await loose(page);
+    await write(page, odd);
+    await done(page).click();
+    await expect(sheet(page)).toHaveAttribute('data-result', /^(?!ok$)[a-z]+$/);
+    await page.getByRole('button', { name: '✅ Так, правильна' }).click();
+    await expect(sheet(page)).toHaveAttribute('data-result', 'ok');
+    await expect(page.locator('#wr-count')).toHaveText('1 / 33');
+    await page.clock.runFor(1700);
+    await expect(target(page)).toHaveText('Б');
+    // after a reload, once «Письмо» is open, the child's «А» is still known (the app's own recognizer module)
+    await page.reload();
+    await expect(target(page)).toHaveText('А');
+    const ok = await page.evaluate(async (s) => {
+      const { recognize } = await import('/js/recognize/printed.js');
+      return recognize(s, { target: 'А', caseKey: 'upper', strict: true }).ok;
+    }, odd);
+    expect(ok).toBe(true);
+  });
+
+  test('«Перевірка письма»: ordinary by default, strict is kept', async ({ page }) => {
+    await page.goto('/#/settings');
+    const group = page.getByRole('group', { name: 'Перевірка письма' });
+    await expect(group.getByRole('button', { name: 'Звичайна' })).toHaveAttribute('aria-pressed', 'true');
+    await group.getByRole('button', { name: 'Строга' }).click();
+    await page.reload();
+    await expect(group.getByRole('button', { name: 'Строга' })).toHaveAttribute('aria-pressed', 'true');
+  });
+});

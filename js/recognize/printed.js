@@ -32,6 +32,12 @@ const DOT_SHARE = 0.14;
 /** A template whose dots are not as many as the written ones is this much farther: «ї» is not «т». */
 const DOT_PENALTY = 1.6;
 
+/**
+ * The ordinary check forgives a child's finger more than the strict one (THRESHOLDS): a bit farther from the template,
+ * a bit less of it covered, the size freer. The parts and the mirror image are told apart the same way.
+ */
+export const GENTLE = { MAX_DISTANCE: 0.13, NEAR: 0.15, COVERAGE: 0.84, SIZE: [0.45, 2] };
+
 export const THRESHOLDS = {
   MAX_DISTANCE: 0.11, // mean distance between matched points, in letter sizes
   MARGIN: 1.25, // the next letter is at least this much farther
@@ -198,9 +204,9 @@ function nearShare(from, to, near) {
  * Every part of `a` has `b` near it: most of its points in all (COVERAGE) and at least half of each run — so a small
  * part (the breve of «й», the bar of «є», the tail of «щ») cannot be left out, nor added.
  */
-function covers(a, b) {
-  const near = THRESHOLDS.NEAR;
-  if (nearShare(a.flat, b.flat, near) < THRESHOLDS.COVERAGE) return false;
+function covers(a, b, lim = THRESHOLDS) {
+  const near = lim.NEAR;
+  if (nearShare(a.flat, b.flat, near) < lim.COVERAGE) return false;
   return a.runs.every((run) => nearShare(run, b.flat, near) >= RUN_SHARE);
 }
 
@@ -332,17 +338,41 @@ function mirrorOf(strokes) {
 /** How much two clouds lie on each other: the smaller of the two shares within `near`. */
 const likeness = (a, b, near) => Math.min(nearShare(a, b, near), nearShare(b, a, near));
 
-/** The templates of one case: [{ letter (capital), strokes, cloud, dense, height }]. */
-export function templates(caseKey) { return templateSet()[caseKey]; }
+let own = { upper: [], lower: [] };
+let ownGeneration = 0;
+
+/**
+ * The child's own models (letters the grown-up said were written right): { "м": [strokes…], "М": […] } in
+ * letter-canvas units. They are checked like the app's models, next to them.
+ */
+export function setOwnTemplates(byKey = {}) {
+  ownGeneration += 1;
+  own = { upper: [], lower: [] };
+  for (const [key, list] of Object.entries(byKey || {})) {
+    const letter = key.toUpperCase();
+    const caseKey = key === letter ? 'upper' : 'lower';
+    if (!UKRAINIAN_ALPHABET_ORDER.includes(letter) || !Array.isArray(list)) continue;
+    list.forEach((strokes, i) => {
+      const parts = (strokes || []).filter((st) => Array.isArray(st) && st.length);
+      if (!parts.length || parts.reduce((sum, st) => sum + pathLength(st), 0) < 15) return;
+      own[caseKey].push(makeTemplate(letter, parts, caseKey, `own${ownGeneration}-${key}-${i}`));
+    });
+  }
+}
+
+/** The templates of one case: [{ letter (capital), strokes, cloud, dense, height }], the child's own ones too. */
+export function templates(caseKey) { return own[caseKey].length ? [...templateSet()[caseKey], ...own[caseKey]] : templateSet()[caseKey]; }
 
 /**
  * Checks a written letter.
- * strokes: [[[x, y], …], …] in the canvas; target: the capital («М»); caseKey: 'upper' | 'lower'.
+ * strokes: [[[x, y], …], …] in the canvas; target: the capital («М»); caseKey: 'upper' | 'lower';
+ * strict: the strict check (THRESHOLDS) instead of the ordinary, gentler one (GENTLE).
  * Returns { ok, reason, best, ranking: [{ letter, distance }] (nearest first, one per letter) }.
  * reason: 'ok' | 'empty' | 'mirror' | 'other' (looks like another letter: best) | 'unsure' (no letter is clear) |
  * 'missing' (a part is not written) | 'extra' (more than the letter) | 'small' | 'big'.
  */
-export function recognize(strokes, { target, caseKey }) {
+export function recognize(strokes, { target, caseKey, strict = false }) {
+  const lim = strict ? THRESHOLDS : { ...THRESHOLDS, ...GENTLE };
   const parts = (strokes || []).filter((s) => s && s.length);
   const ink = parts.reduce((sum, s) => sum + pathLength(s), 0);
   if (!parts.length || ink < 15) return { ok: false, reason: 'empty', best: null, ranking: [] };
@@ -371,21 +401,21 @@ export function recognize(strokes, { target, caseKey }) {
 
   // the letters about as near as the nearest one: their parts tell them apart (Ш and Щ, И and Й, Е and Є)
   const candidates = ranking.filter((r) => r.distance <= best.distance * THRESHOLDS.MARGIN);
-  if (!candidates.includes(mine)) return result(false, best.distance <= THRESHOLDS.MAX_DISTANCE ? 'other' : 'unsure');
-  if (mine.distance > THRESHOLDS.MAX_DISTANCE) return result(false, 'unsure');
+  if (!candidates.includes(mine)) return result(false, best.distance <= lim.MAX_DISTANCE ? 'other' : 'unsure');
+  if (mine.distance > lim.MAX_DISTANCE) return result(false, 'unsure');
 
   const others = candidates.filter((r) => r !== mine).map((r) => r.template);
   // a letter that is this one without a part (Ш for Щ, Г for Ґ) may be a bit farther off yet: its part still counts
-  const subsets = ranking.filter((r) => r !== mine && r.distance <= THRESHOLDS.MAX_DISTANCE * THRESHOLDS.MARGIN)
+  const subsets = ranking.filter((r) => r !== mine && r.distance <= lim.MAX_DISTANCE * THRESHOLDS.MARGIN)
     .map((r) => r.template).filter((o) => !others.includes(o) && ownPoints(o, t).length < THRESHOLDS.OWN_PART * o.canvas.length);
-  if (!covers(t.dense, dense) || [...others, ...subsets].some((o) => !hasOwnParts(t, o, dense))) return result(false, 'missing');
-  if (!covers(dense, t.dense)) return result(false, 'extra');
+  if (!covers(t.dense, dense, lim) || [...others, ...subsets].some((o) => !hasOwnParts(t, o, dense))) return result(false, 'missing');
+  if (!covers(dense, t.dense, lim)) return result(false, 'extra');
   // fits a close letter as well: its own parts are in the writing too
   const fits = (o) => covers(o.dense, dense) && covers(dense, o.dense) && hasOwnParts(o, t, dense);
   if (others.some(fits)) return result(false, 'unsure');
 
   const ratio = bbox(parts.flat()).h / (mine.template.height || 1);
-  if (ratio < THRESHOLDS.SIZE[0]) return result(false, 'small');
-  if (ratio > THRESHOLDS.SIZE[1]) return result(false, 'big');
+  if (ratio < lim.SIZE[0]) return result(false, 'small');
+  if (ratio > lim.SIZE[1]) return result(false, 'big');
   return result(true, 'ok');
 }
