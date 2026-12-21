@@ -364,6 +364,23 @@ export function setOwnTemplates(byKey = {}) {
 export function templates(caseKey) { return own[caseKey].length ? [...templateSet()[caseKey], ...own[caseKey]] : templateSet()[caseKey]; }
 
 /**
+ * How far the strokes are from the asked letter alone (its nearest template, the dots counted as in recognize): a
+ * quick measure for splitting a free line into letters (js/recognize/segment.js). Infinity when there is no ink.
+ */
+export function distanceTo(strokes, { target, caseKey }) {
+  const parts = (strokes || []).filter((s) => s && s.length);
+  if (!parts.length || parts.reduce((sum, s) => sum + pathLength(s), 0) < 15) return Infinity;
+  const cloud = normalize(toCloud(parts));
+  const dots = countDots(parts);
+  let best = Infinity;
+  for (const t of templates(caseKey)) {
+    if (t.letter !== target) continue;
+    best = Math.min(best, greedyDistance(cloud, t.cloud) * (t.dots === dots ? 1 : DOT_PENALTY));
+  }
+  return best;
+}
+
+/**
  * Checks a written letter.
  * strokes: [[[x, y], …], …] in the canvas; target: the capital («М»); caseKey: 'upper' | 'lower';
  * strict: the strict check (THRESHOLDS) instead of the ordinary, gentler one (GENTLE).

@@ -133,7 +133,7 @@ sfTrainer.onMode = ({ caseMode, order }) => {
   revealWork('scriptfind', { onlyIfHidden: true });
 };
 const writeTrainer = new WriteTrainer({
-  caseMode: Settings.get('writeCase'), order: Settings.get('writeOrder'), show: Settings.get('writeShow'), kind: Settings.get('writeKind'),
+  caseMode: Settings.get('writeCase'), order: Settings.get('writeOrder'), show: Settings.get('writeShow'), kind: Settings.get('writeKind'), line: Settings.get('writeLine'),
   learned: () => learnedLetters(),
   sampling: () => Settings.get('writeSamples') === true,
   strict: () => Settings.get('writeStrict') === true,
@@ -143,8 +143,8 @@ const writeTrainer = new WriteTrainer({
   },
   saveOwnWords: (words) => Settings.set({ writeOwnWords: words }),
 });
-writeTrainer.onMode = ({ kind, caseMode, order, show }) => {
-  Settings.set({ writeKind: kind, writeCase: caseMode, writeOrder: order, writeShow: show });
+writeTrainer.onMode = ({ kind, caseMode, order, show, line }) => {
+  Settings.set({ writeKind: kind, writeCase: caseMode, writeOrder: order, writeShow: show, writeLine: line });
   revealWork('write', { onlyIfHidden: true });
 };
 const tongueTrainer = new TongueTrainer();
