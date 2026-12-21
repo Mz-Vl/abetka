@@ -7,6 +7,65 @@ import { createSvgElement, easeInOutCubic } from '../render/svg.js';
  */
 export const TRACE_COLORS = { letter: '#1d4ed8', join: '#f97316', dot: '#1d4ed8' };
 
+/**
+ * How neat a traced stroke must be: the guide is in sight, so the child is asked to keep to it.
+ * PRECISION — the share of the ink near the guide (within NEAR × tolerance); COVERAGE — the share of the guide
+ * covered; PROGRESS — how far along the guide, in its direction; WANDER — the ink may be at most this many times
+ * longer than the part of the guide it went along (no zigzags and scribbles), plus SLACK × tolerance.
+ */
+export const TRACE = { NEAR: 1.25, PRECISION: 0.85, COVERAGE: 0.8, PROGRESS: 0.85, WANDER: 1.6, SLACK: 2 };
+
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const lengthOf = (pts) => pts.reduce((acc, p, i) => (i ? acc + dist(pts[i - 1], p) : 0), 0);
+
+/**
+ * Judges one traced stroke. G — the guide points, U — the ink resampled evenly, tol — the tolerance (sheet units),
+ * partialProgress — how far an unfinished try before it went. Returns { verdict: 'accept' | 'partial' | 'reject',
+ * progress, msg }.
+ */
+export function judgeStroke(G, U, tol, partialProgress = 0) {
+  const guideLen = lengthOf(G);
+  const userLen = lengthOf(U);
+  // Accept a start near any of the first guide points (the small entry hook may be skipped)
+  const headCount = Math.max(6, Math.round(G.length * 0.12));
+  let startIdx = 0, bestStart = Infinity;
+  for (let j = 0; j < Math.min(headCount, G.length); j++) {
+    const dj = dist(U[0], G[j]);
+    if (dj < bestStart) { bestStart = dj; startIdx = j; }
+  }
+  const startOk = bestStart <= tol * 2.3;
+
+  // Progress along the guide in the correct direction
+  let cur = startIdx, reached = startIdx;
+  U.forEach((u) => {
+    let best = -1, bestD = Infinity;
+    for (let j = Math.max(0, cur - 6); j <= Math.min(G.length - 1, cur + 18); j++) {
+      const dj = dist(u, G[j]);
+      if (dj < bestD) { bestD = dj; best = j; }
+    }
+    if (best >= 0 && bestD <= tol * 1.7) { cur = best; reached = Math.max(reached, best); }
+  });
+  const progress = reached / (G.length - 1);
+  const coverage = G.filter((g) => U.some((u) => dist(u, g) <= tol * 1.1)).length / G.length;
+  const precision = U.filter((u) => G.some((g) => dist(u, g) <= tol * TRACE.NEAR)).length / Math.max(1, U.length);
+  // the ink against the part of the guide it went along: a zigzag or a scribble is much longer
+  const along = lengthOf(G.slice(startIdx, reached + 1));
+  const wanders = userLen > along * TRACE.WANDER + tol * TRACE.SLACK;
+  const neat = precision >= TRACE.PRECISION && !wanders;
+
+  if (startOk && neat && progress >= TRACE.PROGRESS && coverage >= TRACE.COVERAGE) return { verdict: 'accept', progress };
+  if (startOk && neat && progress > partialProgress + 0.04 && progress < TRACE.PROGRESS) return { verdict: 'partial', progress };
+
+  let msg;
+  if (userLen < guideLen * 0.25 && userLen < 25) msg = 'Проведи лінію повністю, не відриваючи пальця.';
+  else if (!startOk) msg = 'Почни від червоної крапки.';
+  else if (wanders) msg = 'Веди одну рівну лінію, без карлючок.';
+  else if (precision < TRACE.PRECISION) msg = 'Намагайся вести точно по пунктиру.';
+  else if (progress < TRACE.PROGRESS && coverage >= 0.55) msg = 'Веди в напрямку стрілки і доведи до кінця.';
+  else msg = 'Доведи лінію до кінця.';
+  return { verdict: 'reject', progress, msg };
+}
+
 export class TracingSession {
   constructor(svg, strokes, callbacks = {}) {
     this.svg = svg;
@@ -179,52 +238,18 @@ export class TracingSession {
       return;
     }
 
-    const guideLen = G.reduce((acc, p, i) => (i ? acc + d(G[i - 1], p) : 0), 0);
-    const userLen = U.reduce((acc, p, i) => (i ? acc + d(U[i - 1], p) : 0), 0);
-    // Accept a start near any of the first guide points (the small entry hook may be skipped)
-    const headCount = Math.max(6, Math.round(G.length * 0.12));
-    let startIdx = 0, bestStart = Infinity;
-    for (let j = 0; j < Math.min(headCount, G.length); j++) {
-      const dj = d(U[0], G[j]);
-      if (dj < bestStart) { bestStart = dj; startIdx = j; }
-    }
-    const startOk = bestStart <= tol * 2.3;
-
-    // Progress along the guide in the correct direction
-    let cur = startIdx, reached = startIdx;
-    U.forEach(u => {
-      let best = -1, bestD = Infinity;
-      for (let j = Math.max(0, cur - 6); j <= Math.min(G.length - 1, cur + 18); j++) {
-        const dj = d(u, G[j]);
-        if (dj < bestD) { bestD = dj; best = j; }
-      }
-      if (best >= 0 && bestD <= tol * 1.7) { cur = best; reached = Math.max(reached, best); }
-    });
-    const progress = reached / (G.length - 1);
-    const coverage = G.filter(g => U.some(u => d(u, g) <= tol * 1.1)).length / G.length;
-    const precision = U.filter(u => G.some(g => d(u, g) <= tol * 1.45)).length / Math.max(1, U.length);
-
-    if (startOk && precision >= 0.62 && progress >= 0.8 && coverage >= 0.7) {
-      this.acceptStroke();
-      return;
-    }
+    const v = judgeStroke(G, U, tol, this.partialProgress || 0);
+    if (v.verdict === 'accept') { this.acceptStroke(); return; }
     // Correct start and accurate line but the stroke is unfinished — keep it so it can be continued
-    if (startOk && precision >= 0.62 && progress > (this.partialProgress || 0) + 0.04 && progress < 0.8) {
+    if (v.verdict === 'partial') {
       this.partialPts = this.userPts.slice();
-      this.partialProgress = progress;
+      this.partialProgress = v.progress;
       if (typeof this.cb.onPartial === 'function') this.cb.onPartial('Добре! Продовжуй лінію з того місця, де зупинився.');
       return;
     }
-
-    let msg;
-    if (userLen < guideLen * 0.25 && userLen < 25) msg = 'Проведи лінію повністю, не відриваючи пальця.';
-    else if (!startOk) msg = 'Почни від червоної крапки.';
-    else if (precision < 0.62) msg = 'Намагайся вести точно по пунктиру.';
-    else if (progress < 0.8 && coverage >= 0.55) msg = 'Веди в напрямку стрілки і доведи до кінця.';
-    else msg = 'Доведи лінію до кінця.';
     this.partialPts = null;
     this.partialProgress = 0;
-    this.rejectStroke(msg);
+    this.rejectStroke(v.msg);
   }
 
   resampleUser(pts, step) {
