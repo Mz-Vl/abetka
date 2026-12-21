@@ -511,3 +511,78 @@ test.describe('«Письмо» as a lesson step («Напиши»)', () => {
     await expect(page.locator('#btn-next-wr')).toHaveText('🔁 Ще раз');
   });
 });
+
+/** The word's small letters as a hand writes them on a free line: each after the other, `gap` apart (sheet units). */
+const lineStrokes = (page, text, { gap = 24, x = 30 } = {}) => page.evaluate(async ([t, g, start]) => {
+  const { untraced } = await import('/js/recognize/printed.js');
+  const { RAW_LETTERS_SHAPES } = await import('/js/data/letters.js');
+  let at = start;
+  return [...t].flatMap((ch) => {
+    const st = untraced(RAW_LETTERS_SHAPES[ch.toUpperCase()].lower.print);
+    const xs = st.flat().map((p) => p[0]);
+    const x0 = Math.min(...xs);
+    const out = st.map((s) => s.map(([px, py]) => [px - x0 + at, py]));
+    at += Math.max(...xs) - x0 + g;
+    return out;
+  });
+}, [text, gap, x]);
+
+test.describe('«Письмо»: a free line («Рядок») for syllables and words', () => {
+  test('no cells: the letters are found in the ink, each marked where it is; the choice is kept', async ({ page }) => {
+    await page.goto(WRITE);
+    // letters only have one sheet: no choice there
+    await expect(page.locator('#wr-line-modes')).toBeHidden();
+    await page.getByRole('button', { name: 'Слова', exact: true }).click();
+    await expect(page.locator('#wr-line-modes')).toBeVisible();
+    await expect(page.getByRole('button', { name: '▦ Клітинки' })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: '➖ Рядок' }).click();
+    await expect(page.getByRole('button', { name: '➖ Рядок' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(sheet(page)).toHaveAttribute('data-line', 'true');
+    await expect(sheet(page).locator('.wr-cell-line')).toHaveCount(0);
+    const text = await target(page).textContent();
+    // written closer than the cells would be, and not where the cells were
+    await write(page, await lineStrokes(page, text, { gap: 18, x: 12 }));
+    await done(page).click();
+    await expect(sheet(page)).toHaveAttribute('data-result', 'ok');
+    await expect(hint(page)).toHaveText(`Так! «${text}» ⭐`);
+    await expect(cells(page).and(page.locator('.wr-cell-ok'))).toHaveCount([...text].length);
+    // kept after a reload
+    await page.reload();
+    await expect(page.getByRole('button', { name: '➖ Рядок' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(sheet(page)).toHaveAttribute('data-line', 'true');
+  });
+
+  test('letters run into each other: told to leave a gap; a wrong letter is marked and only it is written again', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('abetka-settings-v1', JSON.stringify({ writeKind: 'words', writeLine: 'line' })));
+    await page.goto(WRITE);
+    const text = await target(page).textContent();
+    const n = [...text].length;
+    // one long scribble across the line: no letters to tell apart
+    await write(page, [Array.from({ length: 40 }, (_, i) => [20 + i * 2.5 * n, 200 + 30 * Math.sin(i)])]);
+    await done(page).click();
+    await expect(sheet(page)).toHaveAttribute('data-result', Array(n).fill('joined').join(' '));
+    await expect(hint(page)).toHaveText('Не видно, де яка літера. Пиши кожну окремо, з проміжком.');
+    await expect(cells(page)).toHaveCount(1);
+    await expect(sheet(page).locator('.wr-ink *')).toHaveCount(0);
+    // the first letter swapped for another one: the rest is right
+    const other = text[0] === 'о' ? 'х' : 'о';
+    const swapped = await lineStrokes(page, other + text.slice(1), { gap: 24 });
+    const otherCount = (await lineStrokes(page, other)).length;
+    const rest = swapped.slice(otherCount);
+    await write(page, swapped);
+    await done(page).click();
+    await expect(sheet(page).locator('.wr-cell-wrong')).toHaveCount(1);
+    await expect(sheet(page).locator('.wr-cell-ok')).toHaveCount(n - 1);
+    // the second miss: the model of the letter shows where it was written
+    await expect(hint(page)).toHaveText('Одна літера не вийшла — вона позначена. Перепиши її. Подивись, як її пишуть.');
+    await expect(sheet(page).locator('.wr-model > *')).not.toHaveCount(0);
+    // the right letters stay on the sheet; the wrong one is cleared and written again before them
+    await expect(sheet(page).locator('.wr-ink > *')).toHaveCount(rest.length);
+    const first = await lineStrokes(page, text[0]);
+    const right = Math.max(...first.flat().map((p) => p[0]));
+    const restX = Math.min(...rest.flat().map((p) => p[0]));
+    await write(page, first.map((st) => st.map(([x, y]) => [x + restX - 24 - right, y])));
+    await done(page).click();
+    await expect(sheet(page)).toHaveAttribute('data-result', 'ok');
+  });
+});

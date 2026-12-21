@@ -276,6 +276,15 @@ Tests: `tests/e2e/blend-source.spec.js`, `tests/e2e/own-add.spec.js`.
   дивиться в інший бік»…; after two wrong tries the model shows in the marked cells only. By ear: «Напиши слово:
   лампа.» and a «?»; the cells tell how many letters. Kept apart in `abetka-write-v1` (`items`): syllables and words
   written at the first try or not (a hint counts as not); the parent page shows both.
+  **«▦ Клітинки» or «➖ Рядок»** (settings `writeLine`, for syllables and words): on a free line there are no cells —
+  the app finds the letters in the ink (`js/recognize/segment.js`). Strokes that overlap side by side are one piece
+  (the bar and the stem of «т», the breve of «й»); the pieces, left to right, are cut into as many letters as the
+  word has, so that each reads best as its own letter (`distanceTo`: the $P distance to that letter's templates only,
+  cheap), at most 4 pieces a letter; then each letter is checked by the recognizer as in a cell. The letters are
+  marked where they were found, the right ones keep their ink, the model shows where the wrong one was. Fewer pieces
+  than letters: «Не видно, де яка літера. Пиши кожну окремо, з проміжком.»; letters closer than 3 sheet units and
+  something wrong: «Літери злиплися. Залиш між ними проміжок…». On synthetic writing with gaps of 6+ units 27–28 of
+  28 words are read right; touching letters are not (hence the hint).
   **«Свої»** — the grown-up's own words for writing (settings `writeOwnWords`): typed under the toggle, by spaces,
   commas or lines, small Ukrainian letters only (no apostrophe), 1–6 letters each (the cells must fit), at most 60;
   «Зберегти» tells what was not taken and why. A round is 5 of them at random (all, if fewer), written like the words

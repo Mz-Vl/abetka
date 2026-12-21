@@ -2,10 +2,11 @@ import { speechManager } from '../audio/speech.js';
 import { GRID_CONFIG } from '../config/grid.js';
 import { RAW_LETTERS_SHAPES } from '../data/letters.js';
 import {
-  makeItemTasks, makeLessonTasks, makeOwnTasks, makeTasks, wrLessonDone, parseWriteWords, shown, wrCase, wrFeedback, wrItemFeedback, wrItemQuestion, wrItemRight, wrItemsDone, wrKind,
+  makeItemTasks, makeLessonTasks, makeOwnTasks, makeTasks, wrLessonDone, parseWriteWords, shown, wrCase, wrFeedback, wrItemFeedback, wrItemQuestion, wrItemRight, wrItemsDone, wrKind, wrLine,
   wrOrder, wrQuestion, wrRight, wrRoundDone, wrShow,
 } from '../data/write.js';
-import { recognize, setOwnTemplates, untraced } from '../recognize/printed.js';
+import { distanceTo, recognize, setOwnTemplates, untraced } from '../recognize/printed.js';
+import { segmentLine } from '../recognize/segment.js';
 import { pointsToPathD } from '../render/path.js';
 import { createSvgElement } from '../render/svg.js';
 import { WriteProgress } from '../state/write-progress.js';
@@ -25,6 +26,13 @@ const ROWS = { y: 45, h: 255 };
 
 /** Strokes moved by dx (sheet units). */
 const shifted = (strokes, dx) => strokes.map((s) => s.map(([x, y]) => [x + dx, y]));
+/** Strokes moved so that their middle is the middle of the letter canvas (a letter found on a free line). */
+const centered = (strokes) => {
+  const xs = strokes.flat().map((p) => p[0]);
+  return xs.length ? shifted(strokes, GRID_CONFIG.width / 2 - (Math.min(...xs) + Math.max(...xs)) / 2) : strokes;
+};
+/** «Рядок»: letters closer than this (sheet units) have run together. */
+const CROWDED = 3;
 
 /**
  * «Письмо»: a printed letter, a syllable or a word is shown and said; the child writes it with a finger on a clean
@@ -34,7 +42,7 @@ const shifted = (strokes, dx) => strokes.map((s) => s.map(([x, y]) => [x + dx, y
  * faintly in them. «На слух»: the task is only said; the child recalls how it looks, and «💡 Підказка» shows it.
  */
 export class WriteTrainer {
-  constructor({ rnd = Math.random, caseMode, order, show, kind, learned = () => [], sampling = () => false, strict = () => false,
+  constructor({ rnd = Math.random, caseMode, order, show, kind, line, learned = () => [], sampling = () => false, strict = () => false,
     ownWords = () => [], saveOwnWords = () => {} } = {}) {
     this.svg = document.getElementById('svg-write');
     this.targetEl = document.getElementById('wr-target');
@@ -76,6 +84,11 @@ export class WriteTrainer {
     this.order = wrOrder(order);
     this.show = wrShow(show);
     this.kind = wrKind(kind);
+    this.line = wrLine(line);
+    this.lineBtns = [...document.querySelectorAll('[data-wr-line]')];
+    this.lineModes = document.getElementById('wr-line-modes');
+    /** «Рядок»: the letters found in the last check, [{ strokes, x0, x1 }] (null: not split). */
+    this.found = null;
     this.tasks = null;
     this.strokes = [];
     this.pen = null;
@@ -102,6 +115,20 @@ export class WriteTrainer {
       if (kind === 'letters' && this.kind === 'letters') return;
       this.kind = kind;
       this.changed();
+    }));
+    this.lineBtns.forEach((b) => b.addEventListener('click', () => {
+      const line = wrLine(b.dataset.wrLine);
+      if (line === this.line) return;
+      this.line = line;
+      this.syncButtons();
+      this.tell();
+      // the same task on the other sheet
+      if (!this.tasks || this.roundOver || this.isLetter) return;
+      this.strokes = [];
+      this.mistakes = 0;
+      this.drawSheet();
+      this.afterInk();
+      this.setHint('', '', false, false);
     }));
     this.caseBtns.forEach((b) => b.addEventListener('click', () => {
       const caseMode = wrCase(b.dataset.wrCase);
@@ -148,7 +175,7 @@ export class WriteTrainer {
     this.changed();
   }
 
-  tell() { this.onMode?.({ kind: this.kind, caseMode: this.caseMode, order: this.order, show: this.show }); }
+  tell() { this.onMode?.({ kind: this.kind, caseMode: this.caseMode, order: this.order, show: this.show, line: this.line }); }
 
   /** A mode changed: a new round of it. */
   changed() {
@@ -163,6 +190,9 @@ export class WriteTrainer {
 
   get isLetter() { return this.task.kind === 'letters'; }
 
+  /** A syllable or a word on a free line: no cells, the letters are found in the ink. */
+  get isLine() { return !this.isLetter && this.line === 'line'; }
+
   /** «💡 Підказка»: by ear, the task is shown; it no longer counts as written from memory. */
   peek() {
     if (!this.hidden || this.roundOver) return;
@@ -175,8 +205,11 @@ export class WriteTrainer {
     this.caseBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.wrCase === this.caseMode)));
     this.orderBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.wrOrder === this.order)));
     this.showBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.wrShow === this.show)));
+    this.lineBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.wrLine === this.line)));
     // capitals and the order are for letters; syllables and words are written in small letters
     this.letterModes.hidden = this.kind !== 'letters';
+    // cells or a free line: for syllables and words
+    this.lineModes.hidden = this.kind === 'letters';
     // «Свої»: the grown-up's list, to be written as words
     const own = this.kind === 'own';
     this.ownPanel.hidden = !own;
@@ -201,6 +234,8 @@ export class WriteTrainer {
     this.svg.innerHTML = '';
     this.svg.setAttribute('viewBox', `0 ${y} ${width} ${h}`);
     this.svg.dataset.cells = String(n);
+    this.svg.dataset.line = String(this.isLine);
+    this.found = null;
     this.svg.closest('.canvas-wrapper')?.style.setProperty('--wr-aspect', `${width} / ${h}`);
     this.svg.closest('.canvas-wrapper')?.classList.toggle('wr-cells', !this.isLetter);
     const lines = createSvgElement('g', { class: 'wr-lines', 'aria-hidden': 'true' });
@@ -208,7 +243,7 @@ export class WriteTrainer {
       [GRID_CONFIG.topAscenderY, 'wr-line-top'], [GRID_CONFIG.midLineY, 'wr-line-mid'],
       [GRID_CONFIG.baseLineY, 'wr-line-base'], [GRID_CONFIG.bottomDescenderY, 'wr-line-bottom'],
     ].forEach(([ly, cls]) => lines.appendChild(createSvgElement('line', { x1: 0, x2: width, y1: ly, y2: ly, class: cls })));
-    for (let i = 1; i < n; i++) {
+    for (let i = 1; i < n && !this.isLine; i++) {
       lines.appendChild(createSvgElement('line', { x1: i * CELL, x2: i * CELL, y1: y, y2: y + h, class: 'wr-cell-line' }));
     }
     this.marks = createSvgElement('g', { class: 'wr-marks', 'pointer-events': 'none' });
@@ -294,12 +329,29 @@ export class WriteTrainer {
     this.doneBtn.classList.toggle('ready', has && !this.locked);
   }
 
+  /**
+   * «Рядок»: the ink split into the letters of the task (null: they run into each other, or too few). Each letter is
+   * found by how near it is to its own letter; then it is checked as in a cell.
+   */
+  lineLetters() {
+    const cells = this.task.cells;
+    return segmentLine(this.strokes, cells.length, (strokes, k) => ({
+      cost: Math.min(distanceTo(centered(strokes), { target: cells[k].letter, caseKey: cells[k].caseKey }), 10),
+    }));
+  }
+
+  /** The middle of a letter on the sheet: its cell, or on a free line where it was found (or would be). */
+  letterX(i) {
+    const f = this.found?.[i];
+    return f ? (f.x0 + f.x1) / 2 : (i + 0.5) * CELL;
+  }
+
   /** The model of the letters in the given cells, faint and dotted. */
   showModel(cellIndexes = []) {
     this.modelLayer.innerHTML = '';
     for (const i of cellIndexes) {
       const { letter, caseKey } = this.task.cells[i];
-      const dx = this.isLetter ? 0 : (i + 0.5) * CELL - GRID_CONFIG.width / 2;
+      const dx = this.isLetter ? 0 : this.letterX(i) - GRID_CONFIG.width / 2;
       for (const s of shifted(untraced(RAW_LETTERS_SHAPES[letter][caseKey].print), dx)) {
         const dot = s.every((p) => p[0] === s[0][0] && p[1] === s[0][1]);
         this.modelLayer.appendChild(dot
@@ -316,6 +368,18 @@ export class WriteTrainer {
     this.marks.innerHTML = '';
     if (this.isLetter) return;
     const { y, h } = ROWS;
+    if (this.isLine) {
+      const width = CELL * this.task.cells.length;
+      // not split: the whole line; else each letter where it was found
+      const boxes = this.found ? this.found.map((f) => [f.x0 - 10, f.x1 + 10]) : [[3, width - 3]];
+      boxes.forEach(([x0, x1], i) => {
+        const r = this.found ? results[i] : 'joined';
+        this.marks.appendChild(createSvgElement('rect', {
+          x: Math.max(0, x0), y: y + 3, width: Math.min(width, x1) - Math.max(0, x0), height: h - 6, rx: 10, class: r === 'ok' ? 'wr-cell-ok' : 'wr-cell-wrong',
+        }));
+      });
+      return;
+    }
     results.forEach((r, i) => {
       this.marks.appendChild(createSvgElement('rect', {
         x: i * CELL + 3, y: y + 3, width: CELL - 6, height: h - 6, rx: 10, class: r === 'ok' ? 'wr-cell-ok' : 'wr-cell-wrong',
@@ -426,8 +490,14 @@ export class WriteTrainer {
 
   check() {
     if (this.locked || !this.strokes.length) return;
-    const byCell = this.cellStrokes();
-    const results = this.task.cells.map((cell, i) => {
+    let byCell;
+    let crowded = false;
+    if (this.isLine) {
+      this.found = this.lineLetters();
+      byCell = this.found ? this.found.map((f) => centered(f.strokes)) : this.task.cells.map(() => []);
+      crowded = !this.found || this.found.some((f, i) => i > 0 && f.x0 - this.found[i - 1].x1 < CROWDED);
+    } else byCell = this.cellStrokes();
+    const results = this.isLine && !this.found ? this.task.cells.map(() => 'joined') : this.task.cells.map((cell, i) => {
       const r = recognize(byCell[i], { target: cell.letter, caseKey: cell.caseKey, strict: this.strict() });
       return r.ok ? 'ok' : r.reason;
     });
@@ -449,7 +519,7 @@ export class WriteTrainer {
     const hidden = this.hidden;
     const f = this.isLetter
       ? wrFeedback(results[0], this.task.cells[0], this.mistakes, { hidden })
-      : wrItemFeedback(results, this.mistakes);
+      : wrItemFeedback(results, this.mistakes, { line: this.isLine, crowded });
     const wrongCells = results.map((r, i) => (r === 'ok' ? -1 : i)).filter((i) => i >= 0);
     if (f.model) {
       this.showModel(wrongCells);
@@ -457,7 +527,10 @@ export class WriteTrainer {
       if (hidden) { this.peeked = true; this.showTask(); }
     }
     // a new try: the cells not right are cleared, the right ones stay
-    this.strokes = this.strokes.filter((s) => results[this.cellOf(s)] === 'ok');
+    if (this.isLine) {
+      const kept = new Set((this.found || []).filter((_, i) => results[i] === 'ok').flatMap((f) => f.strokes));
+      this.strokes = this.strokes.filter((s) => kept.has(s));
+    } else this.strokes = this.strokes.filter((s) => results[this.cellOf(s)] === 'ok');
     this.afterInk();
     this.setHint(f.text, f.speech);
     // by ear the task is said again, as it is not on the screen

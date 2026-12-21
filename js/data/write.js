@@ -19,6 +19,9 @@ export const wrShow = (v) => (WR_SHOWS.includes(v) ? v : 'see');
 /** What to write: one letter at a time, syllables or words — each letter in its own cell. */
 export const WR_KINDS = ['letters', 'syllables', 'words', 'own'];
 export const wrKind = (k) => (WR_KINDS.includes(k) ? k : 'letters');
+/** Syllables and words: a cell for each letter, or a free line («Рядок») where the app finds the letters itself. */
+export const WR_LINES = ['cells', 'line'];
+export const wrLine = (l) => (WR_LINES.includes(l) ? l : 'cells');
 /** Syllables or words in a round. */
 export const WR_ITEMS_ROUND = 5;
 /** Mistakes before the model of the letter is shown on the sheet. */
@@ -199,11 +202,14 @@ export function wrItemRight(task) {
  * Not yet, for a syllable or a word: results — the recognizer's reason for each cell ('ok' for a cell written well).
  * The cells that are not right are marked on the sheet; the words say what to do, not how the letters go.
  */
-export function wrItemFeedback(results, mistakes = 1) {
+export function wrItemFeedback(results, mistakes = 1, { line = false, crowded = false } = {}) {
   const wrong = results.filter((r) => r !== 'ok');
   const one = wrong.length === 1;
   let say;
-  if (results.every((r) => r === 'empty')) say = 'Напиши кожну літеру у своїй клітинці.';
+  if (line && results.every((r) => r === 'joined')) say = 'Не видно, де яка літера. Пиши кожну окремо, з проміжком.';
+  else if (line && crowded && wrong.length) say = 'Літери злиплися. Залиш між ними проміжок і перепиши позначені.';
+  else if (line && wrong.includes('empty')) say = 'Не всі літери написано. Напиши кожну літеру слова.';
+  else if (results.every((r) => r === 'empty')) say = 'Напиши кожну літеру у своїй клітинці.';
   else if (wrong.includes('empty')) say = 'Не всі клітинки заповнені: одна літера — одна клітинка.';
   else if (wrong.every((r) => r === 'mirror')) say = one ? 'Позначена літера дивиться в інший бік. Перепиши її.' : 'Позначені літери дивляться в інший бік. Перепиши їх.';
   else if (wrong.every((r) => r === 'small')) say = one ? 'Позначену літеру напиши більшою.' : 'Позначені літери напиши більшими.';
