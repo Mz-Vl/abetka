@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures.js';
+import { expect, settled, test } from './fixtures.js';
 import { spoken, stubSpeech, statsRow } from './helpers.js';
 
 test.beforeEach(async ({ page }) => {
@@ -37,6 +37,7 @@ test.describe('Maths: the Schulte table', () => {
     await open(page, '/#/math');
     await expect(page.locator('#schulte-done-count')).toBeHidden();
     await page.locator('#btn-open-schulte').click();
+    await settled(page); // the exercise loads when its screen first opens
     await expect(page).toHaveURL(/#\/math\/schulte$/);
     await expect(page.getByRole('heading', { name: 'Знайди по черзі' })).toBeVisible();
     await expect(page.locator('[data-nav="math"]')).toHaveAttribute('aria-current', 'page');
@@ -165,6 +166,7 @@ test.describe('Maths: the Schulte table', () => {
     await page.locator('.letter-bar a[href="#/math"]').filter({ visible: true }).click();
     await expect(page).toHaveURL(/#\/math$/);
     await page.locator('#btn-open-schulte').click();
+    await settled(page); // the exercise loads when its screen first opens
     await expect(page.locator('#schulte-grid .schulte-cell.found')).toHaveCount(0);
     await expect(clock(page)).toHaveText('0 с');
     await page.goto('/#/math');

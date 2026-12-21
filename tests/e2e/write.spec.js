@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures.js';
+import { expect, settled, test } from './fixtures.js';
 import { spoken, statsRow, stubSpeech } from './helpers.js';
 
 const WRITE = '/#/write';
@@ -46,6 +46,7 @@ test.describe('Letters: «Письмо» — write a printed letter by hand', ()
     await page.goto('/#/');
     await expect(page.locator('#write-count-home')).toBeHidden();
     await page.locator('#btn-open-write').click();
+    await settled(page); // the exercise loads when its screen first opens
     await expect(page).toHaveURL(/#\/write$/);
     await expect(page.getByRole('heading', { name: 'Пиши друкованими літерами' })).toBeVisible();
     await expect(page.locator('[data-nav="home"]')).toHaveAttribute('aria-current', 'page');

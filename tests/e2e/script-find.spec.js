@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures.js';
+import { expect, settled, test } from './fixtures.js';
 import { spoken, stubSpeech } from './helpers.js';
 
 const ABC = ['А', 'Б', 'В', 'Г', 'Ґ', 'Д', 'Е', 'Є', 'Ж', 'З', 'И', 'І', 'Ї', 'Й', 'К', 'Л', 'М', 'Н', 'О', 'П', 'Р', 'С', 'Т', 'У', 'Ф', 'Х', 'Ц', 'Ч', 'Ш', 'Щ', 'Ь', 'Ю', 'Я'];
@@ -30,6 +30,7 @@ test.describe('Letters: find a script letter', () => {
     await page.goto('/#/');
     await expect(page.locator('#sf-count-home')).toBeHidden();
     await page.locator('#btn-open-sf').click();
+    await settled(page); // the exercise loads when its screen first opens
     await expect(page).toHaveURL(/#\/script$/);
     await expect(page.getByRole('heading', { name: 'Знайди писану літеру' })).toBeVisible();
     await expect(page.locator('[data-nav="home"]')).toHaveAttribute('aria-current', 'page');
@@ -186,6 +187,7 @@ test.describe('Letters: find a script letter', () => {
     await page.locator('.letter-bar a[href="#/"]').filter({ visible: true }).click();
     await expect(page).toHaveURL(/#\/$/);
     await page.locator('#btn-open-sf').click();
+    await settled(page); // the exercise loads when its screen first opens
     await expect(page.locator('#sf-count')).toHaveText('1 / 33');
     expect(await asked(page)).not.toBe(l);
     await expect(tile(page, l)).not.toHaveClass(/right|printed/);

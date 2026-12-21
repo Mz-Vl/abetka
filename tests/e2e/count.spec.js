@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures.js';
+import { expect, settled, test } from './fixtures.js';
 import { spoken, stubSpeech } from './helpers.js';
 
 test.beforeEach(async ({ page }) => stubSpeech(page));
@@ -20,6 +20,7 @@ test.describe('Maths: counting («Лічба»)', () => {
     await page.goto('/#/math');
     await expect(page.locator('#count-solved-count')).toBeHidden(); // nothing counted yet
     await page.locator('#btn-open-count').click();
+    await settled(page); // the exercise loads when its screen first opens
     await expect(page).toHaveURL(/#\/math\/count$/);
     await expect(page.getByRole('heading', { name: 'Порахуй' })).toBeVisible();
     await expect(page.locator('[data-nav="math"]')).toHaveAttribute('aria-current', 'page');
