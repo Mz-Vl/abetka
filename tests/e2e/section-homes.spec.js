@@ -22,10 +22,10 @@ test.describe('«Літери»', () => {
     await expect(page).toHaveURL(/\/lower$/);
   });
 
-  test('the tiles: «Чистомовки», «Писані літери» and «Письмо» after the letters; no card of the reading any more', async ({ page }) => {
+  test('the tiles: «Чистомовки», «Писані літери», «Письмо» and «Схожі літери» after the letters; no card of the reading any more', async ({ page }) => {
     await page.goto('/#/');
     const tiles = page.getByRole('navigation', { name: 'Ще з літерами' }).locator('.tile-name');
-    await expect(tiles).toHaveText(['Чистомовки', 'Писані літери', 'Письмо']);
+    await expect(tiles).toHaveText(['Чистомовки', 'Писані літери', 'Письмо', 'Схожі літери']);
     await expect(page.locator('#tw-count-home')).toBeHidden();
     await expect(page.locator('#screen-home').getByRole('link', { name: '📖 Читати' })).toHaveCount(0);
     const letters = await page.locator('#letter-groups-container').boundingBox();

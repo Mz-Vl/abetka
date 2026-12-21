@@ -170,6 +170,11 @@
           <span class="tile-name">Письмо</span>
           <span class="tile-count" id="write-count-home" hidden></span>
         </a>
+        <a class="tile" id="btn-open-similar" href="#/similar">
+          <span class="tile-pic" aria-hidden="true"><span class="magnet m-blue">И</span><span class="magnet m-red">Н</span></span>
+          <span class="tile-name">Схожі літери</span>
+          <span class="tile-count" id="sim-count-home" hidden></span>
+        </a>
       </nav>
       <details class="card about-card">
         <summary>ℹ️ Для батьків: що тут є</summary>
@@ -817,6 +822,59 @@
               <span>🔀 Нова таблиця</span>
             </button>
           </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ========== СХОЖІ ЛІТЕРИ ========== -->
+    <section class="screen" id="screen-similar" data-screen="similar" hidden aria-label="Схожі літери">
+      <div class="letter-bar">
+        <a class="icon-btn" href="#/" aria-label="До літер" title="До літер">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+        </a>
+        <span class="line-bar-title">Схожі літери</span>
+      </div>
+
+      <section class="stage-panel active" id="panel-similar" aria-labelledby="heading-sim">
+        <div class="trainer-card">
+          <div class="trainer-top-bar" data-work-start>
+            <h1 class="stage-heading" id="heading-sim">Не сплутай!</h1>
+          </div>
+          <div class="segmented small sim-pairs" id="sim-pairs" role="group" aria-label="Яку пару вчимо"></div>
+          <details class="sim-intro" id="sim-intro">
+            <summary>👀 Чим відрізняються</summary>
+            <div class="sim-morph" id="sim-morph"></div>
+            <p class="sim-morph-note" id="sim-morph-note">Помаранчеве — те, чим вони різняться.</p>
+            <div class="sim-compare" id="sim-compare"></div>
+          </details>
+          <div class="sf-task sim-task">
+            <b class="sim-question" id="sim-question" role="status"></b>
+            <button type="button" class="icon-btn speak-btn" id="btn-speak-sim" aria-label="Послухати ще раз" title="Послухати"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg></button>
+            <span class="sf-count" id="sim-count" aria-label="Зроблено">0 / 10</span>
+          </div>
+          <div class="sim-stage" id="sim-stage"></div>
+          <div class="sim-answers" id="sim-answers" role="group" aria-label="Відповідь"></div>
+          <div class="hint-banner" id="hint-sim" hidden>
+            <span class="hint-banner-text" id="hint-text-sim" aria-live="polite"></span>
+          </div>
+          <div class="controls-bar" data-work-end>
+            <span class="controls-spacer"></span>
+            <button type="button" class="ctrl-btn btn-next" id="btn-next-sim" hidden>
+              <span>🔁 Ще раз</span>
+            </button>
+          </div>
+          <!-- the grown-up's own pairs: letters the child mixes up -->
+          <details class="sim-own">
+            <summary>➕ Свої пари (для дорослого)</summary>
+            <form class="sim-own-form" id="sim-own-form">
+              <label class="own-label" for="sim-own-input">Пари літер через кому</label>
+              <div class="pick-form-row">
+                <input id="sim-own-input" type="text" placeholder="вд, тш" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+                <button type="submit" class="ctrl-btn btn-secondary small">Зберегти</button>
+              </div>
+              <div class="own-status" id="sim-own-status" role="status" hidden></div>
+            </form>
+          </details>
         </div>
       </section>
     </section>

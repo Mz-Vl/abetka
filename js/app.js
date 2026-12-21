@@ -18,6 +18,7 @@ import { TongueProgress } from './state/tongue-progress.js';
 import { ScriptProgress } from './state/script-progress.js';
 import { WriteProgress } from './state/write-progress.js';
 import { WriteSamples } from './state/write-samples.js';
+import { SimilarProgress } from './state/similar-progress.js';
 import { WordTrainer } from './features/word-trainer.js';
 import { renderVoiceCheck } from './features/voice-check.js';
 import { renderParentStats } from './features/parent-stats.js';
@@ -161,6 +162,16 @@ const sfTrainer = lazyTrainer(() => import('./features/script-find.js'), ({ Scri
     Settings.set({ sfCase: caseMode, sfOrder: order });
     revealWork('scriptfind', { onlyIfHidden: true });
   };
+  return t;
+});
+const similarTrainer = lazyTrainer(() => import('./features/similar-trainer.js'), ({ SimilarTrainer }) => {
+  const t = new SimilarTrainer({
+    pairId: Settings.get('similarPair'),
+    ownIds: () => (Array.isArray(Settings.get('similarOwn')) ? Settings.get('similarOwn') : []),
+    saveOwnIds: (ids) => Settings.set({ similarOwn: ids }),
+  });
+  // the pair is in the address: back and forward go between pairs
+  t.onPair = (id) => { Settings.set({ similarPair: id }); history.replaceState(null, '', `#/similar/${encodeURIComponent(id)}`); };
   return t;
 });
 const writeTrainer = lazyTrainer(() => Promise.all([import('./features/write-trainer.js'), import('./data/write.js')]), ([{ WriteTrainer }, { parseWriteWords }]) => {
@@ -449,6 +460,21 @@ function render() {
         revealWork('scriptfind', { smooth, now: late });
       });
     }
+  } else if (route.screen === 'similar') {
+    app.screen = 'similar';
+    document.title = pageTitle('similar', 'Схожі літери');
+    const wanted = route.pair || null;
+    if (screenChanged || (wanted && wanted !== similarTrainer.now?.pair.id)) {
+      stopAllExercises();
+      const smooth = !isFirstRender;
+      similarTrainer.when((t, late) => {
+        if (app.screen !== 'similar') return;
+        t.loadOwn();
+        if (wanted && t.setPair(wanted)) Settings.set({ similarPair: t.pair.id });
+        t.ask();
+        revealWork('similar', { smooth, now: late });
+      });
+    }
   } else if (route.screen === 'write') {
     app.screen = 'write';
     document.title = pageTitle('write', 'Письмо');
@@ -566,7 +592,7 @@ function render() {
 const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 function revealWork(step = app.step, { smooth = true, onlyIfHidden = false, now = false } = {}) {
   // the maths screens have one task each: the digit or the number line
-  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', count: 'panel-count', neighbors: 'panel-neighbors', shapes: 'panel-shapes', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds', scales: 'panel-scales', schulte: 'panel-schulte', scriptfind: 'panel-scriptfind', write: 'panel-write', tongue: 'panel-tongue', reading: 'panel-reading', ladder: 'panel-ladder', sylwords: 'panel-sylwords', pictures: 'panel-pictures', sentences: 'panel-sentences', dictation: 'panel-dictation' }[step];
+  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', count: 'panel-count', neighbors: 'panel-neighbors', shapes: 'panel-shapes', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds', scales: 'panel-scales', schulte: 'panel-schulte', scriptfind: 'panel-scriptfind', similar: 'panel-similar', write: 'panel-write', tongue: 'panel-tongue', reading: 'panel-reading', ladder: 'panel-ladder', sylwords: 'panel-sylwords', pictures: 'panel-pictures', sentences: 'panel-sentences', dictation: 'panel-dictation' }[step];
   const panel = single ? $(single) : panelByStep[step];
   if (!panel) return;
   // after the layout of a screen just shown; `now`: it was laid out already (an exercise loaded later)
@@ -606,6 +632,7 @@ function stopAllExercises() {
   schulteTrainer.now?.stop();
   sfTrainer.now?.stop();
   writeTrainer.now?.stop();
+  similarTrainer.now?.stop();
   tongueTrainer.stop();
 }
 
@@ -1272,6 +1299,7 @@ function renderHome() {
   // script letters found at the first try (the ones mixed up are told to the grown-up in «Успіхи дитини»)
   setTileCount('sf-count-home', ScriptProgress.found());
   setTileCount('write-count-home', WriteProgress.written());
+  setTileCount('sim-count-home', SimilarProgress.total());
   setTileCount('tw-count-home', TongueProgress.count(), TWISTERS.length);
 
   const lesson = activeLesson();

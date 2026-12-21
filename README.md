@@ -14,11 +14,12 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
 
 | Screen | Route | What is there |
 |---|---|---|
-| Home («Літери») | `#/` | «Продовжити: літера «М»» (or «Почати з літери А»), the current lesson, the letter picker, tiles «Чистомовки», «Писані літери» and «Письмо» |
+| Home («Літери») | `#/` | «Продовжити: літера «М»» (or «Почати з літери А»), the current lesson, the letter picker, tiles «Чистомовки», «Писані літери», «Письмо» and «Схожі літери» |
 | Letter | `#/letter/А/<step>` | 5 steps: `upper` → `lower` → `forms` → `game` → `words` |
 | Чистомовки | `#/say`, `#/say/<letter>`, `#/say/<letter>/<n>` | short rhymes on one sound («Ма-ма-ма — в нас іде зима.»): the voice says a line, the child says it after it |
 | Script letters | `#/script` | the whole script alphabet in a table: hear a letter, see it printed, find its script form |
 | Writing | `#/write` | «Письмо»: write a printed letter, a syllable or a word by hand on a clean lined sheet; the app checks every letter |
+| Similar letters | `#/similar`, `#/similar/<pair>` | «Схожі літери»: two letters a child mixes up (и/н, б/д…), told apart in a short round |
 | Writing in a lesson | `#/write/lesson` | «📝 Напиши»: the active lesson's letters (capital and small) and its words |
 | Maths | `#/math` | «Продовжити: Лічба» / «…: цифра 3» (or «Почати з цифри 1») and nine tiles: «Цифри» and the eight exercises |
 | Digits | `#/math/digits` | digits 0–9 in the school order (1 … 9, 0) with how many times each was written |
@@ -254,6 +255,24 @@ Tests: `tests/e2e/blend-source.spec.js`, `tests/e2e/own-add.spec.js`.
   their place, not by the letter, so a screen reader does not give the answer. A round asks every letter once
   (shuffled); then «🔁 Ще раз». Kept in `abetka-script-find-v1`: for each letter asked — found at the first try or
   not, and the rounds; the «Писані літери» tile shows the letters found at the first try («⭐ N»), the parent page also the ones mixed up.
+- **Letters — «Схожі літери» (similar letters):** two letters a child mixes up, printed or in script — И and Н above
+  all. The pairs (`js/data/similar.js`): и·н, и·й, н·п, б·д, р·ь, ш·щ, л·п, е·є, і·ї, г·ґ, ж·х, у·ч — the ones
+  nearest to each other among the app's own printed forms (the recognizer's $P distance) and the ones children are
+  known to confuse in script. A round of 10: the letter shown printed or in script — «Яка це буква?»; heard — «Покажи
+  букву И.»; a word with a gap — «Якої букви не вистачає?» (к_т); then a table of 12 letters of both, printed and
+  script, capital and small — «Знайди всі И». Each letter has a tip (И — «риска йде навскіс угору, як гірка»,
+  Н — «риска рівна посередині, як сходинка»); a mistake tells both tips and never which letter is on the screen.
+  - **«👀 Чим відрізняються»** (open the first time a pair is met): both letters in all four forms with their tips.
+  - **«Перетворення»** — for the pairs where one letter is the other with one part changed (и·н, и·й, н·п, ш·щ,
+    і·ї, г·ґ, ж·х): the part that tells them apart is orange, and «▶ И → Н» turns one into the other (И's slanted bar
+    lies level; Щ grows a tail; Й gets its breve), «▶ Н → И» back. `js/data/similar-morph.js` compares the ink
+    point by point (the letters are not drawn with the same strokes): ink near the other letter's is shared and
+    stays, the rest is paired part to part and flows; a part with no partner grows out of the letter or shrinks into
+    it. Script letters are joined differently even where they look alike, so they are compared looser, and only the
+    forms where the morph reads clearly have it. With reduced motion the letter changes at once.
+  - **«➕ Свої пари (для дорослого)»:** up to 8 pairs of one's own («вд, тш»).
+  - Kept in `abetka-similar-v1`: per pair — right and wrong answers, rounds; a pair still mixed up (3+ mistakes, more than
+    one for every three right) is marked ⚠️ on its chip. The home tile shows the right answers.
 - **Letters — «Письмо» (writing):** school asks for printed letters written by hand, so a child who can read script
   letters can also write the printed ones. A printed letter is shown and said («Напиши велику букву Бе.»); the child
   writes it with a finger on a clean sheet with the four notebook lines — nothing to trace — and presses «✅ Готово».
@@ -728,8 +747,8 @@ npm run lighthouse    # builds _site/ and runs lhci: 5 pages × 3 runs, a phone 
   - locally (5 pages × 3 runs) the medians went from 81 / 70 / 67 / 74 / 75 to 78 / 76 / 74 / 79 / 79; the home page
     moves between 75 and 81 from run to run.
 - **Exercises loaded when their screen opens** (`lazyTrainer` in `js/app.js`): the maths exercises (number line,
-  examples, counting, neighbours, shapes, comparing, bonds, scales, Schulte), «Писані літери» and «Письмо» (with its
-  recognizer) are no longer imported with the app; each is made the first time its screen opens. The app starts
+  examples, counting, neighbours, shapes, comparing, bonds, scales, Schulte), «Писані літери», «Письмо» (with its
+  recognizer) and «Схожі літери» are no longer imported with the app; each is made the first time its screen opens. The app starts
   with 71 modules (535 KB) instead of 94 (721 KB). Meanwhile `body[aria-busy="true"]`; the e2e fixture
   (`tests/e2e/fixtures.js`) waits after `page.goto` / `page.reload` until the app has drawn the route
   (`body[data-route]`) and nothing is loading, so the seeded `Math.random` of a test still reaches the exercise.
