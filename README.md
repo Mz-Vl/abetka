@@ -264,6 +264,10 @@ Tests: `tests/e2e/blend-source.spec.js`, `tests/e2e/own-add.spec.js`.
   дивиться в інший бік»…; after two wrong tries the model shows in the marked cells only. By ear: «Напиши слово:
   лампа.» and a «?»; the cells tell how many letters. Kept apart in `abetka-write-v1` (`items`): syllables and words
   written at the first try or not (a hint counts as not); the parent page shows both.
+  **«Свої»** — the grown-up's own words for writing (settings `writeOwnWords`): typed under the toggle, by spaces,
+  commas or lines, small Ukrainian letters only (no apostrophe), 1–6 letters each (the cells must fit), at most 60;
+  «Зберегти» tells what was not taken and why. A round is 5 of them at random (all, if fewer), written like the words
+  (`parseWriteWords`, `makeOwnTasks` in `js/data/write.js`). With no own words yet the usual words are written.
   **Samples and the child's own letters** (settings «Зразки письма», off by default; `js/state/write-samples.js`,
   `abetka-write-samples-v1`, in this browser only): every check of «Готово» is kept (strokes, the letters asked, the
   verdict per cell; the newest 400), and under the sheet «Для дорослого — написано правильно?» «✅ Так, правильна» /

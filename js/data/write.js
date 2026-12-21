@@ -17,7 +17,7 @@ export const wrOrder = (o) => (WR_ORDERS.includes(o) ? o : 'alpha');
 export const WR_SHOWS = ['see', 'ear'];
 export const wrShow = (v) => (WR_SHOWS.includes(v) ? v : 'see');
 /** What to write: one letter at a time, syllables or words — each letter in its own cell. */
-export const WR_KINDS = ['letters', 'syllables', 'words'];
+export const WR_KINDS = ['letters', 'syllables', 'words', 'own'];
 export const wrKind = (k) => (WR_KINDS.includes(k) ? k : 'letters');
 /** Syllables or words in a round. */
 export const WR_ITEMS_ROUND = 5;
@@ -97,6 +97,44 @@ export function wrRoundDone(firstTry, total) {
  * NUSH order while they make too few): WR_ITEMS_ROUND items, each { kind, text, cells: [{ letter, caseKey }] } —
  * small letters, one cell for each. Syllables: open ones («ма») and closed ones («ам», «мак»); words: 3–5 letters.
  */
+/** The grown-up's own words for «Письмо»: any syllable or word of small letters that fits the cells. */
+export const WR_OWN_MAX = 60;
+export const WR_OWN_LETTERS = [1, 6];
+const WR_OWN_RE = /^[а-щьюяєіїґ]+$/u;
+
+/**
+ * Parses the grown-up's own words (by spaces, commas or lines; capitals are made small, «'» and «-» are not letters
+ * the app writes). Returns { words: ['мак', …] (no repeats, at most WR_OWN_MAX), skipped: [{ entry, reason }] }.
+ */
+export function parseWriteWords(text) {
+  const words = [];
+  const skipped = [];
+  for (const raw of String(text || '').split(/[\s,;]+/u).filter(Boolean)) {
+    const word = raw.toLowerCase().replace(/[.!?…«»"]+/gu, '');
+    if (!word) continue;
+    const n = [...word].length;
+    if (!WR_OWN_RE.test(word)) skipped.push({ entry: raw, reason: 'лише українські літери, без апострофа' });
+    else if (n < WR_OWN_LETTERS[0] || n > WR_OWN_LETTERS[1]) skipped.push({ entry: raw, reason: `не довше ${WR_OWN_LETTERS[1]} літер` });
+    else if (!words.includes(word)) words.push(word);
+  }
+  if (words.length > WR_OWN_MAX) {
+    skipped.push({ entry: words.slice(WR_OWN_MAX).join(', '), reason: `не більше ${WR_OWN_MAX} слів` });
+    words.length = WR_OWN_MAX;
+  }
+  return { words, skipped };
+}
+
+/** A round of the own words: WR_ITEMS_ROUND of them (all, if fewer), small letters, a cell for each. */
+export function makeOwnTasks(words, rnd = Math.random) {
+  const list = parseWriteWords((words || []).filter((w) => typeof w === 'string').join(' ')).words;
+  return randomPick(rnd)(list.map((text) => ({ text })), Math.min(WR_ITEMS_ROUND, list.length)).map(({ text }) => ({
+    kind: 'words',
+    own: true,
+    text,
+    cells: [...text].map((ch) => ({ letter: ch.toUpperCase(), caseKey: 'lower' })),
+  }));
+}
+
 export function makeItemTasks(kind, learned = [], rnd = Math.random) {
   const pick = randomPick(rnd);
   const pool = wrKind(kind) === 'words'
@@ -152,7 +190,7 @@ export function wrItemFeedback(results, mistakes = 1) {
 /** The end of a round of syllables or words. */
 export function wrItemsDone(kind, firstTry, total) {
   const all = firstTry === total;
-  const what = kind === 'words' ? 'слова' : 'склади';
+  const what = kind === 'syllables' ? 'склади' : 'слова';
   return {
     text: all ? `Усі ${what} написано з першого разу! 🏆` : `Усі ${what} написано! З першого разу — ${firstTry} з ${total} ⭐`,
     speech: all ? `Молодець! Усі ${what} з першого разу!` : `Молодець! Усі ${what} написано.`,

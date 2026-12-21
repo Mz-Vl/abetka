@@ -834,7 +834,20 @@
               <button type="button" class="segmented-btn" data-wr-kind="letters" aria-pressed="true">Літери</button>
               <button type="button" class="segmented-btn" data-wr-kind="syllables" aria-pressed="false">Склади</button>
               <button type="button" class="segmented-btn" data-wr-kind="words" aria-pressed="false">Слова</button>
+              <button type="button" class="segmented-btn" data-wr-kind="own" aria-pressed="false">Свої</button>
             </div>
+            <!-- «Свої»: the grown-up's words to write -->
+            <form class="wr-own" id="wr-own" hidden>
+              <div class="wr-own-panel">
+                <label class="own-label" for="wr-own-input">Свої слова для письма <span class="wr-own-count" id="wr-own-count"></span></label>
+                <div class="pick-form-row">
+                  <textarea id="wr-own-input" rows="2" placeholder="мак кит лампа сом рука" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea>
+                  <button type="submit" class="ctrl-btn btn-secondary small">Зберегти</button>
+                </div>
+                <p class="wr-own-hint">Через пробіл або кому, до 6 літер у слові. За раз — 5 випадкових слів зі списку.</p>
+                <div class="own-status" id="wr-own-status" role="status" hidden></div>
+              </div>
+            </form>
             <div class="sf-modes wr-letter-modes" id="wr-letter-modes">
             <div class="segmented small" role="group" aria-label="Які літери">
               <button type="button" class="segmented-btn" data-wr-case="upper" aria-pressed="true">А</button>

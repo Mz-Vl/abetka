@@ -347,6 +347,43 @@ test.describe('«Письмо»: syllables and words, a letter in each cell', ()
   });
 });
 
+test.describe('«Письмо»: the grown-up\'s own words («Свої»)', () => {
+  test('empty at first: the usual words meanwhile; saved words are written, what does not fit is told, the list is kept', async ({ page }) => {
+    await page.goto(WRITE);
+    await expect(page.locator('#wr-own')).toBeHidden();
+    await page.getByRole('button', { name: 'Свої', exact: true }).click();
+    await expect(page.locator('#wr-own')).toBeVisible();
+    await expect(page.locator('#wr-letter-modes')).toBeHidden();
+    await expect(page.locator('#wr-own-count')).toHaveText('Список порожній');
+    // nothing of their own yet: a round of the usual words
+    await expect(page.locator('#wr-count')).toHaveText('0 / 5');
+
+    await page.getByLabel('Свої слова для письма').fill('Кіт, ліс\nм\'яч олівець ліс');
+    await page.getByRole('button', { name: 'Зберегти' }).click();
+    await expect(page.locator('#wr-own-status')).toHaveText('Збережено слів: 2. Не додано «м\'яч»: лише українські літери, без апострофа. Не додано «олівець»: не довше 6 літер.');
+    await expect(page.getByLabel('Свої слова для письма')).toHaveValue('кіт ліс');
+    await expect(page.locator('#wr-own-count')).toHaveText('Слів у списку: 2');
+    await expect(page.locator('#wr-count')).toHaveText('0 / 2');
+    const text = await target(page).textContent();
+    expect(['кіт', 'ліс']).toContain(text);
+    await expect(sheet(page)).toHaveAttribute('data-cells', '3');
+    await expect.poll(() => spoken(page)).toContain(`Напиши слово: ${text}.`);
+    await write(page, await cellStrokes(page, text));
+    await done(page).click();
+    await expect(sheet(page)).toHaveAttribute('data-result', 'ok');
+    await page.clock.runFor(1700);
+    await expect(page.locator('#wr-count')).toHaveText('1 / 2');
+    await expect(target(page)).toHaveText(text === 'кіт' ? 'ліс' : 'кіт');
+
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Свої', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByLabel('Свої слова для письма')).toHaveValue('кіт ліс');
+    await expect(page.locator('#wr-own-status')).toBeHidden();
+    await page.getByRole('button', { name: 'Літери', exact: true }).click();
+    await expect(page.locator('#wr-own')).toBeHidden();
+  });
+});
+
 test.describe('«Письмо»: samples for the grown-up, the child’s own letters, the strict check', () => {
   /** An «А» written loosely: wider and lower than the model, as a finger might. */
   const loose = async (page) => {

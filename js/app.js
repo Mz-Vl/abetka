@@ -24,6 +24,7 @@ import { SchulteTrainer } from './features/schulte-trainer.js';
 import { ScriptFindTrainer } from './features/script-find.js';
 import { WriteTrainer } from './features/write-trainer.js';
 import { setOwnTemplates } from './recognize/printed.js';
+import { parseWriteWords } from './data/write.js';
 import { TongueTrainer } from './features/tongue-trainer.js';
 import { TWISTERS, twisterOf } from './data/tongue-twisters.js';
 import { TongueProgress } from './state/tongue-progress.js';
@@ -132,6 +133,11 @@ const writeTrainer = new WriteTrainer({
   learned: () => learnedLetters(),
   sampling: () => Settings.get('writeSamples') === true,
   strict: () => Settings.get('writeStrict') === true,
+  ownWords: () => {
+    const list = Settings.get('writeOwnWords');
+    return Array.isArray(list) ? parseWriteWords(list.filter((w) => typeof w === 'string').join(' ')).words : [];
+  },
+  saveOwnWords: (words) => Settings.set({ writeOwnWords: words }),
 });
 writeTrainer.onMode = ({ kind, caseMode, order, show }) => {
   Settings.set({ writeKind: kind, writeCase: caseMode, writeOrder: order, writeShow: show });

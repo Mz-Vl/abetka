@@ -2,7 +2,7 @@ import { speechManager } from '../audio/speech.js';
 import { GRID_CONFIG } from '../config/grid.js';
 import { RAW_LETTERS_SHAPES } from '../data/letters.js';
 import {
-  makeItemTasks, makeTasks, shown, wrCase, wrFeedback, wrItemFeedback, wrItemQuestion, wrItemRight, wrItemsDone, wrKind,
+  makeItemTasks, makeOwnTasks, makeTasks, parseWriteWords, shown, wrCase, wrFeedback, wrItemFeedback, wrItemQuestion, wrItemRight, wrItemsDone, wrKind,
   wrOrder, wrQuestion, wrRight, wrRoundDone, wrShow,
 } from '../data/write.js';
 import { recognize, setOwnTemplates, untraced } from '../recognize/printed.js';
@@ -34,7 +34,8 @@ const shifted = (strokes, dx) => strokes.map((s) => s.map(([x, y]) => [x + dx, y
  * faintly in them. «На слух»: the task is only said; the child recalls how it looks, and «💡 Підказка» shows it.
  */
 export class WriteTrainer {
-  constructor({ rnd = Math.random, caseMode, order, show, kind, learned = () => [], sampling = () => false, strict = () => false } = {}) {
+  constructor({ rnd = Math.random, caseMode, order, show, kind, learned = () => [], sampling = () => false, strict = () => false,
+    ownWords = () => [], saveOwnWords = () => {} } = {}) {
     this.svg = document.getElementById('svg-write');
     this.targetEl = document.getElementById('wr-target');
     this.countEl = document.getElementById('wr-count');
@@ -52,6 +53,12 @@ export class WriteTrainer {
     this.wrongBtn = document.getElementById('btn-wr-wrong');
     this.sampling = sampling;
     this.strict = strict;
+    this.ownWords = ownWords;
+    this.saveOwnWords = saveOwnWords;
+    this.ownPanel = document.getElementById('wr-own');
+    this.ownInput = document.getElementById('wr-own-input');
+    this.ownStatus = document.getElementById('wr-own-status');
+    this.ownCount = document.getElementById('wr-own-count');
     this.ownLoaded = false;
     this.last = null;
     this.kindBtns = [...document.querySelectorAll('[data-wr-kind]')];
@@ -115,10 +122,23 @@ export class WriteTrainer {
       this.ask();
     }));
     this.peekBtn.addEventListener('click', () => this.peek());
+    this.ownPanel.addEventListener('submit', (e) => { e.preventDefault(); this.keepOwnWords(); });
     this.rightBtn.addEventListener('click', () => this.grownUpSays('right'));
     this.wrongBtn.addEventListener('click', () => this.grownUpSays('wrong'));
     this.listen();
     this.syncButtons();
+  }
+
+  /** «Зберегти» under «Свої»: the grown-up's words are kept (what does not fit is told), and a round of them starts. */
+  keepOwnWords() {
+    const { words, skipped } = parseWriteWords(this.ownInput.value);
+    this.saveOwnWords(words);
+    this.ownInput.value = words.join(' ');
+    const lines = [words.length ? `Збережено слів: ${words.length}.` : 'Слів немає — пишемо звичайні слова.'];
+    skipped.forEach(({ entry, reason }) => lines.push(`Не додано «${entry}»: ${reason}.`));
+    this.ownStatus.textContent = lines.join(' ');
+    this.ownStatus.hidden = false;
+    this.changed();
   }
 
   tell() { this.onMode?.({ kind: this.kind, caseMode: this.caseMode, order: this.order, show: this.show }); }
@@ -150,6 +170,14 @@ export class WriteTrainer {
     this.showBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.wrShow === this.show)));
     // capitals and the order are for letters; syllables and words are written in small letters
     this.letterModes.hidden = this.kind !== 'letters';
+    // «Свої»: the grown-up's list, to be written as words
+    const own = this.kind === 'own';
+    this.ownPanel.hidden = !own;
+    if (own) {
+      const words = this.ownWords();
+      if (document.activeElement !== this.ownInput) this.ownInput.value = words.join(' ');
+      this.ownCount.textContent = words.length ? `Слів у списку: ${words.length}` : 'Список порожній';
+    } else this.ownStatus.hidden = true;
   }
 
   /** The width of a cell: the whole sheet for one letter, CELL for the letters of a syllable or a word. */
@@ -290,9 +318,11 @@ export class WriteTrainer {
 
   newRound() {
     this.clearTimers();
+    const own = this.kind === 'own' ? makeOwnTasks(this.ownWords(), this.rnd) : [];
     this.tasks = this.kind === 'letters'
       ? makeTasks(this.caseMode, this.order, this.rnd).map((t) => ({ kind: 'letters', cells: [t] }))
-      : makeItemTasks(this.kind, this.learned(), this.rnd);
+      // no own words yet: the usual ones meanwhile
+      : own.length ? own : makeItemTasks(this.kind === 'own' ? 'words' : this.kind, this.learned(), this.rnd);
     this.total = this.tasks.length;
     this.done = 0;
     this.firstTry = 0;
