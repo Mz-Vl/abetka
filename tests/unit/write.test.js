@@ -124,3 +124,44 @@ describe('«Письмо»: syllables and words', () => {
     expect(s.empty).toBe(false);
   });
 });
+
+describe('«Письмо»: the grown-up\'s own words', () => {
+  it('parses words by spaces, commas and lines; small letters, no repeats; tells what does not fit', async () => {
+    const { parseWriteWords } = await import('../../js/data/write.js');
+    const { words, skipped } = parseWriteWords('Мак, кіт\nсом; мак  лампа. м\'яч олівець cat ла');
+    expect(words).toEqual(['мак', 'кіт', 'сом', 'лампа', 'ла']);
+    expect(skipped).toEqual([
+      { entry: 'м\'яч', reason: 'лише українські літери, без апострофа' },
+      { entry: 'олівець', reason: 'не довше 6 літер' },
+      { entry: 'cat', reason: 'лише українські літери, без апострофа' },
+    ]);
+    expect(parseWriteWords('').words).toEqual([]);
+  });
+
+  it('keeps at most WR_OWN_MAX words', async () => {
+    const { parseWriteWords, WR_OWN_MAX } = await import('../../js/data/write.js');
+    const many = Array.from({ length: WR_OWN_MAX + 3 }, (_, i) => 'мак'.slice(0, 1) + 'абвгдежзиклмнопрстуфхцчшщ'[i % 25] + 'абвгд'[Math.floor(i / 25)]);
+    const { words, skipped } = parseWriteWords(many.join(' '));
+    expect(words).toHaveLength(WR_OWN_MAX);
+    expect(skipped.at(-1).reason).toBe(`не більше ${WR_OWN_MAX} слів`);
+  });
+
+  it('a round of own words: five of them (all when fewer), a small-letter cell for each letter', async () => {
+    const { makeOwnTasks, WR_ITEMS_ROUND } = await import('../../js/data/write.js');
+    const tasks = makeOwnTasks(['мак', 'кіт', 'сом', 'лампа', 'ла', 'рука', 'ніс'], () => 0.3);
+    expect(tasks).toHaveLength(WR_ITEMS_ROUND);
+    expect(new Set(tasks.map((t) => t.text)).size).toBe(WR_ITEMS_ROUND);
+    for (const t of tasks) {
+      expect(t).toMatchObject({ kind: 'words', own: true });
+      expect(t.cells).toEqual([...t.text].map((ch) => ({ letter: ch.toUpperCase(), caseKey: 'lower' })));
+    }
+    expect(makeOwnTasks(['кіт', 'Кіт', 'x1']).map((t) => t.text)).toEqual(['кіт']);
+    expect(makeOwnTasks(null)).toEqual([]);
+  });
+
+  it('the end of a round of own words speaks of words', async () => {
+    const { wrItemsDone } = await import('../../js/data/write.js');
+    expect(wrItemsDone('own', 5, 5).text).toBe('Усі слова написано з першого разу! 🏆');
+    expect(wrItemsDone('syllables', 5, 5).text).toBe('Усі склади написано з першого разу! 🏆');
+  });
+});
