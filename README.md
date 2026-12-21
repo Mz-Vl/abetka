@@ -727,6 +727,16 @@ npm run lighthouse    # builds _site/ and runs lhci: 5 pages × 3 runs, a phone 
     words, the same layout.
   - locally (5 pages × 3 runs) the medians went from 81 / 70 / 67 / 74 / 75 to 78 / 76 / 74 / 79 / 79; the home page
     moves between 75 and 81 from run to run.
+- **Exercises loaded when their screen opens** (`lazyTrainer` in `js/app.js`): the maths exercises (number line,
+  examples, counting, neighbours, shapes, comparing, bonds, scales, Schulte), «Писані літери» and «Письмо» (with its
+  recognizer) are no longer imported with the app; each is made the first time its screen opens. The app starts
+  with 71 modules (535 KB) instead of 94 (721 KB). Meanwhile `body[aria-busy="true"]`; the e2e fixture
+  (`tests/e2e/fixtures.js`) waits after `page.goto` / `page.reload` until the app has drawn the route
+  (`body[data-route]`) and nothing is loading, so the seeded `Math.random` of a test still reaches the exercise.
+  Locally (gzip, 5 pages × 3 runs) the medians went from 78 / 70 / 71 / 73 / 72 to 81 / 76 / 75 / 76 / 80; the
+  largest content comes ~0.6 s sooner, the blocking time is lower. Tried and dropped: `<link rel="modulepreload">`
+  for the whole start graph (it competed with the stylesheet and fonts: 65 / 62) and starting the app after `load`
+  (no steady gain: the reading screens are drawn by the script anyway).
 
 ### Visual regression
 

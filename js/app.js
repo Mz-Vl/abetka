@@ -11,20 +11,7 @@ import { ComparisonAndGameController } from './features/game.js';
 import { createLessonEditor } from './features/lesson-editor.js';
 import { DIGIT_SOURCE } from './features/digit-source.js';
 import { LetterTrainerController } from './features/letter-trainer.js';
-import { NumberLineTrainer } from './features/number-line.js';
-import { ExamplesTrainer } from './features/examples-trainer.js';
-import { CompareTrainer } from './features/compare-trainer.js';
-import { CountTrainer } from './features/count-trainer.js';
-import { NeighborsTrainer } from './features/neighbors-trainer.js';
-import { ShapesTrainer } from './features/shapes-trainer.js';
 import { SCHULTE_KEYS } from './data/schulte.js';
-import { BondsTrainer } from './features/bonds-trainer.js';
-import { ScalesTrainer } from './features/scales-trainer.js';
-import { SchulteTrainer } from './features/schulte-trainer.js';
-import { ScriptFindTrainer } from './features/script-find.js';
-import { WriteTrainer } from './features/write-trainer.js';
-import { setOwnTemplates } from './recognize/printed.js';
-import { parseWriteWords } from './data/write.js';
 import { TongueTrainer } from './features/tongue-trainer.js';
 import { TWISTERS, twisterOf } from './data/tongue-twisters.js';
 import { TongueProgress } from './state/tongue-progress.js';
@@ -84,69 +71,130 @@ const lowerTrainer = new LetterTrainerController(2, app.letter, 'lowercase');
 const formsAndGame = new ComparisonAndGameController(app.letter);
 const wordTrainer = new WordTrainer(app.letter);
 const digitTrainer = new LetterTrainerController('digit', app.digit, 'digit', DIGIT_SOURCE);
-const lineTrainer = new NumberLineTrainer({ max: Settings.get('mathMax') });
-lineTrainer.onRangeChange = (max) => {
+/**
+ * An exercise made the first time its screen opens: its module is loaded then, not with the app, so the page is up
+ * sooner. `now` is the exercise once made (null before); `when(fn)` runs fn with it — at once, or once it is loaded.
+ */
+function lazyTrainer(load, make) {
+  let instance = null;
+  let pending = null;
+  return {
+    get now() { return instance; },
+    /** fn(exercise, late): late when it had to be loaded first. */
+    when(fn) {
+      if (instance) { fn(instance, false); return; }
+      // the screen is busy until its exercise is there (screen readers wait; so do the tests)
+      document.body.setAttribute('aria-busy', 'true');
+      pending ??= load().then((mod) => { instance = make(mod); return instance; });
+      // late: the screen was drawn before, so it is brought into view at once (revealWork { now })
+      pending.then((t) => fn(t, true), (e) => { pending = null; console.warn('Exercise not loaded', e); })
+        .finally(() => document.body.removeAttribute('aria-busy'));
+    },
+  };
+}
+/** The range «10 / 20» is one setting for the maths exercises. */
+const onRange = (screen) => (max) => {
   Settings.set({ mathMax: max });
-  revealWork('numline', { onlyIfHidden: true });
+  revealWork(screen, { onlyIfHidden: true }); // the pad 0–20 is taller: keep «Далі» on the screen
 };
-const examplesTrainer = new ExamplesTrainer({ max: Settings.get('mathMax') });
-examplesTrainer.onRangeChange = (max) => {
-  Settings.set({ mathMax: max });
-  revealWork('examples', { onlyIfHidden: true }); // the pad 0–20 is taller: keep «Далі» on the screen
-};
-const countTrainer = new CountTrainer({ max: Settings.get('mathMax') });
-countTrainer.onRangeChange = (max) => {
-  Settings.set({ mathMax: max });
-  revealWork('count', { onlyIfHidden: true });
-};
-const neighborsTrainer = new NeighborsTrainer({ max: Settings.get('mathMax') });
-neighborsTrainer.onRangeChange = (max) => {
-  Settings.set({ mathMax: max });
-  revealWork('neighbors', { onlyIfHidden: true });
-};
-const shapesTrainer = new ShapesTrainer({ set: Settings.get('shapesSet') });
-shapesTrainer.onSetChange = (set) => {
-  Settings.set({ shapesSet: set });
-  revealWork('shapes', { onlyIfHidden: true });
-};
-const compareTrainer = new CompareTrainer({ max: Settings.get('mathMax') });
-compareTrainer.onRangeChange = (max) => {
-  Settings.set({ mathMax: max });
-  revealWork('compare', { onlyIfHidden: true });
-};
-const bondsTrainer = new BondsTrainer();
-const scalesTrainer = new ScalesTrainer({ kind: Settings.get('scalesWeights') });
-scalesTrainer.onKind = (kind) => {
-  Settings.set({ scalesWeights: kind });
-  revealWork('scales', { onlyIfHidden: true });
-};
-const schulteTrainer = new SchulteTrainer({
-  size: Settings.get('schulteSize'), order: Settings.get('schulteOrder'), step: Settings.get('schulteStep'),
+const lineTrainer = lazyTrainer(() => import('./features/number-line.js'), ({ NumberLineTrainer }) => {
+  const t = new NumberLineTrainer({ max: Settings.get('mathMax') });
+  t.onRangeChange = onRange('numline');
+  t.onModeChange = () => revealWork('numline', { onlyIfHidden: true });
+  t.setSlowMode(Settings.get('slow'));
+  return t;
 });
-schulteTrainer.onMode = ({ size, order, step }) => {
-  Settings.set({ schulteSize: size, schulteOrder: order, schulteStep: step });
-  revealWork('schulte', { onlyIfHidden: true });
-};
-const sfTrainer = new ScriptFindTrainer({ caseMode: Settings.get('sfCase'), order: Settings.get('sfOrder') });
-sfTrainer.onMode = ({ caseMode, order }) => {
-  Settings.set({ sfCase: caseMode, sfOrder: order });
-  revealWork('scriptfind', { onlyIfHidden: true });
-};
-const writeTrainer = new WriteTrainer({
-  caseMode: Settings.get('writeCase'), order: Settings.get('writeOrder'), show: Settings.get('writeShow'), kind: Settings.get('writeKind'), line: Settings.get('writeLine'),
-  learned: () => learnedLetters(),
-  sampling: () => Settings.get('writeSamples') === true,
-  strict: () => Settings.get('writeStrict') === true,
-  ownWords: () => {
-    const list = Settings.get('writeOwnWords');
-    return Array.isArray(list) ? parseWriteWords(list.filter((w) => typeof w === 'string').join(' ')).words : [];
-  },
-  saveOwnWords: (words) => Settings.set({ writeOwnWords: words }),
+const examplesTrainer = lazyTrainer(() => import('./features/examples-trainer.js'), ({ ExamplesTrainer }) => {
+  const t = new ExamplesTrainer({ max: Settings.get('mathMax') });
+  t.onRangeChange = onRange('examples');
+  /** «Покажи на промені»: the number line opens with this example; «← До прикладу» brings the child back. */
+  t.onShowOnLine = (ex) => lineTrainer.when((line) => {
+    line.showExample(ex);
+    app.lineFromExample = true;
+    navigate('#/math/line');
+  });
+  return t;
 });
-writeTrainer.onMode = ({ kind, caseMode, order, show, line }) => {
-  Settings.set({ writeKind: kind, writeCase: caseMode, writeOrder: order, writeShow: show, writeLine: line });
-  revealWork('write', { onlyIfHidden: true });
-};
+const countTrainer = lazyTrainer(() => import('./features/count-trainer.js'), ({ CountTrainer }) => {
+  const t = new CountTrainer({ max: Settings.get('mathMax') });
+  t.onRangeChange = onRange('count');
+  return t;
+});
+const neighborsTrainer = lazyTrainer(() => import('./features/neighbors-trainer.js'), ({ NeighborsTrainer }) => {
+  const t = new NeighborsTrainer({ max: Settings.get('mathMax') });
+  t.onRangeChange = onRange('neighbors');
+  return t;
+});
+const shapesTrainer = lazyTrainer(() => import('./features/shapes-trainer.js'), ({ ShapesTrainer }) => {
+  const t = new ShapesTrainer({ set: Settings.get('shapesSet') });
+  t.onSetChange = (set) => {
+    Settings.set({ shapesSet: set });
+    revealWork('shapes', { onlyIfHidden: true });
+  };
+  return t;
+});
+const compareTrainer = lazyTrainer(() => import('./features/compare-trainer.js'), ({ CompareTrainer }) => {
+  const t = new CompareTrainer({ max: Settings.get('mathMax') });
+  t.onRangeChange = onRange('compare');
+  return t;
+});
+const bondsTrainer = lazyTrainer(() => import('./features/bonds-trainer.js'), ({ BondsTrainer }) => new BondsTrainer());
+const scalesTrainer = lazyTrainer(() => import('./features/scales-trainer.js'), ({ ScalesTrainer }) => {
+  const t = new ScalesTrainer({ kind: Settings.get('scalesWeights') });
+  t.onKind = (kind) => {
+    Settings.set({ scalesWeights: kind });
+    revealWork('scales', { onlyIfHidden: true });
+  };
+  return t;
+});
+const schulteTrainer = lazyTrainer(() => import('./features/schulte-trainer.js'), ({ SchulteTrainer }) => {
+  const t = new SchulteTrainer({ size: Settings.get('schulteSize'), order: Settings.get('schulteOrder'), step: Settings.get('schulteStep') });
+  t.onMode = ({ size, order, step }) => {
+    Settings.set({ schulteSize: size, schulteOrder: order, schulteStep: step });
+    revealWork('schulte', { onlyIfHidden: true });
+  };
+  return t;
+});
+const sfTrainer = lazyTrainer(() => import('./features/script-find.js'), ({ ScriptFindTrainer }) => {
+  const t = new ScriptFindTrainer({ caseMode: Settings.get('sfCase'), order: Settings.get('sfOrder') });
+  t.onMode = ({ caseMode, order }) => {
+    Settings.set({ sfCase: caseMode, sfOrder: order });
+    revealWork('scriptfind', { onlyIfHidden: true });
+  };
+  return t;
+});
+const writeTrainer = lazyTrainer(() => Promise.all([import('./features/write-trainer.js'), import('./data/write.js')]), ([{ WriteTrainer }, { parseWriteWords }]) => {
+  const t = new WriteTrainer({
+    caseMode: Settings.get('writeCase'), order: Settings.get('writeOrder'), show: Settings.get('writeShow'), kind: Settings.get('writeKind'), line: Settings.get('writeLine'),
+    learned: () => learnedLetters(),
+    sampling: () => Settings.get('writeSamples') === true,
+    strict: () => Settings.get('writeStrict') === true,
+    ownWords: () => {
+      const list = Settings.get('writeOwnWords');
+      return Array.isArray(list) ? parseWriteWords(list.filter((w) => typeof w === 'string').join(' ')).words : [];
+    },
+    saveOwnWords: (words) => Settings.set({ writeOwnWords: words }),
+  });
+  t.onMode = ({ kind, caseMode, order, show, line }) => {
+    Settings.set({ writeKind: kind, writeCase: caseMode, writeOrder: order, writeShow: show, writeLine: line });
+    revealWork('write', { onlyIfHidden: true });
+  };
+  // «Напиши» as a lesson step: the round done is the step done; «Далі в уроці: …» leads on
+  t.onRoundDone = () => {
+    if (!app.writeLesson || app.screen !== 'write') return;
+    LessonRun.mark('write');
+    renderLessonSteps();
+    const plan = currentPlan();
+    setNextText(t, nextStepLabel(plan, plan.findIndex((st) => st.id === 'write')));
+  };
+  t.onRoundEnd = () => {
+    if (!app.writeLesson || app.screen !== 'write') return false;
+    setNextText(t, '🔁 Ще раз');
+    goNextLessonStep('write');
+    return true;
+  };
+  return t;
+});
 const tongueTrainer = new TongueTrainer();
 // in a lesson step another rhyme stays in the lesson
 tongueTrainer.onOpen = (letter, n) => { location.hash = `#/say/${encodeURIComponent(letter.toLowerCase())}${n ? `/${n}` : ''}${app.tongueLesson ? '/lesson' : ''}`; };
@@ -166,11 +214,10 @@ speechManager.onToggle = (enabled) => { Settings.set({ sound: enabled }); syncSe
 if (!Settings.get('sound')) speechManager.setEnabled(false);
 const speedTrainers = [upperTrainer, lowerTrainer, digitTrainer];
 speedTrainers.forEach((t) => { t.setSlowMode(Settings.get('slow')); t.onSpeedChange = (slow) => applySpeed(slow); });
-lineTrainer.setSlowMode(Settings.get('slow'));
 function applySpeed(slow) {
   Settings.set({ slow });
   speedTrainers.forEach((t) => t.setSlowMode(slow));
-  lineTrainer.setSlowMode(slow);
+  lineTrainer.now?.setSlowMode(slow);
   syncSettingsUI();
 }
 
@@ -250,6 +297,8 @@ function showSection(key) {
 }
 
 function render() {
+  // the route drawn last (tests wait for it after a navigation)
+  document.body.dataset.route = location.hash;
   const route = parseHash(location.hash, isKnownLetter);
   const isFirstRender = app.screen === null;
   const screenChanged = route.screen !== app.screen;
@@ -266,7 +315,7 @@ function render() {
   rememberReading(route);
 
   if (route.screen !== 'digit') digitTrainer.stopLoop();
-  if (route.screen !== 'numline') lineTrainer.stopLoop();
+  if (route.screen !== 'numline') lineTrainer.now?.stopLoop();
   if (route.screen === 'letter') {
     const letterChanged = route.letter !== app.letter;
     const stepChanged = route.step !== app.step || screenChanged;
@@ -284,61 +333,89 @@ function render() {
     document.title = pageTitle('examples', 'Приклади');
     if (screenChanged) {
       stopAllExercises();
-      // «10 / 20» is one setting for the number line and the examples
-      examplesTrainer.setRange(Settings.get('mathMax'));
-      examplesTrainer.ask();
-      revealWork('examples', { smooth: !isFirstRender });
+      const smooth = !isFirstRender;
+      examplesTrainer.when((t, late) => {
+        if (app.screen !== 'examples') return;
+        // «10 / 20» is one setting for the number line and the examples
+        t.setRange(Settings.get('mathMax'));
+        t.ask();
+        revealWork('examples', { smooth, now: late });
+      });
     }
   } else if (route.screen === 'count') {
     app.screen = 'count';
     document.title = pageTitle('count', 'Лічба');
     if (screenChanged) {
       stopAllExercises();
-      countTrainer.setRange(Settings.get('mathMax'));
-      countTrainer.ask();
-      revealWork('count', { smooth: !isFirstRender });
+      const smooth = !isFirstRender;
+      countTrainer.when((t, late) => {
+        if (app.screen !== 'count') return;
+        t.setRange(Settings.get('mathMax'));
+        t.ask();
+        revealWork('count', { smooth, now: late });
+      });
     }
   } else if (route.screen === 'neighbors') {
     app.screen = 'neighbors';
     document.title = pageTitle('neighbors', 'Сусіди числа');
     if (screenChanged) {
       stopAllExercises();
-      neighborsTrainer.setRange(Settings.get('mathMax'));
-      neighborsTrainer.ask();
-      revealWork('neighbors', { smooth: !isFirstRender });
+      const smooth = !isFirstRender;
+      neighborsTrainer.when((t, late) => {
+        if (app.screen !== 'neighbors') return;
+        t.setRange(Settings.get('mathMax'));
+        t.ask();
+        revealWork('neighbors', { smooth, now: late });
+      });
     }
   } else if (route.screen === 'shapes') {
     app.screen = 'shapes';
     document.title = pageTitle('shapes', 'Фігури');
     if (screenChanged) {
       stopAllExercises();
-      shapesTrainer.ask();
-      revealWork('shapes', { smooth: !isFirstRender });
+      const smooth = !isFirstRender;
+      shapesTrainer.when((t, late) => {
+        if (app.screen !== 'shapes') return;
+        t.ask();
+        revealWork('shapes', { smooth, now: late });
+      });
     }
   } else if (route.screen === 'compare') {
     app.screen = 'compare';
     document.title = pageTitle('compare', 'Порівняння');
     if (screenChanged) {
       stopAllExercises();
-      compareTrainer.setRange(Settings.get('mathMax'));
-      compareTrainer.ask();
-      revealWork('compare', { smooth: !isFirstRender });
+      const smooth = !isFirstRender;
+      compareTrainer.when((t, late) => {
+        if (app.screen !== 'compare') return;
+        t.setRange(Settings.get('mathMax'));
+        t.ask();
+        revealWork('compare', { smooth, now: late });
+      });
     }
   } else if (route.screen === 'scales') {
     app.screen = 'scales';
     document.title = pageTitle('scales', 'Склад числа: терези');
     if (screenChanged) {
       stopAllExercises();
-      scalesTrainer.ask();
-      revealWork('scales', { smooth: !isFirstRender });
+      const smooth = !isFirstRender;
+      scalesTrainer.when((t, late) => {
+        if (app.screen !== 'scales') return;
+        t.ask();
+        revealWork('scales', { smooth, now: late });
+      });
     }
   } else if (route.screen === 'bonds') {
     app.screen = 'bonds';
     document.title = pageTitle('bonds', 'Склад числа');
     if (screenChanged) {
       stopAllExercises();
-      bondsTrainer.ask();
-      revealWork('bonds', { smooth: !isFirstRender });
+      const smooth = !isFirstRender;
+      bondsTrainer.when((t, late) => {
+        if (app.screen !== 'bonds') return;
+        t.ask();
+        revealWork('bonds', { smooth, now: late });
+      });
     }
   } else if (route.screen === 'tongue') {
     // #/say opens the rhyme left last time (or the first one not done); #/say/м — a rhyme of М, #/say/м/3 — the third
@@ -365,8 +442,12 @@ function render() {
     document.title = pageTitle('scriptfind', 'Писані літери');
     if (screenChanged) {
       stopAllExercises();
-      sfTrainer.ask();
-      revealWork('scriptfind', { smooth: !isFirstRender });
+      const smooth = !isFirstRender;
+      sfTrainer.when((t, late) => {
+        if (app.screen !== 'scriptfind') return;
+        t.ask();
+        revealWork('scriptfind', { smooth, now: late });
+      });
     }
   } else if (route.screen === 'write') {
     app.screen = 'write';
@@ -375,19 +456,28 @@ function render() {
     const lesson = Boolean(route.lesson && activeLesson());
     if (screenChanged || lesson !== app.writeLesson) {
       stopAllExercises();
-      if (lesson) writeTrainer.startLesson(activeLesson());
-      else if (app.writeLesson) { writeTrainer.endLesson(); setNextText(writeTrainer, '🔁 Ще раз'); }
+      const wasLesson = app.writeLesson;
       app.writeLesson = lesson;
-      writeTrainer.ask();
-      revealWork('write', { smooth: !isFirstRender });
+      const smooth = !isFirstRender;
+      writeTrainer.when((t, late) => {
+        if (app.screen !== 'write' || app.writeLesson !== lesson) return;
+        if (lesson) t.startLesson(activeLesson());
+        else if (wasLesson) { t.endLesson(); setNextText(t, '🔁 Ще раз'); }
+        t.ask();
+        revealWork('write', { smooth, now: late });
+      });
     }
   } else if (route.screen === 'schulte') {
     app.screen = 'schulte';
     document.title = pageTitle('schulte', 'Таблиця Шульте');
     if (screenChanged) {
       stopAllExercises();
-      schulteTrainer.ask();
-      revealWork('schulte', { smooth: !isFirstRender });
+      const smooth = !isFirstRender;
+      schulteTrainer.when((t, late) => {
+        if (app.screen !== 'schulte') return;
+        t.ask();
+        revealWork('schulte', { smooth, now: late });
+      });
     }
   } else if (['reading', 'ladder', 'sylwords', 'pictures', 'sentences', 'dictation'].includes(route.screen)) {
     const [trainer, title] = {
@@ -427,9 +517,13 @@ function render() {
     document.title = pageTitle('numline', 'Числовий промінь');
     if (screenChanged) {
       stopAllExercises();
-      if (!app.lineFromExample) lineTrainer.setRange(Settings.get('mathMax'));
-      lineTrainer.restart();
-      revealWork('numline', { smooth: !isFirstRender });
+      const smooth = !isFirstRender;
+      lineTrainer.when((t, late) => {
+        if (app.screen !== 'numline') return;
+        if (!app.lineFromExample) t.setRange(Settings.get('mathMax'));
+        t.restart();
+        revealWork('numline', { smooth, now: late });
+      });
     }
   } else if (route.screen === 'digit') {
     const digitChanged = route.digit !== app.digit;
@@ -470,12 +564,13 @@ function render() {
  * onlyIfHidden: leave the page as it is when the task is already fully visible (mode switches).
  */
 const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-function revealWork(step = app.step, { smooth = true, onlyIfHidden = false } = {}) {
+function revealWork(step = app.step, { smooth = true, onlyIfHidden = false, now = false } = {}) {
   // the maths screens have one task each: the digit or the number line
   const single = { digit: 'panel-stage-digit', numline: 'panel-numline', count: 'panel-count', neighbors: 'panel-neighbors', shapes: 'panel-shapes', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds', scales: 'panel-scales', schulte: 'panel-schulte', scriptfind: 'panel-scriptfind', write: 'panel-write', tongue: 'panel-tongue', reading: 'panel-reading', ladder: 'panel-ladder', sylwords: 'panel-sylwords', pictures: 'panel-pictures', sentences: 'panel-sentences', dictation: 'panel-dictation' }[step];
   const panel = single ? $(single) : panelByStep[step];
   if (!panel) return;
-  requestAnimationFrame(() => {
+  // after the layout of a screen just shown; `now`: it was laid out already (an exercise loaded later)
+  const run = () => {
     if (single ? app.screen !== step : (app.screen !== 'letter' || app.step !== step)) return;
     // never scroll the page while a finger is writing on the canvas
     if (document.querySelector('.pen-down')) return;
@@ -498,7 +593,8 @@ function revealWork(step = app.step, { smooth = true, onlyIfHidden = false } = {
     const top = endY + 12 <= viewBottom ? 0 : Math.max(0, startY - headerH - 10);
     if (Math.abs(window.scrollY - top) < 2) return;
     window.scrollTo({ top, behavior: smooth && !reducedMotion?.matches ? 'smooth' : 'auto' });
-  });
+  };
+  if (now) run(); else requestAnimationFrame(run);
 }
 
 function stopAllExercises() {
@@ -506,10 +602,10 @@ function stopAllExercises() {
   blendTrainer.stopSound();
   Object.values(animatedByStep).forEach((t) => t.stopLoop());
   digitTrainer.stopLoop();
-  lineTrainer.stopLoop();
-  schulteTrainer.stop();
-  sfTrainer.stop();
-  writeTrainer.stop();
+  lineTrainer.now?.stopLoop();
+  schulteTrainer.now?.stop();
+  sfTrainer.now?.stop();
+  writeTrainer.now?.stop();
   tongueTrainer.stop();
 }
 
@@ -1131,20 +1227,6 @@ const trainerOf = (screen) => ({ reading: blendTrainer, ladder: ladderTrainer, s
   };
 });
 
-// «Напиши» as a lesson step: the round done is the step done; «Далі в уроці: …» leads on
-writeTrainer.onRoundDone = () => {
-  if (!app.writeLesson || app.screen !== 'write') return;
-  LessonRun.mark('write');
-  renderLessonSteps();
-  const plan = currentPlan();
-  setNextText(writeTrainer, nextStepLabel(plan, plan.findIndex((st) => st.id === 'write')));
-};
-writeTrainer.onRoundEnd = () => {
-  if (!app.writeLesson || app.screen !== 'write') return false;
-  setNextText(writeTrainer, '🔁 Ще раз');
-  goNextLessonStep('write');
-  return true;
-};
 
 /** The ⭐ count on a tile of a section home: hidden while there is nothing to count. */
 function setTileCount(id, n, of = null) {
@@ -1289,16 +1371,6 @@ function renderMath() {
   setTileCount('schulte-done-count', SCHULTE_KEYS.reduce((sum, key) => sum + MathProgress.schulte(key).done, 0));
 }
 
-// ---------- Maths: examples ----------
-/** «Покажи на промені»: the number line opens with this example; «← До прикладу» brings the child back. */
-examplesTrainer.onShowOnLine = (ex) => {
-  lineTrainer.showExample(ex);
-  app.lineFromExample = true;
-  navigate('#/math/line');
-};
-
-// ---------- Maths: number line ----------
-lineTrainer.onModeChange = () => revealWork('numline', { onlyIfHidden: true });
 
 /** As many dots as the digit means (five, then the rest), so the digit is tied to a quantity. */
 function renderDigitCount(d) {
@@ -1713,7 +1785,8 @@ $('btn-wr-samples-download').addEventListener('click', () => {
 $('btn-wr-samples-reset').addEventListener('click', () => {
   if (!window.confirm('Стерти всі зразки письма й запам’ятований почерк дитини?')) return;
   WriteSamples.reset();
-  setOwnTemplates({});
+  // the child's own letters go from the recognizer too (loaded only once «Письмо» has been open)
+  if (writeTrainer.now) import('./recognize/printed.js').then(({ setOwnTemplates }) => setOwnTemplates({}));
   syncSettingsUI();
   showToast('Зразки стерто');
 });

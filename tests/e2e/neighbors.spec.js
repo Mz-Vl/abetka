@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures.js';
+import { expect, settled, test } from './fixtures.js';
 import { spoken, stubSpeech } from './helpers.js';
 
 test.beforeEach(async ({ page }) => stubSpeech(page));
@@ -16,6 +16,8 @@ test.describe('Maths: neighbours of a number («Сусіди числа»)', () 
     await expect(page.locator('#neighbors-solved-count')).toBeHidden();
     await page.locator('#btn-open-neighbors').click();
     await expect(page).toHaveURL(/#\/math\/neighbors$/);
+    // the exercise is loaded when its screen first opens
+    await settled(page);
     await expect(page).toHaveTitle('Сусіди числа · Математика · Першачок');
     const n = await num(page);
     expect(n).toBeGreaterThanOrEqual(1);

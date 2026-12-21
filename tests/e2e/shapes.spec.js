@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures.js';
+import { expect, settled, test } from './fixtures.js';
 import { spoken, stubSpeech } from './helpers.js';
 
 test.beforeEach(async ({ page }) => stubSpeech(page));
@@ -27,6 +27,7 @@ test.describe('Maths: shapes («Фігури»)', () => {
     await page.goto('/#/math');
     await expect(page.locator('#shapes-solved-count')).toBeHidden();
     await page.locator('#btn-open-shapes').click();
+    await settled(page); // the exercise loads when its screen first opens
     await expect(page).toHaveURL(/#\/math\/shapes$/);
     await expect(page).toHaveTitle('Фігури · Математика · Першачок');
     await expect(shapes(page)).toHaveCount(8);
