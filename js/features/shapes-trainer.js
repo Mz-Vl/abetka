@@ -1,5 +1,5 @@
 import { speechManager } from '../audio/speech.js';
-import { SHAPE_KINDS, makeShapesTask, shapeRight, shapeSvg, shapeWrong, shapesDone, shapesQuestion, targetsOf } from '../data/shapes.js';
+import { SHAPE_KINDS, makeShapesTask, shade, shapeRight, shapeSet, shapeSvg, shapeWrong, shapesDone, shapesQuestion, targetsOf } from '../data/shapes.js';
 import { MathProgress } from '../state/math-progress.js';
 import { flashWrong } from '../ui/dom.js';
 
@@ -11,7 +11,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
  * every shape. When the last one is found the task is done.
  */
 export class ShapesTrainer {
-  constructor({ rnd = Math.random } = {}) {
+  constructor({ rnd = Math.random, set = 'basic' } = {}) {
     this.fieldEl = document.getElementById('shapes-field');
     this.hintEl = document.getElementById('hint-shapes');
     this.hintTextEl = document.getElementById('hint-text-shapes');
@@ -20,6 +20,18 @@ export class ShapesTrainer {
     this.streakEl = document.getElementById('shapes-streak');
     this.headingEl = document.getElementById('heading-shapes');
     this.rnd = rnd;
+    this.set = shapeSet(set);
+    this.setBtns = [...document.querySelectorAll('[data-shapes-set]')];
+    /** Called with the set the child picked. */
+    this.onSetChange = null;
+    this.setBtns.forEach((b) => b.addEventListener('click', () => {
+      const next = shapeSet(b.dataset.shapesSet);
+      if (next === this.set) return;
+      this.set = next;
+      this.onSetChange?.(next);
+      this.newTask();
+      this.ask();
+    }));
     this.run = 0;
     this.task = null;
     this.speechText = '';
@@ -29,7 +41,9 @@ export class ShapesTrainer {
   }
 
   newTask() {
-    this.task = makeShapesTask(this.rnd, this.task?.kind ?? null);
+    this.task = makeShapesTask(this.rnd, this.task?.kind ?? null, this.set);
+    this.setBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.shapesSet === this.set)));
+    this.fieldEl.classList.remove('solved');
     this.found = 0;
     this.mistakes = 0;
     this.solved = false;
@@ -47,11 +61,9 @@ export class ShapesTrainer {
       const svg = document.createElementNS(SVG_NS, 'svg');
       svg.setAttribute('viewBox', '0 0 100 100');
       svg.setAttribute('aria-hidden', 'true');
-      const { tag, attrs } = shapeSvg(item);
-      const el = document.createElementNS(SVG_NS, tag);
-      for (const [k, v] of Object.entries(attrs)) if (v !== undefined) el.setAttribute(k, String(v));
-      el.setAttribute('fill', item.color);
-      svg.appendChild(el);
+      const shape = shapeSvg(item);
+      // a flat shape is one element; a solid is its faces, each lighter or darker
+      for (const part of shape.parts || [{ ...shape, shade: 'base' }]) svg.appendChild(this.drawPart(part, item.color));
       b.appendChild(svg);
       b.addEventListener('click', () => this.tap(b, item));
       this.fieldEl.appendChild(b);
@@ -61,6 +73,17 @@ export class ShapesTrainer {
     this.setHint(q, q);
     this.nextBtn.classList.remove('ready');
     this.syncStreak();
+  }
+
+  drawPart({ tag, attrs, shade: how }, color) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) if (v !== undefined) el.setAttribute(k, String(v));
+    if (how === 'shine' || how === 'shadow') {
+      el.setAttribute('fill', how === 'shine' ? '#ffffff' : '#000000');
+      el.setAttribute('fill-opacity', how === 'shine' ? '0.55' : '0.18');
+      el.setAttribute('class', 'shape-light');
+    } else el.setAttribute('fill', shade(color, how));
+    return el;
   }
 
   ask() {
