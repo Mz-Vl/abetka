@@ -24,7 +24,7 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
 | Digit | `#/math/<0–9>` | how to write the digit: morph → strokes → trace, then the next digit |
 | Counting | `#/math/count` | how many objects: 1–10 (or 11–20) in rows of five, pick the number on a pad |
 | Neighbours | `#/math/neighbors` | «? 7 ?»: the number before, then the one after, picked on a pad |
-| Shapes | `#/math/shapes` | «Знайди всі трикутники» among eight shapes of four kinds |
+| Shapes | `#/math/shapes` | «Знайди всі трикутники» among eight shapes: «Прості», «Більше» (all flat ones) or «Об’ємні» (solids) |
 | Number line | `#/math/line` | adding and subtracting within 10 or 20 by jumps of a frog: watch → try → a new example |
 | Examples | `#/math/examples` | examples within 10 or 20: pick the answer on a pad 0–10 (0–20); «На промені» shows the example on the number line |
 | Comparing | `#/math/compare` | comparing two numbers within 10 or 20 with objects: pick «>», «<» or «=» |
@@ -165,7 +165,13 @@ Tests: `tests/e2e/blend-source.spec.js`, `tests/e2e/own-add.spec.js`.
   tap marks the shape (✓); a wrong one is red for a moment and names it («Ні, це квадрат.»). A square is a rectangle
   too, so rectangles are never asked among squares, while squares are asked among rectangles. The last one found:
   «Молодець! Усі трикутники знайдено.» Counted in `abetka-math-v1` (`shapes`), shown on the card and to the parent
-  (a tip: look for the shapes at home). `js/data/shapes.js`, `js/features/shapes-trainer.js`. Tests:
+  (a tip: look for the shapes at home). Three sets («Прості · Більше · Об’ємні», kept in the settings, `shapesSet`):
+  the four above; all the flat ones (also an oval at least 1.5 times as long as high, a rhombus at most 0.75 as wide
+  as high and turned at most 10°, a trapezoid of three forms, a parallelogram, a regular pentagon and hexagon); the
+  solids — a cube, a parallelepiped (three forms), a ball, a cylinder, a cone and a pyramid, upright, drawn as faces
+  (the top lighter, the right side darker, the ball with a shine and a shadow). What a shape is as well never shows
+  as a wrong one (`IS_ALSO`): a square is a rectangle, a rhombus and a parallelogram, a rectangle and a rhombus are
+  parallelograms, a cube is a parallelepiped. `js/data/shapes.js`, `js/features/shapes-trainer.js`. Tests:
   `tests/unit/neighbors-shapes.test.js`, `tests/e2e/neighbors.spec.js`, `tests/e2e/shapes.spec.js`.
 - **Examples:** a random example within 10 («+», «−» or both) is shown and asked aloud («Скільки буде три плюс
   чотири?»); the child picks the answer on a pad 0–10. A wrong answer shakes and goes red for a moment, then stays

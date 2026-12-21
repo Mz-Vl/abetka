@@ -104,7 +104,11 @@ neighborsTrainer.onRangeChange = (max) => {
   Settings.set({ mathMax: max });
   revealWork('neighbors', { onlyIfHidden: true });
 };
-const shapesTrainer = new ShapesTrainer();
+const shapesTrainer = new ShapesTrainer({ set: Settings.get('shapesSet') });
+shapesTrainer.onSetChange = (set) => {
+  Settings.set({ shapesSet: set });
+  revealWork('shapes', { onlyIfHidden: true });
+};
 const compareTrainer = new CompareTrainer({ max: Settings.get('mathMax') });
 compareTrainer.onRangeChange = (max) => {
   Settings.set({ mathMax: max });

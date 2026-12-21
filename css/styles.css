@@ -880,7 +880,8 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
   cursor: pointer; position: relative; transition: transform 0.15s ease;
 }
 .shape-btn svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.shape-btn svg > * { stroke: rgba(0, 0, 0, 0.35); stroke-width: 2; stroke-linejoin: round; }
+.shape-btn svg * { stroke: rgba(0, 0, 0, 0.35); stroke-width: 2; stroke-linejoin: round; }
+.shape-btn svg .shape-light { stroke: none; }
 .shape-btn:active { transform: scale(0.94); }
 .shape-btn:focus-visible { outline: 3px solid var(--primary-bright); outline-offset: 2px; }
 .shape-btn.found { border: 3px solid var(--success); background: var(--success-bg); cursor: default; }

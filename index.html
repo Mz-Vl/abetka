@@ -567,6 +567,12 @@
           <div class="trainer-top-bar" data-work-start>
             <h1 class="stage-heading" id="heading-shapes">Знайди всі фігури</h1>
             <span class="ex-streak" id="shapes-streak" hidden></span>
+            <!-- in the bar with the title: a row of its own would push «Далі» below a laptop's screen -->
+            <div class="segmented small shapes-set" role="group" aria-label="Які фігури">
+              <button type="button" class="segmented-btn" data-shapes-set="basic" aria-pressed="true">Прості</button>
+              <button type="button" class="segmented-btn" data-shapes-set="flat" aria-pressed="false">Більше</button>
+              <button type="button" class="segmented-btn" data-shapes-set="solid" aria-pressed="false">Об’ємні</button>
+            </div>
           </div>
           <div class="shapes-field" id="shapes-field" role="group" aria-label="Фігури"></div>
           <div class="hint-banner" id="hint-shapes">

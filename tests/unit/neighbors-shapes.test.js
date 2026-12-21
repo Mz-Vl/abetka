@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { makeNeighbors, neighborHint, neighborOf, neighborsQuestion, neighborsRightSpeech, sideQuestion } from '../../js/data/neighbors.js';
 import {
-  SHAPES_MAX_TARGETS, SHAPES_MIN_TARGETS, SHAPES_TOTAL, SHAPE_KIND_KEYS, makeShapesTask, shapeRight, shapeSvg, shapeWrong,
+  IS_ALSO, SHAPES_MAX_TARGETS, SHAPES_MIN_TARGETS, SHAPES_TOTAL, SHAPE_KINDS, SHAPE_SETS, SHAPE_SET_KEYS, makeShapesTask, shade, shapeSet, shapeRight, shapeSvg, shapeWrong,
   shapesDone, shapesQuestion, targetsOf,
 } from '../../js/data/shapes.js';
 
@@ -53,7 +53,7 @@ describe('neighbours of a number («Сусіди числа»)', () => {
 describe('shapes («Фігури»)', () => {
   it('eight shapes, 2–4 of the kind asked, the others of other kinds; never the same kind twice in a row', () => {
     for (let k = 0; k < 300; k++) {
-      const prev = SHAPE_KIND_KEYS[k % 4];
+      const prev = SHAPE_SETS.basic[k % 4];
       const t = makeShapesTask(Math.random, prev);
       expect(t.kind).not.toBe(prev);
       expect(t.items).toHaveLength(SHAPES_TOTAL);
@@ -80,7 +80,7 @@ describe('shapes («Фігури»)', () => {
       counts.add(targetsOf(t));
       if (t.kind === 'square' && t.items.some((it) => it.kind === 'rectangle')) squaresWithRects = true;
     }
-    expect([...kinds].sort()).toEqual([...SHAPE_KIND_KEYS].sort());
+    expect([...kinds].sort()).toEqual([...SHAPE_SETS.basic].sort());
     expect([...counts].sort()).toEqual([2, 3, 4]);
     expect(squaresWithRects).toBe(true);
   });
@@ -108,10 +108,82 @@ describe('shapes («Фігури»)', () => {
     }
   });
 
+  it('the sets: «Прості» by default; each set asks and shows only its own kinds, all of them come up', () => {
+    expect(shapeSet('x')).toBe('basic');
+    expect(SHAPE_SET_KEYS).toEqual(['basic', 'flat', 'solid']);
+    for (const set of SHAPE_SET_KEYS) {
+      const kinds = new Set();
+      for (let k = 0; k < 400; k++) {
+        const t = makeShapesTask(Math.random, null, set);
+        kinds.add(t.kind);
+        for (const it of t.items) expect(SHAPE_SETS[set]).toContain(it.kind);
+      }
+      expect([...kinds].sort()).toEqual([...SHAPE_SETS[set]].sort());
+    }
+    for (const kind of Object.keys(SHAPE_KINDS)) expect(SHAPE_SET_KEYS.some((set) => SHAPE_SETS[set].includes(kind))).toBe(true);
+  });
+
+  it('a shape that is the asked kind as well is never shown as a wrong one (a square among rhombi, a cube among parallelepipeds)', () => {
+    expect(IS_ALSO.square).toEqual(['rectangle', 'rhombus', 'parallelogram']);
+    expect(IS_ALSO.cube).toEqual(['cuboid']);
+    const seen = { squareAmongRhombi: false, rhombusAmongSquares: false, cubeAmongCuboids: false };
+    for (let k = 0; k < 2000; k++) {
+      for (const set of ['flat', 'solid']) {
+        const t = makeShapesTask(Math.random, null, set);
+        for (const it of t.items) if (it.kind !== t.kind) expect(IS_ALSO[it.kind] || [], `${it.kind} among ${t.kind}`).not.toContain(t.kind);
+        const has = (kind) => t.items.some((it) => it.kind === kind);
+        if (t.kind === 'square' && has('rhombus')) seen.rhombusAmongSquares = true;
+        if (t.kind === 'rhombus' && has('square')) seen.squareAmongRhombi = true;
+        if (t.kind === 'cuboid' && has('cube')) seen.cubeAmongCuboids = true;
+        // solids stand upright; a rhombus barely turns, like a square
+        for (const it of t.items) {
+          if (set === 'solid') expect(it.turn).toBe(0);
+          if (it.kind === 'rhombus') expect(Math.abs(it.turn)).toBeLessThanOrEqual(10);
+        }
+      }
+    }
+    expect(seen).toEqual({ squareAmongRhombi: false, rhombusAmongSquares: true, cubeAmongCuboids: false });
+  });
+
+  it('the new flat shapes: an oval never near a circle, a rhombus never near a square, polygons with their corners', () => {
+    const corners = (svg) => svg.attrs.points.split(' ').length;
+    for (const variant of [0, 1, 2]) {
+      const oval = shapeSvg({ kind: 'oval', size: 1, turn: 0, variant });
+      expect(oval.tag).toBe('ellipse');
+      expect(oval.attrs.rx / oval.attrs.ry).toBeGreaterThan(1.45);
+      const rh = shapeSvg({ kind: 'rhombus', size: 1, turn: 0, variant });
+      const [[, top], [right], [, bottom], [left]] = rh.attrs.points.split(' ').map((p) => p.split(',').map(Number));
+      expect((right - left) / (bottom - top)).toBeLessThanOrEqual(0.75);
+      expect(corners(shapeSvg({ kind: 'trapezoid', size: 1, turn: 0, variant }))).toBe(4);
+      expect(corners(shapeSvg({ kind: 'parallelogram', size: 1, turn: 0, variant }))).toBe(4);
+    }
+    expect(corners(shapeSvg({ kind: 'pentagon', size: 1, turn: 0 }))).toBe(5);
+    expect(corners(shapeSvg({ kind: 'hexagon', size: 1, turn: 0 }))).toBe(6);
+  });
+
+  it('solids are drawn as faces, lighter on top and darker on the side; a ball has a shine', () => {
+    for (const kind of SHAPE_SETS.solid) {
+      for (const variant of [0, 1, 2]) {
+        const svg = shapeSvg({ kind, size: 1, turn: 0, variant });
+        expect(svg.tag, kind).toBe('g');
+        expect(svg.parts.length, kind).toBeGreaterThanOrEqual(2);
+        for (const part of svg.parts) expect(['base', 'light', 'dark', 'shine', 'shadow']).toContain(part.shade);
+      }
+    }
+    expect(shapeSvg({ kind: 'cube', size: 1, turn: 0 }).parts.map((p) => p.shade)).toEqual(['base', 'light', 'dark']);
+    expect(shapeSvg({ kind: 'ball', size: 1, turn: 0 }).parts.map((p) => p.shade)).toEqual(['base', 'shine', 'shadow']);
+    expect(shade('#808080', 'base')).toBe('#808080');
+    expect(shade('#808080', 'light')).toBe('#acacac');
+    expect(shade('#808080', 'dark')).toBe('#5a5a5a');
+  });
+
   it('what is said', () => {
     expect(shapesQuestion({ kind: 'triangle' })).toBe('Знайди всі трикутники.');
     expect(shapeWrong('square')).toBe('Ні, це квадрат.');
     expect(shapeRight('circle')).toBe('Круг!');
     expect(shapesDone({ kind: 'rectangle' })).toBe('Молодець! Усі прямокутники знайдено.');
+    expect(shapesQuestion({ kind: 'ball' })).toBe('Знайди всі кулі.');
+    expect(shapeRight('pentagon')).toBe('П’ятикутник!');
+    expect(shapeWrong('cuboid')).toBe('Ні, це паралелепіпед.');
   });
 });

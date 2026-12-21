@@ -4,7 +4,12 @@ import { spoken, stubSpeech } from './helpers.js';
 test.beforeEach(async ({ page }) => stubSpeech(page));
 
 const URL = '/#/math/shapes';
-const KIND_OF = { круги: 'circle', квадрати: 'square', трикутники: 'triangle', прямокутники: 'rectangle' };
+const KIND_OF = {
+  круги: 'circle', квадрати: 'square', трикутники: 'triangle', прямокутники: 'rectangle', овали: 'oval', ромби: 'rhombus',
+  трапеції: 'trapezoid', паралелограми: 'parallelogram', 'п’ятикутники': 'pentagon', шестикутники: 'hexagon',
+  куби: 'cube', паралелепіпеди: 'cuboid', кулі: 'ball', циліндри: 'cylinder', конуси: 'cone', піраміди: 'pyramid',
+};
+const SOLID = ['cube', 'cuboid', 'ball', 'cylinder', 'cone', 'pyramid'];
 const hint = (page) => page.locator('#hint-text-shapes');
 const shapes = (page) => page.locator('#shapes-field .shape-btn');
 const next = (page) => page.locator('#btn-next-shapes');
@@ -97,5 +102,32 @@ test.describe('Maths: shapes («Фігури»)', () => {
     await page.goto('/#/stats');
     const row = page.locator('section[aria-labelledby="stats-math-title"] .stats-list > div', { has: page.locator('dt', { hasText: /^Фігури$/ }) }).locator('dd');
     await expect(row).toHaveText('розв’язано 2 · з першої спроби 100 % · підряд без помилок 2');
+  });
+
+  test('«Прості · Більше · Об’ємні»: the set picks the shapes, solids are drawn in faces; the choice is kept', async ({ page }) => {
+    await page.goto(URL);
+    const group = page.getByRole('group', { name: 'Які фігури' });
+    await expect(group.getByRole('button', { name: 'Прості' })).toHaveAttribute('aria-pressed', 'true');
+    let t = await readTask(page);
+    for (const k of t.kinds) expect(['circle', 'square', 'triangle', 'rectangle']).toContain(k);
+
+    await group.getByRole('button', { name: 'Об’ємні' }).click();
+    await expect(group.getByRole('button', { name: 'Об’ємні' })).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(() => spoken(page)).toMatch(/Знайди всі (куби|паралелепіпеди|кулі|циліндри|конуси|піраміди)\.$/);
+    t = await readTask(page);
+    expect(SOLID).toContain(t.kind);
+    for (const k of t.kinds) expect(SOLID).toContain(k);
+    // a solid is its faces: more than one shape in each picture
+    expect(await page.locator('#shapes-field .shape-btn svg').first().locator('> *').count()).toBeGreaterThan(1);
+    // and it is solved as before
+    for (const i of t.targets) await shapes(page).nth(i).click();
+    await expect(hint(page)).toHaveText(/^Молодець! Усі [а-яі’]+ знайдено\. ⭐$/);
+
+    await page.reload();
+    await expect(group.getByRole('button', { name: 'Об’ємні' })).toHaveAttribute('aria-pressed', 'true');
+    await group.getByRole('button', { name: 'Більше' }).click();
+    t = await readTask(page);
+    expect(t.kind).toBeTruthy();
+    expect(SOLID).not.toContain(t.kind);
   });
 });
