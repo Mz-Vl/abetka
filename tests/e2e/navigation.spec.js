@@ -136,7 +136,7 @@ test.describe('Tab bar', () => {
   test('the settings hold only what is set once: no progress, no own lists, no tips', async ({ page }) => {
     await page.goto('/#/settings');
     const settings = page.locator('#screen-settings');
-    await expect(settings.locator('.setting-name')).toHaveText(['Озвучення', 'Швидкість анімації', 'Порядок літер', 'Тема', 'Без інтернету', 'Прогрес']);
+    await expect(settings.locator('.setting-name')).toHaveText(['Озвучення', 'Швидкість анімації', 'Порядок літер', 'Тема', 'Без інтернету', 'Перевірка письма', 'Зразки письма', 'Прогрес']);
     await expect(settings.getByRole('textbox')).toHaveCount(0);
     await expect(settings.getByRole('link', { name: '📊 Відкрити' })).toHaveCount(0);
   });

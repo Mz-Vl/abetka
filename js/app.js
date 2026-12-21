@@ -23,11 +23,13 @@ import { ScalesTrainer } from './features/scales-trainer.js';
 import { SchulteTrainer } from './features/schulte-trainer.js';
 import { ScriptFindTrainer } from './features/script-find.js';
 import { WriteTrainer } from './features/write-trainer.js';
+import { setOwnTemplates } from './recognize/printed.js';
 import { TongueTrainer } from './features/tongue-trainer.js';
 import { TWISTERS, twisterOf } from './data/tongue-twisters.js';
 import { TongueProgress } from './state/tongue-progress.js';
 import { ScriptProgress } from './state/script-progress.js';
 import { WriteProgress } from './state/write-progress.js';
+import { WriteSamples } from './state/write-samples.js';
 import { WordTrainer } from './features/word-trainer.js';
 import { renderVoiceCheck } from './features/voice-check.js';
 import { renderParentStats } from './features/parent-stats.js';
@@ -128,6 +130,8 @@ sfTrainer.onMode = ({ caseMode, order }) => {
 const writeTrainer = new WriteTrainer({
   caseMode: Settings.get('writeCase'), order: Settings.get('writeOrder'), show: Settings.get('writeShow'), kind: Settings.get('writeKind'),
   learned: () => learnedLetters(),
+  sampling: () => Settings.get('writeSamples') === true,
+  strict: () => Settings.get('writeStrict') === true,
 });
 writeTrainer.onMode = ({ kind, caseMode, order, show }) => {
   Settings.set({ writeKind: kind, writeCase: caseMode, writeOrder: order, writeShow: show });
@@ -1647,7 +1651,42 @@ function syncSettingsUI() {
   setPressed(document.querySelectorAll('[data-grouping]'), (b) => b.dataset.grouping === Settings.get('grouping'));
   setPressed(document.querySelectorAll('[data-speed]'), (b) => (b.dataset.speed === 'slow') === Boolean(Settings.get('slow')));
   setPressed(document.querySelectorAll('[data-theme-choice]'), (b) => b.dataset.themeChoice === (Settings.get('theme') || 'auto'));
+  setPressed(document.querySelectorAll('[data-wr-strict]'), (b) => (b.dataset.wrStrict === 'on') === (Settings.get('writeStrict') === true));
+  setPressed(document.querySelectorAll('[data-wr-samples]'), (b) => (b.dataset.wrSamples === 'on') === (Settings.get('writeSamples') === true));
+  const n = WriteSamples.count();
+  $('wr-samples-count').textContent = `Зразків: ${n}`;
+  $('btn-wr-samples-download').disabled = n === 0;
+  $('btn-wr-samples-reset').disabled = n === 0;
 }
+
+// «Перевірка письма»: ordinary or strict
+document.querySelectorAll('[data-wr-strict]').forEach((b) => b.addEventListener('click', () => {
+  Settings.set({ writeStrict: b.dataset.wrStrict === 'on' });
+  syncSettingsUI();
+}));
+
+// «Зразки письма»: on or off; the file to download; wiped
+document.querySelectorAll('[data-wr-samples]').forEach((b) => b.addEventListener('click', () => {
+  Settings.set({ writeSamples: b.dataset.wrSamples === 'on' });
+  syncSettingsUI();
+}));
+$('btn-wr-samples-download').addEventListener('click', () => {
+  const url = URL.createObjectURL(new Blob([WriteSamples.file()], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `pershachok-pysmo-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+$('btn-wr-samples-reset').addEventListener('click', () => {
+  if (!window.confirm('Стерти всі зразки письма й запам’ятований почерк дитини?')) return;
+  WriteSamples.reset();
+  setOwnTemplates({});
+  syncSettingsUI();
+  showToast('Зразки стерто');
+});
 
 // ---------- «Свої склади й слова» (#/own, under «Батькам») ----------
 function syncOwnUI() {
