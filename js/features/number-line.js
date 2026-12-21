@@ -8,10 +8,13 @@ import { ARC_DRAWN, FROG, LINE_GEOM, TOTAL_ARC, arcPoint, totalSpan, arcTangent,
  * Number line («числовий промінь») within 10 or 20: a frog stands on the first number and jumps one step at a time —
  * to the right to add, to the left to subtract. It always shows 11 numbers: 0–10, or within 20 the stretch
  * the example fits in (8 + 5 → 6–16), so the numbers stay big enough to tap. The picture is drawn in slots 0–10
- * (the geometry), the numbers are slot + base. Guided order for every example, as elsewhere:
- * «Дивись» (the frog jumps by itself) → «Спробуй» (the child taps where the frog jumps) → the next example.
+ * (the geometry), the numbers are slot + base. The child solves first: «Спробуй» — only the example is given, the
+ * child taps where the frog jumps (which way and how many times is theirs to work out). «Дивись» (the frog jumps by
+ * itself) is a hint: it opens after DEMO_AFTER wrong taps, once solved, or for an example brought from «Приклади».
  */
-const MODES = ['watch', 'try'];
+const MODES = ['try', 'watch'];
+/** Wrong taps on one example before «Дивись» opens. */
+export const DEMO_AFTER = 2;
 const MODE_TITLES = { watch: 'Дивись', try: 'Спробуй' };
 const COLORS = { '+': '#ea580c', '-': '#7c3aed' };
 const TIMING = { intro: 1600, jump: 650, pause: 320, tryJump: 420, total: 700 };
@@ -77,33 +80,37 @@ export class NumberLineTrainer {
   /** Slot on the picture (0–10) of number n. */
   slot(n) { return n - this.base; }
 
-  /** A new example always starts with «Дивись»; «Спробуй» opens once the jumps have been watched. */
+  /** A new example starts with «Спробуй»: the child solves it first. */
   newExample(autoStart = true) {
     this.example = makeExample(this.kind, this.rnd, this.example || null, this.max);
     this.watched = false;
     this.solved = false;
-    this.mode = 'watch';
+    this.mistakes = 0;
+    this.demoOpen = false;
+    this.mode = 'try';
     this.syncButtons();
     if (autoStart) this.restart(); else this.drawStatic();
   }
 
-  /** Shows a given example (from «Приклади»), starting with «Дивись»; the screen restarts it on entry. */
+  /** Shows a given example (from «Приклади», as a hint there), starting with «Дивись»; the screen restarts it on entry. */
   showExample(ex) {
     this.example = { a: ex.a, b: ex.b, op: ex.op };
     this.watched = false;
     this.solved = false;
+    this.mistakes = 0;
+    this.demoOpen = true;
     this.mode = 'watch';
     this.syncButtons();
   }
 
-  isUnlocked(mode) { return mode === 'watch' || this.watched || this.solved; }
+  /** «Спробуй» is always open; «Дивись» is a hint: after DEMO_AFTER wrong taps, once solved, or from «Приклади». */
+  isUnlocked(mode) { return mode === 'try' || this.demoOpen || this.solved || this.mistakes >= DEMO_AFTER; }
 
   requestMode(mode) {
     if (!MODES.includes(mode)) return;
     if (!this.isUnlocked(mode)) {
-      const msg = `Спочатку подивись «${MODE_TITLES.watch}» до кінця, а тоді — «${MODE_TITLES[mode]}».`;
-      this.setHint(msg, 'Спершу додивись.');
-      speechManager.speak('Спершу додивись.', null, true);
+      this.setHint('Спершу спробуй сам: натискай на числа, куди стрибне жабка.', 'Спершу спробуй сам.');
+      speechManager.speak('Спершу спробуй сам.', null, true);
       return;
     }
     this.setMode(mode);
@@ -116,7 +123,7 @@ export class NumberLineTrainer {
     this.restart();
   }
 
-  /** "Next": watch → try → the next example. */
+  /** "Next": after watching, back to «Спробуй»; solved — the next example. */
   goNext() {
     if (this.mode === 'watch' && !this.solved) {
       if (this.watched) this.setMode('try');
@@ -128,7 +135,7 @@ export class NumberLineTrainer {
       return;
     }
     this.newExample(true);
-    if (typeof this.onModeChange === 'function') this.onModeChange('watch');
+    if (typeof this.onModeChange === 'function') this.onModeChange('try');
   }
 
   syncButtons() {
@@ -141,6 +148,7 @@ export class NumberLineTrainer {
     const toTry = this.mode === 'watch' && !this.solved;
     this.nextLabelEl.textContent = toTry ? `Далі: ${MODE_TITLES.try}` : 'Новий приклад';
     this.nextBtn.classList.toggle('ready', (toTry && this.watched) || this.solved);
+    this.modeBtns.find((b) => b.dataset.mode === 'watch')?.classList.toggle('line-demo-ready', this.isUnlocked('watch') && !this.solved && this.mode === 'try');
   }
 
   setHint(text, speech = text, success = false) {
@@ -408,9 +416,11 @@ export class NumberLineTrainer {
     this.pos = ex.a;
     this.left = ex.b;
     this.setTappable(true);
-    const where = OPS[ex.op].dir > 0 ? 'вправо' : 'вліво';
-    const text = `Натискай на число, куди стрибне жабка: ${jumpsText(ex.b)} ${where}.`;
-    const speech = `${jumpsText(ex.b).replace(/^./, (c) => c.toUpperCase())} ${where}.`;
+    // only the example: which way and how many jumps the child works out
+    const text = this.watched
+      ? 'Тепер ти: натискай на числа, куди стрибне жабка.'
+      : `Жабка стоїть на числі ${ex.a}. Натискай на числа, куди вона стрибне, щоб розв’язати приклад.`;
+    const speech = `${exampleWords(ex)}.`;
     this.setHint(text, speech);
     speechManager.speak(speech, null, true);
   }
@@ -424,10 +434,14 @@ export class NumberLineTrainer {
     if (n !== target) {
       const where = dir > 0 ? 'вправо' : 'вліво';
       const ahead = (n - this.pos) * dir > 0;
+      this.mistakes += 1;
       const msg = ahead
-        ? `Не поспішай: стрибай по одному кроку ${where}, на сусіднє число.`
+        ? 'Не поспішай: стрибай по одному кроку, на сусіднє число.'
         : `Жабка стрибає ${where}${dir > 0 ? ' — ми додаємо' : ' — ми віднімаємо'}.`;
-      this.say(msg, ahead ? 'По одному кроку.' : `Ні, ${where}.`);
+      // the demo opens as a hint after a few wrong taps
+      const demo = this.mistakes === DEMO_AFTER ? ' Не виходить? Натисни «👀 Дивись» — жабка покаже.' : '';
+      this.say(msg + demo, ahead ? 'По одному кроку.' : `Ні, ${where}.`);
+      this.syncButtons();
       const el = this.numberEls[this.slot(n)];
       el?.classList.add('shake');
       setTimeout(() => el?.classList.remove('shake'), 400);
@@ -449,7 +463,8 @@ export class NumberLineTrainer {
       this.rafId = null;
       this.drawArc(from, target, 1);
       if (this.left > 0) {
-        this.setHint(`Так! Ще ${jumpsText(this.left)}.`);
+        // how many jumps are left is the child's to count
+        this.setHint('Так! Стрибай далі.');
       } else {
         this.finishTry();
       }

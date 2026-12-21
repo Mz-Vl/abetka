@@ -280,6 +280,8 @@ body.audio-muted .form-card-speaker { opacity: 0.5; filter: grayscale(1); }
 /* a locked mode still answers a tap (it says what to do first), so its text keeps the 4.5:1 contrast of any text */
 .segmented-btn.locked { color: var(--text-faint); }
 .segmented-btn.locked::after { content: ' 🔒'; font-size: 0.8em; }
+/* number line: «Дивись» has just opened as a hint */
+.segmented-btn.line-demo-ready { box-shadow: inset 0 0 0 2px var(--primary); color: var(--primary); }
 .segmented-btn.shake { animation: shakeWrong 0.35s ease; }
 .offline-status { margin: 0; font-size: 15px; font-weight: 700; color: var(--text-muted); }
 .offline-status[data-state="ready"] { color: var(--success-fg); }

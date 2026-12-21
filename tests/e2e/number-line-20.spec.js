@@ -43,6 +43,10 @@ test.describe('Maths: the number line within 20', () => {
     // the frog stands on 8, then lands on 13 — on the numbers, not on the slots
     const frog = page.locator('#svg-numline .line-frog');
     expect(Math.abs(await centreX(frog) - await centreX(num(page, 8).locator('line')))).toBeLessThan(3);
+    // two wrong taps open «Дивись»: the frog shows the jumps
+    await num(page, 10).click();
+    await num(page, 10).click();
+    await page.locator('.line-mode-btn[data-mode="watch"]').dispatchEvent('click');
     await page.clock.runFor(30000);
     await expect(eq(page)).toHaveText('8 + 5 = 13');
     expect(Math.abs(await centreX(frog) - await centreX(num(page, 13).locator('line')))).toBeLessThan(3);
@@ -67,8 +71,6 @@ test.describe('Maths: the number line within 20', () => {
     await page.goto(LINE);
     await pick8plus5(page);
     await range(page, 20).click();
-    await page.clock.runFor(30000);
-    await next(page).click();
     await expect(page.getByRole('button', { name: 'Число 9', exact: true })).toBeVisible();
     // a number two steps ahead is not a jump
     await page.getByRole('button', { name: 'Число 10', exact: true }).click();
