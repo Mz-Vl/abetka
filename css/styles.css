@@ -430,6 +430,20 @@ body.audio-muted .form-card-speaker { opacity: 0.5; filter: grayscale(1); }
   align-self: center; flex: 0 0 auto;
 }
 .letter-group-label small { font-size: 14px; font-weight: 500; color: var(--text-muted); }
+/* the home card folded: only the current stage (or 8 letters from the last one, А–Я); «Усі літери (33)» unfolds it */
+.letters-card:not(.open) .letter-group-box:not(.is-current),
+.letters-card:not(.open) .chip-far,
+.letters-card:not(.open) .type-legend { display: none; }
+.letters-toggle {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 14px 0 0; padding: 10px 14px;
+  font: inherit; font-size: 16px; font-weight: 700; color: var(--primary-fg); background: transparent;
+  border: 2px dashed var(--board-frame); border-radius: var(--radius-md); cursor: pointer;
+}
+.letters-toggle:hover { background: rgba(30, 91, 184, 0.06); }
+.letters-toggle-arrow { transition: transform 0.2s; }
+.letters-card.open .letters-toggle-arrow { transform: rotate(180deg); }
+.letters-card.open .letters-toggle { margin-bottom: 12px; }
+@media (prefers-reduced-motion: reduce) { .letters-toggle-arrow { transition: none; } }
 .type-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 14px; font-weight: 600; color: var(--text-muted); padding-top: 12px; border-top: 0.5px solid var(--separator); }
 .type-legend span { display: inline-flex; align-items: center; }
 .type-legend b { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; border-radius: 9px; margin-right: 6px; font-size: 15px; }

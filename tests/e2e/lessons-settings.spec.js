@@ -117,6 +117,7 @@ test.describe('Settings', () => {
     page.once('dialog', (d) => d.dismiss());
     await page.locator('#btn-reset-progress').click();
     await page.goto('/');
+    await page.getByRole('button', { name: 'Усі літери (33)' }).click(); // Л is in stage 2; the card stays unfolded
     await expect(page.getByRole('link', { name: 'Літера Л, почато' })).toBeVisible();
     await page.goto('/#/settings');
     page.once('dialog', (d) => d.accept());

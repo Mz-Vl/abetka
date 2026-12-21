@@ -14,7 +14,7 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
 
 | Screen | Route | What is there |
 |---|---|---|
-| Home («Літери») | `#/` | «Продовжити: літера «М»» (or «Почати з літери А»), the current lesson, the letter picker, tiles «Чистомовки», «Писані літери», «Письмо» and «Схожі літери» |
+| Home («Літери») | `#/` | «Продовжити: літера «М»» (or «Почати з літери А»), the current lesson, the letter picker (folded to the current stage), tiles «Чистомовки», «Писані літери», «Письмо» and «Схожі літери» |
 | Letter | `#/letter/А/<step>` | 5 steps: `upper` → `lower` → `forms` → `game` → `words` |
 | Чистомовки | `#/say`, `#/say/<letter>`, `#/say/<letter>/<n>` | short rhymes on one sound («Ма-ма-ма — в нас іде зима.»): the voice says a line, the child says it after it |
 | Script letters | `#/script` | the whole script alphabet in a table: hear a letter, see it printed, find its script form |
@@ -56,6 +56,10 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
   three in a row on a phone, all in one row on a wide screen. Records, runs without mistakes and the letters mixed up are
   for the grown-up, in «Успіхи дитини». Each picture says what the exercise is: «Числовий промінь» shows the ray with
   a hop from 3 to 5 (it had «3 + 1» magnets, like «2 + 3» of «Приклади» next to it).
+- **The letters folded to where the child is:** the «Обери літеру» card shows one stage — the one with the last letter
+  (`lastLetter`; stage 1 for a new pupil) — or, «А–Я», 8 letters from the last one. «Усі літери (33) ▾» unfolds the
+  whole alphabet with the legend in place, «Згорнути» folds it; the choice is kept (`homeLettersOpen`). On a phone
+  the home page got from ~1430 px to ~890 px, and the exercise tiles are on its first screen.
 - **One mark on a letter** (UX review П11): the colour says vowel, consonant or sign, and one mark how far the child
   is — none, a dot (started), ✓ (done: both forms and the game). How many times a letter was written is for the
   grown-up: the number is only on the letters of «Успіхи дитини» (`letterChip(ch, { count: true })`), in the bottom

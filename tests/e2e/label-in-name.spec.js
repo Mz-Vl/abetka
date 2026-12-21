@@ -74,6 +74,7 @@ test.describe('Label in Name (WCAG 2.5.3)', () => {
     await page.goto(letterUrl('А', 'forms'));
     await expect(page.locator('#reference-grid .form-card').first()).toHaveAccessibleName(/^Велика друкована — послухати$/);
     await page.goto('/');
+    await page.getByRole('button', { name: 'Усі літери (33)' }).click();
     await expect(page.locator('#letter-groups-container .letter-chip-btn', { hasText: /^Ь$/ })).toHaveAccessibleName('Ь — знак м’якшення, почато');
   });
 });

@@ -79,7 +79,7 @@
         <div class="letter-chips-row" id="home-lesson-letters"></div>
       </section>
 
-      <section class="card" aria-labelledby="home-title">
+      <section class="card letters-card" id="home-letters" aria-labelledby="home-title">
         <div class="card-head">
           <h1 class="card-title" id="home-title">Обери літеру</h1>
           <div class="segmented small" role="group" aria-label="Порядок літер">
@@ -87,11 +87,11 @@
             <button type="button" class="segmented-btn" data-grouping="alphabet" aria-pressed="false">А–Я</button>
           </div>
         </div>
-        <!-- The letters as the script draws them for a new pupil (by NUSH stages, nothing learned yet): they are seen
-             before the scripts load, and the page does not jump when the script draws them again with the progress.
-             Kept the same as renderHome by tests/e2e/home-static-letters.spec.js. -->
+        <!-- The letters as the script draws them for a new pupil (by NUSH stages, nothing learned yet, the card folded
+             to stage 1): they are seen before the scripts load, and the page does not jump when the script draws them
+             again with the progress. Kept the same as renderHome by tests/e2e/home-static-letters.spec.js. -->
         <div class="letter-groups-container" id="letter-groups-container">
-          <div class="letter-group-box" style="--group-accent: #007aff;">
+          <div class="letter-group-box is-current" style="--group-accent: #007aff;">
             <div class="letter-group-label">Етап 1 · <small>Перші голосні та сонорні</small></div>
             <div class="letter-chips-row">
               <a href="#/letter/%D0%90/upper" class="letter-chip-btn type-vowel" aria-label="Літера А">А</a>
@@ -145,6 +145,9 @@
             </div>
           </div>
         </div>
+        <button type="button" class="letters-toggle" id="btn-letters-toggle" aria-expanded="false" aria-controls="letter-groups-container">
+          <span id="text-letters-toggle">Усі літери (33)</span><span class="letters-toggle-arrow" aria-hidden="true">▾</span>
+        </button>
         <div class="type-legend" aria-label="Позначення на літерах">
           <span><b class="type-vowel">А</b> голосні</span>
           <span><b class="type-consonant">Б</b> приголосні</span>
