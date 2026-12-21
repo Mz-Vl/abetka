@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { WR_MODEL_AFTER, makeTasks, shown, wrCase, wrFeedback, wrOrder, wrQuestion, wrRight, wrRoundDone, wrShow } from '../../js/data/write.js';
+import { WR_MODEL_AFTER, makeTasks, shown, wrCase, wrFeedback, wrOrder, wrLessonDone, wrQuestion, wrRight, wrRoundDone, wrShow, makeLessonTasks, WR_LESSON_WORDS } from '../../js/data/write.js';
 import { UKRAINIAN_ALPHABET_ORDER as ABC } from '../../js/data/alphabet.js';
 import { parentStats } from '../../js/data/parent-stats.js';
 
@@ -163,5 +163,32 @@ describe('«Письмо»: the grown-up\'s own words', () => {
     const { wrItemsDone } = await import('../../js/data/write.js');
     expect(wrItemsDone('own', 5, 5).text).toBe('Усі слова написано з першого разу! 🏆');
     expect(wrItemsDone('syllables', 5, 5).text).toBe('Усі склади написано з першого разу! 🏆');
+  });
+});
+
+describe('«Письмо» as a lesson step («Напиши»)', () => {
+  it('each lesson letter as a capital and a small one, then its first words that fit', () => {
+    const tasks = makeLessonTasks(['М', 'а'], ['ма', 'мама', "м'ята", 'мамамама', 'ам', 'мама', 'мак']);
+    expect(tasks.slice(0, 4)).toEqual([
+      { kind: 'letters', cells: [{ letter: 'М', caseKey: 'upper' }] },
+      { kind: 'letters', cells: [{ letter: 'М', caseKey: 'lower' }] },
+      { kind: 'letters', cells: [{ letter: 'А', caseKey: 'upper' }] },
+      { kind: 'letters', cells: [{ letter: 'А', caseKey: 'lower' }] },
+    ]);
+    const words = tasks.slice(4);
+    expect(words).toHaveLength(WR_LESSON_WORDS);
+    expect(words.map((t) => t.text)).toEqual(['ма', 'мама', 'ам']);
+    expect(words[1]).toEqual({ kind: 'words', text: 'мама', cells: [...'МАМА'].map((letter) => ({ letter, caseKey: 'lower' })) });
+  });
+
+  it('no words — only the letters; nothing that is not a letter', () => {
+    expect(makeLessonTasks(['Б'], [])).toHaveLength(2);
+    expect(makeLessonTasks(['Б', '1', 'Q'], undefined)).toHaveLength(2);
+    expect(makeLessonTasks()).toEqual([]);
+  });
+
+  it('the end of the step: all on the first try, or how many', () => {
+    expect(wrLessonDone(7, 7).text).toContain('з першого разу');
+    expect(wrLessonDone(5, 7).text).toContain('5 з 7');
   });
 });

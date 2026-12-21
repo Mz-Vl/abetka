@@ -463,3 +463,51 @@ test.describe('«Письмо»: samples for the grown-up, the child’s own let
     await expect(group.getByRole('button', { name: 'Строга' })).toHaveAttribute('aria-pressed', 'true');
   });
 });
+
+test.describe('«Письмо» as a lesson step («Напиши»)', () => {
+  test('the lesson letters (capital, small) and its words; «Далі в уроці» leads on; out of the lesson the modes are back', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('seeded')) return;
+      sessionStorage.setItem('seeded', '1');
+      const lesson = { id: 'l1', name: 'Літера М', letters: ['М'], words: ['ма', "м'яч"], parts: ['write', 'dictation'] };
+      localStorage.setItem('abetka-lessons-v1', JSON.stringify({ lessons: [lesson], activeId: 'l1', customWords: [] }));
+    });
+    await page.goto('/#/write/lesson');
+    await expect(page.locator('#lesson-steps-title')).toHaveText('📚 Урок: 1 з 2');
+    await expect(page.locator('#lesson-steps-list a')).toHaveText(['📝 Напиши', '🔊 Диктант']);
+    // the lesson decides what is written: no modes to pick
+    await expect(page.locator('[data-wr-kind="letters"]')).toBeHidden();
+    await expect(page.locator('#wr-letter-modes')).toBeHidden();
+    await expect(page.locator('#screen-write > .letter-bar')).toBeHidden();
+    // М, м, then the word that fits («м'яч» has an apostrophe)
+    await expect(page.locator('#wr-count')).toHaveText('0 / 3');
+    await expect(target(page)).toHaveText('М');
+    await write(page, await strokesOf(page, 'М', 'upper'));
+    await done(page).click();
+    await expect(sheet(page)).toHaveAttribute('data-result', 'ok');
+    await page.clock.runFor(1700);
+    await expect(target(page)).toHaveText('м');
+    await write(page, await strokesOf(page, 'М', 'lower'));
+    await done(page).click();
+    await expect(sheet(page)).toHaveAttribute('data-result', 'ok');
+    await page.clock.runFor(1700);
+    await expect(target(page)).toHaveText('ма');
+    await expect(sheet(page)).toHaveAttribute('data-cells', '2');
+    await write(page, await cellStrokes(page, 'ма'));
+    await done(page).click();
+    await expect(sheet(page)).toHaveAttribute('data-result', 'ok');
+    await page.clock.runFor(1700);
+    await expect(hint(page)).toHaveText('Усе з уроку написано з першого разу! 🏆');
+    const next = page.locator('#btn-next-wr');
+    await expect(next).toContainText('Далі в уроці: Диктант');
+    await expect(page.locator('#lesson-steps-list a').first()).toHaveText('✔ Напиши');
+    await next.dispatchEvent('click');
+    await expect(page).toHaveURL(/#\/reading\/dictation\/lesson$/);
+    // the usual «Письмо» again: its modes and its own round
+    await page.goto('/#/write');
+    await expect(page.locator('[data-wr-kind="letters"]')).toBeVisible();
+    await expect(page.locator('#wr-count')).toHaveText('0 / 33');
+    await expect(page.locator('#btn-next-wr')).toBeHidden();
+    await expect(page.locator('#btn-next-wr')).toHaveText('🔁 Ще раз');
+  });
+});

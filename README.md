@@ -19,6 +19,7 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
 | Чистомовки | `#/say`, `#/say/<letter>`, `#/say/<letter>/<n>` | short rhymes on one sound («Ма-ма-ма — в нас іде зима.»): the voice says a line, the child says it after it |
 | Script letters | `#/script` | the whole script alphabet in a table: hear a letter, see it printed, find its script form |
 | Writing | `#/write` | «Письмо»: write a printed letter, a syllable or a word by hand on a clean lined sheet; the app checks every letter |
+| Writing in a lesson | `#/write/lesson` | «📝 Напиши»: the active lesson's letters (capital and small) and its words |
 | Maths | `#/math` | «Продовжити: Лічба» / «…: цифра 3» (or «Почати з цифри 1») and nine tiles: «Цифри» and the eight exercises |
 | Digits | `#/math/digits` | digits 0–9 in the school order (1 … 9, 0) with how many times each was written |
 | Digit | `#/math/<0–9>` | how to write the digit: morph → strokes → trace, then the next digit |
@@ -458,9 +459,9 @@ Tests: `tests/e2e/blend-source.spec.js`, `tests/e2e/own-add.spec.js`.
   a round, so only what the child sees counts as shown.
 - **Lessons:** the last word of a lesson offers "Finish", "Words again" or "Restart the lesson" instead of starting over.
 - **A lesson of steps (`js/data/lesson-plan.js`):** besides its letters, a lesson has parts, picked in its editor
-  («Що буде в уроці»): «✍️ Літери» (writing the letters, as before), «✏️ Слова уроку», «🧲 Склади», «🪜 Драбинка»,
+  («Що буде в уроці»): «✍️ Літери» (writing the letters, as before), «✏️ Слова уроку», «📝 Напиши», «🧲 Склади», «🪜 Драбинка»,
   «📖 По складах», «🖼️ Картинки», «💬 Речення», «🔊 Диктант» and «🗣 Чистомовка». A new lesson has letters, words,
-  syllables, pictures and the dictation; one saved before the parts is its letters and words, as it always was. Each
+  «Напиши», syllables, pictures and the dictation; one saved before the parts is its letters and words, as it always was. Each
   part is one step — one round of the exercise — and they go in that order: when a round is over its «Далі» says
   «Далі в уроці: Диктант» and opens the next step; after the last one — «Завершити урок» and the end of the lesson
   («3 кроки: Картинки, Диктант, Чистомовка. Молодець!»). A step with nothing to do is left out: the words without
@@ -471,6 +472,10 @@ Tests: `tests/e2e/blend-source.spec.js`, `tests/e2e/own-add.spec.js`.
   open one outlined — and any of them opens with a tap; on a reading step it takes the place of the reading tabs,
   and «✕» leaves the lesson (the same exercise, the usual way). «▶ Продовжити урок» on the home screen opens the first
   step not done.
+- **«📝 Напиши» in a lesson (`#/write/lesson`):** «Письмо» as a lesson step — each lesson letter written by hand as a
+  capital and as a small one, then up to 3 of its words that fit the cells (`makeLessonTasks`: small letters, no
+  apostrophe, at most 6 letters). The modes («Що пишемо», the letter modes, «Свої») are hidden: the lesson decides.
+  Out of the lesson `#/write` is the child's own choice again.
 - **Lesson word order:** each run of a lesson (start, "Words again", "Restart") mixes its words, so the list is not learned by heart; syllables still come before words, the previous first item does not open the next run, and a reload keeps the current order.
 - **Progress:** each letter chip shows how many times the letter was written in both forms (at most «99+»;
   the exact number is in the hint and in the letter's info sheet — tap the letter title on the letter screen,

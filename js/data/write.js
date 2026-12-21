@@ -84,6 +84,34 @@ export function wrFeedback(reason, task, mistakes = 1, { hidden = false } = {}) 
 }
 
 /** The end of a round. */
+/** How many of the lesson's words are written in its «Напиши» step. */
+export const WR_LESSON_WORDS = 3;
+
+/**
+ * The «Напиши» step of a lesson: each of its letters as a capital and as a small one, then up to WR_LESSON_WORDS of
+ * its words that fit the cells (small letters, no apostrophe, at most 6 letters), in the lesson's order.
+ */
+export function makeLessonTasks(letters = [], words = []) {
+  const tasks = [];
+  for (const ch of letters) {
+    const letter = String(ch).toUpperCase();
+    if (!UKRAINIAN_ALPHABET_ORDER.includes(letter)) continue;
+    for (const caseKey of ['upper', 'lower']) tasks.push({ kind: 'letters', cells: [{ letter, caseKey }] });
+  }
+  const fit = parseWriteWords((words || []).filter((w) => typeof w === 'string').join(' ')).words.slice(0, WR_LESSON_WORDS);
+  for (const text of fit) tasks.push({ kind: 'words', text, cells: [...text].map((c) => ({ letter: c.toUpperCase(), caseKey: 'lower' })) });
+  return tasks;
+}
+
+/** The end of a lesson's «Напиши». */
+export function wrLessonDone(firstTry, total) {
+  const all = firstTry === total;
+  return {
+    text: all ? 'Усе з уроку написано з першого разу! 🏆' : `Усе з уроку написано! З першого разу — ${firstTry} з ${total} ⭐`,
+    speech: all ? 'Молодець! Усе з першого разу!' : 'Молодець! Усе написано.',
+  };
+}
+
 export function wrRoundDone(firstTry, total) {
   const all = firstTry === total;
   return {

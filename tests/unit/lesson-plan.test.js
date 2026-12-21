@@ -20,10 +20,10 @@ describe('lessonParts', () => {
     expect(lessonParts(lesson({ parts: [] }))).toEqual([]);
   });
 
-  it('a new lesson: letters, words, syllables, pictures, the dictation', () => {
-    expect(DEFAULT_LESSON_PARTS).toEqual(['letters', 'words', 'reading', 'pictures', 'dictation']);
+  it('a new lesson: letters, words, writing them, syllables, pictures, the dictation', () => {
+    expect(DEFAULT_LESSON_PARTS).toEqual(['letters', 'words', 'write', 'reading', 'pictures', 'dictation']);
     expect(READING_PARTS).toEqual(['reading', 'ladder', 'sylwords', 'pictures', 'sentences', 'dictation']);
-    expect(LESSON_PARTS.map((p) => p.id)).toEqual(['letters', 'words', ...READING_PARTS, 'tongue']);
+    expect(LESSON_PARTS.map((p) => p.id)).toEqual(['letters', 'words', 'write', ...READING_PARTS, 'tongue']);
   });
 });
 
@@ -46,6 +46,19 @@ describe('lessonPlan', () => {
     expect(plan.map((s) => s.id)).toEqual(['letters', 'sentences']);
     expect(lessonPlan({ letters: [], parts: ['letters'] })).toEqual([]);
     expect(lessonPlan(null)).toEqual([]);
+  });
+
+  it('«Напиши» opens «Письмо» as a lesson step', () => {
+    const plan = lessonPlan(lesson({ parts: ['letters', 'write', 'dictation'] }));
+    expect(plan.map((s) => [s.id, s.name, s.href])).toEqual([
+      ['letters', 'Літери', '#/letter/%D0%9C/upper'],
+      ['write', 'Напиши', '#/write/lesson'],
+      ['dictation', 'Диктант', '#/reading/dictation/lesson'],
+    ]);
+    expect(parseHash('#/write/lesson')).toEqual({ screen: 'write', lesson: true });
+    expect(parseHash('#/write')).toEqual({ screen: 'write' });
+    expect(stepOfRoute(plan, parseHash('#/write/lesson'))).toBe(1);
+    expect(stepOfRoute(plan, parseHash('#/write'))).toBe(-1);
   });
 
   it('every reading part opens its screen as a lesson step', () => {

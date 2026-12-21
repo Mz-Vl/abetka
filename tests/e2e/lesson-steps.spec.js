@@ -53,14 +53,14 @@ async function sayRhyme(page) {
 }
 
 test.describe('A lesson of steps', () => {
-  test('the editor: what the lesson is made of, a new one with letters, words, syllables, pictures and the dictation', async ({ page }) => {
+  test('the editor: what the lesson is made of, a new one with letters, words, writing, syllables, pictures and the dictation', async ({ page }) => {
     await page.goto('/#/lessons');
     await page.locator('#btn-lesson-new').click();
     const dialog = page.getByRole('dialog', { name: 'Новий урок' });
     const parts = dialog.getByRole('group', { name: /Що буде в уроці/ });
-    await expect(parts.getByRole('button')).toHaveText(['✍️ Літери', '✏️ Слова уроку', '🧲 Склади', '🪜 Драбинка', '📖 По складах', '🖼️ Картинки', '💬 Речення', '🔊 Диктант', '🗣 Чистомовка']);
+    await expect(parts.getByRole('button')).toHaveText(['✍️ Літери', '✏️ Слова уроку', '📝 Напиши', '🧲 Склади', '🪜 Драбинка', '📖 По складах', '🖼️ Картинки', '💬 Речення', '🔊 Диктант', '🗣 Чистомовка']);
     const pressed = await parts.getByRole('button', { pressed: true }).allTextContents();
-    expect(pressed).toEqual(['✍️ Літери', '✏️ Слова уроку', '🧲 Склади', '🖼️ Картинки', '🔊 Диктант']);
+    expect(pressed).toEqual(['✍️ Літери', '✏️ Слова уроку', '📝 Напиши', '🧲 Склади', '🖼️ Картинки', '🔊 Диктант']);
     await dialog.getByRole('button', { name: 'М', exact: true }).click();
     // nothing picked: not saved
     for (const name of pressed) await parts.getByRole('button', { name }).click();
