@@ -1,5 +1,6 @@
 /**
- * What a lesson is made of: its parts in a fixed order — writing its letters, its words, then reading (syllables,
+ * What a lesson is made of: its parts in a fixed order — writing its letters, its words, writing them by hand on a
+ * clean sheet («Напиши»), then reading (syllables,
  * the ladder, words by syllables, pictures, sentences), the dictation with magnets and a чистомовка. Each part is one
  * step of the lesson (one round of the exercise); the steps go one after another and any of them can be opened from
  * the lesson strip («Урок: 2 з 5»). Pure: the lesson in, its steps out.
@@ -11,6 +12,7 @@ import { pluralUk } from '../utils/plural.js';
 export const LESSON_PARTS = [
   { id: 'letters', name: 'Літери', icon: '✍️' },
   { id: 'words', name: 'Слова уроку', icon: '✏️' },
+  { id: 'write', name: 'Напиши', icon: '📝', path: 'write' },
   { id: 'reading', name: 'Склади', icon: '🧲', path: 'reading' },
   { id: 'ladder', name: 'Драбинка', icon: '🪜', path: 'reading/ladder' },
   { id: 'sylwords', name: 'По складах', icon: '📖', path: 'reading/words' },
@@ -21,10 +23,10 @@ export const LESSON_PARTS = [
 ];
 export const LESSON_PART_IDS = LESSON_PARTS.map((p) => p.id);
 /** The reading parts: those that open a reading screen. */
-export const READING_PARTS = LESSON_PARTS.filter((p) => p.path).map((p) => p.id);
+export const READING_PARTS = LESSON_PARTS.filter((p) => p.path?.startsWith('reading')).map((p) => p.id);
 
-/** A new lesson: its letters and words, then syllables, pictures and the dictation. */
-export const DEFAULT_LESSON_PARTS = ['letters', 'words', 'reading', 'pictures', 'dictation'];
+/** A new lesson: its letters and words, writing them by hand, then syllables, pictures and the dictation. */
+export const DEFAULT_LESSON_PARTS = ['letters', 'words', 'write', 'reading', 'pictures', 'dictation'];
 /** A lesson saved before it had parts: its letters and words, as it always was. */
 export const OLD_LESSON_PARTS = ['letters', 'words'];
 
@@ -37,7 +39,7 @@ export function lessonParts(lesson) {
   return LESSON_PART_IDS.filter((id) => saved.includes(id));
 }
 
-/** The href of a reading part in a lesson: #/reading/pictures/lesson. */
+/** The href of a reading part (or «Напиши») in a lesson: #/reading/pictures/lesson, #/write/lesson. */
 export const lessonReadingHref = (id) => `#/${partOf(id).path}/lesson`;
 
 /**

@@ -74,7 +74,7 @@ const isKnownLetter = (ch) => Boolean(ALPHABET_DATA[ch]);
 const letterName = (ch) => (ch === 'Ь' ? 'знак «Ь»' : `літера «${ch}»`);
 
 // ---------- State ----------
-const app = { screen: null, letter: 'А', step: 'upper', digit: '1', lineFromExample: false, readingLesson: false, tongueLesson: false };
+const app = { screen: null, letter: 'А', step: 'upper', digit: '1', lineFromExample: false, readingLesson: false, tongueLesson: false, writeLesson: false };
 applyTheme(Settings.get('theme'));
 setupOffline(document.getElementById('offline-status'));
 
@@ -371,8 +371,13 @@ function render() {
   } else if (route.screen === 'write') {
     app.screen = 'write';
     document.title = pageTitle('write', 'Письмо');
-    if (screenChanged) {
+    // «Напиши» of the active lesson: its letters and words; out of it, the child's own choice again
+    const lesson = Boolean(route.lesson && activeLesson());
+    if (screenChanged || lesson !== app.writeLesson) {
       stopAllExercises();
+      if (lesson) writeTrainer.startLesson(activeLesson());
+      else if (app.writeLesson) { writeTrainer.endLesson(); setNextText(writeTrainer, '🔁 Ще раз'); }
+      app.writeLesson = lesson;
       writeTrainer.ask();
       revealWork('write', { smooth: !isFirstRender });
     }
@@ -1125,6 +1130,21 @@ const trainerOf = (screen) => ({ reading: blendTrainer, ladder: ladderTrainer, s
     return true;
   };
 });
+
+// «Напиши» as a lesson step: the round done is the step done; «Далі в уроці: …» leads on
+writeTrainer.onRoundDone = () => {
+  if (!app.writeLesson || app.screen !== 'write') return;
+  LessonRun.mark('write');
+  renderLessonSteps();
+  const plan = currentPlan();
+  setNextText(writeTrainer, nextStepLabel(plan, plan.findIndex((st) => st.id === 'write')));
+};
+writeTrainer.onRoundEnd = () => {
+  if (!app.writeLesson || app.screen !== 'write') return false;
+  setNextText(writeTrainer, '🔁 Ще раз');
+  goNextLessonStep('write');
+  return true;
+};
 
 /** The ⭐ count on a tile of a section home: hidden while there is nothing to count. */
 function setTileCount(id, n, of = null) {

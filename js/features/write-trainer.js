@@ -2,7 +2,7 @@ import { speechManager } from '../audio/speech.js';
 import { GRID_CONFIG } from '../config/grid.js';
 import { RAW_LETTERS_SHAPES } from '../data/letters.js';
 import {
-  makeItemTasks, makeOwnTasks, makeTasks, parseWriteWords, shown, wrCase, wrFeedback, wrItemFeedback, wrItemQuestion, wrItemRight, wrItemsDone, wrKind,
+  makeItemTasks, makeLessonTasks, makeOwnTasks, makeTasks, wrLessonDone, parseWriteWords, shown, wrCase, wrFeedback, wrItemFeedback, wrItemQuestion, wrItemRight, wrItemsDone, wrKind,
   wrOrder, wrQuestion, wrRight, wrRoundDone, wrShow,
 } from '../data/write.js';
 import { recognize, setOwnTemplates, untraced } from '../recognize/printed.js';
@@ -56,6 +56,11 @@ export class WriteTrainer {
     this.ownWords = ownWords;
     this.saveOwnWords = saveOwnWords;
     this.ownPanel = document.getElementById('wr-own');
+    this.panel = document.getElementById('panel-write');
+    this.lessonTasks = null;
+    /** A lesson step: the round is over (onRoundDone), «Далі» pressed after it (onRoundEnd → true: handled). */
+    this.onRoundDone = null;
+    this.onRoundEnd = null;
     this.ownInput = document.getElementById('wr-own-input');
     this.ownStatus = document.getElementById('wr-own-status');
     this.ownCount = document.getElementById('wr-own-count');
@@ -86,6 +91,8 @@ export class WriteTrainer {
     this.clearBtn.addEventListener('click', () => { this.strokes = []; this.marks.innerHTML = ''; this.afterInk(); });
     this.nextBtn.addEventListener('click', () => {
       if (!this.roundOver) return;
+      // a lesson step: «Далі» leads on in the lesson
+      if (this.onRoundEnd?.()) return;
       this.newRound();
       this.ask();
     });
@@ -316,10 +323,28 @@ export class WriteTrainer {
     });
   }
 
+  /**
+   * The «Напиши» step of a lesson: its letters (capital and small) and a few of its words, in a fixed round; the
+   * modes are hidden. endLesson() goes back to the child's own choice.
+   */
+  startLesson({ letters = [], words = [] } = {}) {
+    this.lessonTasks = makeLessonTasks(letters, words);
+    this.panel.classList.add('wr-in-lesson');
+    this.newRound();
+  }
+
+  endLesson() {
+    if (!this.lessonTasks) return;
+    this.lessonTasks = null;
+    this.panel.classList.remove('wr-in-lesson');
+    this.newRound();
+  }
+
   newRound() {
     this.clearTimers();
     const own = this.kind === 'own' ? makeOwnTasks(this.ownWords(), this.rnd) : [];
-    this.tasks = this.kind === 'letters'
+    this.tasks = this.lessonTasks?.length ? this.lessonTasks.map((t) => ({ ...t, cells: t.cells.map((c) => ({ ...c })) }))
+      : this.kind === 'letters'
       ? makeTasks(this.caseMode, this.order, this.rnd).map((t) => ({ kind: 'letters', cells: [t] }))
       // no own words yet: the usual ones meanwhile
       : own.length ? own : makeItemTasks(this.kind === 'own' ? 'words' : this.kind, this.learned(), this.rnd);
@@ -488,7 +513,8 @@ export class WriteTrainer {
     this.roundOver = true;
     this.locked = true;
     WriteProgress.roundDone();
-    const r = this.kind === 'letters' ? wrRoundDone(this.firstTry, this.total) : wrItemsDone(this.kind, this.firstTry, this.total);
+    const r = this.lessonTasks?.length ? wrLessonDone(this.firstTry, this.total)
+      : this.kind === 'letters' ? wrRoundDone(this.firstTry, this.total) : wrItemsDone(this.kind, this.firstTry, this.total);
     this.targetEl.textContent = '🎉';
     this.targetEl.classList.remove('wr-hidden', 'wr-item');
     this.targetEl.setAttribute('aria-label', r.text);
@@ -501,6 +527,7 @@ export class WriteTrainer {
     this.peekBtn.hidden = true;
     this.nextBtn.hidden = false;
     this.nextBtn.classList.add('ready');
+    this.onRoundDone?.();
   }
 
   later(fn, ms) {
