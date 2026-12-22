@@ -5,6 +5,7 @@ import {
 } from '../data/script-find.js';
 import { pointsToPathD } from '../render/path.js';
 import { createSvgElement, easeInOutCubic, interpolatePoints } from '../render/svg.js';
+import { Confusions } from '../state/confusions.js';
 import { ScriptProgress } from '../state/script-progress.js';
 
 const SVG_NS_VIEW = {
@@ -223,6 +224,7 @@ export class ScriptFindTrainer {
     }
     if (this.mistakes === 0) {
       ScriptProgress.missed(this.target);
+      Confusions.add(this.target, letter, 'script');
       this.queue = askAgain(this.queue, this.target);
     }
     this.mistakes += 1;

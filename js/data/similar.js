@@ -124,12 +124,27 @@ export function parseOwnPairs(text) {
   return { pairs, skipped };
 }
 
-/** The pairs on the screen: the built-in ones, then the grown-up's (one already built in is not shown twice). */
-export function allPairs(ownIds = []) {
+/** At most this many pairs noticed in other exercises are offered besides the built-in and the grown-up's. */
+export const SIMILAR_NOTICED_MAX = 4;
+
+/**
+ * The pairs on the screen: the built-in ones, then the grown-up's, then the ones the child mixed up in other
+ * exercises (`noticedIds`, most first; `noticed: true`). A pair is not shown twice; a noticed pair already on the
+ * screen is marked, not added.
+ */
+export function allPairs(ownIds = [], noticedIds = []) {
   const list = [...SIMILAR_PAIRS];
+  const same = (p) => (q) => q.id === p.id || q.id === [...p.id].reverse().join('');
   for (const id of ownIds) {
     const p = ownPair(id[0], id[1]);
-    if (!list.some((q) => q.id === p.id)) list.push(p);
+    if (!list.some(same(p))) list.push(p);
+  }
+  let added = 0;
+  for (const id of noticedIds) {
+    const p = ownPair(id[0], id[1]);
+    const at = list.findIndex(same(p));
+    if (at >= 0) list[at] = { ...list[at], noticed: true };
+    else if (added < SIMILAR_NOTICED_MAX) { list.push({ ...p, own: false, noticed: true }); added += 1; }
   }
   return list;
 }
