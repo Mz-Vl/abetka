@@ -543,6 +543,31 @@ tests/e2e/            Playwright: navigation, exercises, guided order, lessons a
 tests/golden/         geometry baseline captured from the old single-file version
 ```
 
+## «Заняття на 5 хвилин»
+
+A short session for each day, on the home screen: a card «☀️ Заняття на 5 хвилин» with up to four steps, each with
+why it is there, and «▶ Почати заняття». The steps, in this order:
+
+1. **Two letters the child mixes up** («Схожі літери»): a pair mixed up in «Писані літери» or «Письмо» (and not
+   practised today), else a pair still mixed up in «Схожі літери» (at least 3 mistakes, a third of the answers or more).
+2. **A letter**: one started and not finished; else the learned letter not practised for the longest (3 days or more);
+   else the next new one.
+3. **Reading**, once two letters are learned: syllables (under 50 read), then «Драбинка» (under 30 words), then sentences.
+4. **Maths**: a task that is hard (5+ solved, under 60 % at the first try); else the one not practised for the longest;
+   a child new to maths starts with «Лічба».
+
+While the session runs, an exercise that is one of its steps has a bar under the header, «☀️ Заняття 1 з 4 · …»
+(a letter's step: on all its screens). When the step is done the bar offers «Далі: …», after the last one
+«🎉 На сьогодні все!»; «✕» leaves the session (the plan of the day stays).
+
+**No hooks in the exercises.** Each store already counts what was done; `js/data/daily-session.js` (pure,
+unit-tested) turns a snapshot of them into one number per thing (`letter:О` — traces of both forms,
+`pair:ин` — answers, `read:syllables`, `math:examples` — solved…). The day a number grew is the day that thing was
+practised (that is how «not practised for a while» is known), and a step is done when its number grew by enough since
+the session began: 5 answers in «Схожі літери», 2 traces of a letter, 5 syllables, 3 words, 2 sentences, 5 maths tasks.
+`js/state/daily-session.js` keeps the numbers, those days and today's plan (`abetka-daily-v1`); a new day makes a new
+plan. «Скинути прогрес» clears it too.
+
 ## For parents: the child's progress
 
 `#/stats` («Успіхи дитини», from «Батькам» → «📊 Відкрити» or «Твої успіхи» → «📊 Для батьків») shows what the

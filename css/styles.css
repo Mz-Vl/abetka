@@ -515,6 +515,29 @@ b.legend-count { color: #3a1f00; background: #ffb340; border-radius: 50%; font-s
 .lesson-banner-info { flex-basis: 100%; font-size: 13px; font-weight: 600; color: var(--success-text); }
 .lesson-banner-info:empty { display: none; }
 
+/* «Заняття на 5 хвилин»: the card on the home screen and the bar above a step of the session */
+.daily-card { background: var(--accent-light); border-color: var(--accent); display: flex; flex-direction: column; gap: 10px; }
+.daily-card-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.daily-card-title { flex: 1 1 200px; margin: 0; font-size: 19px; font-weight: 700; color: var(--accent-text); }
+.daily-card-progress { font-size: 14px; font-weight: 700; color: var(--accent-text); }
+.daily-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.daily-step { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 12px; background: var(--glass-card); color: var(--text-main); }
+.daily-step-icon { font-size: 22px; width: 28px; text-align: center; flex: none; }
+.daily-step-text { display: flex; flex-direction: column; min-width: 0; }
+.daily-step-text b { font-size: 15px; }
+.daily-step-text small { font-size: 13px; color: var(--text-muted); }
+.daily-step.is-done .daily-step-text b { text-decoration: line-through; text-decoration-thickness: 2px; }
+.daily-card #btn-daily-start { align-self: center; }
+.daily-bar {
+  position: sticky; top: calc(var(--app-bar-h, 60px) + 4px); z-index: 6;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; padding: 6px 8px 6px 12px;
+  background: var(--accent-light); border: 2px solid var(--accent); border-radius: var(--radius-md); color: var(--accent-text);
+}
+.daily-bar[hidden] { display: none; }
+.daily-bar-title-wrap { flex: 1 1 160px; min-width: 0; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.daily-bar .icon-btn { background: var(--glass-card); }
+.daily-bar.is-done { border-style: solid; box-shadow: 0 0 0 3px var(--accent-soft); }
+
 /* the steps of a lesson: «📚 Урок: 2 з 5» and a chip for each, above the exercise */
 .lesson-steps {
   display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px;
