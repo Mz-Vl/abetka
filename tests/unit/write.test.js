@@ -120,8 +120,13 @@ describe('«Письмо»: syllables and words', () => {
 
   it('the grown-up sees the syllables and words written at the first try', () => {
     const s = parentStats({ write: { items: { syllables: { right: 4, wrong: 1 }, words: { right: 2, wrong: 0 } } } });
-    expect(s.write).toMatchObject({ syllables: 4, words: 2, tried: true });
+    expect(s.write).toMatchObject({ syllables: 4, words: 2, tried: true, triedLetters: false, triedSyllables: true, triedWords: true });
     expect(s.empty).toBe(false);
+  });
+
+  it('a word written, but never at the first try, is tried (0 at the first try), not «not tried»', () => {
+    const s = parentStats({ write: { items: { words: { right: 0, wrong: 2 } } } });
+    expect(s.write).toMatchObject({ words: 0, triedWords: true, triedSyllables: false, triedLetters: false });
   });
 });
 

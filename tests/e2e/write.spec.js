@@ -153,7 +153,7 @@ test.describe('Letters: «Письмо» — write a printed letter by hand', ()
     await expect(sheet(page)).not.toHaveAttribute('data-result', 'ok');
     await expect(hint(page)).not.toContainText('Так!');
     // the grown-up sees the mirrored letter only after it happens again
-    await expect(await statsRow(page, 'Письмо', 'Пише дзеркально')).toHaveText('—');
+    await expect(await statsRow(page, 'Письмо', 'Пише дзеркально')).toHaveCount(0);
   });
 
   test('by ear: the letter is only said; a wrong try does not name it; «💡 Підказка» shows it', async ({ page }) => {

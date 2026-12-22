@@ -561,6 +561,10 @@ app already keeps in this browser — nothing leaves the device. `js/data/parent
   оцінює себе»: «😊 4 · 💪 1» by exercise, only those answered), script letters, «Схожі літери» (each pair practised:
   right, mistakes, rounds, ⚠️ when still mixed up; «В інших вправах»: the pairs mixed up elsewhere, with how often)
   and maths.
+- **No rows of «—» or «0»:** an exercise not tried yet is named once under its list («Ще не пробували: Речення,
+  Чистомовки.»); a row with nothing to tell (no letter mixed up, no round finished) is left out; a section with
+  nothing done is not drawn and is named in «Ще не пробували» at the end. «Письмо» tells tried from not tried: words
+  written but never at the first try show «0 слів», not «not tried».
 
 ## Look: the magnetic board
 

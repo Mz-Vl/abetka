@@ -66,7 +66,7 @@ test.describe('for parents: the child’s progress (#/stats)', () => {
     ]);
     // tips, then the big numbers, then each section
     expect(await page.locator('#stats-body > *').evaluateAll((els) => els.map((e) => e.querySelector('h2')?.textContent || e.className)))
-      .toEqual(['Що варто зробити', 'stats-tiles', 'Літери', 'Читання', 'Писані літери', 'Письмо', 'Математика']);
+      .toEqual(['Що варто зробити', 'stats-tiles', 'Літери', 'Читання', 'Писані літери', 'Математика', 'Ще не пробували']);
     await expect(page.locator('.stats-tile')).toHaveText(['2/33літер вивчено', '64склади прочитано', '7слів прочитано', '20задач з математики']);
     // the letters as on the home screen: status and count, and they open the letter
     const chips = page.locator('.stats-letters .letter-chip-btn');
@@ -74,14 +74,20 @@ test.describe('for parents: the child’s progress (#/stats)', () => {
     await expect(chips.first()).toHaveAccessibleName('Літера А, пройдено, написано 3 рази');
     await expect(page.locator('.stats-letters .progress-partial')).toHaveText(['О']);
     await expect(row(page, 'stats-reading-title', 'Склади')).toHaveText('64 склади');
-    await expect(row(page, 'stats-reading-title', 'Речення')).toHaveText('0 речень');
+    // what is not tried yet is named once under the list, not a row of «0» or «—»
+    await expect(row(page, 'stats-reading-title', 'Речення')).toHaveCount(0);
+    await expect(page.locator('section[aria-labelledby="stats-reading-title"] .stats-untried')).toHaveText('Ще не пробували: Речення.');
     await expect(row(page, 'stats-reading-title', 'Чистомовки')).toHaveText('1 з 90');
     await expect(row(page, 'stats-script-title', 'Знайдено з першої спроби')).toHaveText('4 рази');
     await expect(row(page, 'stats-script-title', 'Плутає')).toHaveText('Д');
     await expect(row(page, 'stats-math-title', 'Цифри написано')).toHaveText('1 з 10');
     await expect(row(page, 'stats-math-title', 'Числовий промінь')).toHaveText('6 прикладів');
     await expect(row(page, 'stats-math-title', 'Приклади')).toHaveText('розв’язано 20 · з першої спроби 45 % · підряд без помилок 4');
-    await expect(row(page, 'stats-math-title', 'Порівняння')).toHaveText('—');
+    await expect(row(page, 'stats-math-title', 'Порівняння')).toHaveCount(0);
+    await expect(page.locator('section[aria-labelledby="stats-math-title"] .stats-untried')).toContainText('Порівняння');
+    // a section with nothing done is not drawn; it is named at the end
+    await expect(page.locator('section[aria-labelledby="stats-untried-title"]')).toContainText('Письмо — коли дитина спробує');
+    await expect(page.locator('.stats-list dd', { hasText: /^—$/ })).toHaveCount(0);
     await expect(row(page, 'stats-math-title', 'Таблиця Шульте 1–16')).toHaveText('3 рази · найкраще 42 с');
     await chips.first().click();
     await expect(page).toHaveURL(/#\/letter\//);
