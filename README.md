@@ -576,6 +576,11 @@ All colours are tokens in `:root` of `css/styles.css`; the red and green there a
 than the magnets in the design so text on them stays at WCAG AA. The fonts live in `css/fonts/`,
 so the site works offline and never calls a font service.
 
+**The exercise's settings are folded** («Письмо», «Писані літери», «Таблиця Шульте»): one dashed line names them,
+«⚙️ Літери · А · А–Я · 👀 Бачу ▾», and a tap opens the switches. The line names the pressed button of each group
+shown for this mode and follows every change (`js/ui/settings-fold.js`), so the task and the sheet come first on a
+child's screen.
+
 In «Склади» the syllable is a row of magnets: white tiles with a dark letter that fill with the
 letter's colour under the finger (the letter on the colour turns white). The letters the syllables
 come from are small magnets too; in the letter picker a letter that is off the board is a dashed tile.

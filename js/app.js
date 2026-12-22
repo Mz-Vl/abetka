@@ -57,6 +57,7 @@ import { STEPS, digitHref, letterHref, navigate, parseHash, readWithHref, screen
 import { SECTIONS, sectionOf, pageTitle, tabOf } from './ui/sections.js';
 import { applyTheme } from './ui/theme.js';
 import { setupOffline } from './ui/offline.js';
+import { setupSettingsFold } from './ui/settings-fold.js';
 
 const STEP_TITLES = { upper: 'Велика', lower: 'Маленька', forms: 'Порівняй', game: 'Гра', words: 'Слова' };
 const isKnownLetter = (ch) => Boolean(ALPHABET_DATA[ch]);
@@ -66,6 +67,7 @@ const letterName = (ch) => (ch === 'Ь' ? 'знак «Ь»' : `літера «${
 const app = { screen: null, letter: 'А', step: 'upper', digit: '1', lineFromExample: false, readingLesson: false, tongueLesson: false, writeLesson: false };
 applyTheme(Settings.get('theme'));
 setupOffline(document.getElementById('offline-status'));
+setupSettingsFold();
 
 // ---------- Exercises ----------
 const upperTrainer = new LetterTrainerController(1, app.letter, 'uppercase');

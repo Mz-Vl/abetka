@@ -1125,6 +1125,18 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .schulte-grid.solved .schulte-cell { color: #fff; background: var(--success); border-color: var(--success); }
 
 /* 9h. LETTERS: «Знайди писану літеру» — the whole script alphabet in a table; the asked letter stays in sight */
+/* the exercise's settings, folded into one line for the grown-up: «⚙️ Літери · А · А–Я · 👀 Бачу ▾» */
+.ex-settings { margin: 4px auto 6px; max-width: 640px; text-align: center; }
+.ex-settings-line {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 36px; padding: 4px 12px; cursor: pointer; list-style: none;
+  border: 2px dashed var(--board-frame); border-radius: 999px; background: var(--paper-card); color: var(--paper-ink);
+  font-size: 14px; font-weight: 700; line-height: 1.2;
+}
+.ex-settings-line::-webkit-details-marker { display: none; }
+.ex-settings-line::after { content: '▾'; font-size: 12px; transition: transform .2s; }
+.ex-settings[open] > .ex-settings-line::after { transform: rotate(180deg); }
+.ex-settings-sum { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ex-settings-line:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 .sf-modes { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 8px; margin: 8px 0 6px; }
 .sf-modes .segmented-btn { padding: 5px 12px; }
 /* sticks right under the header (--app-bar-h, set from app.js): the target, its sound, the count and the answer */

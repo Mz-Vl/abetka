@@ -1,5 +1,5 @@
 import { expect, settled, test } from './fixtures.js';
-import { spoken, statsRow, stubSpeech } from './helpers.js';
+import { spoken, statsRow, stubSpeech, settings } from './helpers.js';
 
 const WRITE = '/#/write';
 
@@ -23,6 +23,14 @@ const strokesOf = (page, letter, caseKey) => page.evaluate(async ([l, c]) => {
 
 /** Writes strokes on the sheet with the mouse: sheet units → screen, a dot as a tap. */
 async function write(page, strokes) {
+  // the page scrolls to the task after a mode switch or a save: draw once the sheet stands still
+  const top = () => sheet(page).evaluate((svg) => Math.round(svg.getBoundingClientRect().top));
+  for (let i = 0, last = await top(); i < 40; i++) {
+    await page.waitForTimeout(50);
+    const now = await top();
+    if (now === last) break;
+    last = now;
+  }
   const toScreen = await sheet(page).evaluate((svg, all) => {
     const ctm = svg.getScreenCTM();
     return all.map((s) => s.map(([x, y]) => { const p = new DOMPoint(x, y).matrixTransform(ctm); return [p.x, p.y]; }));
@@ -160,8 +168,8 @@ test.describe('Letters: «Письмо» — write a printed letter by hand', ()
     await page.goto(WRITE);
     const peek = page.getByRole('button', { name: 'Підказка' });
     await expect(peek).toBeHidden();
-    await page.getByRole('button', { name: '👂 На слух' }).click();
-    await expect(page.getByRole('button', { name: '👂 На слух' })).toHaveAttribute('aria-pressed', 'true');
+    await (await settings(page)).getByRole('button', { name: '👂 На слух' }).click();
+    await expect((await settings(page)).getByRole('button', { name: '👂 На слух' })).toHaveAttribute('aria-pressed', 'true');
     // the same task, the letter hidden: a question mark, and nothing on the page names it
     await expect(target(page)).toHaveText('?');
     await expect(target(page)).toHaveAttribute('aria-label', 'Послухай і напиши велику літеру');
@@ -202,7 +210,7 @@ test.describe('Letters: «Письмо» — write a printed letter by hand', ()
 
   test('by ear: after two wrong tries the model shows, and with it the letter', async ({ page }) => {
     await page.goto(WRITE);
-    await page.getByRole('button', { name: '👂 На слух' }).click();
+    await (await settings(page)).getByRole('button', { name: '👂 На слух' }).click();
     for (let i = 0; i < 2; i++) { await write(page, ring); await done(page).click(); }
     await expect(sheet(page).locator('.wr-model path')).toHaveCount(3);
     await expect(target(page)).toHaveText('А');
@@ -223,14 +231,14 @@ test.describe('Letters: «Письмо» — write a printed letter by hand', ()
 
   test('small letters, or both by turns; the choice is kept', async ({ page }) => {
     await page.goto(WRITE);
-    await page.getByRole('button', { name: 'а', exact: true }).click();
+    await (await settings(page)).getByRole('button', { name: 'а', exact: true }).click();
     await expect(target(page)).toHaveText('а');
     await expect(page.locator('#wr-count')).toHaveText('0 / 33');
     await expect.poll(() => spoken(page)).toContain('Напиши маленьку букву А.');
     await write(page, await strokesOf(page, 'А', 'lower'));
     await done(page).click();
     await expect(hint(page)).toHaveText('Так! Це «а» ⭐');
-    await page.getByRole('button', { name: 'Аа', exact: true }).click();
+    await (await settings(page)).getByRole('button', { name: 'Аа', exact: true }).click();
     await expect(target(page)).toHaveText('А');
     await expect(page.locator('#wr-count')).toHaveText('0 / 66');
     await write(page, await strokesOf(page, 'А', 'upper'));
@@ -238,7 +246,7 @@ test.describe('Letters: «Письмо» — write a printed letter by hand', ()
     await page.clock.runFor(1700);
     await expect(target(page)).toHaveText('а');
     await page.reload();
-    await expect(page.getByRole('button', { name: 'Аа', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect((await settings(page)).getByRole('button', { name: 'Аа', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#wr-count')).toHaveText('0 / 66');
   });
 
@@ -249,8 +257,8 @@ test.describe('Letters: «Письмо» — write a printed letter by hand', ()
       Math.random = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
     });
     await page.goto(WRITE);
-    await page.getByRole('button', { name: '🔀 Перемішати' }).click();
-    await expect(page.getByRole('button', { name: '🔀 Перемішати' })).toHaveAttribute('aria-pressed', 'true');
+    await (await settings(page)).getByRole('button', { name: '🔀 Перемішати' }).click();
+    await expect((await settings(page)).getByRole('button', { name: '🔀 Перемішати' })).toHaveAttribute('aria-pressed', 'true');
     // 33 letters in a shuffled order: the first few are hardly «А Б В»
     const seen = [];
     for (let i = 0; i < 3; i++) {
@@ -277,8 +285,8 @@ const cells = (page) => sheet(page).locator('.wr-marks rect');
 test.describe('«Письмо»: syllables and words, a letter in each cell', () => {
   test('syllables: a cell for each letter, small letters only; written well → the next one', async ({ page }) => {
     await page.goto(WRITE);
-    await page.getByRole('button', { name: 'Склади', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Склади', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await (await settings(page)).getByRole('button', { name: 'Склади', exact: true }).click();
+    await expect((await settings(page)).getByRole('button', { name: 'Склади', exact: true })).toHaveAttribute('aria-pressed', 'true');
     // capitals and the order are for single letters
     await expect(page.locator('#wr-letter-modes')).toBeHidden();
     await expect(page.locator('#wr-count')).toHaveText('0 / 5');
@@ -298,14 +306,14 @@ test.describe('«Письмо»: syllables and words, a letter in each cell', ()
     await expect(await statsRow(page, 'Письмо', 'Склади з першої спроби')).toHaveText('1 склад');
     // back to letters: the letter modes are there again
     await page.goto(WRITE);
-    await page.getByRole('button', { name: 'Літери', exact: true }).click();
+    await (await settings(page)).getByRole('button', { name: 'Літери', exact: true }).click();
     await expect(page.locator('#wr-letter-modes')).toBeVisible();
     await expect(sheet(page)).toHaveAttribute('data-cells', '1');
   });
 
   test('words: an empty cell and a wrong letter are marked; the right ones stay, only the marked ones are written again', async ({ page }) => {
     await page.goto(WRITE);
-    await page.getByRole('button', { name: 'Слова', exact: true }).click();
+    await (await settings(page)).getByRole('button', { name: 'Слова', exact: true }).click();
     const text = await target(page).textContent();
     const n = [...text].length;
     expect(n).toBeGreaterThanOrEqual(3);
@@ -338,8 +346,8 @@ test.describe('«Письмо»: syllables and words, a letter in each cell', ()
 
   test('words by ear: only «Послухай і напиши слово»; the hint shows the word', async ({ page }) => {
     await page.goto(WRITE);
-    await page.getByRole('button', { name: 'Слова', exact: true }).click();
-    await page.getByRole('button', { name: '👂 На слух' }).click();
+    await (await settings(page)).getByRole('button', { name: 'Слова', exact: true }).click();
+    await (await settings(page)).getByRole('button', { name: '👂 На слух' }).click();
     await expect(target(page)).toHaveText('?');
     await expect(target(page)).toHaveAttribute('aria-label', 'Послухай і напиши слово');
     // the sheet has as many cells as the word has letters: the child counts the sounds
@@ -356,7 +364,7 @@ test.describe('«Письмо»: syllables and words, a letter in each cell', ()
     // the choice is kept
     await page.goto(WRITE);
     await page.reload();
-    await expect(page.getByRole('button', { name: 'Слова', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect((await settings(page)).getByRole('button', { name: 'Слова', exact: true })).toHaveAttribute('aria-pressed', 'true');
   });
 });
 
@@ -364,7 +372,7 @@ test.describe('«Письмо»: the grown-up\'s own words («Свої»)', () =
   test('empty at first: the usual words meanwhile; saved words are written, what does not fit is told, the list is kept', async ({ page }) => {
     await page.goto(WRITE);
     await expect(page.locator('#wr-own')).toBeHidden();
-    await page.getByRole('button', { name: 'Свої', exact: true }).click();
+    await (await settings(page)).getByRole('button', { name: 'Свої', exact: true }).click();
     await expect(page.locator('#wr-own')).toBeVisible();
     await expect(page.locator('#wr-letter-modes')).toBeHidden();
     await expect(page.locator('#wr-own-count')).toHaveText('Список порожній');
@@ -389,10 +397,10 @@ test.describe('«Письмо»: the grown-up\'s own words («Свої»)', () =
     await expect(target(page)).toHaveText(text === 'кіт' ? 'ліс' : 'кіт');
 
     await page.reload();
-    await expect(page.getByRole('button', { name: 'Свої', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect((await settings(page)).getByRole('button', { name: 'Свої', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByLabel('Свої слова для письма')).toHaveValue('кіт ліс');
     await expect(page.locator('#wr-own-status')).toBeHidden();
-    await page.getByRole('button', { name: 'Літери', exact: true }).click();
+    await (await settings(page)).getByRole('button', { name: 'Літери', exact: true }).click();
     await expect(page.locator('#wr-own')).toBeHidden();
   });
 });
@@ -518,7 +526,7 @@ test.describe('«Письмо» as a lesson step («Напиши»)', () => {
     await expect(page).toHaveURL(/#\/reading\/dictation\/lesson$/);
     // the usual «Письмо» again: its modes and its own round
     await page.goto('/#/write');
-    await expect(page.locator('[data-wr-kind="letters"]')).toBeVisible();
+    await expect((await settings(page)).locator('[data-wr-kind="letters"]')).toBeVisible();
     await expect(page.locator('#wr-count')).toHaveText('0 / 33');
     await expect(page.locator('#btn-next-wr')).toBeHidden();
     await expect(page.locator('#btn-next-wr')).toHaveText('🔁 Ще раз');
@@ -545,11 +553,11 @@ test.describe('«Письмо»: a free line («Рядок») for syllables and 
     await page.goto(WRITE);
     // letters only have one sheet: no choice there
     await expect(page.locator('#wr-line-modes')).toBeHidden();
-    await page.getByRole('button', { name: 'Слова', exact: true }).click();
+    await (await settings(page)).getByRole('button', { name: 'Слова', exact: true }).click();
     await expect(page.locator('#wr-line-modes')).toBeVisible();
-    await expect(page.getByRole('button', { name: '▦ Клітинки' })).toHaveAttribute('aria-pressed', 'true');
-    await page.getByRole('button', { name: '➖ Рядок' }).click();
-    await expect(page.getByRole('button', { name: '➖ Рядок' })).toHaveAttribute('aria-pressed', 'true');
+    await expect((await settings(page)).getByRole('button', { name: '▦ Клітинки' })).toHaveAttribute('aria-pressed', 'true');
+    await (await settings(page)).getByRole('button', { name: '➖ Рядок' }).click();
+    await expect((await settings(page)).getByRole('button', { name: '➖ Рядок' })).toHaveAttribute('aria-pressed', 'true');
     await expect(sheet(page)).toHaveAttribute('data-line', 'true');
     await expect(sheet(page).locator('.wr-cell-line')).toHaveCount(0);
     const text = await target(page).textContent();
@@ -561,7 +569,7 @@ test.describe('«Письмо»: a free line («Рядок») for syllables and 
     await expect(cells(page).and(page.locator('.wr-cell-ok'))).toHaveCount([...text].length);
     // kept after a reload
     await page.reload();
-    await expect(page.getByRole('button', { name: '➖ Рядок' })).toHaveAttribute('aria-pressed', 'true');
+    await expect((await settings(page)).getByRole('button', { name: '➖ Рядок' })).toHaveAttribute('aria-pressed', 'true');
     await expect(sheet(page)).toHaveAttribute('data-line', 'true');
   });
 
