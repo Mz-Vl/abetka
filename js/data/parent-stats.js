@@ -98,6 +98,10 @@ export function parentStats(snapshot = {}) {
     tried: writeLetters.some((e) => e.right || e.wrong) || Object.values(items).some((e) => e.right || e.wrong),
     syllables: items.syllables.right,
     words: items.words.right,
+    // what the child has tried at all (written at the first try or not): «0 слів з першої спроби» is not «not tried»
+    triedLetters: writeLetters.some((e) => e.right || e.wrong),
+    triedSyllables: Boolean(items.syllables.right || items.syllables.wrong),
+    triedWords: Boolean(items.words.right || items.words.wrong),
     rounds: sane(w.rounds),
     written: writeLetters.reduce((sum, e) => sum + e.right, 0),
     hard: writeLetters

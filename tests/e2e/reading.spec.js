@@ -88,7 +88,9 @@ test.describe('reading: blending two sounds', () => {
     await expect(hint(page)).toHaveText('Повільніше — щоб устигнути протягнути «мммааа».');
     await expect.poll(() => lastSaid(page)).toBe('Повільніше.');
     await expect(page.locator('#blend-track')).toHaveAttribute('aria-valuenow', '0');
-    await expect(await statsRow(page, 'Читання', 'Склади')).toHaveText('0 складів');
+    // nothing read yet: no «0 складів» row, «Читання» is among what is not tried yet
+    await expect(await statsRow(page, 'Читання', 'Склади')).toHaveCount(0);
+    await expect(page.locator('section[aria-labelledby="stats-untried-title"]')).toContainText('Читання');
   });
 
   test('a tap far along the path or «Далі» before reading does not read the syllable', async ({ page }) => {

@@ -23,16 +23,32 @@ export function renderParentStats(root, stats, { letterChip }) {
     root.append(s);
     return s;
   };
-  const list = (rows) => {
+  // A row's value: text to show; null — the exercise is not tried yet (named once, under the list, not a row of «—»);
+  // false — nothing to tell (no letter mixed up, no record yet), the row is left out. A section with nothing to show
+  // is not drawn at all; its name goes to «Ще не пробували» at the end of the page.
+  const untriedSections = [];
+  const list = (s, rows) => {
+    const shown = rows.filter(([, value]) => value);
+    const untried = rows.filter(([, value]) => value === null).map(([name]) => name);
+    if (!shown.length) {
+      untriedSections.push(s.querySelector('.stats-title').textContent);
+      s.remove();
+      return;
+    }
     const dl = el('dl', 'stat-list stats-list');
-    for (const [name, value] of rows) {
+    for (const [name, value] of shown) {
       const row = el('div');
       row.append(el('dt', '', name), el('dd', '', value));
       dl.append(row);
     }
-    return dl;
+    s.append(dl);
+    if (untried.length) s.append(el('p', 'stats-note stats-untried', `Ще не пробували: ${untried.join(', ')}.`));
   };
   const n = (x, forms) => `${numberUk(x)} ${pluralUk(x, forms)}`;
+  /** A count: null (not tried) while it is 0. */
+  const tried = (x, forms) => (x ? n(x, forms) : null);
+  /** A count that is only worth a row once it is there (a round finished, a letter found). */
+  const some = (x, forms) => (x ? n(x, forms) : false);
 
   if (stats.empty) {
     const p = el('p', 'stats-empty', 'Поки що немає даних: дитина ще не пройшла жодної вправи. ');
@@ -70,52 +86,60 @@ export function renderParentStats(root, stats, { letterChip }) {
   letters.append(grid);
 
   const reading = section('Читання', 'stats-reading-title');
-  reading.append(list([
-    ['Склади', n(stats.reading.syllables, ['склад', 'склади', 'складів'])],
-    ['Слова', n(stats.reading.words, ['слово', 'слова', 'слів'])],
-    ['Речення', n(stats.reading.sentences, ['речення', 'речення', 'речень'])],
-    ['Чистомовки', `${stats.tongue.done} з ${stats.tongue.total}`],
-  ]));
+  list(reading, [
+    ['Склади', tried(stats.reading.syllables, ['склад', 'склади', 'складів'])],
+    ['Слова', tried(stats.reading.words, ['слово', 'слова', 'слів'])],
+    ['Речення', tried(stats.reading.sentences, ['речення', 'речення', 'речень'])],
+    ['Чистомовки', stats.tongue.done ? `${stats.tongue.done} з ${stats.tongue.total}` : null],
+  ]);
 
   if (stats.selfCheck.length) {
     const self = section('Як дитина оцінює себе', 'stats-self-title');
     self.append(el('p', 'stats-note', 'Після кожного раунду читання дитина сама відповідає, як їй було: 😊 — «Легко», 💪 — «Ще тренуюся».'));
-    self.append(list(stats.selfCheck.map((e) => [e.name, `😊 ${e.easy} · 💪 ${e.practice}`])));
+    list(self, stats.selfCheck.map((e) => [e.name, `😊 ${e.easy} · 💪 ${e.practice}`]));
   }
 
   const script = section('Писані літери', 'stats-script-title');
-  script.append(list([
+  const scriptTried = stats.script.found || stats.script.rounds || stats.script.hard.length;
+  list(script, scriptTried ? [
     ['Знайдено з першої спроби', n(stats.script.found, ['раз', 'рази', 'разів'])],
-    ['Усі 33 літери пройдено', n(stats.script.rounds, ['раз', 'рази', 'разів'])],
-    ['Плутає', stats.script.hard.length ? joinUk(stats.script.hard) : '—'],
-  ]));
+    ['Усі 33 літери пройдено', some(stats.script.rounds, ['раз', 'рази', 'разів'])],
+    ['Плутає', stats.script.hard.length && joinUk(stats.script.hard)],
+  ] : []);
 
   const write = section('Письмо', 'stats-write-title');
-  write.append(list([
-    ['Написано з першої спроби', n(stats.write.written, ['раз', 'рази', 'разів'])],
-    ['Склади з першої спроби', n(stats.write.syllables, ['склад', 'склади', 'складів'])],
-    ['Слова з першої спроби', n(stats.write.words, ['слово', 'слова', 'слів'])],
-    ['Усі літери пройдено', n(stats.write.rounds, ['раз', 'рази', 'разів'])],
-    ['Важко написати', stats.write.hard.length ? joinUk(stats.write.hard) : '—'],
-    ['Пише дзеркально', stats.write.mirrored.length ? joinUk(stats.write.mirrored) : '—'],
-  ]));
+  const w = stats.write;
+  const writeTried = w.tried || w.written || w.rounds || w.hard.length || w.mirrored.length;
+  list(write, writeTried ? [
+    ['Написано з першої спроби', w.triedLetters ? n(w.written, ['раз', 'рази', 'разів']) : null],
+    ['Склади з першої спроби', w.triedSyllables ? n(w.syllables, ['склад', 'склади', 'складів']) : null],
+    ['Слова з першої спроби', w.triedWords ? n(w.words, ['слово', 'слова', 'слів']) : null],
+    ['Усі літери пройдено', some(w.rounds, ['раз', 'рази', 'разів'])],
+    ['Важко написати', w.hard.length && joinUk(w.hard)],
+    ['Пише дзеркально', w.mirrored.length && joinUk(w.mirrored)],
+  ] : []);
 
   if (stats.similar.pairs.length || stats.similar.noticed.length) {
     const similar = section('Схожі літери', 'stats-similar-title');
     similar.append(el('p', 'stats-note', '⚠️ — пара ще плутається; «В інших вправах» — літери, які дитина взяла одну за одну в «Писаних літерах» чи «Письмі».'));
-    similar.append(list([
+    list(similar, [
       ...stats.similar.pairs.map((e) => [e.label, `правильно ${e.right} · помилок ${e.wrong} · ${n(e.rounds, ['раунд', 'раунди', 'раундів'])}${e.hard ? ' ⚠️' : ''}`]),
-      ['В інших вправах', stats.similar.noticed.length ? stats.similar.noticed.map((e) => `${e.label} (${e.count})`).join(', ') : '—'],
-    ]));
+      ['В інших вправах', stats.similar.noticed.length && stats.similar.noticed.map((e) => `${e.label} (${e.count})`).join(', ')],
+    ]);
   }
 
   const math = section('Математика', 'stats-math-title');
-  math.append(list([
-    ['Цифри написано', `${stats.math.digits} з 10`],
-    ['Числовий промінь', n(stats.math.line, ['приклад', 'приклади', 'прикладів'])],
+  list(math, [
+    ['Цифри написано', stats.math.digits ? `${stats.math.digits} з 10` : null],
+    ['Числовий промінь', tried(stats.math.line, ['приклад', 'приклади', 'прикладів'])],
     ...stats.math.tasks.map((t) => [t.name, t.solved
       ? `розв’язано ${t.solved} · з першої спроби ${t.firstTryPct} % · підряд без помилок ${t.best}`
-      : '—']),
+      : null]),
     ...stats.math.schulte.map((s) => [`Таблиця Шульте ${s.label}`, `${n(s.done, ['раз', 'рази', 'разів'])} · найкраще ${timeText(s.best)}`]),
-  ]));
+  ]);
+
+  if (untriedSections.length) {
+    const rest = section('Ще не пробували', 'stats-untried-title');
+    rest.append(el('p', 'stats-note', `${untriedSections.join(', ')} — коли дитина спробує, тут з’являться її успіхи.`));
+  }
 }
