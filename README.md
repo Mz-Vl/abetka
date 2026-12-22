@@ -275,6 +275,10 @@ Tests: `tests/e2e/blend-source.spec.js`, `tests/e2e/own-add.spec.js`.
     it. Script letters are joined differently even where they look alike, so they are compared looser, and only the
     forms where the morph reads clearly have it. With reduced motion the letter changes at once.
   - **«➕ Свої пари (для дорослого)»:** up to 8 pairs of one's own («вд, тш»).
+  - **🔎 Pairs noticed in other exercises** (`js/state/confusions.js`, `abetka-confusions-v1`): «Писані літери» keeps
+    the letter tapped instead of the asked one, «Письмо» the letter a written one came out like (the recognizer's
+    «looks like another letter»), once a task. A pair met at least twice is marked 🔎 on its chip («Плутає в інших
+    вправах»); one not built in is added after the grown-up's (at most 4, most mixed up first).
   - Kept in `abetka-similar-v1`: per pair — right and wrong answers, rounds; a pair still mixed up (3+ mistakes, more than
     one for every three right) is marked ⚠️ on its chip. The home tile shows the right answers.
 - **Letters — «Письмо» (writing):** school asks for printed letters written by hand, so a child who can read script
@@ -545,11 +549,14 @@ app already keeps in this browser — nothing leaves the device. `js/data/parent
   script letters missed at least twice and more often than found (at most five, most missed first); a maths task with
   at least 5 solved and fewer than 60 % right at the first try; the next reading step (syllables once 5 letters are
   learned, words after 50 syllables, sentences after 30 words); чистомовки once 10 letters are learned and none was
-  said; an exercise where the child said «💪 Ще тренуюся» at least 3 times and more often than «😊 Легко». With
+  said; an exercise where the child said «💪 Ще тренуюся» at least 3 times and more often than «😊 Легко»; two letters
+  mixed up in «Писані літери» or «Письмо» and not yet trained in «Схожі літери»; a pair still mixed up there. With
   nothing to suggest: «Усе йде добре!». With nothing done yet: a note and a link to the first letter.
 - Then four big numbers (letters learned, syllables and words read, maths tasks solved), the 33 letters as on the home
   screen (status and count; a tap opens the letter), and lists for reading, the child's own answers («Як дитина
-  оцінює себе»: «😊 4 · 💪 1» by exercise, only those answered), script letters and maths.
+  оцінює себе»: «😊 4 · 💪 1» by exercise, only those answered), script letters, «Схожі літери» (each pair practised:
+  right, mistakes, rounds, ⚠️ when still mixed up; «В інших вправах»: the pairs mixed up elsewhere, with how often)
+  and maths.
 
 ## Look: the magnetic board
 

@@ -90,7 +90,7 @@ export function morphSvg(letter, other, caseKey, form, { view = VIEW.both, near 
  * which one is on the screen. The grown-up can add pairs of their own.
  */
 export class SimilarTrainer {
-  constructor({ rnd = Math.random, pairId, ownIds = () => [], saveOwnIds = () => {} } = {}) {
+  constructor({ rnd = Math.random, pairId, ownIds = () => [], saveOwnIds = () => {}, noticedIds = () => [] } = {}) {
     this.pairsEl = document.getElementById('sim-pairs');
     this.introEl = document.getElementById('sim-intro');
     this.compareEl = document.getElementById('sim-compare');
@@ -109,6 +109,7 @@ export class SimilarTrainer {
     this.ownStatus = document.getElementById('sim-own-status');
     this.rnd = rnd;
     this.ownIds = ownIds;
+    this.noticedIds = noticedIds;
     this.saveOwnIds = saveOwnIds;
     this.pairId = pairId;
     this.timers = new Set();
@@ -127,7 +128,7 @@ export class SimilarTrainer {
     this.introEl.addEventListener('toggle', () => { if (this.introEl.open) SimilarProgress.markSeen(this.pair.id); });
   }
 
-  get pairs() { return allPairs(this.ownIds()); }
+  get pairs() { return allPairs(this.ownIds(), this.noticedIds()); }
 
   get pair() { return this.pairs.find((p) => p.id === this.pairId) || this.pairs[0]; }
 
@@ -148,8 +149,10 @@ export class SimilarTrainer {
       b.className = 'segmented-btn sim-pair';
       b.dataset.pair = p.id;
       const hard = SimilarProgress.hard(p.id);
-      b.textContent = `${pairLabel(p)}${hard ? ' ⚠️' : ''}`;
-      if (hard) b.title = 'Ще плутається';
+      // ⚠️ still mixed up here; 🔎 mixed up in «Писані літери» or «Письмо»
+      b.textContent = `${pairLabel(p)}${hard ? ' ⚠️' : ''}${p.noticed ? ' 🔎' : ''}`;
+      b.title = [hard && 'Ще плутається', p.noticed && 'Плутає в інших вправах'].filter(Boolean).join('. ');
+      if (!b.title) b.removeAttribute('title');
       b.setAttribute('aria-pressed', String(p.id === this.pair.id));
       b.addEventListener('click', () => {
         if (!this.setPair(p.id)) return;

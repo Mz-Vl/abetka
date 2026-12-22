@@ -64,6 +64,18 @@ test.describe('Letters: «Письмо» — write a printed letter by hand', ()
     await expect(page.getByRole('button', { name: 'Назад' })).toBeDisabled();
   });
 
+  test('a letter that comes out like another one is kept as a pair for «Схожі літери», once a task', async ({ page }) => {
+    await page.goto(WRITE);
+    await expect(target(page)).toHaveText('А');
+    await write(page, await strokesOf(page, 'Л', 'upper'));
+    await done(page).click();
+    await expect(sheet(page)).toHaveAttribute('data-result', 'other');
+    await write(page, await strokesOf(page, 'Л', 'upper'));
+    await done(page).click();
+    const pairs = await page.evaluate(() => JSON.parse(localStorage.getItem('abetka-confusions-v1')).pairs);
+    expect(pairs).toEqual({ ал: { script: 0, write: 1 } });
+  });
+
   test('a letter written well: green, praised, counted; the next one comes on its own', async ({ page }) => {
     await page.goto(WRITE);
     await write(page, await strokesOf(page, 'А', 'upper'));

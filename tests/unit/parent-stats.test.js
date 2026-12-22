@@ -120,3 +120,29 @@ describe('parent stats', () => {
     expect(joinUk(['Б', 'В', 'Г'])).toBe('Б, В і Г');
   });
 });
+
+describe('«Схожі літери» for the grown-up', () => {
+  it('the pairs practised, the ones still mixed up, the ones mixed up elsewhere; a tip for each', () => {
+    const s = parentStats({
+      similar: {
+        pairs: { ин: { right: 4, wrong: 3, rounds: 1 }, бд: { right: 9, wrong: 1, rounds: 1 }, шщ: { right: 0, wrong: 0, rounds: 0 }, xy: { right: 1 } },
+        noticed: [{ id: 'ин', count: 4 }, { id: 'тш', count: 2 }, { id: 'zz', count: 2 }],
+      },
+    });
+    expect(s.empty).toBe(false);
+    expect(s.similar.pairs.map((e) => [e.label, e.hard])).toEqual([['и · н', true], ['б · д', false]]);
+    expect(s.similar.hard).toEqual(['и · н']);
+    expect(s.similar.noticed).toEqual([
+      { id: 'ин', label: 'и · н', count: 4, trained: true },
+      { id: 'тш', label: 'т · ш', count: 2, trained: false },
+    ]);
+    expect(s.tips).toContain('Дитина плутає літери «т · ш» у «Писаних літерах» чи «Письмі». Потренуйте їх у «Схожих літерах» — там ці пари позначено 🔎.');
+    expect(s.tips).toContain('У «Схожих літерах» ще плутаються «и · н». Відкрийте «👀 Чим відрізняються» й покажіть «перетворення» разом.');
+  });
+
+  it('nothing in «Схожі літери» is no data and no tip', () => {
+    const s = parentStats({ similar: { pairs: {}, noticed: [] } });
+    expect(s.empty).toBe(true);
+    expect(s.similar).toEqual({ pairs: [], hard: [], noticed: [] });
+  });
+});

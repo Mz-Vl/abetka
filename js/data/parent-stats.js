@@ -13,6 +13,8 @@ import { SELF_CHECK_EXERCISES, cleanSelfCheck } from './self-check.js';
  *   write: { letters: { "Д": { right, wrong, mirror }, "д": … }, rounds,  // WriteProgress: «М» and «м» apart
  *            items: { syllables: { right, wrong }, words: { right, wrong } } },
  *   tongue: { done, total },                                            // TongueProgress: rhymes said / all rhymes
+ *   similar: { pairs: { "ин": { right, wrong, rounds } },                // SimilarProgress («Схожі літери»)
+ *              noticed: [{ id: "ин", count }] },                         // Confusions: mixed up elsewhere, most first
  *   selfCheck: { ladder: { easy, practice } },                           // SelfCheck: the child's own answers
  *   math: { digits: { "3": times }, line, examples, compare, bonds: { solved, firstTry, best }, schulte: { key: { done, best } } },
  * }
@@ -40,6 +42,11 @@ export const MIN_SCRIPT_MISSES = 2;
 export const MIN_WRITE_MISSES = 2;
 /** A letter is «written the other way round» after this many mirrored tries. */
 export const MIN_MIRRORS = 2;
+/** A pair of «Схожі літери» is still mixed up after this many mistakes, when more than one for every three right. */
+export const MIN_SIMILAR_WRONG = 3;
+
+/** A pair's id as the grown-up reads it: «и · н». */
+const pairText = (id) => [...id].join(' · ');
 
 const WRITE_KEYS = UKRAINIAN_ALPHABET_ORDER.flatMap((l) => [l, l.toLowerCase()]);
 
@@ -105,6 +112,23 @@ export function parentStats(snapshot = {}) {
       .map((e) => e.key),
   };
 
+  const sim = snapshot.similar || {};
+  const isPair = (id) => typeof id === 'string' && [...id].length === 2 && [...id].every((c) => UKRAINIAN_ALPHABET_ORDER.includes(c.toUpperCase()));
+  const practiced = Object.entries(sim.pairs || {})
+    .filter(([id]) => isPair(id))
+    .map(([id, e]) => ({ id, label: pairText(id), right: sane(e?.right), wrong: sane(e?.wrong), rounds: sane(e?.rounds) }))
+    .filter((e) => e.right || e.wrong)
+    .map((e) => ({ ...e, hard: e.wrong >= MIN_SIMILAR_WRONG && e.wrong * 3 > e.right }));
+  const similar = {
+    pairs: practiced,
+    hard: practiced.filter((e) => e.hard).map((e) => e.label),
+    // mixed up in «Писані літери» or «Письмо», at most 5, most first
+    noticed: (Array.isArray(sim.noticed) ? sim.noticed : [])
+      .filter((e) => isPair(e?.id) && sane(e.count) > 0)
+      .slice(0, 5)
+      .map((e) => ({ id: e.id, label: pairText(e.id), count: sane(e.count), trained: practiced.some((q) => q.id === e.id || q.id === [...e.id].reverse().join('')) })),
+  };
+
   const t = snapshot.tongue || {};
   const tongue = { done: sane(t.done), total: sane(t.total) };
 
@@ -128,7 +152,7 @@ export function parentStats(snapshot = {}) {
   };
 
   const anything = done.length || partial.length || reading.syllables || reading.words || reading.sentences || script.found
-    || script.hard.length || write.tried || tongue.done || selfCheck.length || math.digits || math.line || math.tasks.some((x) => x.solved) || math.schulte.length;
+    || script.hard.length || write.tried || similar.pairs.length || similar.noticed.length || tongue.done || selfCheck.length || math.digits || math.line || math.tasks.some((x) => x.solved) || math.schulte.length;
 
   return {
     empty: !anything,
@@ -138,15 +162,16 @@ export function parentStats(snapshot = {}) {
     reading,
     script,
     write,
+    similar,
     tongue,
     selfCheck,
     math,
-    tips: anything ? tipsFor({ done, partial, reading, script, write, tongue, selfCheck, math }) : [],
+    tips: anything ? tipsFor({ done, partial, reading, script, write, similar, tongue, selfCheck, math }) : [],
   };
 }
 
 /** What to do next, most useful first: unfinished letters, mixed-up script letters, a hard maths task, the next reading step. */
-function tipsFor({ done, partial, reading, script, write, tongue, selfCheck, math }) {
+function tipsFor({ done, partial, reading, script, write, similar, tongue, selfCheck, math }) {
   const tips = [];
   if (partial.length) {
     const shown = partial.slice(0, 6);
@@ -156,6 +181,10 @@ function tipsFor({ done, partial, reading, script, write, tongue, selfCheck, mat
   if (write.mirrored.length) {
     tips.push(`Літери ${joinUk(write.mirrored)} дитина пише дзеркально. Напишіть їх разом великими на папері й порівняйте з книжкою.`);
   }
+  // two letters taken one for the other: «Схожі літери» has the pair (🔎), not yet trained there
+  const untrained = similar.noticed.filter((e) => !e.trained).map((e) => `«${e.label}»`);
+  if (untrained.length) tips.push(`Дитина плутає літери ${joinUk(untrained)} у «Писаних літерах» чи «Письмі». Потренуйте їх у «Схожих літерах» — там ці пари позначено 🔎.`);
+  if (similar.hard.length) tips.push(`У «Схожих літерах» ще плутаються ${joinUk(similar.hard.map((l) => `«${l}»`))}. Відкрийте «👀 Чим відрізняються» й покажіть «перетворення» разом.`);
   if (write.hard.length) tips.push(`Літери, які поки важко написати: ${joinUk(write.hard)}. Повторіть їх у «Письмі» — повільно, по рисочці.`);
   for (const task of math.tasks) {
     if (task.solved >= MIN_SOLVED_FOR_TIP && task.firstTry / task.solved < LOW_FIRST_TRY) {

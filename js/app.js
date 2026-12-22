@@ -15,6 +15,7 @@ import { SCHULTE_KEYS } from './data/schulte.js';
 import { TongueTrainer } from './features/tongue-trainer.js';
 import { TWISTERS, twisterOf } from './data/tongue-twisters.js';
 import { TongueProgress } from './state/tongue-progress.js';
+import { Confusions } from './state/confusions.js';
 import { ScriptProgress } from './state/script-progress.js';
 import { WriteProgress } from './state/write-progress.js';
 import { WriteSamples } from './state/write-samples.js';
@@ -169,6 +170,7 @@ const similarTrainer = lazyTrainer(() => import('./features/similar-trainer.js')
     pairId: Settings.get('similarPair'),
     ownIds: () => (Array.isArray(Settings.get('similarOwn')) ? Settings.get('similarOwn') : []),
     saveOwnIds: (ids) => Settings.set({ similarOwn: ids }),
+    noticedIds: () => Confusions.often().map((e) => e.id),
   });
   // the pair is in the address: back and forward go between pairs
   t.onPair = (id) => { Settings.set({ similarPair: id }); history.replaceState(null, '', `#/similar/${encodeURIComponent(id)}`); };
@@ -1647,6 +1649,7 @@ function renderStats() {
     reading: { syllables: ReadingProgress.syllablesRead(), words: ReadingProgress.wordsRead(), sentences: ReadingProgress.sentencesRead() },
     script: { letters: ScriptProgress.stats(), rounds: ScriptProgress.rounds() },
     write: { letters: WriteProgress.stats(), rounds: WriteProgress.rounds(), items: WriteProgress.items() },
+    similar: { pairs: SimilarProgress.stats(), noticed: Confusions.often() },
     tongue: { done: TongueProgress.count(), total: TWISTERS.length },
     selfCheck: SelfCheck.all(),
     math: {
@@ -1905,6 +1908,8 @@ $('btn-reset-progress').addEventListener('click', () => {
   ReadingProgress.reset();
   ScriptProgress.reset();
   WriteProgress.reset();
+  SimilarProgress.reset();
+  Confusions.reset();
   TongueProgress.reset();
   SelfCheck.reset();
   refreshProgress();

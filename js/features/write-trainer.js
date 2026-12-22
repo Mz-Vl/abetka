@@ -9,6 +9,7 @@ import { distanceTo, recognize, setOwnTemplates, untraced } from '../recognize/p
 import { segmentLine } from '../recognize/segment.js';
 import { pointsToPathD } from '../render/path.js';
 import { createSvgElement } from '../render/svg.js';
+import { Confusions } from '../state/confusions.js';
 import { WriteProgress } from '../state/write-progress.js';
 import { WriteSamples } from '../state/write-samples.js';
 
@@ -497,8 +498,10 @@ export class WriteTrainer {
       byCell = this.found ? this.found.map((f) => centered(f.strokes)) : this.task.cells.map(() => []);
       crowded = !this.found || this.found.some((f, i) => i > 0 && f.x0 - this.found[i - 1].x1 < CROWDED);
     } else byCell = this.cellStrokes();
+    const lookAlike = [];
     const results = this.isLine && !this.found ? this.task.cells.map(() => 'joined') : this.task.cells.map((cell, i) => {
       const r = recognize(byCell[i], { target: cell.letter, caseKey: cell.caseKey, strict: this.strict() });
+      if (r.reason === 'other' && r.best) lookAlike.push([cell.letter, r.best]);
       return r.ok ? 'ok' : r.reason;
     });
     const ok = results.every((r) => r === 'ok');
@@ -509,7 +512,11 @@ export class WriteTrainer {
 
     const anyInk = results.some((r) => r !== 'empty');
     if (anyInk) {
-      if (this.mistakes === 0) this.countMissed();
+      if (this.mistakes === 0) {
+        this.countMissed();
+        // a letter that came out like another one: the two may be mixed up («Схожі літери» offers them)
+        lookAlike.forEach(([asked, like]) => Confusions.add(asked, like, 'write'));
+      }
       results.forEach((r, i) => {
         const key = shown(this.task.cells[i]);
         if (r === 'mirror' && !this.mirrorCounted.has(key)) { WriteProgress.mirrored(key); this.mirrorCounted.add(key); }

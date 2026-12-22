@@ -100,6 +100,15 @@ export function renderParentStats(root, stats, { letterChip }) {
     ['Пише дзеркально', stats.write.mirrored.length ? joinUk(stats.write.mirrored) : '—'],
   ]));
 
+  if (stats.similar.pairs.length || stats.similar.noticed.length) {
+    const similar = section('Схожі літери', 'stats-similar-title');
+    similar.append(el('p', 'stats-note', '⚠️ — пара ще плутається; «В інших вправах» — літери, які дитина взяла одну за одну в «Писаних літерах» чи «Письмі».'));
+    similar.append(list([
+      ...stats.similar.pairs.map((e) => [e.label, `правильно ${e.right} · помилок ${e.wrong} · ${n(e.rounds, ['раунд', 'раунди', 'раундів'])}${e.hard ? ' ⚠️' : ''}`]),
+      ['В інших вправах', stats.similar.noticed.length ? stats.similar.noticed.map((e) => `${e.label} (${e.count})`).join(', ') : '—'],
+    ]));
+  }
+
   const math = section('Математика', 'stats-math-title');
   math.append(list([
     ['Цифри написано', `${stats.math.digits} з 10`],
