@@ -62,6 +62,12 @@
       </div>
       <ol class="lesson-steps-list" id="lesson-steps-list"></ol>
     </nav>
+    <!-- «Заняття на 5 хвилин»: above an exercise that is a step of today's session -->
+    <nav class="daily-bar" id="daily-bar" hidden aria-label="Заняття на 5 хвилин">
+      <span class="daily-bar-title-wrap"><b>☀️ Заняття</b> <span id="daily-bar-progress"></span> · <span class="daily-bar-step" id="daily-bar-title"></span></span>
+      <button type="button" class="ctrl-btn btn-next small" id="btn-daily-next" hidden></button>
+      <button type="button" class="icon-btn small" id="btn-daily-exit" aria-label="Вийти із заняття" title="Вийти із заняття">✕</button>
+    </nav>
     <div class="voice-notice" id="voice-notice" role="status" aria-live="polite"></div>
 
     <!-- ========== ГОЛОВНА: ВИБІР ЛІТЕРИ ========== -->
@@ -69,6 +75,15 @@
       <a class="ctrl-btn btn-next continue-btn" id="btn-continue" href="#/">
         <span id="text-continue">Почати з літери А</span><span class="nudge" aria-hidden="true">➡️</span>
       </a>
+
+      <section class="card daily-card" id="home-daily" hidden aria-labelledby="home-daily-title">
+        <div class="daily-card-top">
+          <h2 class="daily-card-title" id="home-daily-title">☀️ Заняття на 5 хвилин</h2>
+          <span class="daily-card-progress" id="home-daily-progress"></span>
+        </div>
+        <ol class="daily-steps" id="home-daily-steps"></ol>
+        <button type="button" class="ctrl-btn btn-next" id="btn-daily-start">▶ Почати заняття</button>
+      </section>
 
       <section class="card lesson-card" id="home-lesson" hidden aria-label="Поточний урок">
         <div class="lesson-card-top">

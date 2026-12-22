@@ -58,6 +58,7 @@ import { SECTIONS, sectionOf, pageTitle, tabOf } from './ui/sections.js';
 import { applyTheme } from './ui/theme.js';
 import { setupOffline } from './ui/offline.js';
 import { setupSettingsFold } from './ui/settings-fold.js';
+import { createDailySession } from './features/daily-session.js';
 
 const STEP_TITLES = { upper: 'Велика', lower: 'Маленька', forms: 'Порівняй', game: 'Гра', words: 'Слова' };
 const isKnownLetter = (ch) => Boolean(ALPHABET_DATA[ch]);
@@ -580,6 +581,7 @@ function render() {
     if (screenChanged) window.scrollTo({ top: 0 });
   }
   renderLessonSteps();
+  daily.update(location.hash, app.screen);
   showSection(sectionOf(app.screen));
   // the counter in the header counts letters: it is shown only in «Літери»
   $('progress-counter').hidden = sectionOf(app.screen) !== 'letters';
@@ -608,7 +610,9 @@ function revealWork(step = app.step, { smooth = true, onlyIfHidden = false, now 
     const steps = $('lesson-steps');
     const start = (single && !steps.hidden && steps) || panel.querySelector('[data-work-start]') || panel.querySelector('.trainer-card') || panel;
     const end = panel.querySelector('[data-work-end]') || panel;
-    const headerH = document.querySelector('.app-bar')?.offsetHeight || 0;
+    // the bar of «Заняття на 5 хвилин» sticks under the header: the task starts under both
+    const dailyBar = $('daily-bar');
+    const headerH = (document.querySelector('.app-bar')?.offsetHeight || 0) + (dailyBar.hidden ? 0 : dailyBar.offsetHeight + 6);
     const tabH = document.querySelector('.tab-bar')?.offsetHeight || 0;
     const viewTop = headerH;
     const viewBottom = window.innerHeight - tabH;
@@ -1644,6 +1648,22 @@ $('btn-progress-close').addEventListener('click', () => closeProgress());
 $('btn-progress-next').addEventListener('click', () => closeProgress({ restoreFocus: false }));
 $('btn-progress-stats').addEventListener('click', () => closeProgress({ restoreFocus: false }));
 
+// ---------- «Заняття на 5 хвилин» ----------
+const SESSION_MATH_KEYS = ['count', 'examples', 'compare', 'neighbors', 'bonds', 'shapes'];
+const daily = createDailySession({
+  snapshot: () => ({
+    order: Settings.get('grouping') === 'nush' ? NUSH_LETTER_GROUPS.flatMap((g) => g.letters) : UKRAINIAN_ALPHABET_ORDER,
+    letters: Object.fromEntries(UKRAINIAN_ALPHABET_ORDER.map((ch) => [ch, {
+      status: ProgressStore.status(ch),
+      traces: ProgressStore.formTimes(ch, 'uppercase') + ProgressStore.formTimes(ch, 'lowercase'),
+    }])),
+    reading: { syllables: ReadingProgress.syllablesRead(), words: ReadingProgress.wordsRead(), sentences: ReadingProgress.sentencesRead() },
+    similar: { pairs: SimilarProgress.stats(), noticed: Confusions.often() },
+    math: Object.fromEntries(SESSION_MATH_KEYS.map((k) => [k, MathProgress.task(k)])),
+  }),
+  navigate,
+});
+
 // ---------- For parents: the child's progress (#/stats) ----------
 function renderStats() {
   const snapshot = {
@@ -1912,6 +1932,7 @@ $('btn-reset-progress').addEventListener('click', () => {
   WriteProgress.reset();
   SimilarProgress.reset();
   Confusions.reset();
+  daily.reset();
   TongueProgress.reset();
   SelfCheck.reset();
   refreshProgress();
