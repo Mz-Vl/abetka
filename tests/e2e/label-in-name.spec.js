@@ -9,7 +9,7 @@ import { letterUrl, stubSpeech } from './helpers.js';
  */
 const SCREENS = [
   '/', letterUrl('А', 'upper'), letterUrl('А', 'lower'), letterUrl('А', 'forms'), letterUrl('А', 'game'), letterUrl('А', 'words'),
-  '/#/script', '/#/say', '/#/say/м',
+  '/#/script', '/#/similar', '/#/say', '/#/say/м',
   '/#/reading', '/#/reading/ladder', '/#/reading/words', '/#/reading/pictures', '/#/reading/sentences', '/#/reading/dictation',
   '/#/reading/with/м', '/#/reading/pick', '/#/reading/pick/words', '/#/reading/pick/sentences',
   '/#/math', '/#/math/digits', '/#/math/7', '/#/math/line', '/#/math/count', '/#/math/neighbors', '/#/math/shapes',
@@ -74,6 +74,7 @@ test.describe('Label in Name (WCAG 2.5.3)', () => {
     await page.goto(letterUrl('А', 'forms'));
     await expect(page.locator('#reference-grid .form-card').first()).toHaveAccessibleName(/^Велика друкована — послухати$/);
     await page.goto('/');
+    await page.getByRole('button', { name: 'Усі літери (33)' }).click();
     await expect(page.locator('#letter-groups-container .letter-chip-btn', { hasText: /^Ь$/ })).toHaveAccessibleName('Ь — знак м’якшення, почато');
   });
 });

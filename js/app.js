@@ -18,6 +18,7 @@ import { TongueProgress } from './state/tongue-progress.js';
 import { ScriptProgress } from './state/script-progress.js';
 import { WriteProgress } from './state/write-progress.js';
 import { WriteSamples } from './state/write-samples.js';
+import { SimilarProgress } from './state/similar-progress.js';
 import { WordTrainer } from './features/word-trainer.js';
 import { renderVoiceCheck } from './features/voice-check.js';
 import { renderParentStats } from './features/parent-stats.js';
@@ -161,6 +162,16 @@ const sfTrainer = lazyTrainer(() => import('./features/script-find.js'), ({ Scri
     Settings.set({ sfCase: caseMode, sfOrder: order });
     revealWork('scriptfind', { onlyIfHidden: true });
   };
+  return t;
+});
+const similarTrainer = lazyTrainer(() => import('./features/similar-trainer.js'), ({ SimilarTrainer }) => {
+  const t = new SimilarTrainer({
+    pairId: Settings.get('similarPair'),
+    ownIds: () => (Array.isArray(Settings.get('similarOwn')) ? Settings.get('similarOwn') : []),
+    saveOwnIds: (ids) => Settings.set({ similarOwn: ids }),
+  });
+  // the pair is in the address: back and forward go between pairs
+  t.onPair = (id) => { Settings.set({ similarPair: id }); history.replaceState(null, '', `#/similar/${encodeURIComponent(id)}`); };
   return t;
 });
 const writeTrainer = lazyTrainer(() => Promise.all([import('./features/write-trainer.js'), import('./data/write.js')]), ([{ WriteTrainer }, { parseWriteWords }]) => {
@@ -449,6 +460,21 @@ function render() {
         revealWork('scriptfind', { smooth, now: late });
       });
     }
+  } else if (route.screen === 'similar') {
+    app.screen = 'similar';
+    document.title = pageTitle('similar', 'Схожі літери');
+    const wanted = route.pair || null;
+    if (screenChanged || (wanted && wanted !== similarTrainer.now?.pair.id)) {
+      stopAllExercises();
+      const smooth = !isFirstRender;
+      similarTrainer.when((t, late) => {
+        if (app.screen !== 'similar') return;
+        t.loadOwn();
+        if (wanted && t.setPair(wanted)) Settings.set({ similarPair: t.pair.id });
+        t.ask();
+        revealWork('similar', { smooth, now: late });
+      });
+    }
   } else if (route.screen === 'write') {
     app.screen = 'write';
     document.title = pageTitle('write', 'Письмо');
@@ -566,7 +592,7 @@ function render() {
 const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 function revealWork(step = app.step, { smooth = true, onlyIfHidden = false, now = false } = {}) {
   // the maths screens have one task each: the digit or the number line
-  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', count: 'panel-count', neighbors: 'panel-neighbors', shapes: 'panel-shapes', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds', scales: 'panel-scales', schulte: 'panel-schulte', scriptfind: 'panel-scriptfind', write: 'panel-write', tongue: 'panel-tongue', reading: 'panel-reading', ladder: 'panel-ladder', sylwords: 'panel-sylwords', pictures: 'panel-pictures', sentences: 'panel-sentences', dictation: 'panel-dictation' }[step];
+  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', count: 'panel-count', neighbors: 'panel-neighbors', shapes: 'panel-shapes', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds', scales: 'panel-scales', schulte: 'panel-schulte', scriptfind: 'panel-scriptfind', similar: 'panel-similar', write: 'panel-write', tongue: 'panel-tongue', reading: 'panel-reading', ladder: 'panel-ladder', sylwords: 'panel-sylwords', pictures: 'panel-pictures', sentences: 'panel-sentences', dictation: 'panel-dictation' }[step];
   const panel = single ? $(single) : panelByStep[step];
   if (!panel) return;
   // after the layout of a screen just shown; `now`: it was laid out already (an exercise loaded later)
@@ -606,6 +632,7 @@ function stopAllExercises() {
   schulteTrainer.now?.stop();
   sfTrainer.now?.stop();
   writeTrainer.now?.stop();
+  similarTrainer.now?.stop();
   tongueTrainer.stop();
 }
 
@@ -1235,6 +1262,9 @@ function setTileCount(id, n, of = null) {
   el.textContent = `⭐ ${numberUk(n)}${of ? ` з ${of}` : ''}`;
 }
 
+/** Folded, the А–Я card shows this many letters from the last one. */
+const HOME_FOLDED_LETTERS = 8;
+
 function renderHome() {
   const grouping = Settings.get('grouping');
   setPressed(document.querySelectorAll('[data-grouping]'), (b) => b.dataset.grouping === grouping);
@@ -1242,11 +1272,25 @@ function renderHome() {
   const groups = grouping === 'nush'
     ? NUSH_LETTER_GROUPS.map((g, i) => ({ ...g, title: `Етап ${i + 1}`, subtitle: g.title.replace(/^Етап \d+:\s*/, '').replace(/\s*\(.*\)$/, '') }))
     : [{ id: 'alpha', title: 'Усі 33 літери', subtitle: 'від А до Я', accentColor: '#007aff', letters: UKRAINIAN_ALPHABET_ORDER }];
+  // folded, the card shows where the child is: the stage of the last letter (by NUSH), or 8 letters from it (А–Я)
+  const last = Settings.get('lastLetter');
+  const known = isKnownLetter(last);
+  const open = Settings.get('homeLettersOpen');
+  const current = Math.max(0, groups.findIndex((g) => known && g.letters.includes(last)));
+  const near = grouping === 'nush' ? null : (() => {
+    const at = known ? UKRAINIAN_ALPHABET_ORDER.indexOf(last) : 0;
+    const from = Math.min(Math.max(0, at - 1), UKRAINIAN_ALPHABET_ORDER.length - HOME_FOLDED_LETTERS);
+    return new Set(UKRAINIAN_ALPHABET_ORDER.slice(from, from + HOME_FOLDED_LETTERS));
+  })();
+  $('home-letters').classList.toggle('open', open);
+  $('btn-letters-toggle').setAttribute('aria-expanded', String(open));
+  $('text-letters-toggle').textContent = open ? 'Згорнути' : `Усі літери (${UKRAINIAN_ALPHABET_ORDER.length})`;
+
   const container = $('letter-groups-container');
   const next = document.createElement('div');
-  groups.forEach((group) => {
+  groups.forEach((group, gi) => {
     const box = document.createElement('div');
-    box.className = 'letter-group-box';
+    box.className = `letter-group-box${gi === current ? ' is-current' : ''}`;
     box.style.setProperty('--group-accent', group.accentColor);
     const label = document.createElement('div');
     label.className = 'letter-group-label';
@@ -1254,7 +1298,11 @@ function renderHome() {
     label.querySelector('small').textContent = group.subtitle;
     const row = document.createElement('div');
     row.className = 'letter-chips-row';
-    group.letters.forEach((ch) => row.appendChild(letterChip(ch)));
+    group.letters.forEach((ch) => {
+      const chip = letterChip(ch);
+      if (near && !near.has(ch)) chip.classList.add('chip-far');
+      row.appendChild(chip);
+    });
     box.append(label, row);
     next.appendChild(box);
   });
@@ -1263,15 +1311,14 @@ function renderHome() {
   if (next.innerHTML !== container.innerHTML.replace(/>\s+</g, '><').trim()) container.replaceChildren(...next.childNodes);
 
   // «Продовжити» where the child stopped, or «Почати з літери А»; a lesson has its own «▶ Продовжити урок»
-  const last = Settings.get('lastLetter');
   const cont = $('btn-continue');
-  const known = isKnownLetter(last);
   cont.href = known ? letterHref(last, Settings.get('lastStep')) : letterHref('А', 'upper');
   $('text-continue').textContent = known ? `Продовжити: ${letterName(last)}` : 'Почати з літери А';
 
   // script letters found at the first try (the ones mixed up are told to the grown-up in «Успіхи дитини»)
   setTileCount('sf-count-home', ScriptProgress.found());
   setTileCount('write-count-home', WriteProgress.written());
+  setTileCount('sim-count-home', SimilarProgress.total());
   setTileCount('tw-count-home', TongueProgress.count(), TWISTERS.length);
 
   const lesson = activeLesson();
@@ -1284,6 +1331,11 @@ function renderHome() {
     lesson.letters.forEach((ch) => row.appendChild(letterChip(ch)));
   }
 }
+// «Усі літери (33)»: the whole alphabet unfolds in place; the choice is kept
+$('btn-letters-toggle').addEventListener('click', () => {
+  Settings.set({ homeLettersOpen: !Settings.get('homeLettersOpen') });
+  renderHome();
+});
 document.querySelectorAll('[data-grouping]').forEach((btn) => {
   btn.addEventListener('click', () => {
     Settings.set({ grouping: btn.dataset.grouping });
