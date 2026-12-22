@@ -266,9 +266,13 @@ Tests: `tests/e2e/blend-source.spec.js`, `tests/e2e/own-add.spec.js`.
   букву И.»; a word with a gap — «Якої букви не вистачає?» (к_т); then a table of 12 letters of both, printed and
   script, capital and small — «Знайди всі И». Each letter has a tip (И — «риска йде навскіс угору, як гірка»,
   Н — «риска рівна посередині, як сходинка»); a mistake tells both tips and never which letter is on the screen.
-  - **«👀 Чим відрізняються»** (open the first time a pair is met): both letters in all four forms with their tips.
+  - **The pairs** are one row of chips that scrolls sideways, brought to the pair being learned (13+ pairs took four
+    rows on a phone).
+  - **«👀 Чим відрізняються»** (open the first time a pair is met): the morph (below) in one row, the two tips, and
+    «🔤 Обидві букви в усіх формах» folded; a pair with no morph shows both letters in all four forms with their tips.
+    On a 390×844 phone the letter to name and the answers stay above the tab bar even the first time.
   - **«Перетворення»** — for the pairs where one letter is the other with one part changed (и·н, и·й, н·п, ш·щ,
-    і·ї, г·ґ, ж·х): the part that tells them apart is orange, and «▶ И → Н» turns one into the other (И's slanted bar
+    і·ї, г·ґ, ж·х): the part that tells them apart is orange (the button's title says so), and «▶ И → Н» turns one into the other (И's slanted bar
     lies level; Щ grows a tail; Й gets its breve), «▶ Н → И» back. `js/data/similar-morph.js` compares the ink
     point by point (the letters are not drawn with the same strokes): ink near the other letter's is shared and
     stays, the rest is paired part to part and flows; a part with no partner grows out of the letter or shrinks into

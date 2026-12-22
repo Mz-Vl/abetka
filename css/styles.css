@@ -1197,18 +1197,30 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 }
 
 /* 9h2. LETTERS: «Схожі літери» — two letters a child mixes up, told apart */
-.sim-pairs { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 0 auto 10px; max-width: 640px; }
-.sim-pair { font-family: var(--font-magnet); font-size: 18px; min-width: 64px; }
+/* the pairs: one row that scrolls sideways (13+ pairs took four rows on a phone and pushed the task off the screen) */
+.sim-pairs {
+  position: relative; display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: 4px; margin: 0 auto 10px; width: 100%; max-width: 640px; min-width: 0; box-sizing: border-box;
+  overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; overscroll-behavior-x: contain;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 14px), transparent);
+  mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 14px), transparent);
+}
+.sim-pairs::-webkit-scrollbar { display: none; }
+.sim-pair { flex: none; font-family: var(--font-magnet); font-size: 18px; min-width: 64px; white-space: nowrap; scroll-snap-align: center; }
+.sim-pair:first-child { margin-left: 10px; }
+.sim-pair:last-child { margin-right: 10px; }
 .sim-intro, .sim-own { margin: 0 auto 10px; max-width: 640px; border: 2px dashed var(--board-frame); border-radius: 14px; padding: 6px 12px; background: var(--paper-card); color: var(--paper-ink); }
 .sim-intro summary, .sim-own summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
 .sim-own { margin-top: 14px; }
-.sim-morph { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; padding: 6px 0 2px; }
-.sim-morph-forms { display: flex; gap: 4px; }
-.sim-morph-forms .sim-letter { width: clamp(52px, 15vw, 84px); height: auto; aspect-ratio: 242 / 278; border: 2px solid var(--board-frame); border-radius: 12px; background: #fff; }
+.sim-morph { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 8px; padding: 6px 0 4px; }
+.sim-morph-forms { display: flex; gap: 4px; min-width: 0; }
+.sim-morph-forms .sim-letter { width: clamp(44px, 13vw, 84px); height: auto; aspect-ratio: 242 / 278; border: 2px solid var(--board-frame); border-radius: 12px; background: #fff; }
 .sim-morph-btn { font: inherit; font-family: var(--font-magnet); font-size: 22px; font-weight: 800; padding: 10px 18px; border-radius: 14px; border: 2px solid var(--ink); background: #fff7ed; color: #9a3412; box-shadow: 0 3px 0 var(--board-frame); cursor: pointer; }
 .sim-morph-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--board-frame); }
-.sim-morph-note { margin: 2px 0 4px; text-align: center; font-size: 14px; }
-.sim-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 6px 0; }
+.sim-compare { padding: 4px 0; }
+.sim-compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 6px 0; }
+.sim-tips { display: flex; flex-direction: column; gap: 4px; padding: 2px 0 6px; }
+.sim-tips .sim-tip { text-align: left; }
+.sim-forms summary { cursor: pointer; font-weight: 700; font-size: 15px; padding: 4px 0; }
 .sim-compare-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .sim-compare-forms { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; width: 100%; max-width: 170px; }
 .sim-compare-forms .sim-letter { width: 100%; height: auto; aspect-ratio: 242 / 278; }
@@ -1238,6 +1250,12 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .sim-tile { aspect-ratio: 1; padding: 4px; border: 2px solid var(--board-frame); border-radius: 14px; background: var(--paper-card); box-shadow: 0 3px 0 var(--board-frame); cursor: pointer; }
 .sim-tile .sim-letter { width: 100%; height: 100%; }
 .sim-own-form { padding: 6px 0; }
+
+/* a phone: the morph in one row, a smaller letter to name — the task stays on the first screen */
+@media (max-width: 480px) {
+  .sim-morph-btn { flex: none; font-size: 18px; padding: 8px 10px; }
+  .sim-stage > .sim-letter { width: 120px; height: 120px; }
+}
 
 /* 9i. LETTERS: чистомовки — say a line after the voice; the sound of the rhyme is marked */
 .tw-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 8px 0 12px; }

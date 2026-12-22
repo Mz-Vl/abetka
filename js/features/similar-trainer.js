@@ -95,7 +95,6 @@ export class SimilarTrainer {
     this.introEl = document.getElementById('sim-intro');
     this.compareEl = document.getElementById('sim-compare');
     this.morphEl = document.getElementById('sim-morph');
-    this.morphNoteEl = document.getElementById('sim-morph-note');
     this.questionEl = document.getElementById('sim-question');
     this.countEl = document.getElementById('sim-count');
     this.stageEl = document.getElementById('sim-stage');
@@ -161,6 +160,9 @@ export class SimilarTrainer {
       });
       this.pairsEl.appendChild(b);
     }
+    // one row that scrolls sideways: the pair being learned is brought into view
+    const on = this.pairsEl.querySelector('[aria-pressed="true"]');
+    if (on) this.pairsEl.scrollLeft = on.offsetLeft - (this.pairsEl.clientWidth - on.offsetWidth) / 2;
   }
 
   /**
@@ -175,7 +177,6 @@ export class SimilarTrainer {
     this.morphs = [];
     const morph = pair.morph;
     this.morphEl.hidden = !morph;
-    this.morphNoteEl.hidden = !morph;
     if (morph) {
       const forms = document.createElement('div');
       forms.className = 'sim-morph-forms';
@@ -189,6 +190,7 @@ export class SimilarTrainer {
       btn.type = 'button';
       btn.className = 'sim-morph-btn';
       btn.id = 'btn-sim-morph';
+      btn.title = 'Помаранчеве — те, чим вони різняться';
       btn.addEventListener('click', () => this.morph());
       this.morphBtn = btn;
       this.morphAt = 0;
@@ -196,7 +198,19 @@ export class SimilarTrainer {
       this.morphEl.append(forms, btn);
     }
 
+    // both letters in all four forms, the part that tells them apart lit where the morph shows it; with a morph the
+    // tips come first and the forms fold away (the morph already shows them), so the task stays on the first screen
     this.compareEl.innerHTML = '';
+    const tip = (l) => {
+      const p = document.createElement('p');
+      p.className = 'sim-tip';
+      p.innerHTML = '<b></b> — <span></span>';
+      p.querySelector('b').textContent = `${l}${l.toLowerCase()}`;
+      p.querySelector('span').textContent = pair.tips[l];
+      return p;
+    };
+    const grid = document.createElement('div');
+    grid.className = 'sim-compare-grid';
     for (const l of pair.letters) {
       const other = l === a ? b : a;
       const col = document.createElement('div');
@@ -205,20 +219,26 @@ export class SimilarTrainer {
       letters.className = 'sim-compare-forms';
       for (const form of ['print', 'script']) {
         for (const c of ['upper', 'lower']) {
-          // the part that tells them apart is lit where the morph shows it; the other letters differ all over
           letters.appendChild(morph?.forms.includes(`${form}-${c}`)
             ? morphSvg(l, other, c, form, { near: morph.near }).svg
             : letterSvg(l, c, form, VIEW.both));
         }
       }
-      const tip = document.createElement('p');
-      tip.className = 'sim-tip';
-      tip.innerHTML = '<b></b> — <span></span>';
-      tip.querySelector('b').textContent = `${l}${l.toLowerCase()}`;
-      tip.querySelector('span').textContent = pair.tips[l];
-      col.append(letters, tip);
-      this.compareEl.appendChild(col);
+      col.append(letters);
+      if (!morph) col.append(tip(l));
+      grid.appendChild(col);
     }
+    if (morph) {
+      const tips = document.createElement('div');
+      tips.className = 'sim-tips';
+      tips.append(...pair.letters.map(tip));
+      const forms = document.createElement('details');
+      forms.className = 'sim-forms';
+      const summary = document.createElement('summary');
+      summary.textContent = '🔤 Обидві букви в усіх формах';
+      forms.append(summary, grid);
+      this.compareEl.append(tips, forms);
+    } else this.compareEl.append(grid);
     // open the first time the pair is met; then the child recalls it
     this.introEl.open = !SimilarProgress.seen(pair.id);
     if (this.introEl.open) SimilarProgress.markSeen(pair.id);
