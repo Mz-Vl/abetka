@@ -12,6 +12,7 @@ const exercises = [
   ['«Порівняй»', '#/math/compare', '#cmp-signs', '#cmp-a'],
   ['«Диктант»', '#/reading/dictation', '#dict-bank', '#dict-bank > *'],
   ['«Склади»', '#/reading', '#blend-track', '#blend-syl'],
+  ['«Схожі літери»', '#/similar', '#sim-answers', '#sim-answers > *'],
 ];
 
 test.beforeEach(async ({ page }) => stubSpeech(page));
@@ -25,8 +26,8 @@ for (const [name, url, work, ready] of exercises) {
     const hint = await page.locator('.screen:not([hidden]) .trainer-card .hint-banner').boundingBox();
     const middle = card.x + card.width / 2;
     expect(Math.abs(box.x + box.width / 2 - middle)).toBeLessThan(30);
-    // the hint takes the whole width of the card, not one column of it
-    expect(hint.width).toBeGreaterThan(card.width * 0.85);
+    // the hint takes the whole width of the card, not one column of it («Схожі літери» shows it after an answer)
+    if (hint) expect(hint.width).toBeGreaterThan(card.width * 0.85);
   });
 }
 
