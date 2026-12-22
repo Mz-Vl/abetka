@@ -1,5 +1,5 @@
 import { expect, settled, test } from './fixtures.js';
-import { spoken, stubSpeech, statsRow } from './helpers.js';
+import { spoken, stubSpeech, statsRow, settings } from './helpers.js';
 
 test.beforeEach(async ({ page }) => {
   await stubSpeech(page);
@@ -175,8 +175,8 @@ test.describe('Maths: the Schulte table', () => {
 
   test('backwards: 16 first, then 15…; a number already passed is no mistake; its own record', async ({ page }) => {
     await open(page, SCHULTE);
-    await page.getByRole('button', { name: 'Назад' }).click();
-    await expect(page.getByRole('button', { name: 'Назад' })).toHaveAttribute('aria-pressed', 'true');
+    await (await settings(page)).getByRole('button', { name: 'Назад' }).click();
+    await expect((await settings(page)).getByRole('button', { name: 'Назад' })).toHaveAttribute('aria-pressed', 'true');
     const back = 'Знайди числа від 16 до 1 у зворотному порядку. Почни з 16.';
     await expect(hint(page)).toHaveText(back);
     await expect.poll(said(page)).toContain('від шістнадцяти до одного у зворотному порядку.');
@@ -192,7 +192,7 @@ test.describe('Maths: the Schulte table', () => {
     await expect(hint(page)).toHaveText('Готово! Твій час: 15 с ⭐');
     await expect(page.locator('#schulte-best')).toHaveText('Рекорд: 15 с');
     // forwards has no record yet
-    await page.getByRole('button', { name: 'Вперед' }).click();
+    await (await settings(page)).getByRole('button', { name: 'Вперед' }).click();
     await expect(hint(page)).toHaveText(TASK);
     await expect(page.locator('#schulte-best')).toBeHidden();
     await page.goto('/#/math');
@@ -203,7 +203,7 @@ test.describe('Maths: the Schulte table', () => {
   test('by tens: 10, 20 … 90 in a 3×3 table, said in words; kept after a reload', async ({ page }) => {
     await open(page, SCHULTE);
     await page.getByRole('button', { name: '3×3' }).click();
-    await page.getByRole('button', { name: 'по 10', exact: true }).click();
+    await (await settings(page)).getByRole('button', { name: 'по 10', exact: true }).click();
     const cells = page.locator('#schulte-grid .schulte-cell');
     await expect(cells).toHaveCount(9);
     expect((await cells.allTextContents()).map(Number).sort((a, b) => a - b)).toEqual(upTo(9, 10));
@@ -218,7 +218,7 @@ test.describe('Maths: the Schulte table', () => {
 
     await page.reload();
     await page.clock.pauseAt(new Date('2026-09-01T09:10:00'));
-    await expect(page.getByRole('button', { name: 'по 10', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect((await settings(page)).getByRole('button', { name: 'по 10', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByRole('button', { name: '3×3' })).toHaveAttribute('aria-pressed', 'true');
     await expect(cells).toHaveCount(9);
     await expect(page.locator('#schulte-best')).toHaveText('Рекорд: 9 с');
@@ -229,8 +229,8 @@ test.describe('Maths: the Schulte table', () => {
 
   test('by hundreds, backwards: 1600 first; every number fits its cell', async ({ page }) => {
     await open(page, SCHULTE);
-    await page.getByRole('button', { name: 'Назад' }).click();
-    await page.getByRole('button', { name: 'по 100' }).click();
+    await (await settings(page)).getByRole('button', { name: 'Назад' }).click();
+    await (await settings(page)).getByRole('button', { name: 'по 100' }).click();
     await expect(page.locator('#schulte-grid .schulte-cell')).toHaveCount(16);
     await expect(hint(page)).toHaveText('Знайди сотні від 1600 до 100 у зворотному порядку. Почни з 1600.');
     await expect.poll(said(page)).toContain('Почни з тисячі шестисот.');

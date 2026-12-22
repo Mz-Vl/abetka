@@ -1,5 +1,5 @@
 import { expect, settled, test } from './fixtures.js';
-import { spoken, stubSpeech } from './helpers.js';
+import { spoken, stubSpeech, settings } from './helpers.js';
 
 const ABC = ['А', 'Б', 'В', 'Г', 'Ґ', 'Д', 'Е', 'Є', 'Ж', 'З', 'И', 'І', 'Ї', 'Й', 'К', 'Л', 'М', 'Н', 'О', 'П', 'Р', 'С', 'Т', 'У', 'Ф', 'Х', 'Ц', 'Ч', 'Ш', 'Щ', 'Ь', 'Ю', 'Я'];
 const SF = '/#/script';
@@ -125,40 +125,40 @@ test.describe('Letters: find a script letter', () => {
 
   test('only capitals or only small letters; the choice is kept', async ({ page }) => {
     await page.goto(SF);
-    await page.getByRole('button', { name: 'А', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'А', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await (await settings(page)).getByRole('button', { name: 'А', exact: true }).click();
+    await expect((await settings(page)).getByRole('button', { name: 'А', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(tile(page, 'Б').locator('svg')).toHaveCount(1);
     let l = await asked(page);
     await expect(page.locator('#sf-target')).toHaveText(l);
     await expect(hint(page)).toHaveText(`Знайди писану «${l}»`);
     if (l !== 'Ь') await expect.poll(() => spoken(page)).toContain('Знайди велику ');
 
-    await page.getByRole('button', { name: 'а', exact: true }).click();
+    await (await settings(page)).getByRole('button', { name: 'а', exact: true }).click();
     l = await asked(page);
     await expect(page.locator('#sf-target')).toHaveText(l.toLowerCase());
     await tile(page, wrongFor(l)).click();
     await expect(hint(page)).toHaveText(`Це «${wrongFor(l).toLowerCase()}». Шукай «${l.toLowerCase()}».`);
 
     await page.reload();
-    await expect(page.getByRole('button', { name: 'а', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect((await settings(page)).getByRole('button', { name: 'а', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(tile(page, 'Б').locator('svg')).toHaveCount(1);
   });
 
   test('«🔀 Перемішати» shuffles the table again on every press; «А–Я» puts it in order', async ({ page }) => {
     await page.goto(SF);
     const l = await asked(page);
-    await page.getByRole('button', { name: '🔀 Перемішати' }).click();
-    await expect(page.getByRole('button', { name: '🔀 Перемішати' })).toHaveAttribute('aria-pressed', 'true');
+    await (await settings(page)).getByRole('button', { name: '🔀 Перемішати' }).click();
+    await expect((await settings(page)).getByRole('button', { name: '🔀 Перемішати' })).toHaveAttribute('aria-pressed', 'true');
     const first = await layout(page);
     expect(first).not.toEqual(ABC);
     expect([...first].sort()).toEqual([...ABC].sort());
-    await page.getByRole('button', { name: '🔀 Перемішати' }).click();
+    await (await settings(page)).getByRole('button', { name: '🔀 Перемішати' }).click();
     const second = await layout(page);
     expect(second).not.toEqual(first);
     expect(await asked(page)).toBe(l); // the same question
     await page.reload();
     expect(await layout(page)).not.toEqual(ABC); // kept: shuffled again
-    await page.getByRole('button', { name: 'А–Я' }).click();
+    await (await settings(page)).getByRole('button', { name: 'А–Я' }).click();
     expect(await layout(page)).toEqual(ABC);
   });
 

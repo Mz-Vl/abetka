@@ -125,3 +125,10 @@ export async function readFrom(page, name) {
 
 /** What «Що читаємо» on the exercise on screen says is read: «вивчені літери», «мої склади»… */
 export const sourceValue = (page) => page.locator('.reading-source-btn:visible .reading-source-value');
+
+/** The exercise's settings fold into one line for the grown-up: open them (if closed) and return them. */
+export async function settings(page) {
+  const fold = page.locator('.screen:not([hidden]) details.ex-settings');
+  if (!(await fold.evaluate((el) => el.open))) await fold.locator('summary').click();
+  return fold;
+}
