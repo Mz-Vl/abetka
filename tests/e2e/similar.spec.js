@@ -104,7 +104,7 @@ test.describe('Letters: «Схожі літери» — two letters a child mixe
     await expect(chip(page, 'и · н')).toHaveAttribute('aria-pressed', 'true');
     // и/н was met already: the child recalls what tells them apart; it opens when asked
     await expect(page.locator('#sim-intro')).not.toHaveAttribute('open', '');
-    await page.locator('#sim-intro summary').click();
+    await page.locator('#sim-intro > summary').click();
     await expect(page.locator('#sim-compare .sim-tip').first()).toBeVisible();
   });
 
@@ -146,7 +146,38 @@ test.describe('Letters: «Схожі літери» — two letters a child mixe
     await expect(page.getByRole('button', { name: '▶ Ш → Щ' })).toBeVisible();
     await page.goto('/#/similar/%D0%B1%D0%B4');
     await expect(page.locator('#sim-morph')).toBeHidden();
-    await expect(page.locator('#sim-morph-note')).toBeHidden();
     await expect(page.locator('#sim-compare .sim-diff')).toHaveCount(0);
+  });
+
+  test('a phone: the pairs are one row that scrolls to the pair learned; the task fits above the tab bar the first time', async ({ page }) => {
+    test.skip(page.viewportSize().width > 500, 'a phone');
+    await page.goto('/#/similar/%D0%B6%D1%85');
+    // the row scrolls inside itself: the page is not wider than the phone (it would zoom out)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+    const row = await page.locator('#sim-pairs').boundingBox();
+    const chips = page.locator('#sim-pairs .sim-pair');
+    expect(new Set(await chips.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)))).size).toBe(1);
+    const on = await chip(page, 'ж · х').boundingBox();
+    expect(on.x).toBeGreaterThanOrEqual(row.x);
+    expect(on.x + on.width).toBeLessThanOrEqual(row.x + row.width);
+    // «Чим відрізняються» is open (the first time), and the letters to answer are still on the screen
+    await expect(page.locator('#sim-intro')).toHaveAttribute('open', '');
+    const answers = await page.locator('#sim-answers').boundingBox();
+    const tabs = await page.locator('.tab-bar').boundingBox();
+    expect(answers.y + answers.height).toBeLessThanOrEqual(tabs.y);
+  });
+
+  test('with a morph the tips come first and both letters in all forms fold away; without one they are shown', async ({ page }) => {
+    await page.goto('/#/similar');
+    await expect(page.locator('#sim-compare .sim-tips .sim-tip')).toHaveCount(2);
+    const forms = page.locator('#sim-compare .sim-forms');
+    await expect(forms).not.toHaveAttribute('open', '');
+    await expect(page.locator('#sim-compare .sim-letter').first()).toBeHidden();
+    await forms.locator('summary').click();
+    await expect(page.locator('#sim-compare .sim-letter')).toHaveCount(8);
+    await expect(page.locator('#sim-compare .sim-letter').first()).toBeVisible();
+    await page.goto('/#/similar/%D0%B1%D0%B4');
+    await expect(page.locator('#sim-compare .sim-forms')).toHaveCount(0);
+    await expect(page.locator('#sim-compare .sim-compare-col .sim-tip')).toHaveCount(2);
   });
 });
