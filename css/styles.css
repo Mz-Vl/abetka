@@ -528,6 +528,10 @@ b.legend-count { color: #3a1f00; background: #ffb340; border-radius: 50%; font-s
 .daily-step-text small { font-size: 13px; color: var(--text-muted); }
 .daily-step.is-done .daily-step-text b { text-decoration: line-through; text-decoration-thickness: 2px; }
 .daily-card #btn-daily-start { align-self: center; }
+/* the session's own buttons are orange, as its card and bar: not a second blue «go» next to «Почати з літери»
+   (white on #c2410c is 5.2:1) */
+#btn-daily-start, #btn-daily-next { background: #c2410c; color: #fff; box-shadow: 0 4px 0 #9a3412; }
+#btn-daily-start:hover, #btn-daily-next:hover { background: #b13a0b; }
 .daily-bar {
   position: sticky; top: calc(var(--app-bar-h, 60px) + 4px); z-index: 6;
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; padding: 6px 8px 6px 12px;
