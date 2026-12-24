@@ -48,6 +48,8 @@ test.describe('The active task scrolls into view', () => {
   test('"Next" to the next letter and between steps shows the new task', async ({ page }) => {
     await page.clock.install();
     await page.goto(letterUrl('М', 'words'));
+    // the last word of the letter: "Next" leads to the next letter
+    await page.locator('#word-picker .word-chip').last().click();
     await watchWordAndOpenTrace(page);
     await page.locator(wordsNext).click();
     await expect(page.locator('#active-letter-badge')).toHaveText('Нн');
