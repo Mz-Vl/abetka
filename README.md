@@ -115,7 +115,8 @@ Tests: `tests/e2e/blend-source.spec.js`, `tests/e2e/own-add.spec.js`.
   until «Зрозуміло» or the first swipe or arrow key to a neighbour letter (`swipeTipSeen` in the settings store;
   `tests/e2e/swipe-tip.spec.js`). It used to sit at the bottom of the settings, where nobody looked for it.
 - **Words step:** each word is guided too: watch how it is written → «Обведи» (locked until the animation ends) →
-  the next word or letter.
+  «Наступне слово: …» — the letter's words one after another (as in a lesson); after the last one, «Наступна літера: …».
+  A word can still be picked by hand from the row above.
 - **Words:** about 20% of suggested words and syllables start with a capital letter (names are always
   capitalized); lesson syllables mix consonant-first («на») and some vowel-first («ан») ones.
   Capitals in words use the script capital shape; after Г, Ґ, Р, Ф the next letter is written separately.

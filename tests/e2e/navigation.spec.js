@@ -43,8 +43,9 @@ test.describe('Navigation', () => {
       await expect(page.locator(heading)).toHaveText(title);
       await expect(page.locator(`.stage-panel[data-step="${step}"]`)).toBeVisible();
     }
-    // The words step is guided too: watch the word, then trace, then the next letter in NUSH order (М → Н)
+    // The words step is guided too: watch the word, then trace; after the last word the next letter in NUSH order (М → Н)
     await expect(page.locator('#text-next-letter-words')).toHaveText('Далі: Обведи');
+    await page.locator('#word-picker .word-chip').last().click();
     await watchWordAndOpenTrace(page);
     await expect(page.locator('#text-next-letter-words')).toHaveText('Наступна літера: Н');
     await page.locator('#btn-next-letter-words').click();

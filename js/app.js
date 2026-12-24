@@ -295,6 +295,7 @@ const isLastLessonLetter = () => {
   const l = activeLesson();
   return !l || l.letters.indexOf(app.letter) >= l.letters.length - 1;
 };
+/** Is the word on the screen the last of the letter's (or the lesson's) words? */
 const isLastLessonWord = () => {
   const ws = wordTrainer.words || [];
   return ws.indexOf(wordTrainer.word) >= ws.length - 1;
@@ -718,7 +719,10 @@ function updateNextLabels() {
     wordTrainer.setStageNextLabel(isLastLessonWord() ? afterWordsLabel() : `Наступне слово: ${ws[idx + 1]}`);
   } else {
     gameLbl.textContent = 'Далі: слова';
-    wordTrainer.setStageNextLabel(`Наступна літера: ${neighbourLetter(1)}`);
+    // the letter's words one after another, as in a lesson; after the last one — the next letter
+    const ws = wordTrainer.words || [];
+    const idx = ws.indexOf(wordTrainer.word);
+    wordTrainer.setStageNextLabel(isLastLessonWord() ? `Наступна літера: ${neighbourLetter(1)}` : `Наступне слово: ${ws[idx + 1]}`);
   }
 }
 
@@ -742,7 +746,8 @@ wordTrainer.onNextStage = () => {
     else wordTrainer.stepWord(1);
     return;
   }
-  goLetter(neighbourLetter(1), 'upper');
+  if (!isLastLessonWord()) wordTrainer.stepWord(1);
+  else goLetter(neighbourLetter(1), 'upper');
 };
 wordTrainer.onWordChange = () => {
   $('btn-next-letter-words').classList.remove('ready');
