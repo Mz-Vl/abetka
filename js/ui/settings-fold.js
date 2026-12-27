@@ -33,6 +33,7 @@ export function setupSettingsFold(doc = document) {
       if (sum.textContent !== text) sum.textContent = text;
     };
     update();
-    new MutationObserver(update).observe(details, { subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'hidden', 'class'] });
+    // childList: buttons drawn again (the clusters of «Будуємо збіг»)
+    new MutationObserver(update).observe(details, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed', 'hidden', 'class'] });
   }
 }

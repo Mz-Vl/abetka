@@ -55,6 +55,8 @@ describe('router', () => {
     ['#/speech/zz', { screen: 'speech' }],
     ['#/speech/mirror', { screen: 'speechmirror' }],
     ['#/speech/word', { screen: 'speechword' }],
+    ['#/speech/cluster', { screen: 'speechcluster' }],
+    ['#/speech/cluster/%D0%A1%D0%A2', { screen: 'speechcluster', cluster: 'ст' }],
     ['#/speech/mirror/%D0%9A', { screen: 'speechmirror', sound: 'к' }],
     ['#/say', { screen: 'tongue' }],
     ['#/say/г', { screen: 'tongue', letter: 'Г' }],

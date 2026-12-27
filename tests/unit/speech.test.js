@@ -3,6 +3,7 @@ import {
   DEFAULT_SPEECH_SOUNDS, MAX_SPEECH_SOUNDS, MIRROR_MODE_IDS, SPEECH_GROUPS, SPEECH_SOUNDS, cleanSpeechSounds, mirrorRound,
   mirrorRoundDone, sayable, BACKCHAIN_ROUND, BACKCHAIN_WORDS, autoSyllables, backchainRound, backchainSteps,
   normalizeSpeechWord, parseSpeechWords, shuffledSyllables, soundScore, syllablesOf, wordOf,
+  CLUSTERS, CLUSTER_IDS, LONG_SOUNDS, clusterPlace, clusterSteps, clustersFor,
 } from '../../js/data/speech.js';
 
 /** Seeded numbers, so a round is the same every run. */
@@ -143,5 +144,50 @@ describe('«Слово з кінця»: the words', () => {
     const own = backchainRound(['л'], { own: ['ка-пі-тан', 'про-блем-ка'], rnd, avoidFirst: 'ка-пі-тан' });
     expect(own).toEqual(['про-блем-ка', 'ка-пі-тан']);
     expect(backchainRound(['л'], { own: ['ка-пі-тан'], avoidFirst: 'ка-пі-тан' })).toEqual(['ка-пі-тан']);
+  });
+});
+
+describe('«Будуємо збіг»: the clusters', () => {
+  it('every cluster: two or three consonants, words that have them side by side', () => {
+    expect(new Set(CLUSTER_IDS).size).toBe(CLUSTER_IDS.length);
+    for (const c of CLUSTERS) {
+      expect(c.id).toMatch(/^[бвгґджзклмнпрстфхцчшщ]{2,3}$/);
+      expect(c.words.length, c.id).toBeGreaterThanOrEqual(2);
+      for (const w of c.words) expect(w, c.id).toContain(c.id);
+    }
+  });
+
+  it('the cluster in a word: at the start, in the middle or at the end; ст has all three', () => {
+    expect(clusterPlace('стіл', 'ст')).toBe('start');
+    expect(clusterPlace('місто', 'ст')).toBe('middle');
+    expect(clusterPlace('міст', 'ст')).toBe('end');
+    const places = CLUSTERS.find((c) => c.id === 'ст').words.map((w) => clusterPlace(w, 'ст'));
+    expect(new Set(places)).toEqual(new Set(['start', 'middle', 'end']));
+  });
+
+  it('the child’s sounds first: ш — шк, шп; then the rest in their order', () => {
+    expect(clustersFor(['ш']).slice(0, 2)).toEqual(['шк', 'шп']);
+    // in the order of the child's sounds: л before р
+    expect(clustersFor(['л', 'р']).slice(0, 7)).toEqual(['сл', 'кл', 'пл', 'бл', 'гл', 'стр', 'скр']);
+    expect(clustersFor(['ш'])).toHaveLength(CLUSTERS.length);
+    expect(clustersFor([])).toEqual(CLUSTER_IDS);
+  });
+
+  it('the steps: apart, held, together, with the vowels, then each word', () => {
+    expect(clusterSteps('ст').slice(0, 4)).toEqual([
+      { kind: 'apart', text: 'ста', first: 'с', rest: 'та' },
+      { kind: 'stretch', text: 'ста', before: '', long: 'с', after: 'та' },
+      { kind: 'together', text: 'ста' },
+      { kind: 'chain', text: 'ста-сто-сту-сти' },
+    ]);
+    expect(clusterSteps('ст').slice(4).map((s) => [s.text, s.place])).toEqual([
+      ['стіл', 'start'], ['стук', 'start'], ['місто', 'middle'], ['капуста', 'middle'], ['міст', 'end'], ['лист', 'end'],
+    ]);
+    // т cannot be held: р is
+    expect(clusterSteps('тр')[1]).toEqual({ kind: 'stretch', text: 'тра', before: 'т', long: 'р', after: 'а' });
+    expect(clusterSteps('стр')[0]).toEqual({ kind: 'apart', text: 'стра', first: 'ст', rest: 'ра' });
+    expect(clusterSteps('чк')[1].long).toBe('ч'); // no long sound: the first is held as it can be
+    expect(clusterSteps('xx')).toEqual([]);
+    expect(LONG_SOUNDS).not.toContain('т');
   });
 });
