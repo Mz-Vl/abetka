@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { drawFromBag } from '../../js/data/bag.js';
+import { FAVOR_SHARE, drawFavored, drawFromBag, hasSound } from '../../js/data/bag.js';
 import { ROUND_SIZE, blendSyllables, makeBlendRound, makeLadderRound, randomPick } from '../../js/data/reading.js';
 
 /** A seeded random: the same sequence every run. */
@@ -104,5 +104,64 @@ describe('the reading bag: every item comes out once before any comes back', () 
     expect(shown.size).toBe(all.length);
     // without the bag: only the long ones while there are enough
     expect(makeBlendRound(letters, seeded(1)).filter((s) => s.kind === 'open').every((s) => s.long)).toBe(true);
+  });
+});
+
+describe('the child\'s sounds in reading: about half of a round has them', () => {
+  const words = ['шапка', 'мама', 'каша', 'сок', 'тато', 'миша', 'кіт', 'ліс'];
+  const isFav = (w) => hasSound(w, ['ш']);
+  // the bag, simplified: the first k of the list
+  const first = (list, k) => list.slice(0, k);
+
+  it('a sound in a text, any case', () => {
+    expect(hasSound('Шапка', ['ш'])).toBe(true);
+    expect(hasSound('мама', ['ш', 'л'])).toBe(false);
+    expect(hasSound('ліс', ['ш', 'л'])).toBe(true);
+  });
+
+  it('a round of 4: two with the sound, two without, all different', () => {
+    for (let seed = 1; seed < 20; seed++) {
+      const round = drawFavored(words, 4, isFav, first, seeded(seed));
+      expect(round.filter(isFav)).toHaveLength(Math.ceil(4 * FAVOR_SHARE));
+      expect(new Set(round).size).toBe(4);
+    }
+  });
+
+  it('a round of 5 with only one such word: it and four others; too few others — the rest with the sound', () => {
+    const one = ['шапка', 'мама', 'сок', 'тато', 'кіт', 'ліс'];
+    expect(drawFavored(one, 5, isFav, first, seeded(3)).filter(isFav)).toEqual(['шапка']);
+    const many = ['шапка', 'каша', 'миша', 'шия', 'мама'];
+    const round = drawFavored(many, 4, isFav, first, seeded(3));
+    expect(round).toHaveLength(4);
+    expect(round).toContain('мама');
+  });
+
+  it('none with the sound, or all of them: drawn as usual', () => {
+    const plain = ['мама', 'сок', 'тато'];
+    expect(drawFavored(plain, 2, isFav, first, seeded(1))).toEqual(['мама', 'сок']);
+    expect(drawFavored(['шия', 'каша'], 2, isFav, first, seeded(1))).toEqual(['шия', 'каша']);
+  });
+
+  it('one item: with the sound about half of the time', () => {
+    const rnd = seeded(11);
+    let fav = 0;
+    for (let i = 0; i < 400; i++) if (isFav(drawFavored(words, 1, isFav, first, rnd)[0])) fav += 1;
+    expect(fav).toBeGreaterThan(140);
+    expect(fav).toBeLessThan(260);
+  });
+
+  it('syllables: a round from М, А, Ш, О, Л, С has the sound in about half of it', async () => {
+    const { ReadingBag } = await import('../../js/state/reading-bag.js');
+    ReadingBag.reset();
+    ReadingBag.favor(['ш']);
+    const rnd = seeded(7);
+    const pick = ReadingBag.picker('blend', (it) => it.text, rnd);
+    let withSound = 0;
+    for (let r = 0; r < 20; r++) withSound += makeBlendRound(['М', 'А', 'Ш', 'О', 'Л', 'С'], rnd, null, pick, 'open').filter((s) => s.text.includes('ш')).length;
+    // of the 8 open syllables two have «ш» (ша, шо): by chance a quarter of a round; favoured — both, every round
+    expect(withSound).toBe(20 * 2);
+    expect(ROUND_SIZE).toBe(5);
+    ReadingBag.favor([]);
+    expect(ReadingBag.favored()).toEqual([]);
   });
 });

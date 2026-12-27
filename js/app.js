@@ -61,6 +61,7 @@ import { setupSettingsFold } from './ui/settings-fold.js';
 import { createDailySession } from './features/daily-session.js';
 import { SPEECH_GROUPS, MAX_SPEECH_SOUNDS, cleanSpeechSounds, normalizeSpeechWord } from './data/speech.js';
 import { SpeechProgress } from './state/speech-progress.js';
+import { ReadingBag } from './state/reading-bag.js';
 
 const STEP_TITLES = { upper: 'Велика', lower: 'Маленька', forms: 'Порівняй', game: 'Гра', words: 'Слова' };
 const isKnownLetter = (ch) => Boolean(ALPHABET_DATA[ch]);
@@ -182,6 +183,11 @@ const similarTrainer = lazyTrainer(() => import('./features/similar-trainer.js')
   return t;
 });
 const speechSounds = () => cleanSpeechSounds(Settings.get('speechSounds'));
+/** «Вимова» is in use: the grown-up picked the sounds, or the child practised there. */
+const speechInUse = () => Array.isArray(Settings.get('speechSounds')) || Object.keys(SpeechProgress.stats()).length > 0;
+/** The child's sounds in «Читання»: while «Вимова» is in use, unless switched off. */
+const readingFavor = () => (speechInUse() && Settings.get('speechInReading') !== false ? speechSounds() : []);
+ReadingBag.favor(readingFavor());
 const mirrorTrainer = lazyTrainer(() => import('./features/speech-mirror.js'), ({ SpeechMirrorTrainer }) => {
   const t = new SpeechMirrorTrainer({ sounds: speechSounds, mode: Settings.get('speechMirrorMode') });
   // the sound is in the address: back and forward go between sounds
@@ -374,6 +380,8 @@ function render() {
   const route = parseHash(location.hash, isKnownLetter);
   const isFirstRender = app.screen === null;
   const screenChanged = route.screen !== app.screen;
+  // the child's sounds for the next reading round (practised just now in «Вимова» counts too)
+  if (screenChanged) ReadingBag.favor(readingFavor());
 
   document.querySelectorAll('.screen').forEach((el) => { el.hidden = el.dataset.screen !== route.screen; });
   // the tab of the section stays current on every screen of it: «Літери» while a letter is open, «Батькам» on the stats…
@@ -1800,7 +1808,12 @@ function renderSpeechHome() {
   $('speech-sounds-note').textContent = chosen.length
     ? `Обрано: ${chosen.map((x) => x.toUpperCase()).join(', ')}`
     : 'Оберіть хоча б один звук.';
+  $('speech-in-reading').checked = Settings.get('speechInReading') !== false;
 }
+$('speech-in-reading').addEventListener('change', (e) => {
+  Settings.set({ speechInReading: e.target.checked });
+  ReadingBag.favor(readingFavor());
+});
 $('speech-groups').addEventListener('click', (e) => {
   const b = e.target.closest('[data-sound]');
   if (!b) return;
@@ -1808,14 +1821,13 @@ $('speech-groups').addEventListener('click', (e) => {
   const on = chosen.includes(b.dataset.sound);
   if (!on && chosen.length >= MAX_SPEECH_SOUNDS) { showToast(`Не більше ${MAX_SPEECH_SOUNDS} звуків за раз`); return; }
   Settings.set({ speechSounds: on ? chosen.filter((x) => x !== b.dataset.sound) : [...chosen, b.dataset.sound] });
+  ReadingBag.favor(readingFavor());
   renderSpeechHome();
 });
 
 /** «Вимова» for the daily session and the stats: in use once the grown-up picked the sounds or the child practised. */
 function speechSnapshot() {
-  const exercises = SpeechProgress.stats();
-  const picked = Array.isArray(Settings.get('speechSounds'));
-  return { on: picked || Object.keys(exercises).length > 0, sounds: speechSounds(), picked, exercises };
+  return { on: speechInUse(), sounds: speechSounds(), picked: Array.isArray(Settings.get('speechSounds')), exercises: SpeechProgress.stats() };
 }
 
 // ---------- «Заняття на 5 хвилин» ----------

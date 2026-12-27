@@ -101,3 +101,48 @@ test.describe('«Вимова» in «Успіхи дитини»', () => {
     await expect(page.locator('#stats-speech-title')).toHaveCount(0);
   });
 });
+
+test.describe('The child\'s sounds in «Читання»', () => {
+  const LETTERS = ['М', 'А', 'Ш', 'О', 'Л', 'С', 'Н', 'У'];
+  /** The syllables of the round on the screen: the reading bag notes each one drawn. */
+  const drawn = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('abetka-reading-seen-v1') || '{}').blend || []);
+
+  test('picked on «Вимова»: about half of a round of syllables has them', async ({ page }) => {
+    await seed(page, { 'abetka-settings-v1': { speechSounds: ['ш'], readingLetters: 'chosen', readingChosen: LETTERS, blendKind: 'open' } });
+    await page.goto('/#/reading');
+    await expect(page.locator('#blend-count')).toHaveText('1 / 5');
+    // 15 open syllables, three with «ш»: by chance one in a round, favoured — three of five
+    await expect.poll(async () => (await drawn(page)).filter((s) => s.includes('ш')).length).toBe(3);
+    expect(await drawn(page)).toHaveLength(5);
+  });
+
+  test('the switch on «Вимова» is on by default and stays as set', async ({ page }) => {
+    await page.goto('/#/speech');
+    const sw = page.getByRole('checkbox', { name: /Частіше давати ці звуки в «Читанні»/ });
+    await expect(sw).toBeChecked();
+    await sw.uncheck();
+    await page.reload();
+    await expect(sw).not.toBeChecked();
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('abetka-settings-v1')).speechInReading)).toBe(false);
+  });
+
+  test('switched off, or the sounds not picked: rounds as before', async ({ page }) => {
+    // the same random numbers on each load: the same round, unless the sounds change it
+    await page.addInitScript(() => {
+      let seed = 42;
+      Math.random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+    });
+    await seed(page, { 'abetka-settings-v1': { speechSounds: ['ш'], speechInReading: false, readingLetters: 'chosen', readingChosen: LETTERS, blendKind: 'open' } });
+    await page.goto('/#/reading');
+    await expect(page.locator('#blend-count')).toHaveText('1 / 5');
+    const off = await drawn(page);
+    await page.evaluate(() => {
+      localStorage.setItem('abetka-settings-v1', JSON.stringify({ readingLetters: 'chosen', readingChosen: ['М', 'А', 'Ш', 'О', 'Л', 'С', 'Н', 'У'], blendKind: 'open' }));
+      localStorage.removeItem('abetka-reading-seen-v1');
+    });
+    await page.reload();
+    await expect(page.locator('#blend-count')).toHaveText('1 / 5');
+    // the same seeded random, the same round: the switch made no difference
+    expect(await drawn(page)).toEqual(off);
+  });
+});
