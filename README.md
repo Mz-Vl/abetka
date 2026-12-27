@@ -604,11 +604,20 @@ voice says the sample, the child says it, can record it and hear it back, and th
   record; a refused microphone says how to allow it.
 - **«✓ Чисто» / «✗ Ще раз»** — the grown-up's mark. «Ще раз» stays on the syllable and the voice says it slowly;
   the end of a round counts the syllables said clean at the first try. The marks are kept by exercise and sound
-  (`abetka-speech-v1`, `js/state/speech-progress.js`), for the child's progress later.
+  (`abetka-speech-v1`, `js/state/speech-progress.js`).
+- **Outside its screens** «Вимова» is used once the grown-up picked the child's sounds (or the child practised):
+  - **a lesson part «👄 Вимова»** (the last part, `js/data/lesson-plan.js`): one round of «Туди й назад» with the
+    child's sounds, `#/speech/mirror/lesson` (a sound picked there stays in the lesson: `#/speech/mirror/ш/lesson`).
+    The round done is the step done; «Далі в уроці: …» or «Завершити урок» leads on, as in the reading steps.
+  - **a step of «Заняття на 5 хвилин»** (see below);
+  - **a section «Вимова» in «Успіхи дитини»**: the child's sounds (when picked) and, for each exercise, every sound,
+    word or cluster said, the most said first: «Ш ✓1 ✗5 ⚠️». ⚠️ — at least 3 «✗ Ще раз» and more of them than clean
+    ones; such sounds get a tip («Тренуйте потроху щодня і розкажіть про це логопеду»). The app does not hear the
+    child: these are the grown-up's marks.
 
 ## «Заняття на 5 хвилин»
 
-A short session for each day, on the home screen: a card «☀️ Заняття на 5 хвилин» with up to four steps, each with
+A short session for each day, on the home screen: a card «☀️ Заняття на 5 хвилин» with up to four steps (five with «Вимова»), each with
 why it is there, and «▶ Почати заняття». The steps, in this order:
 
 1. **Two letters the child mixes up** («Схожі літери»): a pair mixed up in «Писані літери» or «Письмо» (and not
@@ -619,13 +628,18 @@ why it is there, and «▶ Почати заняття». The steps, in this ord
 4. **Maths**: a task that is hard (5+ solved, under 60 % at the first try); else the one not practised for the longest;
    a child new to maths starts with «Лічба».
 
+With «Вимова» in use (the child's sounds picked on `#/speech`, or something said there), one step more, right after
+the pair: **«Вимова: …»** — the exercise not practised for the longest, in the order «Туди й назад», «Не губимо звук»,
+«Будуємо збіг», «Слово з кінця» (the same day: the one said least). It is done after 4 marks (✓ or ✗). The plan is
+made once a day: sounds picked today show up in tomorrow's session.
+
 While the session runs, an exercise that is one of its steps has a bar under the header, «☀️ Заняття 1 з 4 · …»
 (a letter's step: on all its screens). When the step is done the bar offers «Далі: …», after the last one
 «🎉 На сьогодні все!»; «✕» leaves the session (the plan of the day stays).
 
 **No hooks in the exercises.** Each store already counts what was done; `js/data/daily-session.js` (pure,
 unit-tested) turns a snapshot of them into one number per thing (`letter:О` — traces of both forms,
-`pair:ин` — answers, `read:syllables`, `math:examples` — solved…). The day a number grew is the day that thing was
+`pair:ин` — answers, `read:syllables`, `math:examples` — solved, `speech:mirror` — marks…). The day a number grew is the day that thing was
 practised (that is how «not practised for a while» is known), and a step is done when its number grew by enough since
 the session began: 5 answers in «Схожі літери», 2 traces of a letter, 5 syllables, 3 words, 2 sentences, 5 maths tasks.
 `js/state/daily-session.js` keeps the numbers, those days and today's plan (`abetka-daily-v1`); a new day makes a new
@@ -647,8 +661,8 @@ app already keeps in this browser — nothing leaves the device. `js/data/parent
 - Then four big numbers (letters learned, syllables and words read, maths tasks solved), the 33 letters as on the home
   screen (status and count; a tap opens the letter), and lists for reading, the child's own answers («Як дитина
   оцінює себе»: «😊 4 · 💪 1» by exercise, only those answered), script letters, «Схожі літери» (each pair practised:
-  right, mistakes, rounds, ⚠️ when still mixed up; «В інших вправах»: the pairs mixed up elsewhere, with how often)
-  and maths.
+  right, mistakes, rounds, ⚠️ when still mixed up; «В інших вправах»: the pairs mixed up elsewhere, with how often),
+  «Вимова» (only once it is in use; see «Вимова») and maths.
 - **No rows of «—» or «0»:** an exercise not tried yet is named once under its list («Ще не пробували: Речення,
   Чистомовки.»); a row with nothing to tell (no letter mixed up, no round finished) is left out; a section with
   nothing done is not drawn and is named in «Ще не пробували» at the end. «Письмо» tells tried from not tried: words

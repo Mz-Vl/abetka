@@ -23,7 +23,7 @@ describe('lessonParts', () => {
   it('a new lesson: letters, words, writing them, syllables, pictures, the dictation', () => {
     expect(DEFAULT_LESSON_PARTS).toEqual(['letters', 'words', 'write', 'reading', 'pictures', 'dictation']);
     expect(READING_PARTS).toEqual(['reading', 'ladder', 'sylwords', 'pictures', 'sentences', 'dictation']);
-    expect(LESSON_PARTS.map((p) => p.id)).toEqual(['letters', 'words', 'write', ...READING_PARTS, 'tongue']);
+    expect(LESSON_PARTS.map((p) => p.id)).toEqual(['letters', 'words', 'write', ...READING_PARTS, 'tongue', 'speech']);
   });
 });
 
@@ -59,6 +59,19 @@ describe('lessonPlan', () => {
     expect(parseHash('#/write')).toEqual({ screen: 'write' });
     expect(stepOfRoute(plan, parseHash('#/write/lesson'))).toBe(1);
     expect(stepOfRoute(plan, parseHash('#/write'))).toBe(-1);
+  });
+
+  it('«Вимова» opens «Туди й назад» as a lesson step, with any sound in the address', () => {
+    const plan = lessonPlan(lesson({ parts: ['letters', 'speech'] }));
+    expect(plan.map((s) => [s.id, s.name, s.href])).toEqual([
+      ['letters', 'Літери', '#/letter/%D0%9C/upper'],
+      ['speech', 'Вимова', '#/speech/mirror/lesson'],
+    ]);
+    expect(stepOfRoute(plan, parseHash('#/speech/mirror/lesson'))).toBe(1);
+    expect(stepOfRoute(plan, parseHash('#/speech/mirror/%D1%88/lesson'))).toBe(1);
+    expect(stepOfRoute(plan, parseHash('#/speech/mirror'))).toBe(-1);
+    expect(stepOfRoute(plan, parseHash('#/speech/sound/lesson'))).toBe(-1);
+    expect(nextStepLabel(plan, 0)).toBe('Далі в уроці: Вимова');
   });
 
   it('every reading part opens its screen as a lesson step', () => {

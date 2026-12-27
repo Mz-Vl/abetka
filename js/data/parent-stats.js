@@ -46,6 +46,16 @@ export const MIN_MIRRORS = 2;
 export const MIN_SIMILAR_WRONG = 3;
 
 /** A pair's id as the grown-up reads it: «и · н». */
+/** «Вимова»: its exercises and what each counts by (a sound, a word «ка-пі-тан», a cluster). */
+export const SPEECH_STATS = [
+  { key: 'mirror', name: 'Туди й назад' },
+  { key: 'sound', name: 'Не губимо звук' },
+  { key: 'cluster', name: 'Будуємо збіг' },
+  { key: 'backchain', name: 'Слово з кінця' },
+];
+/** «Вимова»: a sound (word, cluster) is still hard after this many «✗ Ще раз», when they are more than the clean ones. */
+export const MIN_SPEECH_AGAIN = 3;
+
 const pairText = (id) => [...id].join(' · ');
 
 const WRITE_KEYS = UKRAINIAN_ALPHABET_ORDER.flatMap((l) => [l, l.toLowerCase()]);
@@ -155,8 +165,25 @@ export function parentStats(snapshot = {}) {
       .filter((e) => e.done > 0),
   };
 
+  // «Вимова»: the grown-up's marks by exercise; each sound (word, cluster) said, the most said first
+  const sp = snapshot.speech || {};
+  const speechItems = (key) => Object.entries(sp.exercises?.[key] || {})
+    .filter(([k]) => typeof k === 'string' && /^[а-щьюяєіїґ’-]{1,40}$/.test(k))
+    .map(([k, e]) => ({ key: k, label: k.split('-').join('').toUpperCase(), clean: sane(e?.clean), again: sane(e?.again), rounds: sane(e?.rounds) }))
+    .filter((e) => e.clean || e.again)
+    .sort((a, b) => b.clean + b.again - (a.clean + a.again))
+    .map((e) => ({ ...e, hard: e.again >= MIN_SPEECH_AGAIN && e.again > e.clean }));
+  const speechExercises = SPEECH_STATS.map(({ key, name }) => ({ key, name, items: speechItems(key) }));
+  const speech = {
+    on: Boolean(sp.on) || speechExercises.some((e) => e.items.length),
+    sounds: sp.picked && Array.isArray(sp.sounds) ? sp.sounds.filter((s) => typeof s === 'string').map((s) => s.toUpperCase()) : [],
+    exercises: speechExercises,
+    hard: [...new Set(speechExercises.flatMap((e) => e.items.filter((i) => i.hard).map((i) => i.label)))].slice(0, 6),
+  };
+
   const anything = done.length || partial.length || reading.syllables || reading.words || reading.sentences || script.found
-    || script.hard.length || write.tried || similar.pairs.length || similar.noticed.length || tongue.done || selfCheck.length || math.digits || math.line || math.tasks.some((x) => x.solved) || math.schulte.length;
+    || script.hard.length || write.tried || similar.pairs.length || similar.noticed.length || tongue.done || selfCheck.length || math.digits || math.line || math.tasks.some((x) => x.solved) || math.schulte.length
+    || speech.exercises.some((e) => e.items.length);
 
   return {
     empty: !anything,
@@ -170,12 +197,13 @@ export function parentStats(snapshot = {}) {
     tongue,
     selfCheck,
     math,
-    tips: anything ? tipsFor({ done, partial, reading, script, write, similar, tongue, selfCheck, math }) : [],
+    speech,
+    tips: anything ? tipsFor({ done, partial, reading, script, write, similar, tongue, selfCheck, math, speech }) : [],
   };
 }
 
 /** What to do next, most useful first: unfinished letters, mixed-up script letters, a hard maths task, the next reading step. */
-function tipsFor({ done, partial, reading, script, write, similar, tongue, selfCheck, math }) {
+function tipsFor({ done, partial, reading, script, write, similar, tongue, selfCheck, math, speech }) {
   const tips = [];
   if (partial.length) {
     const shown = partial.slice(0, 6);
@@ -189,6 +217,9 @@ function tipsFor({ done, partial, reading, script, write, similar, tongue, selfC
   const untrained = similar.noticed.filter((e) => !e.trained).map((e) => `«${e.label}»`);
   if (untrained.length) tips.push(`Дитина плутає літери ${joinUk(untrained)} у «Писаних літерах» чи «Письмі». Потренуйте їх у «Схожих літерах» — там ці пари позначено 🔎.`);
   if (similar.hard.length) tips.push(`У «Схожих літерах» ще плутаються ${joinUk(similar.hard.map((l) => `«${l}»`))}. Відкрийте «👀 Чим відрізняються» й покажіть «перетворення» разом.`);
+  if (speech?.hard.length) {
+    tips.push(`У «Вимові» поки важко: ${joinUk(speech.hard)}. Тренуйте потроху щодня і розкажіть про це логопеду — він підкаже, як ставити звук.`);
+  }
   if (write.hard.length) tips.push(`Літери, які поки важко написати: ${joinUk(write.hard)}. Повторіть їх у «Письмі» — повільно, по рисочці.`);
   for (const task of math.tasks) {
     if (task.solved >= MIN_SOLVED_FOR_TIP && task.firstTry / task.solved < LOW_FIRST_TRY) {
