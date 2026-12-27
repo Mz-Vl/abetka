@@ -188,6 +188,10 @@
           <span class="tile-name">Письмо</span>
           <span class="tile-count" id="write-count-home" hidden></span>
         </a>
+        <a class="tile" id="btn-open-speech" href="#/speech">
+          <span class="tile-pic" aria-hidden="true"><span class="magnet m-blue">Ш</span><span class="magnet m-red">А</span></span>
+          <span class="tile-name">Вимова</span>
+        </a>
         <a class="tile" id="btn-open-similar" href="#/similar">
           <span class="tile-pic" aria-hidden="true"><span class="magnet m-blue">И</span><span class="magnet m-red">Н</span></span>
           <span class="tile-name">Схожі літери</span>
@@ -203,10 +207,93 @@
           <dd>Послухай рядок і повтори вголос: <b>Ма-ма-ма — в нас іде зима.</b> Так звуки вимовляються чітко й правильно.</dd>
           <dt>Писані літери</dt>
           <dd>Уся писана абетка в одній таблиці. Почуй літеру — знайди її серед писаних. Помилився? Літера покаже, яка вона друкована.</dd>
+          <dt>Вимова</dt>
+          <dd>Склади зі звуками, які дитині важко вимовляти (дорослий їх обирає): <b>ка → ак</b>, ланцюжки, між голосними. Можна записати свій голос і порівняти зі зразком.</dd>
           <dt>Письмо</dt>
           <dd>Друкована літера, склад чи слово — і чистий аркуш у лінійку. Дитина пише пальцем сама, без обведення (склад і слово — по літері в клітинку), а застосунок перевіряє кожну літеру. Можна й на слух: завдання лише звучить. Помилки підказує, але відповіді не каже.</dd>
         </dl>
       </details>
+    </section>
+
+    <!-- ========== ВИМОВА ========== -->
+    <section class="screen" id="screen-speech" data-screen="speech" hidden aria-labelledby="speech-title">
+      <div class="letter-bar">
+        <a class="icon-btn" href="#/" aria-label="До літер" title="До літер">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+        </a>
+        <span class="line-bar-title">Вимова</span>
+      </div>
+      <section class="card speech-card">
+        <h1 class="screen-title" id="speech-title">🗣 Вимова</h1>
+        <p class="speech-intro">Склади й слова зі звуками, які дитині важко вимовляти. Послухай, скажи, запиши свій голос і порівняй.</p>
+        <nav class="tile-grid speech-tiles" aria-label="Вправи на вимову">
+          <a class="tile" id="btn-open-mirror" href="#/speech/mirror">
+            <span class="tile-pic" aria-hidden="true"><span class="magnet m-blue">К</span><span class="magnet m-red">А</span></span>
+            <span class="tile-name">Туди й назад</span>
+            <span class="tile-sub">ка → ак</span>
+          </a>
+        </nav>
+      </section>
+      <section class="card speech-sounds-card" aria-labelledby="speech-sounds-title">
+        <h2 class="card-title" id="speech-sounds-title">Звуки дитини <small>(для дорослого)</small></h2>
+        <p class="speech-intro">Позначте звуки, які дитина пропускає чи плутає, — з них почнуться вправи. Краще кілька за раз; які саме — підкаже логопед.</p>
+        <div class="speech-groups" id="speech-groups"></div>
+        <p class="speech-sounds-note" id="speech-sounds-note" role="status"></p>
+      </section>
+      <details class="card about-card">
+        <summary>ℹ️ Для батьків: як займатися</summary>
+        <dl class="about-list">
+          <dt>Туди й назад</dt>
+          <dd>Той самий звук у складі з обох боків: <b>ка → ак</b>, ланцюжок <b>ка-ко-ку → ак-ок-ук</b>, між голосними <b>ака</b>. Магніти міняються місцями, і дитина бачить, що склад той самий, лише навпаки.</dd>
+          <dt>🎙 Послухай себе</dt>
+          <dd>Дитина каже склад, застосунок записує й одразу програє — так легше почути власну помилку. Запис ніде не зберігається й нікуди не надсилається.</dd>
+          <dt>✓ Чисто / ✗ Ще раз</dt>
+          <dd>Застосунок не чує дитину — правильність позначає дорослий. Ці позначки видно в «Успіхах дитини».</dd>
+        </dl>
+      </details>
+    </section>
+
+    <section class="screen" id="screen-speechmirror" data-screen="speechmirror" hidden aria-label="Вимова: туди й назад">
+      <div class="letter-bar">
+        <a class="icon-btn" href="#/speech" aria-label="До вимови" title="До вимови">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </a>
+        <span class="line-bar-title">Туди й назад</span>
+      </div>
+      <section class="stage-panel active" id="panel-speechmirror" aria-labelledby="heading-sm">
+        <div class="trainer-card">
+          <div class="trainer-top-bar" data-work-start>
+            <h1 class="stage-heading" id="heading-sm">Скажи туди й назад</h1>
+            <span class="sf-count" id="sm-count" aria-label="Склад">1 / 6</span>
+          </div>
+          <details class="ex-settings" id="sm-settings">
+            <summary class="ex-settings-line"><span class="ex-settings-icon" aria-hidden="true">⚙️</span><span class="visually-hidden">Налаштування: </span><span class="ex-settings-sum" data-settings-sum></span></summary>
+          <div class="sf-modes">
+            <div class="segmented small sm-sounds" id="sm-sounds" role="group" aria-label="Звук"></div>
+            <div class="segmented small" id="sm-modes" role="group" aria-label="Як тренуємо"></div>
+          </div>
+          </details>
+          <p class="sm-dir" id="sm-dir" aria-hidden="true"></p>
+          <div class="sm-stage" id="sm-stage" role="group" aria-label=""></div>
+          <div class="sm-tools">
+            <button type="button" class="icon-btn lg tool-btn" id="btn-sm-listen" title="Послухати"><span class="tool-icon" aria-hidden="true">🔊</span><span class="tool-label">Послухай</span></button>
+            <button type="button" class="icon-btn lg tool-btn" id="btn-sm-record" title="Записати свій голос"><span class="tool-icon" aria-hidden="true">🎙</span><span class="tool-label">Скажи</span></button>
+            <button type="button" class="icon-btn lg tool-btn" id="btn-sm-play" title="Послухати свій голос" hidden><span class="tool-icon" aria-hidden="true">▶️</span><span class="tool-label">Мій голос</span></button>
+          </div>
+          <div class="hint-banner" id="hint-sm" hidden>
+            <span class="hint-banner-text" id="hint-text-sm" aria-live="polite"></span>
+          </div>
+          <div class="sm-mark" id="sm-mark" role="group" aria-labelledby="sm-mark-label">
+            <span class="sm-mark-label" id="sm-mark-label">Для дорослого — як сказав?</span>
+            <button type="button" class="ctrl-btn btn-secondary small" id="btn-sm-clean">✓ Чисто</button>
+            <button type="button" class="ctrl-btn btn-secondary small" id="btn-sm-again">✗ Ще раз</button>
+          </div>
+          <div class="controls-bar" data-work-end>
+            <span class="controls-spacer"></span>
+            <button type="button" class="ctrl-btn btn-next" id="btn-sm-next"><span>⇄ Навпаки</span></button>
+          </div>
+        </div>
+      </section>
     </section>
 
     <!-- ========== ЕКРАН ЛІТЕРИ: 5 КРОКІВ ========== -->

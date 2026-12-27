@@ -14,12 +14,14 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
 
 | Screen | Route | What is there |
 |---|---|---|
-| Home («Літери») | `#/` | «Продовжити: літера «М»» (or «Почати з літери А»), the current lesson, the letter picker (folded to the current stage), tiles «Чистомовки», «Писані літери», «Письмо» and «Схожі літери» |
+| Home («Літери») | `#/` | «Продовжити: літера «М»» (or «Почати з літери А»), the current lesson, the letter picker (folded to the current stage), tiles «Чистомовки», «Писані літери», «Письмо», «Вимова» and «Схожі літери» |
 | Letter | `#/letter/А/<step>` | 5 steps: `upper` → `lower` → `forms` → `game` → `words` |
 | Чистомовки | `#/say`, `#/say/<letter>`, `#/say/<letter>/<n>` | short rhymes on one sound («Ма-ма-ма — в нас іде зима.»): the voice says a line, the child says it after it |
 | Script letters | `#/script` | the whole script alphabet in a table: hear a letter, see it printed, find its script form |
 | Writing | `#/write` | «Письмо»: write a printed letter, a syllable or a word by hand on a clean lined sheet; the app checks every letter |
 | Similar letters | `#/similar`, `#/similar/<pair>` | «Схожі літери»: two letters a child mixes up (и/н, б/д…), told apart in a short round |
+| Speech | `#/speech` | «Вимова»: the sounds a child finds hard to say (the grown-up picks them) and the exercises for them |
+| Speech: there and back | `#/speech/mirror`, `#/speech/mirror/<sound>` | «Туди й назад»: a syllable one way and the other — «ка → ак», chains, the sound between vowels |
 | Writing in a lesson | `#/write/lesson` | «📝 Напиши»: the active lesson's letters (capital and small) and its words |
 | Maths | `#/math` | «Продовжити: Лічба» / «…: цифра 3» (or «Почати з цифри 1») and nine tiles: «Цифри» and the eight exercises |
 | Digits | `#/math/digits` | digits 0–9 in the school order (1 … 9, 0) with how many times each was written |
@@ -539,10 +541,34 @@ js/state/             progress, maths progress, lessons, settings (localStorage)
 js/features/          exercises: letter trainer (letters and digits), tracing, forms & game, words, number line, examples, comparing, number bonds, the scales, Schulte table, finding script letters, чистомовки, the dictation, lesson editor
 js/ui/                router, header sections and DOM helpers
 js/utils/             small helpers (Ukrainian plural forms)
-tests/unit/           Vitest: geometry baseline, the lesson plan (parts, steps, the lesson reading source), words and syllables (their kinds and rounds), digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, comparing, number bonds and the scales, the Schulte table, finding script letters, чистомовки, the dictation (words, magnets, topping up a short round), word pictures (a drawing for every word), speech text, router, the theme choice, site build, CI config
-tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, lessons of steps (the editor's parts, one step after another, the strip, ✕, old lessons), reading (where the syllables come from, picked letters, kinds), counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, the scales: tap, drag, keyboard, too much, balanced, the look, Schulte table), script letters, чистомовки, word pictures (load, fall back to the emoji), own words (pick, type, read, the picture switch), the dictation (magnets, wrong ones, the lit magnet, rounds, keyboard, one letter, «Мої» topped up, own word right on the card, script magnets), settings, the dark theme (the system choice and the setting, no white flash, the green board, the paper stays light, the light board unchanged), the board look (self-hosted fonts, colours, magnet letters, section tiles, reading exercises, maths and the letter bar, settings, lessons and the «Свої» pickers, the reading tiles and the last old colours), accessibility (axe, in both themes)
+tests/unit/           Vitest: geometry baseline, «Вимова» (the sounds, the rounds of «Туди й назад»), the lesson plan (parts, steps, the lesson reading source), words and syllables (their kinds and rounds), digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, comparing, number bonds and the scales, the Schulte table, finding script letters, чистомовки, the dictation (words, magnets, topping up a short round), word pictures (a drawing for every word), speech text, router, the theme choice, site build, CI config
+tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, lessons of steps (the editor's parts, one step after another, the strip, ✕, old lessons), reading (where the syllables come from, picked letters, kinds), counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, the scales: tap, drag, keyboard, too much, balanced, the look, Schulte table), script letters, чистомовки, «Вимова» (the child's sounds, «Туди й назад», recording with a fake microphone), word pictures (load, fall back to the emoji), own words (pick, type, read, the picture switch), the dictation (magnets, wrong ones, the lit magnet, rounds, keyboard, one letter, «Мої» topped up, own word right on the card, script magnets), settings, the dark theme (the system choice and the setting, no white flash, the green board, the paper stays light, the light board unchanged), the board look (self-hosted fonts, colours, magnet letters, section tiles, reading exercises, maths and the letter bar, settings, lessons and the «Свої» pickers, the reading tiles and the last old colours), accessibility (axe, in both themes)
 tests/golden/         geometry baseline captured from the old single-file version
 ```
+
+## «Вимова» (speech)
+
+Practice between a speech therapist's sessions for the sounds a child swallows, swaps or finds hard to blend. The app
+does not hear the child (speech recognition of a child's Ukrainian is not reliable, and it needs the internet): the
+voice says the sample, the child says it, can record it and hear it back, and the grown-up marks how it went.
+
+- **The child's sounds** (`#/speech`, `js/data/speech.js`): the grown-up ticks them, in the groups a therapist names —
+  свистячі (с, з, ц), шиплячі (ш, ж, ч, щ), р and л, задньоязикові (к, г, х, ґ), губні та інші (в, ф, п, б, т, д, м,
+  н). At most 8 at once. A child new to «Вимова» starts with в, л, ш, ж, ч, щ — the sounds most often swallowed
+  inside a word. Kept in the settings (`speechSounds`); every exercise of «Вимова» starts from them.
+- **«Туди й назад»** (`#/speech/mirror/<sound>`, `js/features/speech-mirror.js`): what a therapist asks for —
+  syllables both ways. «Пари»: «ка», then the same magnets swap places and it is «ак», for each of а, о, у, и, е, і.
+  «Ланцюжок»: «ка-ко-ку» → «ак-ок-ук», the other three vowels, then all six. «Між голосними»: «ака», «око»…, then
+  two different vowels «ако», «ока». The voice says each (a chain syllable by syllable); a tap on a magnet plays its
+  sound alone (the recordings in `sounds/`). The sound and the mode are in the settings line; the sound is in the
+  address.
+- **🎙 «Скажи» / ▶️ «Мій голос»** (`js/audio/recorder.js`): the child says it, the app records (up to 5 s) and plays
+  it back at once, so the child hears their own voice next to the sample. The recording stays in the tab: never
+  saved, never sent; the next syllable drops it and the microphone is let go. No button where the browser cannot
+  record; a refused microphone says how to allow it.
+- **«✓ Чисто» / «✗ Ще раз»** — the grown-up's mark. «Ще раз» stays on the syllable and the voice says it slowly;
+  the end of a round counts the syllables said clean at the first try. The marks are kept by exercise and sound
+  (`abetka-speech-v1`, `js/state/speech-progress.js`), for the child's progress later.
 
 ## «Заняття на 5 хвилин»
 

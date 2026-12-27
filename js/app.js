@@ -59,6 +59,8 @@ import { applyTheme } from './ui/theme.js';
 import { setupOffline } from './ui/offline.js';
 import { setupSettingsFold } from './ui/settings-fold.js';
 import { createDailySession } from './features/daily-session.js';
+import { SPEECH_GROUPS, MAX_SPEECH_SOUNDS, cleanSpeechSounds } from './data/speech.js';
+import { SpeechProgress } from './state/speech-progress.js';
 
 const STEP_TITLES = { upper: 'Велика', lower: 'Маленька', forms: 'Порівняй', game: 'Гра', words: 'Слова' };
 const isKnownLetter = (ch) => Boolean(ALPHABET_DATA[ch]);
@@ -177,6 +179,17 @@ const similarTrainer = lazyTrainer(() => import('./features/similar-trainer.js')
   });
   // the pair is in the address: back and forward go between pairs
   t.onPair = (id) => { Settings.set({ similarPair: id }); history.replaceState(null, '', `#/similar/${encodeURIComponent(id)}`); };
+  return t;
+});
+const speechSounds = () => cleanSpeechSounds(Settings.get('speechSounds'));
+const mirrorTrainer = lazyTrainer(() => import('./features/speech-mirror.js'), ({ SpeechMirrorTrainer }) => {
+  const t = new SpeechMirrorTrainer({ sounds: speechSounds, mode: Settings.get('speechMirrorMode') });
+  // the sound is in the address: back and forward go between sounds
+  t.onChange = () => {
+    Settings.set({ speechMirrorMode: t.mode });
+    history.replaceState(null, '', `#/speech/mirror/${encodeURIComponent(t.sound)}`);
+    document.body.dataset.route = location.hash;
+  };
   return t;
 });
 const writeTrainer = lazyTrainer(() => Promise.all([import('./features/write-trainer.js'), import('./data/write.js')]), ([{ WriteTrainer }, { parseWriteWords }]) => {
@@ -481,6 +494,20 @@ function render() {
         revealWork('similar', { smooth, now: late });
       });
     }
+  } else if (route.screen === 'speechmirror') {
+    app.screen = 'speechmirror';
+    document.title = pageTitle('speechmirror', 'Туди й назад');
+    const wanted = route.sound || null;
+    if (screenChanged || (wanted && wanted !== mirrorTrainer.now?.sound)) {
+      stopAllExercises();
+      const smooth = !isFirstRender;
+      mirrorTrainer.when((t, late) => {
+        if (app.screen !== 'speechmirror') return;
+        if (wanted) t.sound = wanted;
+        t.start();
+        revealWork('speechmirror', { smooth, now: late });
+      });
+    }
   } else if (route.screen === 'write') {
     app.screen = 'write';
     document.title = pageTitle('write', 'Письмо');
@@ -578,7 +605,8 @@ function render() {
     if (route.screen === 'math' || route.screen === 'digits') renderMath();
     if (route.screen === 'voicecheck') renderVoiceCheck($('voicecheck-groups'), $('voicecheck-voice-name'));
     if (route.screen === 'stats') renderStats();
-    document.title = pageTitle(route.screen, { home: 'Літери', digits: 'Цифри', parents: 'Батькам', own: 'Свої склади й слова', lessons: 'Уроки', settings: 'Налаштування', voicecheck: 'Перевірка голосу', stats: 'Успіхи дитини', pick: 'Свої склади', pickwords: 'Свої слова', picksentences: 'Свої речення' }[route.screen]);
+    if (route.screen === 'speech') renderSpeechHome();
+    document.title = pageTitle(route.screen, { home: 'Літери', digits: 'Цифри', parents: 'Батькам', own: 'Свої склади й слова', lessons: 'Уроки', settings: 'Налаштування', voicecheck: 'Перевірка голосу', speech: 'Вимова', stats: 'Успіхи дитини', pick: 'Свої склади', pickwords: 'Свої слова', picksentences: 'Свої речення' }[route.screen]);
     if (screenChanged) window.scrollTo({ top: 0 });
   }
   renderLessonSteps();
@@ -599,7 +627,7 @@ function render() {
 const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 function revealWork(step = app.step, { smooth = true, onlyIfHidden = false, now = false } = {}) {
   // the maths screens have one task each: the digit or the number line
-  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', count: 'panel-count', neighbors: 'panel-neighbors', shapes: 'panel-shapes', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds', scales: 'panel-scales', schulte: 'panel-schulte', scriptfind: 'panel-scriptfind', similar: 'panel-similar', write: 'panel-write', tongue: 'panel-tongue', reading: 'panel-reading', ladder: 'panel-ladder', sylwords: 'panel-sylwords', pictures: 'panel-pictures', sentences: 'panel-sentences', dictation: 'panel-dictation' }[step];
+  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', count: 'panel-count', neighbors: 'panel-neighbors', shapes: 'panel-shapes', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds', scales: 'panel-scales', schulte: 'panel-schulte', scriptfind: 'panel-scriptfind', similar: 'panel-similar', speechmirror: 'panel-speechmirror', write: 'panel-write', tongue: 'panel-tongue', reading: 'panel-reading', ladder: 'panel-ladder', sylwords: 'panel-sylwords', pictures: 'panel-pictures', sentences: 'panel-sentences', dictation: 'panel-dictation' }[step];
   const panel = single ? $(single) : panelByStep[step];
   if (!panel) return;
   // after the layout of a screen just shown; `now`: it was laid out already (an exercise loaded later)
@@ -642,6 +670,7 @@ function stopAllExercises() {
   sfTrainer.now?.stop();
   writeTrainer.now?.stop();
   similarTrainer.now?.stop();
+  mirrorTrainer.now?.stop();
   tongueTrainer.stop();
 }
 
@@ -1653,6 +1682,47 @@ $('btn-progress-close').addEventListener('click', () => closeProgress());
 $('btn-progress-next').addEventListener('click', () => closeProgress({ restoreFocus: false }));
 $('btn-progress-stats').addEventListener('click', () => closeProgress({ restoreFocus: false }));
 
+// ---------- «Вимова»: the child's sounds (#/speech) ----------
+function renderSpeechHome() {
+  const chosen = speechSounds();
+  const box = $('speech-groups');
+  box.replaceChildren(...SPEECH_GROUPS.map((g) => {
+    const group = document.createElement('div');
+    group.className = 'speech-group';
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', g.name);
+    const name = document.createElement('span');
+    name.className = 'speech-group-name';
+    name.textContent = g.name;
+    const row = document.createElement('div');
+    row.className = 'speech-sound-row';
+    for (const sound of g.sounds) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'magnet speech-sound-btn';
+      b.dataset.sound = sound;
+      b.textContent = sound.toUpperCase();
+      b.setAttribute('aria-label', `Звук ${sound.toUpperCase()}`);
+      b.setAttribute('aria-pressed', String(chosen.includes(sound)));
+      row.append(b);
+    }
+    group.append(name, row);
+    return group;
+  }));
+  $('speech-sounds-note').textContent = chosen.length
+    ? `Обрано: ${chosen.map((x) => x.toUpperCase()).join(', ')}`
+    : 'Оберіть хоча б один звук.';
+}
+$('speech-groups').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-sound]');
+  if (!b) return;
+  const chosen = speechSounds();
+  const on = chosen.includes(b.dataset.sound);
+  if (!on && chosen.length >= MAX_SPEECH_SOUNDS) { showToast(`Не більше ${MAX_SPEECH_SOUNDS} звуків за раз`); return; }
+  Settings.set({ speechSounds: on ? chosen.filter((x) => x !== b.dataset.sound) : [...chosen, b.dataset.sound] });
+  renderSpeechHome();
+});
+
 // ---------- «Заняття на 5 хвилин» ----------
 const SESSION_MATH_KEYS = ['count', 'examples', 'compare', 'neighbors', 'bonds', 'shapes'];
 const daily = createDailySession({
@@ -1937,6 +2007,7 @@ $('btn-reset-progress').addEventListener('click', () => {
   WriteProgress.reset();
   SimilarProgress.reset();
   Confusions.reset();
+  SpeechProgress.reset();
   daily.reset();
   TongueProgress.reset();
   SelfCheck.reset();
