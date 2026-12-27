@@ -76,12 +76,15 @@
         <span id="text-continue">Почати з літери А</span><span class="nudge" aria-hidden="true">➡️</span>
       </a>
 
-      <section class="card daily-card" id="home-daily" hidden aria-labelledby="home-daily-title">
+      <!-- The card as the script draws it for a new pupil: painted before the scripts load, so it is the largest content
+           early and the letters below do not jump down when it comes. Kept the same as drawCard by
+           tests/e2e/home-static-letters.spec.js. -->
+      <section class="card daily-card" id="home-daily" aria-labelledby="home-daily-title">
         <div class="daily-card-top">
           <h2 class="daily-card-title" id="home-daily-title">☀️ Заняття на 5 хвилин</h2>
-          <span class="daily-card-progress" id="home-daily-progress"></span>
+          <span class="daily-card-progress" id="home-daily-progress">2 короткі вправи</span>
         </div>
-        <ol class="daily-steps" id="home-daily-steps"></ol>
+        <ol class="daily-steps" id="home-daily-steps"><li class="daily-step"><span class="daily-step-icon" aria-hidden="true">✍️</span><span class="daily-step-text"><b>Нова літера А</b><small>Почнімо з неї</small></span></li><li class="daily-step"><span class="daily-step-icon" aria-hidden="true">🔢</span><span class="daily-step-text"><b>Лічба</b><small>Почнімо рахувати</small></span></li></ol>
         <button type="button" class="ctrl-btn btn-next" id="btn-daily-start">▶ Почати заняття</button>
       </section>
 

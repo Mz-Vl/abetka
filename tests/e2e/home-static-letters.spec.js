@@ -19,6 +19,24 @@ test.describe('the home letters in index.html', () => {
     expect(drawn).toBe(written);
   });
 
+  test('the «Заняття на 5 хвилин» card is in index.html too, as the script draws it for a new pupil', async ({ page }) => {
+    const html = await (await page.request.get('/index.html')).text();
+    await page.goto('/#/');
+    await expect(page.locator('#home-daily-steps .daily-step')).toHaveCount(2);
+    const { written, drawn, hidden } = await page.evaluate((source) => {
+      const doc = new DOMParser().parseFromString(source, 'text/html');
+      const norm = (s) => s.replace(/<!--[\s\S]*?-->/g, '').replace(/>\s+</g, '><').trim();
+      return {
+        written: norm(doc.getElementById('home-daily').innerHTML),
+        drawn: norm(document.getElementById('home-daily').innerHTML),
+        hidden: doc.getElementById('home-daily').hidden,
+      };
+    }, html);
+    // shown from the start: the largest content is painted early, and the letters below do not jump down
+    expect(hidden).toBe(false);
+    expect(drawn).toBe(written);
+  });
+
   test('are kept, not drawn again, for a new pupil; with progress or «А–Я» they are drawn anew', async ({ page }) => {
     // the parsed page, before the module script runs (readyState «interactive» comes first)
     await page.addInitScript(() => {

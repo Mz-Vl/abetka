@@ -869,6 +869,12 @@ npm run lighthouse    # builds _site/ and runs lhci: 5 pages × 3 runs, a phone 
   for the whole start graph (it competed with the stylesheet and fonts: 65 / 62) and starting the app after `load`
   (no steady gain: the reading screens are drawn by the script anyway).
 
+- **The «Заняття на 5 хвилин» card in index.html** (the home page had fallen to 66–69 since the card came): the card
+  was `hidden` until the script drew it, so its title became the largest content late (LCP ~9 s on a throttled phone)
+  and pushed the letters down when it came (CLS 0.24). index.html now has the card as the script draws it for a new
+  pupil, as with the letters (`tests/e2e/home-static-letters.spec.js` keeps them the same). Locally (5 pages × 3 runs)
+  the medians are 88 / 76 / 74 / 77 / 78, CLS 0.
+
 ### Visual regression
 
 ```bash
