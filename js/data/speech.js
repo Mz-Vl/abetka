@@ -279,3 +279,63 @@ export function clusterSteps(id) {
     ...c.words.map((w) => ({ kind: 'word', text: w, place: clusterPlace(w, id) })),
   ];
 }
+
+/**
+ * «Не губимо звук»: words with a sound at the start, in the middle and at the end — a child who drops в, л, ш, ж…
+ * inside a word says it where it is easiest (the start) and then where it gets lost. Each word has the sound once,
+ * so «Де живе звук?» has one answer. [start, middle, end] for each sound.
+ */
+export const SOUND_WORDS = {
+  в: [['вода', 'вікно', 'вухо'], ['сова', 'корова', 'трава'], ['лев', 'рукав', 'плов']],
+  л: [['лампа', 'ліс', 'лимон'], ['білка', 'молоко', 'сало'], ['стіл', 'пенал', 'футбол']],
+  ш: [['шапка', 'шуба', 'шафа'], ['кішка', 'каша', 'мишка'], ['душ', 'ківш', 'малюш']],
+  ж: [['жук', 'жаба', 'жираф'], ['ножиці', 'калюжа', 'ложка'], ['ніж', 'гараж', 'пляж']],
+  ч: [['чай', 'чобіт', 'чоловік'], ['ручка', 'качка', 'очі'], ['м’яч', 'ключ', 'обруч']],
+  щ: [['щука', 'щітка', 'щока'], ['ящик', 'ящірка', 'дощик'], ['дощ', 'борщ', 'плащ']],
+  р: [['риба', 'рука', 'рот'], ['корова', 'гора', 'парта'], ['сир', 'комар', 'шар']],
+  с: [['сонце', 'сік', 'сом'], ['оса', 'коса', 'лисиця'], ['ніс', 'ліс', 'колос']],
+  з: [['зуби', 'зебра', 'зима'], ['коза', 'ваза', 'козак'], ['віз', 'гарбуз', 'мороз']],
+  ц: [['цукор', 'цибуля', 'цирк'], ['вулиця', 'птиця', 'лисиця'], ['палець', 'горобець', 'олівець']],
+  к: [['кіт', 'коза', 'кит'], ['рука', 'мука', 'сокира'], ['мак', 'жук', 'сік']],
+  г: [['гора', 'гуси', 'гриб'], ['нога', 'дорога', 'книга'], ['сніг', 'луг', 'плуг']],
+  х: [['хата', 'хліб', 'хвіст'], ['вухо', 'муха', 'горіхи'], ['горіх', 'дах', 'мох']],
+  ґ: [['ґава', 'ґудзик', 'ґанок'], ['дзиґа', 'аґрус'], []],
+  ф: [['фарба', 'футбол', 'фрукти'], ['шафа', 'кофта', 'жирафи'], ['шарф', 'жираф', 'граф']],
+  п: [['пень', 'пиріг', 'пила'], ['лапа', 'лопата', 'капуста'], ['суп', 'сироп', 'кріп']],
+  б: [['банан', 'білка', 'бочка'], ['риба', 'зуби', 'губи'], ['дуб', 'зуб', 'хліб']],
+  т: [['тигр', 'танк', 'туфлі'], ['вата', 'лопата', 'хата'], ['кіт', 'рот', 'кит']],
+  д: [['дім', 'дуб', 'дим'], ['вода', 'ягоди', 'будинок'], ['сад', 'лід', 'мед']],
+  м: [['миска', 'молоко', 'мак'], ['рама', 'зима', 'лимон'], ['дім', 'сом', 'дим']],
+  н: [['ніс', 'ніж', 'нога'], ['сонце', 'вікно', 'книга'], ['слон', 'сон', 'кран']],
+};
+export const SOUND_PLACES = ['start', 'middle', 'end'];
+export const SOUND_PLACE_NAME = { start: 'на початку', middle: 'в середині', end: 'в кінці' };
+/** The words of a round: two from each place. */
+export const SOUND_PER_PLACE = 2;
+/** «Не губимо звук»: say the words / hear where the sound is. */
+export const SOUND_MODES = [
+  { id: 'say', name: 'Скажи слово' },
+  { id: 'where', name: 'Де живе звук?' },
+];
+export const SOUND_MODE_IDS = SOUND_MODES.map((m) => m.id);
+
+/** Where a letter is in a word: 'start', 'middle' or 'end' (a final ь or ’ does not count). */
+export function soundPlace(word, sound) {
+  const w = String(word).replace(/[ь’]+$/, '');
+  const i = w.indexOf(sound);
+  if (i < 0) return null;
+  if (i === 0) return 'start';
+  return i === w.length - 1 ? 'end' : 'middle';
+}
+
+/**
+ * A round for a sound: SOUND_PER_PLACE words from each place, each { word, place }. «Скажи слово»: the start first,
+ * then the middle, then the end (the easy place first); «Де живе звук?»: shuffled. Empty for a sound with no words.
+ */
+export function soundRound(sound, mode = 'say', rnd = Math.random) {
+  const lists = SOUND_WORDS[sound];
+  if (!lists) return [];
+  const shuffle = (list) => list.map((x) => ({ x, r: rnd() })).sort((a, b) => a.r - b.r).map((y) => y.x);
+  const picked = SOUND_PLACES.flatMap((place, i) => shuffle(lists[i]).slice(0, SOUND_PER_PLACE).map((word) => ({ word, place })));
+  return mode === 'where' ? shuffle(picked) : picked;
+}

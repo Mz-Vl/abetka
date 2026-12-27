@@ -4,6 +4,7 @@ import {
   mirrorRoundDone, sayable, BACKCHAIN_ROUND, BACKCHAIN_WORDS, autoSyllables, backchainRound, backchainSteps,
   normalizeSpeechWord, parseSpeechWords, shuffledSyllables, soundScore, syllablesOf, wordOf,
   CLUSTERS, CLUSTER_IDS, LONG_SOUNDS, clusterPlace, clusterSteps, clustersFor,
+  SOUND_PER_PLACE, SOUND_PLACES, SOUND_WORDS, soundPlace, soundRound,
 } from '../../js/data/speech.js';
 
 /** Seeded numbers, so a round is the same every run. */
@@ -189,5 +190,45 @@ describe('«Будуємо збіг»: the clusters', () => {
     expect(clusterSteps('чк')[1].long).toBe('ч'); // no long sound: the first is held as it can be
     expect(clusterSteps('xx')).toEqual([]);
     expect(LONG_SOUNDS).not.toContain('т');
+  });
+});
+
+describe('«Не губимо звук»: words with the sound at the start, the middle, the end', () => {
+  it('every sound of «Вимова» has words; each word has the sound once, in the place it is listed for', () => {
+    for (const sound of SPEECH_SOUNDS) {
+      const lists = SOUND_WORDS[sound];
+      expect(lists, sound).toHaveLength(3);
+      lists.forEach((words, i) => words.forEach((w) => {
+        expect([...w].filter((ch) => ch === sound), `${sound} ${w}`).toHaveLength(1);
+        expect(soundPlace(w, sound), `${sound} ${w}`).toBe(SOUND_PLACES[i]);
+      }));
+    }
+  });
+
+  it('the sounds a child most often drops have three words for each place', () => {
+    for (const sound of ['в', 'л', 'ш', 'ж', 'ч', 'щ', 'р', 'с', 'з', 'ц']) {
+      for (const words of SOUND_WORDS[sound]) expect(words.length, sound).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('the place of a letter; a final ь or ’ does not count; no letter — none', () => {
+    expect(soundPlace('шапка', 'ш')).toBe('start');
+    expect(soundPlace('кішка', 'ш')).toBe('middle');
+    expect(soundPlace('душ', 'ш')).toBe('end');
+    expect(soundPlace('палець', 'ц')).toBe('end');
+    expect(soundPlace('кіт', 'ш')).toBeNull();
+  });
+
+  it('a round: two words of each place — «Скажи слово» start, middle, end; «Де живе звук?» shuffled', () => {
+    const rnd = seededRnd();
+    const say = soundRound('ш', 'say', rnd);
+    expect(say.map((x) => x.place)).toEqual(['start', 'start', 'middle', 'middle', 'end', 'end']);
+    for (const { word, place } of say) expect(soundPlace(word, 'ш')).toBe(place);
+    const where = soundRound('ш', 'where', rnd);
+    expect(where).toHaveLength(3 * SOUND_PER_PLACE);
+    expect(where.map((x) => x.place).sort()).toEqual(['end', 'end', 'middle', 'middle', 'start', 'start']);
+    // ґ has no word that ends with it
+    expect(soundRound('ґ', 'say', rnd).map((x) => x.place)).toEqual(['start', 'start', 'middle', 'middle']);
+    expect(soundRound('я')).toEqual([]);
   });
 });

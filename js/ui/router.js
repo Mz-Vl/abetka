@@ -31,6 +31,7 @@
  *   #/speech/mirror, #/speech/mirror/к — «Туди й назад»: «ка → ак», chains, the sound between vowels
  *   #/speech/word            — «Слово з кінця»: «тан → пі-тан → ка-пі-тан», then the syllables put in order
  *   #/speech/cluster, #/speech/cluster/ст — «Будуємо збіг»: «с · та → ссс-та → ста → стіл»
+ *   #/speech/sound, #/speech/sound/ш — «Не губимо звук»: words with the sound at the start, middle, end; «Де живе звук?»
  *   #/write                  — write a printed letter by hand on a clean sheet, the app checks it («Письмо»)
  *   #/say, #/say/<letter>     — чистомовки: the voice says a line, the child says it after it
  *   #/reading/…/lesson, #/say/<letter>/lesson — the same exercise as a step of the active lesson (its letters)
@@ -54,6 +55,7 @@ export function parseHash(hash, isKnownLetter = () => true) {
   // «Вимова»: #/speech; «Туди й назад»: #/speech/mirror, #/speech/mirror/к — that sound
   if (parts[0] === 'speech') {
     if (parts[1] === 'word') return { screen: 'speechword' };
+    if (parts[1] === 'sound') return parts[2] ? { screen: 'speechsound', sound: parts[2].toLowerCase() } : { screen: 'speechsound' };
     if (parts[1] === 'cluster') return parts[2] ? { screen: 'speechcluster', cluster: parts[2].toLowerCase() } : { screen: 'speechcluster' };
     if (parts[1] === 'mirror') return parts[2] ? { screen: 'speechmirror', sound: parts[2].toLowerCase() } : { screen: 'speechmirror' };
     return { screen: 'speech' };
