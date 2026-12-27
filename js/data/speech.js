@@ -76,3 +76,130 @@ export function mirrorRoundDone(clean, total) {
   if (!clean) return 'Молодець! Наступного разу — ще чистіше.';
   return `Молодець! Чисто: ${clean} з ${total} ⭐`;
 }
+
+/**
+ * «Слово з кінця»: long words, split into syllables as they are said slowly. A child who swaps syllables
+ * («пакітан» for «капітан») or drops sounds says the end first, then puts one syllable before it each time:
+ * «тан» → «пі-тан» → «ка-пі-тан». The end is already said right, and only one new syllable is added at a time.
+ */
+export const BACKCHAIN_WORDS = [
+  'ка-пі-тан', 'про-блем-ка', 'ве-ло-си-пед', 'ко-ро-ва', 'со-ло-вей', 'мо-ло-ко', 'ли-мо-над', 'ма-ши-на',
+  'шо-ко-лад', 'шка-ра-лу-па', 'жи-ра-фа', 'пи-ро-жок', 'жу-ра-вель', 'че-ре-па-ха', 'ча-рів-ник', 'ли-сич-ка',
+  'бі-лоч-ка', 'ла-сто-вич-ка', 'о-во-чі', 'ко-за-чок', 'я-щір-ка', 'ще-ня-та', 'цу-кер-ка', 'ку-ри-ця',
+  'го-ро-бець', 'со-ба-ка', 'те-ле-фон', 'те-ле-ві-зор', 'ба-ра-бан', 'па-ву-тин-ка', 'ме-те-лик', 'ко-ло-бок',
+  'до-ро-га', 'ма-ли-на', 'ка-пу-ста', 'по-ми-дор', 'ва-ре-ни-ки', 'зо-зу-ля', 'му-хо-мор', 'ба-на-ни',
+  'ко-ши-чок', 'пі-шо-хід', 'по-ро-шок',
+];
+/** Words in a round. */
+export const BACKCHAIN_ROUND = 5;
+/** At most this many own words, and syllables in one. */
+export const MAX_OWN_SPEECH_WORDS = 30;
+export const MAX_SYLLABLES = 6;
+
+const VOWEL_RE = /[аоуиеіяюєї]/g;
+/** The syllables of a word written with «-» («ка-пі-тан» → ['ка', 'пі', 'тан']). */
+export const syllablesOf = (word) => String(word).split('-');
+/** The word as it is written («ка-пі-тан» → «капітан»). */
+export const wordOf = (word) => String(word).split('-').join('');
+
+const VOWELS = 'аоуиеіяюєї';
+const SONORANTS = 'йрлмнв';
+/**
+ * Syllables of a word written without «-», as it is said slowly: a vowel ends a syllable; of the consonants between
+ * two vowels one goes to the next syllable; of two or more, a first й, р, л, м, н, в stays with the syllable before
+ * («цу-кер-ка», «про-блем-ка»), an obstruent before р or л goes on with it («про-бле-ма»), else the first stays
+ * («ли-сич-ка»). ь and ’ stay with the letter before them.
+ */
+export function autoSyllables(word) {
+  const w = String(word);
+  const vowelAt = [...w].map((ch, i) => (VOWELS.includes(ch) ? i : -1)).filter((i) => i >= 0);
+  if (vowelAt.length < 2) return w;
+  const cuts = [];
+  for (let k = 0; k < vowelAt.length - 1; k++) {
+    const from = vowelAt[k] + 1;
+    const to = vowelAt[k + 1];
+    // the consonants between, ь and ’ joined to the one before
+    const cons = [];
+    for (let i = from; i < to; i++) {
+      if ('ь’'.includes(w[i]) && cons.length) cons[cons.length - 1].end = i + 1;
+      else cons.push({ start: i, end: i + 1, ch: w[i] });
+    }
+    let cut;
+    if (cons.length <= 1) cut = from;
+    else if (SONORANTS.includes(cons[0].ch)) cut = cons[0].end;
+    else if (cons.length === 2 && 'рл'.includes(cons[1].ch)) cut = from;
+    else cut = cons[0].end;
+    cuts.push(cut);
+  }
+  let out = '';
+  let last = 0;
+  for (const c of cuts) { out += w.slice(last, c) + '-'; last = c; }
+  return out + w.slice(last);
+}
+
+/**
+ * An own word typed by the grown-up: small letters, split with «-» the way the child should say it («про-блем-ка») —
+ * or split by the app when there is no «-» (autoSyllables). Each syllable has one vowel; 2…MAX_SYLLABLES syllables.
+ * Null when it is not such a word.
+ */
+export function normalizeSpeechWord(raw) {
+  let w = String(raw || '').trim().toLowerCase().replace(/[‐‑–—]/g, '-').replace(/[ʼ`']/g, '’').replace(/^-+|-+$/g, '');
+  if (!/^[а-щьюяєіїґ’-]+$/.test(w) || w.includes('--')) return null;
+  if (!w.includes('-')) w = autoSyllables(w);
+  const syl = syllablesOf(w);
+  if (syl.length < 2 || syl.length > MAX_SYLLABLES) return null;
+  if (!syl.every((x) => (x.match(VOWEL_RE) || []).length === 1)) return null;
+  return w;
+}
+
+/** The grown-up's words from a text (a comma, a space or a new line between them): good ones, no repeats. */
+export function parseSpeechWords(text) {
+  const out = [];
+  for (const part of String(text || '').split(/[\s,;]+/)) {
+    const w = normalizeSpeechWord(part);
+    if (w && !out.includes(w)) out.push(w);
+  }
+  return out.slice(0, MAX_OWN_SPEECH_WORDS);
+}
+
+/** How many of the child's sounds a word has (each time it is in the word). */
+export function soundScore(word, sounds) {
+  return [...wordOf(word)].filter((ch) => sounds.includes(ch)).length;
+}
+
+/**
+ * A round of «Слово з кінця»: BACKCHAIN_ROUND words, those with more of the child's sounds first (shuffled among the
+ * equal), never the word the last round began with. Own words, when there are, instead of the bank.
+ */
+export function backchainRound(sounds, { own = [], rnd = Math.random, avoidFirst = null } = {}) {
+  const shuffle = (list) => list.map((w) => ({ w, r: rnd() })).sort((a, b) => a.r - b.r).map((x) => x.w);
+  let words;
+  if (own.length) words = shuffle(own).slice(0, BACKCHAIN_ROUND);
+  else {
+    // the words with the most of the child's sounds; too few — filled up with others
+    const scored = shuffle(BACKCHAIN_WORDS).map((w) => ({ w, s: soundScore(w, sounds) })).sort((a, b) => b.s - a.s);
+    const withSounds = scored.filter((x) => x.s > 0).map((x) => x.w);
+    const pool = withSounds.length >= BACKCHAIN_ROUND ? withSounds.slice(0, BACKCHAIN_ROUND * 2) : withSounds;
+    const chosen = shuffle(pool).slice(0, BACKCHAIN_ROUND);
+    const rest = scored.map((x) => x.w).filter((w) => !chosen.includes(w));
+    words = shuffle([...chosen, ...rest.slice(0, BACKCHAIN_ROUND - chosen.length)]);
+  }
+  if (words.length > 1 && words[0] === avoidFirst) words.push(words.shift());
+  return words;
+}
+
+/** The steps of a word from its end: «ка-пі-тан» → ['тан', 'пі-тан', 'ка-пі-тан']. */
+export function backchainSteps(word) {
+  const syl = syllablesOf(word);
+  return syl.map((_, i) => syl.slice(syl.length - 1 - i).join('-'));
+}
+
+/** The syllables shuffled for «Склади по порядку»: never in the right order already (when they can be otherwise). */
+export function shuffledSyllables(word, rnd = Math.random) {
+  const syl = syllablesOf(word).map((s, i) => ({ s, i }));
+  if (new Set(syl.map((x) => x.s)).size < 2) return syl;
+  let out;
+  do { out = syl.map((x) => ({ ...x, r: rnd() })).sort((a, b) => a.r - b.r).map(({ s, i }) => ({ s, i })); }
+  while (out.every((x, k) => x.s === syl[k].s));
+  return out;
+}

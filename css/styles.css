@@ -1862,7 +1862,7 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
      half. «Порівняй» too: its rows of objects show only after a mistake, and the card must not jump to two columns then */
   #panel-reading .trainer-card, #panel-ladder .trainer-card, #panel-sylwords .trainer-card, #panel-pictures .trainer-card, #panel-sentences .trainer-card,
   #panel-dictation .trainer-card, #panel-count .trainer-card, #panel-neighbors .trainer-card, #panel-shapes .trainer-card,
-  #panel-examples .trainer-card, #panel-compare .trainer-card, #panel-similar .trainer-card, #panel-speechmirror .trainer-card { display: flex; align-items: stretch; max-width: 820px; margin: 0 auto; width: 100%; }
+  #panel-examples .trainer-card, #panel-compare .trainer-card, #panel-similar .trainer-card, #panel-speechmirror .trainer-card, #panel-speechword .trainer-card { display: flex; align-items: stretch; max-width: 820px; margin: 0 auto; width: 100%; }
   /* the shapes are square: on the whole width two rows would not fit on the screen. About 470px of the height goes to
      the bars, the title, the hint and «Далі», and two rows are half as high as they are wide */
   #panel-shapes .shapes-field { width: 100%; max-width: clamp(320px, calc((100vh - 470px) * 2), 460px); align-self: center; }
@@ -1935,3 +1935,27 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .sm-stage.is-long .sm-magnet { min-width: 40px; height: 48px; font-size: 26px; }
 .sm-stage.is-long .sm-syl { gap: 3px; }
 @media (max-width: 420px) { .sm-stage.is-long .sm-magnet { min-width: 32px; height: 40px; font-size: 21px; padding: 0 3px; } .sm-magnet { min-width: 44px; height: 52px; font-size: 30px; } }
+
+/* «Слово з кінця» */
+.bc-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+.bc-syl { display: inline-flex; gap: 3px; padding: 4px; border-radius: 14px; border: 2px solid transparent; }
+.bc-syl.is-new { border-color: #f2b632; background: rgba(242, 182, 50, 0.18); }
+.bc-letter { border: 0; cursor: pointer; min-width: 38px; height: 48px; font-size: 26px; padding: 0 4px; }
+.bc-slot { display: inline-block; width: 64px; height: 52px; border: 2px dashed var(--board-frame); border-radius: 12px; }
+.bc-bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 12px; }
+.bc-bank[hidden] { display: none; }
+.bc-card { min-width: 76px; min-height: 52px; padding: 6px 12px; border: 2px solid var(--board-frame); border-radius: 14px; background: var(--paper-card); color: var(--paper-ink);
+  font-family: var(--font-magnet); font-size: 24px; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 var(--board-frame); }
+.bc-card.is-used { visibility: hidden; }
+.bc-card.is-wrong { animation: bcShake 0.4s; border-color: #c62828; }
+@keyframes bcShake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .bc-card.is-wrong { animation: none; } }
+.bc-own { margin: 4px 0 10px; }
+.bc-own[hidden] { display: none; }
+.bc-own-form { display: flex; gap: 8px; }
+.bc-own-form .text-input { flex: 1; min-width: 0; }
+.bc-own-note { margin: 6px 0; font-size: 13px; color: var(--text-muted); }
+.bc-own-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.bc-own-word { display: inline-flex; align-items: center; gap: 4px; padding: 4px 4px 4px 10px; border-radius: 999px; background: var(--paper-card); border: 1px solid var(--board-frame); color: var(--paper-ink); font-weight: 700; }
+.bc-own-remove { border: 0; background: none; color: inherit; cursor: pointer; width: 28px; height: 28px; border-radius: 50%; }
+@media (max-width: 420px) { .bc-letter { min-width: 30px; height: 40px; font-size: 21px; } .bc-slot { width: 48px; height: 44px; } .bc-card { min-width: 64px; font-size: 21px; } }

@@ -22,6 +22,7 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
 | Similar letters | `#/similar`, `#/similar/<pair>` | «Схожі літери»: two letters a child mixes up (и/н, б/д…), told apart in a short round |
 | Speech | `#/speech` | «Вимова»: the sounds a child finds hard to say (the grown-up picks them) and the exercises for them |
 | Speech: there and back | `#/speech/mirror`, `#/speech/mirror/<sound>` | «Туди й назад»: a syllable one way and the other — «ка → ак», chains, the sound between vowels |
+| Speech: a word from its end | `#/speech/word` | «Слово з кінця»: «тан → пі-тан → ка-пі-тан», then the syllables put in order |
 | Writing in a lesson | `#/write/lesson` | «📝 Напиши»: the active lesson's letters (capital and small) and its words |
 | Maths | `#/math` | «Продовжити: Лічба» / «…: цифра 3» (or «Почати з цифри 1») and nine tiles: «Цифри» and the eight exercises |
 | Digits | `#/math/digits` | digits 0–9 in the school order (1 … 9, 0) with how many times each was written |
@@ -541,8 +542,8 @@ js/state/             progress, maths progress, lessons, settings (localStorage)
 js/features/          exercises: letter trainer (letters and digits), tracing, forms & game, words, number line, examples, comparing, number bonds, the scales, Schulte table, finding script letters, чистомовки, the dictation, lesson editor
 js/ui/                router, header sections and DOM helpers
 js/utils/             small helpers (Ukrainian plural forms)
-tests/unit/           Vitest: geometry baseline, «Вимова» (the sounds, the rounds of «Туди й назад»), the lesson plan (parts, steps, the lesson reading source), words and syllables (their kinds and rounds), digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, comparing, number bonds and the scales, the Schulte table, finding script letters, чистомовки, the dictation (words, magnets, topping up a short round), word pictures (a drawing for every word), speech text, router, the theme choice, site build, CI config
-tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, lessons of steps (the editor's parts, one step after another, the strip, ✕, old lessons), reading (where the syllables come from, picked letters, kinds), counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, the scales: tap, drag, keyboard, too much, balanced, the look, Schulte table), script letters, чистомовки, «Вимова» (the child's sounds, «Туди й назад», recording with a fake microphone), word pictures (load, fall back to the emoji), own words (pick, type, read, the picture switch), the dictation (magnets, wrong ones, the lit magnet, rounds, keyboard, one letter, «Мої» topped up, own word right on the card, script magnets), settings, the dark theme (the system choice and the setting, no white flash, the green board, the paper stays light, the light board unchanged), the board look (self-hosted fonts, colours, magnet letters, section tiles, reading exercises, maths and the letter bar, settings, lessons and the «Свої» pickers, the reading tiles and the last old colours), accessibility (axe, in both themes)
+tests/unit/           Vitest: geometry baseline, «Вимова» (the sounds, the rounds of «Туди й назад», the words of «Слово з кінця» and their syllables), the lesson plan (parts, steps, the lesson reading source), words and syllables (their kinds and rounds), digits (cell, stroke order), number-line examples and arrowheads, examples and their hints, comparing, number bonds and the scales, the Schulte table, finding script letters, чистомовки, the dictation (words, magnets, topping up a short round), word pictures (a drawing for every word), speech text, router, the theme choice, site build, CI config
+tests/e2e/            Playwright: navigation, exercises, guided order, lessons and lesson end, lessons of steps (the editor's parts, one step after another, the strip, ✕, old lessons), reading (where the syllables come from, picked letters, kinds), counters, progress sheet, auto-scroll, apostrophe, maths (digits, number line, examples, comparing, number bonds, the scales: tap, drag, keyboard, too much, balanced, the look, Schulte table), script letters, чистомовки, «Вимова» (the child's sounds, «Туди й назад», «Слово з кінця» with own words, recording with a fake microphone), word pictures (load, fall back to the emoji), own words (pick, type, read, the picture switch), the dictation (magnets, wrong ones, the lit magnet, rounds, keyboard, one letter, «Мої» topped up, own word right on the card, script magnets), settings, the dark theme (the system choice and the setting, no white flash, the green board, the paper stays light, the light board unchanged), the board look (self-hosted fonts, colours, magnet letters, section tiles, reading exercises, maths and the letter bar, settings, lessons and the «Свої» pickers, the reading tiles and the last old colours), accessibility (axe, in both themes)
 tests/golden/         geometry baseline captured from the old single-file version
 ```
 
@@ -562,7 +563,20 @@ voice says the sample, the child says it, can record it and hear it back, and th
   two different vowels «ако», «ока». The voice says each (a chain syllable by syllable); a tap on a magnet plays its
   sound alone (the recordings in `sounds/`). The sound and the mode are in the settings line; the sound is in the
   address.
-- **🎙 «Скажи» / ▶️ «Мій голос»** (`js/audio/recorder.js`): the child says it, the app records (up to 5 s) and plays
+- **«Слово з кінця»** (`#/speech/word`, `js/features/speech-backchain.js`): for a child who swaps syllables across a
+  word («пакітан» for «капітан», «бебемка» for «проблемка») or drops sounds in it. The word is built from its end —
+  «тан», «пі-тан», «ка-пі-тан»: the syllables not said yet are empty slots, the new one is lit, and the voice says
+  the step by syllables and then whole. The end is already said right, so only one new syllable comes at a time
+  (backward chaining, as speech therapists do with long words). Then «Склади по порядку»: the syllables shuffled
+  (never in their right order), the voice says the word whole, the child taps them into the slots; a wrong one
+  shakes and the hint says to listen again — the order is never shown. A round is 5 words.
+  - **The words**: 43 words of 3–4 syllables (`BACKCHAIN_WORDS`), those with the most of the child's sounds first;
+    at least two for each of в, л, ш, ж, ч, щ, р, с, з, ц, к, г, х. Or **«Свої слова»**: the words the child says
+    wrong, typed by the grown-up — split with «-» as the child should say them («про-блем-ка»), or split by the app
+    (`autoSyllables`: a vowel ends a syllable; of two or more consonants a first й, р, л, м, н, в stays before,
+    an obstruent before р or л goes on with it, else the first stays). Kept in the settings (`speechOwnWords`).
+  - The marks are kept by word.
+- **🎙 «Скажи» / ▶️ «Мій голос»** (`js/audio/recorder.js`, the buttons in `js/features/say-tools.js`): the child says it, the app records (up to 5 s) and plays
   it back at once, so the child hears their own voice next to the sample. The recording stays in the tab: never
   saved, never sent; the next syllable drops it and the microphone is let go. No button where the browser cannot
   record; a refused microphone says how to allow it.

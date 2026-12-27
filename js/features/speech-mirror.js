@@ -1,8 +1,7 @@
 import { speechManager } from '../audio/speech.js';
-import { soundUrl } from '../audio/slide-sound.js';
-import { VoiceRecorder } from '../audio/recorder.js';
 import { MIRROR_MODE_IDS, MIRROR_MODES, mirrorRound, mirrorRoundDone, sayable } from '../data/speech.js';
 import { SpeechProgress } from '../state/speech-progress.js';
+import { SayTools, playLetterSound } from './say-tools.js';
 
 const VOWELS = 'аоуиеіяюєї';
 /** The magnets swap places this long («ка» → «ак»). */
@@ -41,23 +40,15 @@ export class SpeechMirrorTrainer {
     this.nextBtn = $('btn-sm-next');
     this.markRow = $('sm-mark');
 
-    this.recorder = new VoiceRecorder();
-    this.recordBtn.hidden = !VoiceRecorder.supported;
-    this.recorder.onState = () => this.drawRecorder();
-    this.recorder.onRecorded = () => { this.recorder.play(); };
-    this.recorder.onError = (why) => this.hint(why === 'denied'
-      ? 'Мікрофон не дозволено. Дозвольте його в налаштуваннях браузера, щоб записати голос.'
-      : 'Не вдалося увімкнути мікрофон.');
+    this.tools = new SayTools({ record: this.recordBtn, play: this.playBtn, hint: (t) => this.hint(t) });
 
     this.listenBtn.addEventListener('click', () => this.say(this.listenBtn));
-    this.recordBtn.addEventListener('click', () => (this.recorder.recording ? this.recorder.stop() : this.recorder.start()));
-    this.playBtn.addEventListener('click', () => this.recorder.play());
     this.cleanBtn.addEventListener('click', () => this.mark(true));
     this.againBtn.addEventListener('click', () => this.mark(false));
     this.nextBtn.addEventListener('click', () => (this.over ? this.start() : this.next()));
     this.stage.addEventListener('click', (e) => {
       const m = e.target.closest('.sm-magnet');
-      if (m) this.playSound(m.dataset.letter);
+      if (m) playLetterSound(m.dataset.letter);
     });
     this.modesEl.addEventListener('click', (e) => {
       const b = e.target.closest('[data-sm-mode]');
@@ -141,8 +132,7 @@ export class SpeechMirrorTrainer {
   }
 
   show({ auto = false } = {}) {
-    this.recorder.forget();
-    this.drawRecorder();
+    this.tools.forget();
     this.marked = false;
     this.stage.replaceChildren(this.magnets(this.text));
     this.stage.dataset.text = this.text;
@@ -201,8 +191,7 @@ export class SpeechMirrorTrainer {
   finish() {
     this.over = true;
     SpeechProgress.roundDone('mirror', this.sound);
-    this.recorder.forget();
-    this.drawRecorder();
+    this.tools.forget();
     const text = mirrorRoundDone(this.clean, this.said);
     this.hint(text, true);
     this.markRow.hidden = true;
@@ -214,21 +203,6 @@ export class SpeechMirrorTrainer {
     speechManager.speak(sayable(this.text), trigger, auto, { rate: 0.8 });
   }
 
-  playSound(ch) {
-    const url = soundUrl(ch);
-    if (!url || !speechManager.isEnabled) return;
-    try { new Audio(url).play()?.catch?.(() => {}); } catch (e) { /* no audio */ }
-  }
-
-  drawRecorder() {
-    const rec = this.recorder.recording;
-    this.recordBtn.classList.toggle('is-recording', rec);
-    this.recordBtn.querySelector('.tool-label').textContent = rec ? 'Стоп' : 'Скажи';
-    this.recordBtn.querySelector('.tool-icon').textContent = rec ? '⏹' : '🎙';
-    this.recordBtn.title = rec ? 'Зупинити запис' : 'Записати свій голос';
-    this.playBtn.hidden = !this.recorder.url;
-  }
-
   hint(text, success = false) {
     this.hintText.textContent = text;
     this.hintEl.hidden = !text;
@@ -237,6 +211,6 @@ export class SpeechMirrorTrainer {
 
   stop() {
     speechManager.stop();
-    this.recorder.reset();
+    this.tools.reset();
   }
 }

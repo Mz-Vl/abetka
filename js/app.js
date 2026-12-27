@@ -59,7 +59,7 @@ import { applyTheme } from './ui/theme.js';
 import { setupOffline } from './ui/offline.js';
 import { setupSettingsFold } from './ui/settings-fold.js';
 import { createDailySession } from './features/daily-session.js';
-import { SPEECH_GROUPS, MAX_SPEECH_SOUNDS, cleanSpeechSounds } from './data/speech.js';
+import { SPEECH_GROUPS, MAX_SPEECH_SOUNDS, cleanSpeechSounds, normalizeSpeechWord } from './data/speech.js';
 import { SpeechProgress } from './state/speech-progress.js';
 
 const STEP_TITLES = { upper: 'Велика', lower: 'Маленька', forms: 'Порівняй', game: 'Гра', words: 'Слова' };
@@ -190,6 +190,18 @@ const mirrorTrainer = lazyTrainer(() => import('./features/speech-mirror.js'), (
     history.replaceState(null, '', `#/speech/mirror/${encodeURIComponent(t.sound)}`);
     document.body.dataset.route = location.hash;
   };
+  return t;
+});
+const speechOwnWords = () => (Array.isArray(Settings.get('speechOwnWords')) ? Settings.get('speechOwnWords') : [])
+  .filter((w) => normalizeSpeechWord(w) === w);
+const backchainTrainer = lazyTrainer(() => import('./features/speech-backchain.js'), ({ SpeechBackchainTrainer }) => {
+  const t = new SpeechBackchainTrainer({
+    sounds: speechSounds,
+    ownWords: speechOwnWords,
+    saveOwnWords: (words) => Settings.set({ speechOwnWords: words }),
+    source: Settings.get('speechWordSource'),
+  });
+  t.onChange = () => Settings.set({ speechWordSource: t.source });
   return t;
 });
 const writeTrainer = lazyTrainer(() => Promise.all([import('./features/write-trainer.js'), import('./data/write.js')]), ([{ WriteTrainer }, { parseWriteWords }]) => {
@@ -508,6 +520,18 @@ function render() {
         revealWork('speechmirror', { smooth, now: late });
       });
     }
+  } else if (route.screen === 'speechword') {
+    app.screen = 'speechword';
+    document.title = pageTitle('speechword', 'Слово з кінця');
+    if (screenChanged) {
+      stopAllExercises();
+      const smooth = !isFirstRender;
+      backchainTrainer.when((t, late) => {
+        if (app.screen !== 'speechword') return;
+        t.start();
+        revealWork('speechword', { smooth, now: late });
+      });
+    }
   } else if (route.screen === 'write') {
     app.screen = 'write';
     document.title = pageTitle('write', 'Письмо');
@@ -627,7 +651,7 @@ function render() {
 const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 function revealWork(step = app.step, { smooth = true, onlyIfHidden = false, now = false } = {}) {
   // the maths screens have one task each: the digit or the number line
-  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', count: 'panel-count', neighbors: 'panel-neighbors', shapes: 'panel-shapes', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds', scales: 'panel-scales', schulte: 'panel-schulte', scriptfind: 'panel-scriptfind', similar: 'panel-similar', speechmirror: 'panel-speechmirror', write: 'panel-write', tongue: 'panel-tongue', reading: 'panel-reading', ladder: 'panel-ladder', sylwords: 'panel-sylwords', pictures: 'panel-pictures', sentences: 'panel-sentences', dictation: 'panel-dictation' }[step];
+  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', count: 'panel-count', neighbors: 'panel-neighbors', shapes: 'panel-shapes', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds', scales: 'panel-scales', schulte: 'panel-schulte', scriptfind: 'panel-scriptfind', similar: 'panel-similar', speechmirror: 'panel-speechmirror', speechword: 'panel-speechword', write: 'panel-write', tongue: 'panel-tongue', reading: 'panel-reading', ladder: 'panel-ladder', sylwords: 'panel-sylwords', pictures: 'panel-pictures', sentences: 'panel-sentences', dictation: 'panel-dictation' }[step];
   const panel = single ? $(single) : panelByStep[step];
   if (!panel) return;
   // after the layout of a screen just shown; `now`: it was laid out already (an exercise loaded later)
@@ -671,6 +695,7 @@ function stopAllExercises() {
   writeTrainer.now?.stop();
   similarTrainer.now?.stop();
   mirrorTrainer.now?.stop();
+  backchainTrainer.now?.stop();
   tongueTrainer.stop();
 }
 

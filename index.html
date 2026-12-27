@@ -232,6 +232,11 @@
             <span class="tile-name">Туди й назад</span>
             <span class="tile-sub">ка → ак</span>
           </a>
+          <a class="tile" id="btn-open-backchain" href="#/speech/word">
+            <span class="tile-pic" aria-hidden="true"><span class="magnet m-blue">ТАН</span></span>
+            <span class="tile-name">Слово з кінця</span>
+            <span class="tile-sub">тан → пітан → капітан</span>
+          </a>
         </nav>
       </section>
       <section class="card speech-sounds-card" aria-labelledby="speech-sounds-title">
@@ -245,6 +250,8 @@
         <dl class="about-list">
           <dt>Туди й назад</dt>
           <dd>Той самий звук у складі з обох боків: <b>ка → ак</b>, ланцюжок <b>ка-ко-ку → ак-ок-ук</b>, між голосними <b>ака</b>. Магніти міняються місцями, і дитина бачить, що склад той самий, лише навпаки.</dd>
+          <dt>Слово з кінця</dt>
+          <dd>Для дітей, які переставляють склади (<b>пакітан</b> замість <b>капітан</b>) чи «з'їдають» звуки. Слово будується з кінця: <b>тан → пі-тан → ка-пі-тан</b> — кінець уже звичний, додається лише один склад. Потім дитина сама ставить склади по порядку. Слова — з обраними звуками або свої (наприклад, ті, що дитина каже неправильно).</dd>
           <dt>🎙 Послухай себе</dt>
           <dd>Дитина каже склад, застосунок записує й одразу програє — так легше почути власну помилку. Запис ніде не зберігається й нікуди не надсилається.</dd>
           <dt>✓ Чисто / ✗ Ще раз</dt>
@@ -291,6 +298,61 @@
           <div class="controls-bar" data-work-end>
             <span class="controls-spacer"></span>
             <button type="button" class="ctrl-btn btn-next" id="btn-sm-next"><span>⇄ Навпаки</span></button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="screen" id="screen-speechword" data-screen="speechword" hidden aria-label="Вимова: слово з кінця">
+      <div class="letter-bar">
+        <a class="icon-btn" href="#/speech" aria-label="До вимови" title="До вимови">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </a>
+        <span class="line-bar-title">Слово з кінця</span>
+      </div>
+      <section class="stage-panel active" id="panel-speechword" aria-labelledby="heading-bc">
+        <div class="trainer-card">
+          <div class="trainer-top-bar" data-work-start>
+            <h1 class="stage-heading" id="heading-bc">Скажи слово з кінця</h1>
+            <span class="sf-count" id="bc-count" aria-label="Слово"></span>
+          </div>
+          <details class="ex-settings" id="bc-settings">
+            <summary class="ex-settings-line"><span class="ex-settings-icon" aria-hidden="true">⚙️</span><span class="visually-hidden">Налаштування: </span><span class="ex-settings-sum" data-settings-sum></span></summary>
+          <div class="sf-modes">
+            <div class="segmented small" id="bc-source" role="group" aria-label="Які слова">
+              <button type="button" class="segmented-btn" data-bc-source="sounds" aria-pressed="true">З моїми звуками</button>
+              <button type="button" class="segmented-btn" data-bc-source="own" aria-pressed="false">Свої слова</button>
+            </div>
+          </div>
+          </details>
+          <div class="bc-own" id="bc-own" hidden>
+            <form class="bc-own-form" id="bc-own-form">
+              <label class="visually-hidden" for="bc-own-input">Свої слова</label>
+              <input type="text" id="bc-own-input" class="text-input" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="капітан, про-блем-ка">
+              <button type="submit" class="ctrl-btn btn-secondary small" id="btn-bc-add">Додати</button>
+            </form>
+            <p class="bc-own-note">Склади можна розділити дефісом, як дитині легше сказати. Без дефіса застосунок поділить сам.</p>
+            <ul class="bc-own-list" id="bc-own-list" aria-label="Свої слова"></ul>
+          </div>
+          <p class="sm-dir" id="bc-dir" aria-hidden="true"></p>
+          <div class="sm-stage bc-stage" id="bc-stage" role="group" aria-label=""></div>
+          <div class="bc-bank" id="bc-bank" role="group" aria-label="Склади" hidden></div>
+          <div class="sm-tools">
+            <button type="button" class="icon-btn lg tool-btn" id="btn-bc-listen" title="Послухати"><span class="tool-icon" aria-hidden="true">🔊</span><span class="tool-label">Послухай</span></button>
+            <button type="button" class="icon-btn lg tool-btn" id="btn-bc-record" title="Записати свій голос"><span class="tool-icon" aria-hidden="true">🎙</span><span class="tool-label">Скажи</span></button>
+            <button type="button" class="icon-btn lg tool-btn" id="btn-bc-play" title="Послухати свій голос" hidden><span class="tool-icon" aria-hidden="true">▶️</span><span class="tool-label">Мій голос</span></button>
+          </div>
+          <div class="hint-banner" id="hint-bc" hidden>
+            <span class="hint-banner-text" id="hint-text-bc" aria-live="polite"></span>
+          </div>
+          <div class="sm-mark" id="bc-mark" role="group" aria-labelledby="bc-mark-label">
+            <span class="sm-mark-label" id="bc-mark-label">Для дорослого — як сказав?</span>
+            <button type="button" class="ctrl-btn btn-secondary small" id="btn-bc-clean">✓ Чисто</button>
+            <button type="button" class="ctrl-btn btn-secondary small" id="btn-bc-again">✗ Ще раз</button>
+          </div>
+          <div class="controls-bar" data-work-end>
+            <span class="controls-spacer"></span>
+            <button type="button" class="ctrl-btn btn-next" id="btn-bc-next"><span>⬅️ Ще склад</span></button>
           </div>
         </div>
       </section>
