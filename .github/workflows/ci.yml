@@ -29,13 +29,14 @@ jobs:
 
   e2e:
     # The e2e suite outgrew one runner (~8 minutes): it runs in parallel shards,
-    # each with its own share of the tests.
+    # each with its own share of the tests. Two shards came to ~9.5 minutes each with coverage, too close to the
+    # 10-minute limit of the step (one timed out at 585 of 613): three keep each well under it.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3]
     # Official Playwright image: Chromium and its system libraries are preinstalled,
     # so the job no longer downloads ~35 MB of apt packages from Ubuntu mirrors
     # (a slow mirror once kept the browser install step hanging for minutes).
@@ -51,11 +52,11 @@ jobs:
           cache: npm
       - run: npm ci
       # COVERAGE=1: the pages record which lines of the app ran (tests/e2e/fixtures.js); the coverage job merges the shards
-      - name: E2E tests (Playwright), shard ${{ matrix.shard }} of 2
+      - name: E2E tests (Playwright), shard ${{ matrix.shard }} of 3
         timeout-minutes: 10
         env:
           COVERAGE: '1'
-        run: npm run test:e2e -- --shard=${{ matrix.shard }}/2
+        run: npm run test:e2e -- --shard=${{ matrix.shard }}/3
       - uses: actions/upload-artifact@v7
         with:
           name: coverage-raw-${{ matrix.shard }}
