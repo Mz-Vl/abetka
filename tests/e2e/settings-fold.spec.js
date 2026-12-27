@@ -11,6 +11,7 @@ const screens = [
   ['«Туди й назад»', '/#/speech/mirror', 'Ш · Пари', '#sm-stage'],
   ['«Слово з кінця»', '/#/speech/word', 'З моїми звуками', '#bc-stage'],
   ['«Будуємо збіг»', '/#/speech/cluster', 'ШК', '#cl-stage'],
+  ['«Не губимо звук»', '/#/speech/sound', 'Ш · Скажи слово', '#ss-stage'],
 ];
 
 for (const [name, url, line, task] of screens) {

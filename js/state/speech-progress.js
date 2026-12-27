@@ -5,12 +5,14 @@ import { CLUSTER_IDS, SPEECH_SOUNDS, normalizeSpeechWord } from '../data/speech.
  * backchain: { "ка-пі-тан": {…} } } } — for each exercise and sound (or word): what the grown-up marked «✓ Чисто»
  * and «✗ Ще раз», and whole rounds. The app does not hear the child: only the grown-up's marks are counted.
  */
-export const SPEECH_EXERCISES = ['mirror', 'backchain', 'cluster'];
-/** What an exercise counts by: «Туди й назад» by sound, «Слово з кінця» by word («ка-пі-тан»), «Будуємо збіг» by cluster. */
+export const SPEECH_EXERCISES = ['mirror', 'backchain', 'cluster', 'sound'];
+/** What an exercise counts by: «Туди й назад» by sound, «Слово з кінця» by word («ка-пі-тан»), «Будуємо збіг» by cluster,
+ * «Не губимо звук» by sound (in «Де живе звук?» a right answer at the first try counts as clean). */
 const KEY_OK = {
   mirror: (k) => SPEECH_SOUNDS.includes(k),
   backchain: (k) => normalizeSpeechWord(k) === k,
   cluster: (k) => CLUSTER_IDS.includes(k),
+  sound: (k) => SPEECH_SOUNDS.includes(k),
 };
 
 export const SpeechProgress = (() => {

@@ -16,6 +16,7 @@ const exercises = [
   ['«Туди й назад»', '#/speech/mirror', '#sm-stage', '#sm-stage .sm-magnet'],
   ['«Слово з кінця»', '#/speech/word', '#bc-stage', '#bc-stage .bc-letter'],
   ['«Будуємо збіг»', '#/speech/cluster', '#cl-stage', '#cl-stage .cl-magnet'],
+  ['«Не губимо звук»', '#/speech/sound', '#ss-stage', '#ss-stage .ss-magnet'],
 ];
 
 test.beforeEach(async ({ page }) => stubSpeech(page));
