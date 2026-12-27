@@ -10,6 +10,7 @@ const screens = [
   ['«Таблиця Шульте»', '/#/math/schulte', 'Вперед · по 1', '#schulte-grid'],
   ['«Туди й назад»', '/#/speech/mirror', 'Ш · Пари', '#sm-stage'],
   ['«Слово з кінця»', '/#/speech/word', 'З моїми звуками', '#bc-stage'],
+  ['«Будуємо збіг»', '/#/speech/cluster', 'ШК', '#cl-stage'],
 ];
 
 for (const [name, url, line, task] of screens) {

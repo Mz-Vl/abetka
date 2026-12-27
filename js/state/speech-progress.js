@@ -1,15 +1,16 @@
-import { SPEECH_SOUNDS, normalizeSpeechWord } from '../data/speech.js';
+import { CLUSTER_IDS, SPEECH_SOUNDS, normalizeSpeechWord } from '../data/speech.js';
 
 /**
  * «Вимова» progress (stored in this browser): { exercises: { mirror: { "к": { clean, again, rounds } },
  * backchain: { "ка-пі-тан": {…} } } } — for each exercise and sound (or word): what the grown-up marked «✓ Чисто»
  * and «✗ Ще раз», and whole rounds. The app does not hear the child: only the grown-up's marks are counted.
  */
-export const SPEECH_EXERCISES = ['mirror', 'backchain'];
-/** What an exercise counts by: «Туди й назад» by sound, «Слово з кінця» by word («ка-пі-тан»). */
+export const SPEECH_EXERCISES = ['mirror', 'backchain', 'cluster'];
+/** What an exercise counts by: «Туди й назад» by sound, «Слово з кінця» by word («ка-пі-тан»), «Будуємо збіг» by cluster. */
 const KEY_OK = {
   mirror: (k) => SPEECH_SOUNDS.includes(k),
   backchain: (k) => normalizeSpeechWord(k) === k,
+  cluster: (k) => CLUSTER_IDS.includes(k),
 };
 
 export const SpeechProgress = (() => {

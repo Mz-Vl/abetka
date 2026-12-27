@@ -203,3 +203,79 @@ export function shuffledSyllables(word, rnd = Math.random) {
   while (out.every((x, k) => x.s === syl[k].s));
   return out;
 }
+
+/**
+ * «Будуємо збіг»: consonants that come together («ст», «тр», «стр»), built step by step — apart with a pause
+ * («с · та»), with the long sound held into the next («ссс-та»), together («ста»), along the vowels («ста-сто-сту-
+ * сти»), then in words with the cluster at the start, in the middle and at the end («стіл», «місто», «міст»).
+ * Each cluster: its letters and words that have them side by side.
+ */
+export const CLUSTERS = [
+  { id: 'ст', words: ['стіл', 'стук', 'місто', 'капуста', 'міст', 'лист'] },
+  { id: 'ск', words: ['скло', 'скеля', 'миска', 'ласка', 'писк'] },
+  { id: 'сп', words: ['спорт', 'спина', 'спить'] },
+  { id: 'сл', words: ['слон', 'слива', 'масло', 'весло'] },
+  { id: 'см', words: ['сміх', 'смак', 'сметана'] },
+  { id: 'сн', words: ['сніг', 'сніжинка', 'весна', 'сосна'] },
+  { id: 'св', words: ['свиня', 'світло', 'свято'] },
+  { id: 'стр', words: ['стріла', 'страус', 'сестра', 'острів'] },
+  { id: 'скр', words: ['скриня', 'скрипка'] },
+  { id: 'шк', words: ['школа', 'кішка', 'мишка', 'чашка'] },
+  { id: 'шп', words: ['шпак', 'шпилька'] },
+  { id: 'чк', words: ['ручка', 'качка', 'бочка'] },
+  { id: 'зв', words: ['звір', 'звук', 'дзвоник'] },
+  { id: 'тр', words: ['трава', 'трамвай', 'метро', 'вітрило'] },
+  { id: 'кр', words: ['кран', 'крило', 'кріт', 'мокрий'] },
+  { id: 'пр', words: ['прапор', 'праска', 'приз'] },
+  { id: 'бр', words: ['брат', 'брова', 'зебра'] },
+  { id: 'гр', words: ['гриб', 'груша', 'ігри', 'тигр'] },
+  { id: 'др', words: ['дрова', 'друг', 'відро', 'кедр'] },
+  { id: 'кл', words: ['клоун', 'ключ', 'клей'] },
+  { id: 'пл', words: ['плащ', 'плита', 'плуг'] },
+  { id: 'бл', words: ['блоха', 'яблуко', 'блакитний'] },
+  { id: 'гл', words: ['глина', 'глобус', 'глечик'] },
+];
+export const CLUSTER_IDS = CLUSTERS.map((c) => c.id);
+/** The sounds that can be held long («ссс», «ррр»); т, к, п, б, д, г, ч are short. */
+export const LONG_SOUNDS = 'сзшжвфлмнрх';
+/** The vowels a cluster is said with. */
+export const CLUSTER_VOWELS = ['а', 'о', 'у', 'и'];
+
+/**
+ * The clusters to practise: those with the child's sounds first, in the order of the sounds (ш before л: шк, шп, then
+ * сл…), then the rest; in the order above among equals.
+ */
+export function clustersFor(sounds) {
+  const rank = (c) => Math.min(...[...c.id].map((ch) => (sounds.includes(ch) ? sounds.indexOf(ch) : Infinity)));
+  return CLUSTERS.map((c, i) => ({ id: c.id, r: rank(c), i })).sort((a, b) => a.r - b.r || a.i - b.i).map((x) => x.id);
+}
+
+/** Where the cluster is in a word: 'start', 'middle' or 'end'. */
+export function clusterPlace(word, id) {
+  const i = word.indexOf(id);
+  if (i === 0) return 'start';
+  return i + id.length === word.length ? 'end' : 'middle';
+}
+
+/**
+ * The steps of a cluster, each { kind, text, …}:
+ * - apart: { first: 'с', rest: 'та' } — «с · та», the consonants before the last apart from the syllable;
+ * - stretch: { long: 'с', rest: 'та' or 'с' + 'та'… } — the long sound held: the first long one of the cluster
+ *   («ст» — с, «тр» — р);
+ * - together: «ста»; chain: «ста-сто-сту-сти»;
+ * - word: each word, with where the cluster is in it.
+ */
+export function clusterSteps(id) {
+  const c = CLUSTERS.find((x) => x.id === id);
+  if (!c) return [];
+  const syl = id + CLUSTER_VOWELS[0];
+  const long = [...id].find((ch) => LONG_SOUNDS.includes(ch)) || id[0];
+  const at = id.indexOf(long);
+  return [
+    { kind: 'apart', text: syl, first: id.slice(0, -1), rest: id.slice(-1) + CLUSTER_VOWELS[0] },
+    { kind: 'stretch', text: syl, before: id.slice(0, at), long, after: syl.slice(at + 1) },
+    { kind: 'together', text: syl },
+    { kind: 'chain', text: CLUSTER_VOWELS.map((v) => id + v).join('-') },
+    ...c.words.map((w) => ({ kind: 'word', text: w, place: clusterPlace(w, id) })),
+  ];
+}

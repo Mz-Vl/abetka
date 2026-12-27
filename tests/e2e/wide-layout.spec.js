@@ -15,6 +15,7 @@ const exercises = [
   ['«Схожі літери»', '#/similar', '#sim-answers', '#sim-answers > *'],
   ['«Туди й назад»', '#/speech/mirror', '#sm-stage', '#sm-stage .sm-magnet'],
   ['«Слово з кінця»', '#/speech/word', '#bc-stage', '#bc-stage .bc-letter'],
+  ['«Будуємо збіг»', '#/speech/cluster', '#cl-stage', '#cl-stage .cl-magnet'],
 ];
 
 test.beforeEach(async ({ page }) => stubSpeech(page));

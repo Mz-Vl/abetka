@@ -204,6 +204,15 @@ const backchainTrainer = lazyTrainer(() => import('./features/speech-backchain.j
   t.onChange = () => Settings.set({ speechWordSource: t.source });
   return t;
 });
+const clusterTrainer = lazyTrainer(() => import('./features/speech-cluster.js'), ({ SpeechClusterTrainer }) => {
+  const t = new SpeechClusterTrainer({ sounds: speechSounds, cluster: Settings.get('speechCluster') });
+  // the cluster is in the address: back and forward go between clusters
+  t.onChange = () => {
+    Settings.set({ speechCluster: t.cluster });
+    history.replaceState(null, '', `#/speech/cluster/${encodeURIComponent(t.cluster)}`);
+  };
+  return t;
+});
 const writeTrainer = lazyTrainer(() => Promise.all([import('./features/write-trainer.js'), import('./data/write.js')]), ([{ WriteTrainer }, { parseWriteWords }]) => {
   const t = new WriteTrainer({
     caseMode: Settings.get('writeCase'), order: Settings.get('writeOrder'), show: Settings.get('writeShow'), kind: Settings.get('writeKind'), line: Settings.get('writeLine'),
@@ -532,6 +541,20 @@ function render() {
         revealWork('speechword', { smooth, now: late });
       });
     }
+  } else if (route.screen === 'speechcluster') {
+    app.screen = 'speechcluster';
+    document.title = pageTitle('speechcluster', 'Будуємо збіг');
+    const wanted = route.cluster || null;
+    if (screenChanged || (wanted && wanted !== clusterTrainer.now?.cluster)) {
+      stopAllExercises();
+      const smooth = !isFirstRender;
+      clusterTrainer.when((t, late) => {
+        if (app.screen !== 'speechcluster') return;
+        if (wanted) t.cluster = wanted;
+        t.start();
+        revealWork('speechcluster', { smooth, now: late });
+      });
+    }
   } else if (route.screen === 'write') {
     app.screen = 'write';
     document.title = pageTitle('write', 'Письмо');
@@ -651,7 +674,7 @@ function render() {
 const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 function revealWork(step = app.step, { smooth = true, onlyIfHidden = false, now = false } = {}) {
   // the maths screens have one task each: the digit or the number line
-  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', count: 'panel-count', neighbors: 'panel-neighbors', shapes: 'panel-shapes', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds', scales: 'panel-scales', schulte: 'panel-schulte', scriptfind: 'panel-scriptfind', similar: 'panel-similar', speechmirror: 'panel-speechmirror', speechword: 'panel-speechword', write: 'panel-write', tongue: 'panel-tongue', reading: 'panel-reading', ladder: 'panel-ladder', sylwords: 'panel-sylwords', pictures: 'panel-pictures', sentences: 'panel-sentences', dictation: 'panel-dictation' }[step];
+  const single = { digit: 'panel-stage-digit', numline: 'panel-numline', count: 'panel-count', neighbors: 'panel-neighbors', shapes: 'panel-shapes', examples: 'panel-examples', compare: 'panel-compare', bonds: 'panel-bonds', scales: 'panel-scales', schulte: 'panel-schulte', scriptfind: 'panel-scriptfind', similar: 'panel-similar', speechmirror: 'panel-speechmirror', speechword: 'panel-speechword', speechcluster: 'panel-speechcluster', write: 'panel-write', tongue: 'panel-tongue', reading: 'panel-reading', ladder: 'panel-ladder', sylwords: 'panel-sylwords', pictures: 'panel-pictures', sentences: 'panel-sentences', dictation: 'panel-dictation' }[step];
   const panel = single ? $(single) : panelByStep[step];
   if (!panel) return;
   // after the layout of a screen just shown; `now`: it was laid out already (an exercise loaded later)
@@ -696,6 +719,7 @@ function stopAllExercises() {
   similarTrainer.now?.stop();
   mirrorTrainer.now?.stop();
   backchainTrainer.now?.stop();
+  clusterTrainer.now?.stop();
   tongueTrainer.stop();
 }
 

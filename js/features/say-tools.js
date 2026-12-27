@@ -44,3 +44,25 @@ export function playLetterSound(ch) {
   if (!url || !speechManager.isEnabled) return;
   try { new Audio(url).play()?.catch?.(() => {}); } catch (e) { /* no audio */ }
 }
+
+/**
+ * Letters' recorded sounds one after another («с», then «т»); resolves when the last ends (at once with the sound off).
+ * Each waits for the one before, so «т» is not lost under «с».
+ */
+export async function playLetterSounds(chars) {
+  if (!speechManager.isEnabled) return;
+  for (const ch of chars) {
+    const url = soundUrl(ch);
+    if (!url) continue;
+    await new Promise((resolve) => {
+      try {
+        const a = new Audio(url);
+        a.onended = resolve;
+        a.onerror = resolve;
+        // a sound that never ends (no audio output): go on after a while
+        setTimeout(resolve, 2500);
+        a.play()?.catch?.(resolve);
+      } catch (e) { resolve(); }
+    });
+  }
+}

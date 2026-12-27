@@ -237,6 +237,11 @@
             <span class="tile-name">Слово з кінця</span>
             <span class="tile-sub">тан → пітан → капітан</span>
           </a>
+          <a class="tile" id="btn-open-cluster" href="#/speech/cluster">
+            <span class="tile-pic" aria-hidden="true"><span class="magnet m-blue">С</span><span class="magnet m-blue">Т</span><span class="magnet m-red">А</span></span>
+            <span class="tile-name">Будуємо збіг</span>
+            <span class="tile-sub">с · та → ста → стіл</span>
+          </a>
         </nav>
       </section>
       <section class="card speech-sounds-card" aria-labelledby="speech-sounds-title">
@@ -252,6 +257,8 @@
           <dd>Той самий звук у складі з обох боків: <b>ка → ак</b>, ланцюжок <b>ка-ко-ку → ак-ок-ук</b>, між голосними <b>ака</b>. Магніти міняються місцями, і дитина бачить, що склад той самий, лише навпаки.</dd>
           <dt>Слово з кінця</dt>
           <dd>Для дітей, які переставляють склади (<b>пакітан</b> замість <b>капітан</b>) чи «з'їдають» звуки. Слово будується з кінця: <b>тан → пі-тан → ка-пі-тан</b> — кінець уже звичний, додається лише один склад. Потім дитина сама ставить склади по порядку. Слова — з обраними звуками або свої (наприклад, ті, що дитина каже неправильно).</dd>
+          <dt>Будуємо збіг</dt>
+          <dd>Кілька приголосних підряд (<b>ст, тр, шк, стр</b>…) крок за кроком: окремо <b>с · та</b>, протягуючи <b>ссс-та</b>, разом <b>ста</b>, з усіма голосними <b>ста-сто-сту-сти</b>, а потім у словах — на початку, в середині й у кінці: <b>стіл, місто, міст</b>.</dd>
           <dt>🎙 Послухай себе</dt>
           <dd>Дитина каже склад, застосунок записує й одразу програє — так легше почути власну помилку. Запис ніде не зберігається й нікуди не надсилається.</dd>
           <dt>✓ Чисто / ✗ Ще раз</dt>
@@ -353,6 +360,48 @@
           <div class="controls-bar" data-work-end>
             <span class="controls-spacer"></span>
             <button type="button" class="ctrl-btn btn-next" id="btn-bc-next"><span>⬅️ Ще склад</span></button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="screen" id="screen-speechcluster" data-screen="speechcluster" hidden aria-label="Вимова: будуємо збіг">
+      <div class="letter-bar">
+        <a class="icon-btn" href="#/speech" aria-label="До вимови" title="До вимови">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </a>
+        <span class="line-bar-title">Будуємо збіг</span>
+      </div>
+      <section class="stage-panel active" id="panel-speechcluster" aria-labelledby="heading-cl">
+        <div class="trainer-card">
+          <div class="trainer-top-bar" data-work-start>
+            <h1 class="stage-heading" id="heading-cl">Скажи разом</h1>
+            <span class="sf-count" id="cl-count" aria-label="Крок"></span>
+          </div>
+          <details class="ex-settings" id="cl-settings">
+            <summary class="ex-settings-line"><span class="ex-settings-icon" aria-hidden="true">⚙️</span><span class="visually-hidden">Налаштування: </span><span class="ex-settings-sum" data-settings-sum></span></summary>
+          <div class="sf-modes">
+            <div class="segmented small cl-clusters" id="cl-clusters" role="group" aria-label="Збіг"></div>
+          </div>
+          </details>
+          <p class="sm-dir" id="cl-dir" aria-hidden="true"></p>
+          <div class="sm-stage cl-stage" id="cl-stage" role="group" aria-label=""></div>
+          <div class="sm-tools">
+            <button type="button" class="icon-btn lg tool-btn" id="btn-cl-listen" title="Послухати"><span class="tool-icon" aria-hidden="true">🔊</span><span class="tool-label">Послухай</span></button>
+            <button type="button" class="icon-btn lg tool-btn" id="btn-cl-record" title="Записати свій голос"><span class="tool-icon" aria-hidden="true">🎙</span><span class="tool-label">Скажи</span></button>
+            <button type="button" class="icon-btn lg tool-btn" id="btn-cl-play" title="Послухати свій голос" hidden><span class="tool-icon" aria-hidden="true">▶️</span><span class="tool-label">Мій голос</span></button>
+          </div>
+          <div class="hint-banner" id="hint-cl" hidden>
+            <span class="hint-banner-text" id="hint-text-cl" aria-live="polite"></span>
+          </div>
+          <div class="sm-mark" id="cl-mark" role="group" aria-labelledby="cl-mark-label">
+            <span class="sm-mark-label" id="cl-mark-label">Для дорослого — як сказав?</span>
+            <button type="button" class="ctrl-btn btn-secondary small" id="btn-cl-clean">✓ Чисто</button>
+            <button type="button" class="ctrl-btn btn-secondary small" id="btn-cl-again">✗ Ще раз</button>
+          </div>
+          <div class="controls-bar" data-work-end>
+            <span class="controls-spacer"></span>
+            <button type="button" class="ctrl-btn btn-next" id="btn-cl-next"><span>Далі ➡️</span></button>
           </div>
         </div>
       </section>
