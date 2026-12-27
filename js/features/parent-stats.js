@@ -128,6 +128,16 @@ export function renderParentStats(root, stats, { letterChip }) {
     ]);
   }
 
+  if (stats.speech.on) {
+    const speech = section('Вимова', 'stats-speech-title');
+    speech.append(el('p', 'stats-note', '✓ — сказав чисто, ✗ — «Ще раз» (позначає дорослий; застосунок дитину не чує). ⚠️ — поки важко.'));
+    const marks = (items) => items.slice(0, 8).map((i) => `${i.label} ✓${i.clean} ✗${i.again}${i.hard ? ' ⚠️' : ''}`).join(' · ');
+    list(speech, [
+      ['Звуки дитини', stats.speech.sounds.length ? stats.speech.sounds.join(', ') : false],
+      ...stats.speech.exercises.map((e) => [e.name, e.items.length ? marks(e.items) : null]),
+    ]);
+  }
+
   const math = section('Математика', 'stats-math-title');
   list(math, [
     ['Цифри написано', stats.math.digits ? `${stats.math.digits} з 10` : null],

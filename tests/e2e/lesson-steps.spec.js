@@ -58,7 +58,7 @@ test.describe('A lesson of steps', () => {
     await page.locator('#btn-lesson-new').click();
     const dialog = page.getByRole('dialog', { name: 'Новий урок' });
     const parts = dialog.getByRole('group', { name: /Що буде в уроці/ });
-    await expect(parts.getByRole('button')).toHaveText(['✍️ Літери', '✏️ Слова уроку', '📝 Напиши', '🧲 Склади', '🪜 Драбинка', '📖 По складах', '🖼️ Картинки', '💬 Речення', '🔊 Диктант', '🗣 Чистомовка']);
+    await expect(parts.getByRole('button')).toHaveText(['✍️ Літери', '✏️ Слова уроку', '📝 Напиши', '🧲 Склади', '🪜 Драбинка', '📖 По складах', '🖼️ Картинки', '💬 Речення', '🔊 Диктант', '🗣 Чистомовка', '👄 Вимова']);
     const pressed = await parts.getByRole('button', { pressed: true }).allTextContents();
     expect(pressed).toEqual(['✍️ Літери', '✏️ Слова уроку', '📝 Напиши', '🧲 Склади', '🖼️ Картинки', '🔊 Диктант']);
     await dialog.getByRole('button', { name: 'М', exact: true }).click();

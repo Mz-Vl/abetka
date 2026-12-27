@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  SESSION_STEPS, STALE_DAYS, dailyPlan, dayKey, daysBetween, practiceCounters, sessionProgressText, stepDone, trackPractice,
+  SESSION_SPEECH, SESSION_STEPS, STALE_DAYS, dailyPlan, dayKey, daysBetween, practiceCounters, sessionProgressText, stepDone, trackPractice,
 } from '../../js/data/daily-session.js';
 
 const ORDER = ['А', 'М', 'О', 'Л'];
 const letters = (o) => Object.fromEntries(ORDER.map((ch) => [ch, { status: 'none', traces: 0, ...(o[ch] || {}) }]));
-const snap = (o = {}) => ({ order: ORDER, letters: letters(o.letters || {}), reading: o.reading || {}, similar: o.similar || {}, math: o.math || {} });
+const snap = (o = {}) => ({ order: ORDER, letters: letters(o.letters || {}), reading: o.reading || {}, similar: o.similar || {}, math: o.math || {}, speech: o.speech });
 
 describe('«Заняття на 5 хвилин»: days and counters', () => {
   it('a day key in local time; days between two keys', () => {
@@ -81,5 +81,48 @@ describe('«Заняття на 5 хвилин»: the plan of the day', () => {
     expect(stepDone(read, { 'read:syllables': 3 }, { 'read:syllables': 7 })).toBe(false);
     expect(stepDone(read, { 'read:syllables': 3 }, { 'read:syllables': 8 })).toBe(true);
     expect(sessionProgressText(2, 4)).toBe('2 з 4');
+  });
+});
+
+describe('«Заняття на 5 хвилин»: «Вимова»', () => {
+  const TODAY = '2026-12-27';
+  const speech = (exercises = {}, on = true) => ({ on, exercises });
+
+  it('no step while «Вимова» is not in use', () => {
+    expect(dailyPlan(snap(), {}, TODAY).some((s) => s.id === 'speech')).toBe(false);
+    expect(dailyPlan(snap({ speech: speech({}, false) }), {}, TODAY).some((s) => s.id === 'speech')).toBe(false);
+  });
+
+  it('in use: one step more, right after the pair; never practised — «Туди й назад» first', () => {
+    const plan = dailyPlan(snap({ speech: speech() }), {}, TODAY);
+    const step = plan.find((s) => s.id === 'speech');
+    expect(step).toMatchObject({ icon: '🗣', title: 'Вимова: Туди й назад', why: 'Ще не пробували', href: '#/speech/mirror', key: 'speech:mirror', more: 4 });
+    expect(plan[0].id).toBe('speech');
+    const full = dailyPlan(snap({
+      speech: speech(),
+      letters: { А: { status: 'done' }, М: { status: 'done' } },
+      similar: { pairs: { ин: { right: 1, wrong: 5 } } },
+    }), {}, TODAY);
+    expect(full.map((s) => s.id)).toEqual(['pair', 'speech', 'letter', 'read', 'math']);
+    expect(full.length).toBe(SESSION_STEPS + 1);
+  });
+
+  it('goes round the exercises: the one not practised for the longest, then the one said least', () => {
+    const exercises = { mirror: { ш: { clean: 6, again: 2 } }, sound: { ш: { clean: 1, again: 0 } } };
+    const last = { 'speech:mirror': '2026-12-26', 'speech:sound': '2026-12-20' };
+    const never = dailyPlan(snap({ speech: speech(exercises) }), last, TODAY).find((s) => s.id === 'speech');
+    expect(never.title).toBe('Вимова: Будуємо збіг');
+    const all = { 'speech:mirror': '2026-12-26', 'speech:sound': '2026-12-20', 'speech:cluster': '2026-12-26', 'speech:backchain': '2026-12-25' };
+    const stale = dailyPlan(snap({ speech: speech(exercises) }), all, TODAY).find((s) => s.id === 'speech');
+    expect(stale).toMatchObject({ title: 'Вимова: Не губимо звук', why: 'Давно не займалися', href: '#/speech/sound' });
+    const fresh = { ...all, 'speech:sound': '2026-12-26', 'speech:backchain': '2026-12-26' };
+    // all the same day: the one said least (cluster and backchain: 0), in their order
+    expect(dailyPlan(snap({ speech: speech(exercises) }), fresh, TODAY).find((s) => s.id === 'speech')).toMatchObject({ title: 'Вимова: Будуємо збіг', why: 'Щодня потроху' });
+  });
+
+  it('a counter per exercise: every mark (clean or once more), across sounds; junk is 0', () => {
+    const c = practiceCounters(snap({ speech: speech({ mirror: { ш: { clean: 3, again: 2 }, л: { clean: 1, again: -4 } }, cluster: { ст: { clean: 'x' } } }) }));
+    expect(c).toMatchObject({ 'speech:mirror': 6, 'speech:cluster': 0, 'speech:sound': 0, 'speech:backchain': 0 });
+    expect(SESSION_SPEECH.map(([key]) => key)).toEqual(['mirror', 'sound', 'cluster', 'backchain']);
   });
 });

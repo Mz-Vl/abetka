@@ -1,7 +1,8 @@
 /**
  * What a lesson is made of: its parts in a fixed order — writing its letters, its words, writing them by hand on a
  * clean sheet («Напиши»), then reading (syllables,
- * the ladder, words by syllables, pictures, sentences), the dictation with magnets and a чистомовка. Each part is one
+ * the ladder, words by syllables, pictures, sentences), the dictation with magnets, a чистомовка and «Вимова» (one
+ * round of «Туди й назад» with the child's hard sounds). Each part is one
  * step of the lesson (one round of the exercise); the steps go one after another and any of them can be opened from
  * the lesson strip («Урок: 2 з 5»). Pure: the lesson in, its steps out.
  */
@@ -20,6 +21,7 @@ export const LESSON_PARTS = [
   { id: 'sentences', name: 'Речення', icon: '💬', path: 'reading/sentences' },
   { id: 'dictation', name: 'Диктант', icon: '🔊', path: 'reading/dictation' },
   { id: 'tongue', name: 'Чистомовка', icon: '🗣' },
+  { id: 'speech', name: 'Вимова', icon: '👄', href: '#/speech/mirror/lesson' },
 ];
 export const LESSON_PART_IDS = LESSON_PARTS.map((p) => p.id);
 /** The reading parts: those that open a reading screen. */
@@ -56,6 +58,7 @@ export function lessonPlan(lesson, { twisterLetter = null } = {}) {
     let href = null;
     if (id === 'letters') href = letterHref(letters[0], 'upper');
     else if (id === 'words') href = words.length ? letterHref(letters[letters.length - 1], 'words') : null;
+    else if (id === 'speech') href = partOf(id).href;
     else if (id === 'tongue') href = twisterLetter ? `#/say/${encodeURIComponent(twisterLetter.toLowerCase())}/lesson` : null;
     else href = lessonReadingHref(id);
     if (href) steps.push({ id, name, icon, href });
@@ -65,7 +68,7 @@ export function lessonPlan(lesson, { twisterLetter = null } = {}) {
 
 /**
  * Which step of the plan a route is (-1: none): a letter of the lesson — «Літери» (its «Слова» step — «Слова
- * уроку» when the lesson has it), a reading screen or a чистомовка opened as a lesson step — that part.
+ * уроку» when the lesson has it), a reading screen, a чистомовка or «Туди й назад» opened as a lesson step — that part.
  */
 export function stepOfRoute(plan, route, lessonLetters = []) {
   const at = (id) => plan.findIndex((s) => s.id === id);
@@ -76,6 +79,7 @@ export function stepOfRoute(plan, route, lessonLetters = []) {
   }
   if (!route.lesson) return -1;
   if (route.screen === 'tongue') return at('tongue');
+  if (route.screen === 'speechmirror') return at('speech');
   return at(route.screen);
 }
 

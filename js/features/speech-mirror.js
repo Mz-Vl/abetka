@@ -24,6 +24,10 @@ export class SpeechMirrorTrainer {
     this.sound = sound;
     this.mode = MIRROR_MODE_IDS.includes(mode) ? mode : 'pairs';
     this.onChange = () => {};
+    /** The round is over (a lesson step marks itself done here). */
+    this.onRoundDone = () => {};
+    /** «Далі» after the round: true — the app took it (the next lesson step), no new round. */
+    this.onRoundEnd = () => false;
     const $ = (id) => document.getElementById(id);
     this.soundsEl = $('sm-sounds');
     this.modesEl = $('sm-modes');
@@ -45,7 +49,10 @@ export class SpeechMirrorTrainer {
     this.listenBtn.addEventListener('click', () => this.say(this.listenBtn));
     this.cleanBtn.addEventListener('click', () => this.mark(true));
     this.againBtn.addEventListener('click', () => this.mark(false));
-    this.nextBtn.addEventListener('click', () => (this.over ? this.start() : this.next()));
+    this.nextBtn.addEventListener('click', () => {
+      if (!this.over) this.next();
+      else if (!this.onRoundEnd()) this.start();
+    });
     this.stage.addEventListener('click', (e) => {
       const m = e.target.closest('.sm-magnet');
       if (m) playLetterSound(m.dataset.letter);
@@ -197,6 +204,7 @@ export class SpeechMirrorTrainer {
     this.markRow.hidden = true;
     this.nextBtn.querySelector('span').textContent = '🔁 Ще раз';
     speechManager.speak(text.replace(' ⭐', ''), null, true);
+    this.onRoundDone();
   }
 
   say(trigger = null, auto = false) {

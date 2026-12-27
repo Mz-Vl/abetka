@@ -35,6 +35,7 @@
  *   #/write                  — write a printed letter by hand on a clean sheet, the app checks it («Письмо»)
  *   #/say, #/say/<letter>     — чистомовки: the voice says a line, the child says it after it
  *   #/reading/…/lesson, #/say/<letter>/lesson — the same exercise as a step of the active lesson (its letters)
+ *   #/speech/mirror/lesson, #/speech/mirror/ш/lesson — «Туди й назад» as the «Вимова» step of the active lesson
  *   #/lessons                — lessons
  *   #/math/digits            — the ten digits to pick one to write
  *   #/parents                — «Батькам»: links to everything for the grown-up
@@ -54,6 +55,10 @@ export function parseHash(hash, isKnownLetter = () => true) {
   if (parts[0] === 'script') return { screen: 'scriptfind' };
   // «Вимова»: #/speech; «Туди й назад»: #/speech/mirror, #/speech/mirror/к — that sound
   if (parts[0] === 'speech') {
+    // «Туди й назад» as a lesson step: #/speech/mirror/lesson, #/speech/mirror/ш/lesson
+    if (parts[1] === 'mirror' && parts.length > 2 && parts[parts.length - 1] === 'lesson') {
+      return { ...parseHash(`#/${parts.slice(0, -1).map(encodeURIComponent).join('/')}`, isKnownLetter), lesson: true };
+    }
     if (parts[1] === 'word') return { screen: 'speechword' };
     if (parts[1] === 'sound') return parts[2] ? { screen: 'speechsound', sound: parts[2].toLowerCase() } : { screen: 'speechsound' };
     if (parts[1] === 'cluster') return parts[2] ? { screen: 'speechcluster', cluster: parts[2].toLowerCase() } : { screen: 'speechcluster' };

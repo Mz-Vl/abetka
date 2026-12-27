@@ -13,6 +13,7 @@
  *   reading: { syllables, words, sentences },
  *   similar: { pairs: { "ин": { right, wrong, rounds } }, noticed: [{ id: "ин", count }] },
  *   math: { count: { solved, firstTry }, examples: …, … },
+ *   speech: { on, exercises: { mirror: { "ш": { clean, again, rounds } }, … } },  // on: «Вимова» is in use
  * }
  */
 import { SIMILAR_PAIRS } from './similar.js';
@@ -35,6 +36,14 @@ export const SESSION_MATH = [
   ['neighbors', 'Сусіди числа', '#/math/neighbors'],
   ['bonds', 'Склад числа', '#/math/bonds'],
   ['shapes', 'Фігури', '#/math/shapes'],
+];
+
+/** «Вимова» exercises a session can take, in the order it goes round them: [key, name, route]. */
+export const SESSION_SPEECH = [
+  ['mirror', 'Туди й назад', '#/speech/mirror'],
+  ['sound', 'Не губимо звук', '#/speech/sound'],
+  ['cluster', 'Будуємо збіг', '#/speech/cluster'],
+  ['backchain', 'Слово з кінця', '#/speech/word'],
 ];
 
 const num = (x) => (Number.isFinite(x) && x > 0 ? Math.floor(x) : 0);
@@ -61,6 +70,10 @@ export function practiceCounters(snapshot) {
   c['read:sentences'] = num(r.sentences);
   for (const [id, e] of Object.entries(snapshot.similar?.pairs || {})) c[`pair:${id}`] = num(e?.right) + num(e?.wrong);
   for (const [key] of SESSION_MATH) c[`math:${key}`] = num(snapshot.math?.[key]?.solved);
+  // «Вимова»: every mark of the grown-up (clean or once more) is a thing said
+  for (const [key] of SESSION_SPEECH) {
+    c[`speech:${key}`] = Object.values(snapshot.speech?.exercises?.[key] || {}).reduce((sum, e) => sum + num(e?.clean) + num(e?.again), 0);
+  }
   return c;
 }
 
@@ -82,6 +95,8 @@ const ago = (last, key, today) => (last?.[key] ? daysBetween(last[key], today) :
 /**
  * The steps of today's session: { id, icon, title, why, href, key, more }. At most SESSION_STEPS:
  * a pair of letters the child mixes up, a letter to finish or repeat, reading at the child's level, a maths task.
+ * With «Вимова» in use (the grown-up picked the child's sounds or the child practised there), one more step: the
+ * «Вимова» exercise not practised for the longest, right after the pair.
  */
 export function dailyPlan(snapshot, last = {}, today = dayKey()) {
   const steps = [];
@@ -100,6 +115,16 @@ export function dailyPlan(snapshot, last = {}, today = dayKey()) {
   if (pair) {
     const [a, b] = SIMILAR_PAIRS.find((p) => p.id === pair.id).letters;
     steps.push({ id: 'pair', icon: '👀', title: `Схожі літери: ${a} і ${b}`, why: pair.why, href: `#/similar/${pair.id}`, key: `pair:${pair.id}`, more: 5 });
+  }
+
+  // «Вимова»: the exercise not practised for the longest (never — the first of them in their order)
+  const speech = Boolean(snapshot.speech?.on);
+  if (speech) {
+    const counters = practiceCounters(snapshot);
+    const ex = SESSION_SPEECH.map(([key, name, href], i) => ({ key, name, href, i, days: ago(last, `speech:${key}`, today), said: counters[`speech:${key}`] }))
+      .sort((a, b) => b.days - a.days || a.said - b.said || a.i - b.i)[0];
+    const why = !ex.said && ex.days === Infinity ? 'Ще не пробували' : ex.days >= STALE_DAYS ? 'Давно не займалися' : 'Щодня потроху';
+    steps.push({ id: 'speech', icon: '🗣', title: `Вимова: ${ex.name}`, why, href: ex.href, key: `speech:${ex.key}`, more: 4 });
   }
 
   // 2. a letter: one started and not finished; else the learned one not practised for the longest; else the first new one
@@ -142,7 +167,7 @@ export function dailyPlan(snapshot, last = {}, today = dayKey()) {
       : { ...tasks[0], why: 'Почнімо рахувати' };
   steps.push({ id: 'math', icon: '🔢', title: task.name, why: task.why, href: task.href, key: `math:${task.key}`, more: 5 });
 
-  return steps.slice(0, SESSION_STEPS);
+  return steps.slice(0, SESSION_STEPS + (speech ? 1 : 0));
 }
 
 /** Is the step done: its number grew by `more` since the session began (baseline — the numbers then)? */

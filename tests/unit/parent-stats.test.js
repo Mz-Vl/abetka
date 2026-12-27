@@ -146,3 +146,32 @@ describe('«Схожі літери» for the grown-up', () => {
     expect(s.similar).toEqual({ pairs: [], hard: [], noticed: [] });
   });
 });
+
+describe('«Вимова» for the grown-up', () => {
+  it('the child\'s sounds and the marks of each exercise, the most said first; a hard sound has a tip', () => {
+    const stats = parentStats({
+      speech: {
+        on: true, picked: true, sounds: ['ш', 'л'],
+        exercises: {
+          mirror: { л: { clean: 2, again: 1 }, ш: { clean: 1, again: 5 } },
+          backchain: { 'ка-пі-тан': { clean: 3, again: 0 } },
+          cluster: { 'ст': { clean: 0, again: 0 }, '<b>': { clean: 9 } },
+        },
+      },
+    });
+    expect(stats.empty).toBe(false);
+    expect(stats.speech.sounds).toEqual(['Ш', 'Л']);
+    const by = Object.fromEntries(stats.speech.exercises.map((e) => [e.key, e.items.map((i) => [i.label, i.clean, i.again, i.hard])]));
+    expect(by).toEqual({ mirror: [['Ш', 1, 5, true], ['Л', 2, 1, false]], sound: [], cluster: [], backchain: [['КАПІТАН', 3, 0, false]] });
+    expect(stats.speech.hard).toEqual(['Ш']);
+    expect(stats.tips.some((t) => t.includes('У «Вимові» поки важко: Ш'))).toBe(true);
+  });
+
+  it('in use with nothing said yet: shown, no tip; the default sounds are not named as picked', () => {
+    const stats = parentStats({ speech: { on: true, picked: false, sounds: ['ш'], exercises: {} } });
+    expect(stats.speech.on).toBe(true);
+    expect(stats.speech.sounds).toEqual([]);
+    expect(stats.empty).toBe(true);
+    expect(parentStats({}).speech).toMatchObject({ on: false, hard: [] });
+  });
+});

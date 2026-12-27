@@ -16,6 +16,8 @@ export function routeIsStep(hash, step) {
   const h = decode(hash);
   const href = decode(step.href);
   if (step.id === 'letter') return h.startsWith(href.replace(/upper$/, ''));
+  // «Вимова»: its sound or cluster may follow in the address (#/speech/mirror/ш)
+  if (step.id === 'speech') return h === href || h.startsWith(`${href}/`);
   return h === href;
 }
 

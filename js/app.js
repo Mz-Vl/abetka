@@ -67,7 +67,7 @@ const isKnownLetter = (ch) => Boolean(ALPHABET_DATA[ch]);
 const letterName = (ch) => (ch === 'Ь' ? 'знак «Ь»' : `літера «${ch}»`);
 
 // ---------- State ----------
-const app = { screen: null, letter: 'А', step: 'upper', digit: '1', lineFromExample: false, readingLesson: false, tongueLesson: false, writeLesson: false };
+const app = { screen: null, letter: 'А', step: 'upper', digit: '1', lineFromExample: false, readingLesson: false, tongueLesson: false, writeLesson: false, speechLesson: false };
 applyTheme(Settings.get('theme'));
 setupOffline(document.getElementById('offline-status'));
 setupSettingsFold();
@@ -187,8 +187,21 @@ const mirrorTrainer = lazyTrainer(() => import('./features/speech-mirror.js'), (
   // the sound is in the address: back and forward go between sounds
   t.onChange = () => {
     Settings.set({ speechMirrorMode: t.mode });
-    history.replaceState(null, '', `#/speech/mirror/${encodeURIComponent(t.sound)}`);
+    history.replaceState(null, '', `#/speech/mirror/${encodeURIComponent(t.sound)}${app.speechLesson ? '/lesson' : ''}`);
     document.body.dataset.route = location.hash;
+  };
+  // «Вимова» as a lesson step: the round done is the step done; «Далі в уроці: …» leads on
+  t.onRoundDone = () => {
+    if (!app.speechLesson || app.screen !== 'speechmirror') return;
+    LessonRun.mark('speech');
+    renderLessonSteps();
+    const plan = currentPlan();
+    setNextText(t, nextStepLabel(plan, plan.findIndex((st) => st.id === 'speech')));
+  };
+  t.onRoundEnd = () => {
+    if (!app.speechLesson || app.screen !== 'speechmirror') return false;
+    goNextLessonStep('speech');
+    return true;
   };
   return t;
 });
@@ -527,7 +540,10 @@ function render() {
     app.screen = 'speechmirror';
     document.title = pageTitle('speechmirror', 'Туди й назад');
     const wanted = route.sound || null;
-    if (screenChanged || (wanted && wanted !== mirrorTrainer.now?.sound)) {
+    const lesson = Boolean(route.lesson) && inLesson();
+    const lessonChanged = lesson !== app.speechLesson;
+    app.speechLesson = lesson;
+    if (screenChanged || lessonChanged || (wanted && wanted !== mirrorTrainer.now?.sound)) {
       stopAllExercises();
       const smooth = !isFirstRender;
       mirrorTrainer.when((t, late) => {
@@ -1795,6 +1811,13 @@ $('speech-groups').addEventListener('click', (e) => {
   renderSpeechHome();
 });
 
+/** «Вимова» for the daily session and the stats: in use once the grown-up picked the sounds or the child practised. */
+function speechSnapshot() {
+  const exercises = SpeechProgress.stats();
+  const picked = Array.isArray(Settings.get('speechSounds'));
+  return { on: picked || Object.keys(exercises).length > 0, sounds: speechSounds(), picked, exercises };
+}
+
 // ---------- «Заняття на 5 хвилин» ----------
 const SESSION_MATH_KEYS = ['count', 'examples', 'compare', 'neighbors', 'bonds', 'shapes'];
 const daily = createDailySession({
@@ -1807,6 +1830,7 @@ const daily = createDailySession({
     reading: { syllables: ReadingProgress.syllablesRead(), words: ReadingProgress.wordsRead(), sentences: ReadingProgress.sentencesRead() },
     similar: { pairs: SimilarProgress.stats(), noticed: Confusions.often() },
     math: Object.fromEntries(SESSION_MATH_KEYS.map((k) => [k, MathProgress.task(k)])),
+    speech: speechSnapshot(),
   }),
   navigate,
 });
@@ -1820,6 +1844,7 @@ function renderStats() {
     write: { letters: WriteProgress.stats(), rounds: WriteProgress.rounds(), items: WriteProgress.items() },
     similar: { pairs: SimilarProgress.stats(), noticed: Confusions.often() },
     tongue: { done: TongueProgress.count(), total: TWISTERS.length },
+    speech: speechSnapshot(),
     selfCheck: SelfCheck.all(),
     math: {
       digits: Object.fromEntries([...'0123456789'].map((d) => [d, MathProgress.times(d)])),
