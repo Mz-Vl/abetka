@@ -8,6 +8,7 @@ const screens = [
   ['«Письмо»', '/#/write', 'Літери · А · А–Я · 👀 Бачу', '#wr-target'],
   ['«Писані літери»', '/#/script', 'Аа · А–Я', '#sf-target'],
   ['«Таблиця Шульте»', '/#/math/schulte', 'Вперед · по 1', '#schulte-grid'],
+  ['«Туди й назад»', '/#/speech/mirror', 'Ш · Пари', '#sm-stage'],
 ];
 
 for (const [name, url, line, task] of screens) {

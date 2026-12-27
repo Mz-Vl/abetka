@@ -3,7 +3,7 @@ import { APP_NAME, SECTIONS, pageTitle, sectionOf, tabOf } from '../../js/ui/sec
 
 describe('sections: one for each tab', () => {
   it('every screen belongs to the section of its tab: «Літери», «Читання», «Математика» or «Батькам»', () => {
-    for (const screen of ['home', 'letter', 'scriptfind', 'tongue']) expect(sectionOf(screen)).toBe('letters');
+    for (const screen of ['home', 'letter', 'scriptfind', 'tongue', 'speech', 'speechmirror']) expect(sectionOf(screen)).toBe('letters');
     for (const screen of ['reading', 'ladder', 'sylwords', 'pictures', 'sentences', 'dictation', 'pick', 'pickwords', 'picksentences']) expect(sectionOf(screen)).toBe('reading');
     for (const screen of ['math', 'digit', 'numline', 'count', 'neighbors', 'shapes', 'examples', 'compare', 'bonds', 'scales', 'schulte']) expect(sectionOf(screen)).toBe('math');
     // what the grown-up sets up

@@ -24,6 +24,8 @@ const pages = [
   ['schulte table', '/#/math/schulte'],
   ['script letters', '/#/script'],
   ['similar letters', '/#/similar'],
+  ['speech', '/#/speech'],
+  ['speech: there and back', '/#/speech/mirror'],
   ['чистомовки', '/#/say'],
   ['parents', '/#/parents'],
   ['lessons', '/#/lessons'],

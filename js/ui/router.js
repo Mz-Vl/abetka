@@ -27,6 +27,8 @@
  *   #/reading/pictures/with/<letter>, #/reading/sentences/with/<letter>, #/reading/dictation/with/<letter> — reading with one letter: its syllables and words («Читай з літерою»)
  *   #/script                 — find a script letter among all of them («Знайди писану літеру»)
  *   #/similar, #/similar/ин  — «Схожі літери»: two letters a child mixes up, told apart
+ *   #/speech                 — «Вимова»: the child's hard sounds (the grown-up picks them) and the exercises
+ *   #/speech/mirror, #/speech/mirror/к — «Туди й назад»: «ка → ак», chains, the sound between vowels
  *   #/write                  — write a printed letter by hand on a clean sheet, the app checks it («Письмо»)
  *   #/say, #/say/<letter>     — чистомовки: the voice says a line, the child says it after it
  *   #/reading/…/lesson, #/say/<letter>/lesson — the same exercise as a step of the active lesson (its letters)
@@ -47,6 +49,11 @@ export function parseHash(hash, isKnownLetter = () => true) {
   const parts = path.split('/').filter(Boolean);
   if (parts[0] === 'lessons') return { screen: 'lessons' };
   if (parts[0] === 'script') return { screen: 'scriptfind' };
+  // «Вимова»: #/speech; «Туди й назад»: #/speech/mirror, #/speech/mirror/к — that sound
+  if (parts[0] === 'speech') {
+    if (parts[1] === 'mirror') return parts[2] ? { screen: 'speechmirror', sound: parts[2].toLowerCase() } : { screen: 'speechmirror' };
+    return { screen: 'speech' };
+  }
   // «Схожі літери»: #/similar, #/similar/ин — that pair
   if (parts[0] === 'similar') return parts[1] ? { screen: 'similar', pair: parts[1] } : { screen: 'similar' };
   // «Письмо», or its lesson step: #/write/lesson

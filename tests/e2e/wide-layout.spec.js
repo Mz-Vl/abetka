@@ -13,6 +13,7 @@ const exercises = [
   ['«Диктант»', '#/reading/dictation', '#dict-bank', '#dict-bank > *'],
   ['«Склади»', '#/reading', '#blend-track', '#blend-syl'],
   ['«Схожі літери»', '#/similar', '#sim-answers', '#sim-answers > *'],
+  ['«Туди й назад»', '#/speech/mirror', '#sm-stage', '#sm-stage .sm-magnet'],
 ];
 
 test.beforeEach(async ({ page }) => stubSpeech(page));
