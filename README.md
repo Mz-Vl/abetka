@@ -834,8 +834,8 @@ npm run test:e2e:coverage   # e2e tests with coverage (coverage/e2e/)
     (`scripts/merge-coverage.mjs`), puts the table into the job summary, uploads the HTML report, and fails below
     the minimum (`E2E_MINIMUM`: lines 94 %, functions 90 %, branches 78 %).
   - On the day it was added: unit 98 % of lines, e2e 97 % of lines (Istanbul) and 82 % of branches.
-- **CI** (`.github/workflows/ci.yml`): unit tests in one job; the e2e suite in two parallel shards
-  (`--shard=1/2`, `--shard=2/2`), so neither runs into its time limit. Locally: `npx playwright test --shard=1/2`.
+- **CI** (`.github/workflows/ci.yml`): unit tests in one job; the e2e suite in three parallel shards
+  (`--shard=1/3` … `--shard=3/3`), so none runs into its time limit. Locally: `npx playwright test --shard=1/3`.
 
 ### Lighthouse
 
