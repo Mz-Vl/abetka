@@ -26,6 +26,7 @@ const pages = [
   ['similar letters', '/#/similar'],
   ['speech', '/#/speech'],
   ['speech: there and back', '/#/speech/mirror'],
+  ['speech: a word from its end', '/#/speech/word'],
   ['чистомовки', '/#/say'],
   ['parents', '/#/parents'],
   ['lessons', '/#/lessons'],

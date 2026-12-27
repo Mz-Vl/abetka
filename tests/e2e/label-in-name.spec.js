@@ -9,7 +9,7 @@ import { letterUrl, stubSpeech } from './helpers.js';
  */
 const SCREENS = [
   '/', letterUrl('А', 'upper'), letterUrl('А', 'lower'), letterUrl('А', 'forms'), letterUrl('А', 'game'), letterUrl('А', 'words'),
-  '/#/script', '/#/similar', '/#/speech', '/#/speech/mirror', '/#/say', '/#/say/м',
+  '/#/script', '/#/similar', '/#/speech', '/#/speech/mirror', '/#/speech/word', '/#/say', '/#/say/м',
   '/#/reading', '/#/reading/ladder', '/#/reading/words', '/#/reading/pictures', '/#/reading/sentences', '/#/reading/dictation',
   '/#/reading/with/м', '/#/reading/pick', '/#/reading/pick/words', '/#/reading/pick/sentences',
   '/#/math', '/#/math/digits', '/#/math/7', '/#/math/line', '/#/math/count', '/#/math/neighbors', '/#/math/shapes',

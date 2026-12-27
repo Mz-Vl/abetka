@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_SPEECH_SOUNDS, MAX_SPEECH_SOUNDS, MIRROR_MODE_IDS, SPEECH_GROUPS, SPEECH_SOUNDS, cleanSpeechSounds, mirrorRound,
-  mirrorRoundDone, sayable,
+  mirrorRoundDone, sayable, BACKCHAIN_ROUND, BACKCHAIN_WORDS, autoSyllables, backchainRound, backchainSteps,
+  normalizeSpeechWord, parseSpeechWords, shuffledSyllables, soundScore, syllablesOf, wordOf,
 } from '../../js/data/speech.js';
+
+/** Seeded numbers, so a round is the same every run. */
+const seededRnd = (seed = 7) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 import { SOUND_FILES } from '../../js/audio/slide-sound.js';
 
 describe('«Вимова»: the sounds', () => {
@@ -68,5 +72,76 @@ describe('«Туди й назад»: the rounds', () => {
     expect(mirrorRoundDone(4, 6)).toBe('Молодець! Чисто: 4 з 6 ⭐');
     expect(mirrorRoundDone(0, 6)).toBe('Молодець! Наступного разу — ще чистіше.');
     expect(mirrorRoundDone(0, 0)).toBe('Молодець!');
+  });
+});
+
+describe('«Слово з кінця»: the words', () => {
+  it('every word of the bank: syllables with one vowel each, 3–4 of them, no repeats; the split is how it is said', () => {
+    expect(new Set(BACKCHAIN_WORDS).size).toBe(BACKCHAIN_WORDS.length);
+    for (const w of BACKCHAIN_WORDS) {
+      expect(normalizeSpeechWord(w)).toBe(w);
+      expect(syllablesOf(w).length).toBeGreaterThanOrEqual(3);
+      expect(syllablesOf(w).length).toBeLessThanOrEqual(4);
+    }
+    expect(BACKCHAIN_WORDS).toContain('ка-пі-тан');
+    expect(BACKCHAIN_WORDS).toContain('про-блем-ка');
+  });
+
+  it('the bank has words for each of the child’s usual hard sounds', () => {
+    for (const s of ['в', 'л', 'ш', 'ж', 'ч', 'щ', 'р', 'с', 'з', 'ц', 'к', 'г', 'х']) {
+      expect(BACKCHAIN_WORDS.filter((w) => soundScore(w, [s]) > 0).length, s).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('a word typed without «-» is split as it is said slowly', () => {
+    expect(autoSyllables('капітан')).toBe('ка-пі-тан');
+    expect(autoSyllables('проблемка')).toBe('про-блем-ка');
+    expect(autoSyllables('цукерка')).toBe('цу-кер-ка');
+    expect(autoSyllables('лисичка')).toBe('ли-сич-ка');
+    expect(autoSyllables('дельфін')).toBe('дель-фін');
+    expect(autoSyllables('мама')).toBe('ма-ма');
+    expect(autoSyllables('кіт')).toBe('кіт');
+    // every bank word but two (both splits are right) is split the same way by the app
+    const differ = BACKCHAIN_WORDS.filter((w) => autoSyllables(wordOf(w)) !== w);
+    expect(differ).toEqual(['ла-сто-вич-ка', 'ка-пу-ста']);
+  });
+
+  it('own words: «-» as the grown-up wants it, small letters; one syllable, Latin letters or a broken split are left out', () => {
+    expect(normalizeSpeechWord('Про-блем-ка')).toBe('про-блем-ка');
+    expect(normalizeSpeechWord('ка–пі–тан')).toBe('ка-пі-тан');
+    expect(normalizeSpeechWord('капітан')).toBe('ка-пі-тан');
+    expect(normalizeSpeechWord('кіт')).toBeNull();
+    expect(normalizeSpeechWord('ка-пітан')).toBeNull();
+    expect(normalizeSpeechWord('ка--пі')).toBeNull();
+    expect(normalizeSpeechWord('captain')).toBeNull();
+    expect(normalizeSpeechWord('')).toBeNull();
+    expect(normalizeSpeechWord('ма-ма-ма-ма-ма-ма-ма')).toBeNull();
+    expect(parseSpeechWords('капітан, про-блем-ка\nкіт  мама капітан')).toEqual(['ка-пі-тан', 'про-блем-ка', 'ма-ма']);
+  });
+
+  it('the steps from the end; the syllables shuffled never in their right order', () => {
+    expect(backchainSteps('ка-пі-тан')).toEqual(['тан', 'пі-тан', 'ка-пі-тан']);
+    expect(backchainSteps('ма-ма')).toEqual(['ма', 'ма-ма']);
+    const rnd = seededRnd();
+    for (let i = 0; i < 30; i++) {
+      const s = shuffledSyllables('ка-пі-тан', rnd);
+      expect(s.map((x) => x.s).sort()).toEqual(['ка', 'пі', 'тан'].sort());
+      expect(s.map((x) => x.s)).not.toEqual(['ка', 'пі', 'тан']);
+    }
+    // the same syllable twice: no other order to give
+    expect(shuffledSyllables('ма-ма', rnd).map((x) => x.s)).toEqual(['ма', 'ма']);
+  });
+
+  it('a round: words with the child’s sounds, not the word the last round began with; own words instead of the bank', () => {
+    const rnd = seededRnd();
+    const r = backchainRound(['щ'], { rnd });
+    expect(r).toHaveLength(BACKCHAIN_ROUND);
+    // only 2 bank words have щ: both, the round filled up with others
+    expect(r.filter((w) => soundScore(w, ['щ']) > 0).sort()).toEqual(['ще-ня-та', 'я-щір-ка']);
+    const l = backchainRound(['л'], { rnd });
+    expect(l.every((w) => soundScore(w, ['л']) > 0)).toBe(true);
+    const own = backchainRound(['л'], { own: ['ка-пі-тан', 'про-блем-ка'], rnd, avoidFirst: 'ка-пі-тан' });
+    expect(own).toEqual(['про-блем-ка', 'ка-пі-тан']);
+    expect(backchainRound(['л'], { own: ['ка-пі-тан'], avoidFirst: 'ка-пі-тан' })).toEqual(['ка-пі-тан']);
   });
 });
