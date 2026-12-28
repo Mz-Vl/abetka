@@ -10,6 +10,8 @@ describe('stampModuleImports', () => {
     [`import { b } from '../config/grid.js';`, `import { b } from '../config/grid.js?v=abc';`],
     [`export { c } from "./c.js";`, `export { c } from "./c.js?v=abc";`],
     [`import './side-effect.js';`, `import './side-effect.js?v=abc';`],
+    [`const m = await import('./features/x.js');`, `const m = await import('./features/x.js?v=abc');`],
+    [`lazy(() => import( "../app.js"))`, `lazy(() => import( "../app.js?v=abc"))`],
   ])('versions %s', (input, expected) => {
     expect(stampModuleImports(input, 'abc')).toBe(expected);
   });
@@ -54,14 +56,15 @@ describe('buildSite on the real project', () => {
     expect(readdirSync(join(out, 'img', 'words')).sort()).toEqual(readdirSync(join(import.meta.dirname, '../../img/words')).sort());
   });
 
-  it('versions styles.css and app.js in index.html', () => {
+  it('versions styles.css and app.js in index.html; the exercises loaded later are versioned too', () => {
     const html = readFileSync(join(out, 'index.html'), 'utf8');
     expect(html).toContain('href="css/styles.css?v=test123"');
     expect(html).toContain('src="js/app.js?v=test123"');
+    expect(readFileSync(join(out, 'js', 'app.js'), 'utf8')).toContain("import('./features/number-line.js?v=test123')");
   });
 
   it('leaves no unversioned relative import in any module', () => {
-    const offenders = walk(join(out, 'js')).filter((f) => /from\s*['"]\.{1,2}\/[^'"?]+\.js['"]/.test(readFileSync(f, 'utf8')));
+    const offenders = walk(join(out, 'js')).filter((f) => /(from\s*|import\s*\(\s*)['"]\.{1,2}\/[^'"?]+\.js['"]/.test(readFileSync(f, 'utf8')));
     expect(offenders).toEqual([]);
   });
 });

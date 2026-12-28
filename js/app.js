@@ -22,8 +22,6 @@ import { WriteSamples } from './state/write-samples.js';
 import { SimilarProgress } from './state/similar-progress.js';
 import { WordTrainer } from './features/word-trainer.js';
 import { renderVoiceCheck } from './features/voice-check.js';
-import { renderParentStats } from './features/parent-stats.js';
-import { parentStats } from './data/parent-stats.js';
 import { BlendTrainer } from './features/blend-trainer.js';
 import { LadderTrainer } from './features/ladder-trainer.js';
 import { SyllableWordTrainer } from './features/syllable-word-trainer.js';
@@ -59,7 +57,7 @@ import { applyTheme } from './ui/theme.js';
 import { setupOffline } from './ui/offline.js';
 import { setupSettingsFold } from './ui/settings-fold.js';
 import { createDailySession } from './features/daily-session.js';
-import { SPEECH_GROUPS, MAX_SPEECH_SOUNDS, cleanSpeechSounds, normalizeSpeechWord } from './data/speech.js';
+import { SPEECH_GROUPS, MAX_SPEECH_SOUNDS, cleanSpeechSounds } from './data/speech-sounds.js';
 import { SpeechProgress } from './state/speech-progress.js';
 import { ReadingBag } from './state/reading-bag.js';
 
@@ -211,9 +209,9 @@ const mirrorTrainer = lazyTrainer(() => import('./features/speech-mirror.js'), (
   };
   return t;
 });
-const speechOwnWords = () => (Array.isArray(Settings.get('speechOwnWords')) ? Settings.get('speechOwnWords') : [])
-  .filter((w) => normalizeSpeechWord(w) === w);
-const backchainTrainer = lazyTrainer(() => import('./features/speech-backchain.js'), ({ SpeechBackchainTrainer }) => {
+const backchainTrainer = lazyTrainer(() => Promise.all([import('./features/speech-backchain.js'), import('./data/speech.js')]), ([{ SpeechBackchainTrainer }, { normalizeSpeechWord }]) => {
+  const speechOwnWords = () => (Array.isArray(Settings.get('speechOwnWords')) ? Settings.get('speechOwnWords') : [])
+    .filter((w) => normalizeSpeechWord(w) === w);
   const t = new SpeechBackchainTrainer({
     sounds: speechSounds,
     ownWords: speechOwnWords,
@@ -1849,6 +1847,9 @@ const daily = createDailySession({
 });
 
 // ---------- For parents: the child's progress (#/stats) ----------
+/** «Успіхи дитини»: its numbers and drawing are loaded the first time it opens. */
+const statsView = lazyTrainer(() => Promise.all([import('./features/parent-stats.js'), import('./data/parent-stats.js')]),
+  ([{ renderParentStats }, { parentStats }]) => ({ renderParentStats, parentStats }));
 function renderStats() {
   const snapshot = {
     letters: Object.fromEntries(UKRAINIAN_ALPHABET_ORDER.map((ch) => [ch, { status: ProgressStore.status(ch), times: ProgressStore.times(ch) }])),
@@ -1872,7 +1873,10 @@ function renderStats() {
       schulte: Object.fromEntries(SCHULTE_KEYS.map((k) => [k, MathProgress.schulte(k)])),
     },
   };
-  renderParentStats($('stats-body'), parentStats(snapshot), { letterChip: (ch) => letterChip(ch, { small: true, count: true }) });
+  statsView.when(({ renderParentStats, parentStats }) => {
+    if (app.screen !== 'stats') return;
+    renderParentStats($('stats-body'), parentStats(snapshot), { letterChip: (ch) => letterChip(ch, { small: true, count: true }) });
+  });
 }
 progressModal.addEventListener('click', (e) => { if (e.target === progressModal) closeProgress(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeProgress(); });

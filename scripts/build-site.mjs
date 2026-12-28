@@ -12,9 +12,12 @@ import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFi
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/** Adds ?v=version to relative .js specifiers in static imports/exports. */
+/**
+ * Adds ?v=version to relative .js specifiers in static imports/exports and in import('./x.js') — the exercises loaded
+ * when their screen opens too, so they are kept for offline use and never come from an old version's cache.
+ */
 export function stampModuleImports(code, version) {
-  return code.replace(/(\bfrom\s*|\bimport\s*)(['"])(\.{1,2}\/[^'"?]+\.js)\2/g, (_, kw, q, path) => `${kw}${q}${path}?v=${version}${q}`);
+  return code.replace(/(\bfrom\s*|\bimport\s*(?:\(\s*)?)(['"])(\.{1,2}\/[^'"?]+\.js)\2/g, (_, kw, q, path) => `${kw}${q}${path}?v=${version}${q}`);
 }
 
 /** Adds ?v=version to local stylesheet and script URLs in the page. */

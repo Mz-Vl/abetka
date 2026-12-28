@@ -1,4 +1,4 @@
-import { CLUSTER_IDS, SPEECH_SOUNDS, normalizeSpeechWord } from '../data/speech.js';
+import { SPEECH_SOUNDS } from '../data/speech-sounds.js';
 
 /**
  * «Вимова» progress (stored in this browser): { exercises: { mirror: { "к": { clean, again, rounds } },
@@ -10,8 +10,9 @@ export const SPEECH_EXERCISES = ['mirror', 'backchain', 'cluster', 'sound'];
  * «Не губимо звук» by sound (in «Де живе звук?» a right answer at the first try counts as clean). */
 const KEY_OK = {
   mirror: (k) => SPEECH_SOUNDS.includes(k),
-  backchain: (k) => normalizeSpeechWord(k) === k,
-  cluster: (k) => CLUSTER_IDS.includes(k),
+  // the shape only (the word banks are not loaded at startup): «ка-пі-тан», «ст»
+  backchain: (k) => /^[а-щьюяєіїґ’]+(-[а-щьюяєіїґ’]+){1,5}$/.test(k),
+  cluster: (k) => /^[бвгґджзйклмнпрстфхцчшщ]{2,3}$/.test(k),
   sound: (k) => SPEECH_SOUNDS.includes(k),
 };
 

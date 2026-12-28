@@ -90,7 +90,8 @@ export function createLessonEditor({ onSaved, onDeleted }) {
     msg.textContent = '';
     renderDraft();
     modal.hidden = false;
-    setTimeout(() => nameInput.focus(), 50);
+    // to the name, unless the grown-up is already typing in another field of the dialog (then the text stays there)
+    setTimeout(() => { if (!modal.hidden && !modal.contains(document.activeElement)) nameInput.focus(); }, 50);
   };
 
   const close = () => {

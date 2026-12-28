@@ -26,6 +26,12 @@ export async function stubSpeech(page, { activated = true } = {}) {
     Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
     if (activated) {
       Object.defineProperty(navigator, 'userActivation', { value: { hasBeenActive: true, isActive: true }, configurable: true });
+    } else {
+      // not tapped yet, until a tap or a key on the page (the browser's own flag can turn on by itself under a test)
+      const state = { hasBeenActive: false, isActive: false };
+      const tap = () => { state.hasBeenActive = true; };
+      for (const type of ['pointerdown', 'keydown']) addEventListener(type, tap, { capture: true });
+      Object.defineProperty(navigator, 'userActivation', { value: state, configurable: true });
     }
     window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
   }, activated);
