@@ -59,6 +59,8 @@ test.describe('Offline', () => {
     });
     expect(precache).toContain('./');
     expect(precache).toContain('js/app.js?v=v1');
+    // an exercise loaded when its screen opens: the app asks for it with the version, as kept
+    expect(precache).toContain('js/features/scales-trainer.js?v=v1');
     expect(precache).toContain('css/styles.css?v=v1');
     expect(precache.some((u) => u.startsWith('sounds/'))).toBe(true);
     expect(precache.some((u) => u.startsWith('css/fonts/'))).toBe(true);
@@ -66,6 +68,8 @@ test.describe('Offline', () => {
   });
 
   test('without the internet the app still opens and works: letters, reading pictures, maths, sounds, fonts', async ({ page }) => {
+    const notLoaded = [];
+    page.on('console', (m) => { if (m.text().includes('Exercise not loaded')) notLoaded.push(m.text()); });
     await page.goto(base);
     await page.evaluate(() => navigator.serviceWorker.ready);
     await stop(server);
@@ -74,6 +78,9 @@ test.describe('Offline', () => {
     await expect(page.locator('.form-card')).toHaveCount(4);
     await page.goto(`${base}#/math/scales`);
     await expect(page.locator('#screen-scales')).toBeVisible();
+    // its module (loaded only now) came from the device: the exercise is made
+    await expect(page.locator('body')).not.toHaveAttribute('aria-busy', 'true');
+    expect(notLoaded).toEqual([]);
     await page.goto(`${base}#/reading/pictures`);
     const pic = page.locator('#screen-pictures img, #screen-pictures .pic-option').first();
     await expect(pic).toBeVisible();

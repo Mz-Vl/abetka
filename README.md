@@ -897,6 +897,19 @@ npm run lighthouse    # builds _site/ and runs lhci: 5 pages × 3 runs, a phone 
   and pushed the letters down when it came (CLS 0.24). index.html now has the card as the script draws it for a new
   pupil, as with the letters (`tests/e2e/home-static-letters.spec.js` keeps them the same). Locally (5 pages × 3 runs)
   the medians are 88 / 76 / 74 / 77 / 78, CLS 0.
+- **The home page fell to 60 once on `main`** (80–93 on the PRs of the same code; locally 89–90): the runners
+  differ a lot from run to run. Still, less is loaded at startup now: «Успіхи дитини» (`js/data/parent-stats.js`,
+  `js/features/parent-stats.js`) when it opens, and the word banks of «Вимова» (`js/data/speech.js`) with its
+  exercises — the app starts with the small `js/data/speech-sounds.js` (79 modules, 625 KB instead of 81, 666 KB).
+  Locally (5 pages × 3 runs) the medians are 89 / 78 / 78 / 79 / 79 (`main` before: 89 / 76 / 76 / 79 / 79).
+  Tried and dropped: starting the app after the first paint from a small entry module — the home page went to 92–95,
+  but the extra step before `app.js` cost every other page 6–8 (their largest content is drawn by the app); preloading
+  the body font (no gain).
+- **`import('./x.js')` is versioned too** (`stampModuleImports` in `scripts/build-site.mjs`): the exercises loaded
+  when their screen opens were asked for without `?v=`, so they were not among the files kept for offline use (the
+  precache has the versioned URLs) and could come from an old version's cache right after an update. Now every
+  relative import is versioned (`tests/unit/build-site.test.js`); `tests/e2e/offline.spec.js` opens such an exercise
+  without the internet.
 
 ### Visual regression
 
