@@ -177,31 +177,41 @@
         </div>
       </section>
 
-      <nav class="card tile-grid" aria-label="Ще з літерами">
-        <a class="tile" id="btn-open-tw" href="#/say">
-          <span class="tile-pic" aria-hidden="true"><span class="magnet m-blue">Р</span><span class="magnet m-red">А</span></span>
-          <span class="tile-name">Чистомовки</span>
-          <span class="tile-count" id="tw-count-home" hidden></span>
-        </a>
-        <a class="tile" id="btn-open-sf" href="#/script">
-          <span class="tile-pic" aria-hidden="true"><span class="magnet m-purple m-script">Аа</span></span>
-          <span class="tile-name">Писані літери</span>
-          <span class="tile-count" id="sf-count-home" hidden></span>
-        </a>
-        <a class="tile" id="btn-open-write" href="#/write">
-          <span class="tile-pic" aria-hidden="true"><svg class="magnet-grid write-pic" viewBox="0 0 44 44"><path d="M2 9h40M2 35h40" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.45"></path><path d="M10 35V9h15M10 22h12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M27 33l9-17 4 2-9 17-5 2z" fill="currentColor" opacity="0.85"></path></svg></span>
-          <span class="tile-name">Письмо</span>
-          <span class="tile-count" id="write-count-home" hidden></span>
-        </a>
-        <a class="tile" id="btn-open-speech" href="#/speech">
-          <span class="tile-pic" aria-hidden="true"><span class="magnet m-blue">Ш</span><span class="magnet m-red">А</span></span>
-          <span class="tile-name">Вимова</span>
-        </a>
-        <a class="tile" id="btn-open-similar" href="#/similar">
-          <span class="tile-pic" aria-hidden="true"><span class="magnet m-blue">И</span><span class="magnet m-red">Н</span></span>
-          <span class="tile-name">Схожі літери</span>
-          <span class="tile-count" id="sim-count-home" hidden></span>
-        </a>
+      <nav class="card tile-groups" aria-label="Ще з літерами">
+        <section class="tile-group" aria-labelledby="tg-letters" style="--tiles: 3">
+          <h2 class="tile-group-title" id="tg-letters">Вчимо літери</h2>
+          <div class="tile-grid">
+            <a class="tile" id="btn-open-sf" href="#/script">
+              <span class="tile-pic" aria-hidden="true"><span class="magnet m-purple m-script">Аа</span></span>
+              <span class="tile-name">Писані літери</span>
+              <span class="tile-count" id="sf-count-home" hidden></span>
+            </a>
+            <a class="tile" id="btn-open-similar" href="#/similar">
+              <span class="tile-pic" aria-hidden="true"><span class="magnet m-blue">И</span><span class="magnet m-red">Н</span></span>
+              <span class="tile-name">Схожі літери</span>
+              <span class="tile-count" id="sim-count-home" hidden></span>
+            </a>
+            <a class="tile" id="btn-open-write" href="#/write">
+              <span class="tile-pic" aria-hidden="true"><svg class="magnet-grid write-pic" viewBox="0 0 44 44"><path d="M2 9h40M2 35h40" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.45"></path><path d="M10 35V9h15M10 22h12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M27 33l9-17 4 2-9 17-5 2z" fill="currentColor" opacity="0.85"></path></svg></span>
+              <span class="tile-name">Письмо</span>
+              <span class="tile-count" id="write-count-home" hidden></span>
+            </a>
+          </div>
+        </section>
+        <section class="tile-group" aria-labelledby="tg-speak" style="--tiles: 2">
+          <h2 class="tile-group-title" id="tg-speak">Говоримо</h2>
+          <div class="tile-grid">
+            <a class="tile" id="btn-open-tw" href="#/say">
+              <span class="tile-pic" aria-hidden="true"><span class="magnet m-blue">Р</span><span class="magnet m-red">А</span></span>
+              <span class="tile-name">Чистомовки</span>
+              <span class="tile-count" id="tw-count-home" hidden></span>
+            </a>
+            <a class="tile" id="btn-open-speech" href="#/speech">
+              <span class="tile-pic" aria-hidden="true"><span class="magnet m-blue">Ш</span><span class="magnet m-red">А</span></span>
+              <span class="tile-name">Вимова</span>
+            </a>
+          </div>
+        </section>
       </nav>
       <details class="card about-card">
         <summary>ℹ️ Для батьків: що тут є</summary>
@@ -668,52 +678,67 @@
       <a class="ctrl-btn btn-next continue-btn" id="btn-math-continue" href="#/math/1">
         <span id="text-math-continue">Почати з цифри 1</span><span class="nudge" aria-hidden="true">➡️</span>
       </a>
-      <nav class="card tile-grid" aria-label="Вправи з математики">
-        <a class="tile" id="btn-open-digits" href="#/math/digits">
-          <span class="tile-pic" aria-hidden="true"><svg class="magnet-grid digit-pic" viewBox="0 0 44 44"><path d="M2 2h40v40H2zM2 15.3h40M2 28.6h40M15.3 2v40M28.6 2v40" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.45"></path><text x="22" y="35" text-anchor="middle" font-size="32" fill="currentColor" font-family="Pangolin, cursive">2</text></svg></span>
-          <span class="tile-name">Цифри</span>
-          <span class="tile-count" id="digits-count" hidden></span>
-        </a>
-        <a class="tile" id="btn-open-count" href="#/math/count">
-          <span class="tile-pic" aria-hidden="true"><span class="magnet m-red">1</span><span class="magnet m-yellow">2</span><span class="magnet m-green">3</span></span>
-          <span class="tile-name">Лічба</span>
-          <span class="tile-count" id="count-solved-count" hidden></span>
-        </a>
-        <a class="tile" id="btn-open-neighbors" href="#/math/neighbors">
-          <span class="tile-pic" aria-hidden="true"><span class="magnet m-yellow">6</span><span class="magnet m-blue">7</span><span class="magnet m-yellow">8</span></span>
-          <span class="tile-name">Сусіди числа</span>
-          <span class="tile-count" id="neighbors-solved-count" hidden></span>
-        </a>
-        <a class="tile" id="btn-open-shapes" href="#/math/shapes">
-          <span class="tile-pic" aria-hidden="true"><svg class="magnet-grid" viewBox="0 0 44 44"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><circle cx="11" cy="12" r="8"></circle><rect x="25" y="4" width="16" height="16" rx="1"></rect><path d="M11 26l9 15H2z"></path><rect x="24" y="29" width="18" height="10" rx="1"></rect></g></svg></span>
-          <span class="tile-name">Фігури</span>
-          <span class="tile-count" id="shapes-solved-count" hidden></span>
-        </a>
-        <a class="tile" id="btn-open-line" href="#/math/line">
-          <span class="tile-pic" aria-hidden="true"><svg class="line-pic" viewBox="0 0 76 44"><path class="line-pic-hop" d="M30 27Q39 8 48 27" fill="none" stroke-width="2.6" stroke-linecap="round"></path><path class="line-pic-hop" d="M44 22.5l4 4.5 1.2-5.8" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M3 30h66"></path><path d="M66 26.5l4 3.5-4 3.5"></path><path d="M3 26v8M12 27v6M21 27v6M30 27v6M39 27v6M48 27v6M57 27v6"></path></g><g fill="currentColor" font-family="Nunito, sans-serif" font-size="9.5" font-weight="800" text-anchor="middle"><text x="3" y="43">0</text><text x="30" y="43">3</text><text x="48" y="43">5</text></g></svg></span>
-          <span class="tile-name">Числовий промінь</span>
-          <span class="tile-count" id="line-solved-count" hidden></span>
-        </a>
-        <a class="tile" id="btn-open-examples" href="#/math/examples">
-          <span class="tile-pic" aria-hidden="true"><span class="magnet m-green">2</span><span class="magnet-sign">+</span><span class="magnet m-yellow">3</span></span>
-          <span class="tile-name">Приклади</span>
-          <span class="tile-count" id="examples-solved-count" hidden></span>
-        </a>
-        <a class="tile" id="btn-open-compare" href="#/math/compare">
-          <span class="tile-pic" aria-hidden="true"><span class="magnet m-blue">5</span><span class="magnet-sign">&gt;</span><span class="magnet m-red">3</span></span>
-          <span class="tile-name">Порівняння</span>
-          <span class="tile-count" id="compare-solved-count" hidden></span>
-        </a>
-        <a class="tile" id="btn-open-bonds" href="#/math/bonds">
-          <span class="tile-pic" aria-hidden="true"><span class="magnet m-purple">7</span><span class="magnet-sign">=</span><span class="magnet m-green">5</span><span class="magnet m-yellow">2</span></span>
-          <span class="tile-name">Склад числа</span>
-          <span class="tile-count" id="bonds-solved-count" hidden></span>
-        </a>
-        <a class="tile" id="btn-open-schulte" href="#/math/schulte">
-          <span class="tile-pic" aria-hidden="true"><svg class="magnet-grid" viewBox="0 0 44 44"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="2" y="2" width="40" height="40" rx="4"></rect><path d="M15.3 2v40M28.7 2v40M2 15.3h40M2 28.7h40"></path></g></svg></span>
-          <span class="tile-name">Таблиця Шульте</span>
-          <span class="tile-count" id="schulte-done-count" hidden></span>
-        </a>
+      <nav class="card tile-groups" aria-label="Вправи з математики">
+        <section class="tile-group" aria-labelledby="tg-numbers" style="--tiles: 4">
+          <h2 class="tile-group-title" id="tg-numbers">Числа</h2>
+          <div class="tile-grid">
+            <a class="tile" id="btn-open-digits" href="#/math/digits">
+              <span class="tile-pic" aria-hidden="true"><svg class="magnet-grid digit-pic" viewBox="0 0 44 44"><path d="M2 2h40v40H2zM2 15.3h40M2 28.6h40M15.3 2v40M28.6 2v40" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.45"></path><text x="22" y="35" text-anchor="middle" font-size="32" fill="currentColor" font-family="Pangolin, cursive">2</text></svg></span>
+              <span class="tile-name">Цифри</span>
+              <span class="tile-count" id="digits-count" hidden></span>
+            </a>
+            <a class="tile" id="btn-open-count" href="#/math/count">
+              <span class="tile-pic" aria-hidden="true"><span class="magnet m-red">1</span><span class="magnet m-yellow">2</span><span class="magnet m-green">3</span></span>
+              <span class="tile-name">Лічба</span>
+              <span class="tile-count" id="count-solved-count" hidden></span>
+            </a>
+            <a class="tile" id="btn-open-neighbors" href="#/math/neighbors">
+              <span class="tile-pic" aria-hidden="true"><span class="magnet m-yellow">6</span><span class="magnet m-blue">7</span><span class="magnet m-yellow">8</span></span>
+              <span class="tile-name">Сусіди числа</span>
+              <span class="tile-count" id="neighbors-solved-count" hidden></span>
+            </a>
+            <a class="tile" id="btn-open-compare" href="#/math/compare">
+              <span class="tile-pic" aria-hidden="true"><span class="magnet m-blue">5</span><span class="magnet-sign">&gt;</span><span class="magnet m-red">3</span></span>
+              <span class="tile-name">Порівняння</span>
+              <span class="tile-count" id="compare-solved-count" hidden></span>
+            </a>
+          </div>
+        </section>
+        <section class="tile-group" aria-labelledby="tg-sums" style="--tiles: 3">
+          <h2 class="tile-group-title" id="tg-sums">Рахуємо</h2>
+          <div class="tile-grid">
+            <a class="tile" id="btn-open-line" href="#/math/line">
+              <span class="tile-pic" aria-hidden="true"><svg class="line-pic" viewBox="0 0 76 44"><path class="line-pic-hop" d="M30 27Q39 8 48 27" fill="none" stroke-width="2.6" stroke-linecap="round"></path><path class="line-pic-hop" d="M44 22.5l4 4.5 1.2-5.8" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M3 30h66"></path><path d="M66 26.5l4 3.5-4 3.5"></path><path d="M3 26v8M12 27v6M21 27v6M30 27v6M39 27v6M48 27v6M57 27v6"></path></g><g fill="currentColor" font-family="Nunito, sans-serif" font-size="9.5" font-weight="800" text-anchor="middle"><text x="3" y="43">0</text><text x="30" y="43">3</text><text x="48" y="43">5</text></g></svg></span>
+              <span class="tile-name">Числовий промінь</span>
+              <span class="tile-count" id="line-solved-count" hidden></span>
+            </a>
+            <a class="tile" id="btn-open-examples" href="#/math/examples">
+              <span class="tile-pic" aria-hidden="true"><span class="magnet m-green">2</span><span class="magnet-sign">+</span><span class="magnet m-yellow">3</span></span>
+              <span class="tile-name">Приклади</span>
+              <span class="tile-count" id="examples-solved-count" hidden></span>
+            </a>
+            <a class="tile" id="btn-open-bonds" href="#/math/bonds">
+              <span class="tile-pic" aria-hidden="true"><span class="magnet m-purple">7</span><span class="magnet-sign">=</span><span class="magnet m-green">5</span><span class="magnet m-yellow">2</span></span>
+              <span class="tile-name">Склад числа</span>
+              <span class="tile-count" id="bonds-solved-count" hidden></span>
+            </a>
+          </div>
+        </section>
+        <section class="tile-group" aria-labelledby="tg-shapes" style="--tiles: 2">
+          <h2 class="tile-group-title" id="tg-shapes">Фігури й увага</h2>
+          <div class="tile-grid">
+            <a class="tile" id="btn-open-shapes" href="#/math/shapes">
+              <span class="tile-pic" aria-hidden="true"><svg class="magnet-grid" viewBox="0 0 44 44"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><circle cx="11" cy="12" r="8"></circle><rect x="25" y="4" width="16" height="16" rx="1"></rect><path d="M11 26l9 15H2z"></path><rect x="24" y="29" width="18" height="10" rx="1"></rect></g></svg></span>
+              <span class="tile-name">Фігури</span>
+              <span class="tile-count" id="shapes-solved-count" hidden></span>
+            </a>
+            <a class="tile" id="btn-open-schulte" href="#/math/schulte">
+              <span class="tile-pic" aria-hidden="true"><svg class="magnet-grid" viewBox="0 0 44 44"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="2" y="2" width="40" height="40" rx="4"></rect><path d="M15.3 2v40M28.7 2v40M2 15.3h40M2 28.7h40"></path></g></svg></span>
+              <span class="tile-name">Таблиця Шульте</span>
+              <span class="tile-count" id="schulte-done-count" hidden></span>
+            </a>
+          </div>
+        </section>
       </nav>
       <details class="card about-card">
         <summary>ℹ️ Для батьків: що тут є</summary>
