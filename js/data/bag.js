@@ -34,3 +34,30 @@ export function drawFromBag(keys, seen = [], n = 1, rnd = Math.random, avoid = n
   }
   return { picked, seen: [...kept, ...picked] };
 }
+
+/** The share of a round given to favoured items (the child's hard sounds, see «Вимова»), when there are enough. */
+export const FAVOR_SHARE = 0.5;
+
+/**
+ * n items drawn so that about FAVOR_SHARE of them are favoured ones (isFav), the rest from the others, in a random
+ * order. One item: favoured with that chance. With no favoured items, or only those, just n drawn.
+ * draw — (list, k, avoid) → k of the list (the bag); it is asked for the favoured ones, then the others, then (when
+ * there were too few others) the favoured ones again.
+ */
+export function drawFavored(items, n, isFav, draw, rnd = Math.random, avoid = null) {
+  const fav = items.filter(isFav);
+  if (!fav.length || fav.length === items.length || n <= 0) return draw(items, n, avoid);
+  const want = n === 1 ? (rnd() < FAVOR_SHARE ? 1 : 0) : Math.min(fav.length, Math.ceil(n * FAVOR_SHARE));
+  const picked = want ? draw(fav, want, avoid) : [];
+  const others = items.filter((it) => !fav.includes(it));
+  picked.push(...draw(others, Math.min(n - picked.length, others.length), avoid));
+  if (picked.length < n) picked.push(...draw(fav.filter((it) => !picked.includes(it)), n - picked.length, avoid));
+  for (let i = picked.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [picked[i], picked[j]] = [picked[j], picked[i]];
+  }
+  return picked;
+}
+
+/** Is this text (a syllable, word or sentence) made with one of the sounds: «шапка» for ['ш']. */
+export const hasSound = (text, sounds) => [...String(text).toLowerCase()].some((ch) => sounds.includes(ch));
