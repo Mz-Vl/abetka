@@ -96,6 +96,26 @@ describe('«Письмо»: syllables and words', () => {
     }
   });
 
+  it('the child\'s sounds («Вимова»): three of five syllables or words have one, all different', async () => {
+    const { makeItemTasks, WR_ITEMS_ROUND } = await import('../../js/data/write.js');
+    const letters = ['М', 'А', 'О', 'Л', 'С', 'Н', 'У', 'Ш', 'К', 'И', 'Т', 'Р', 'І', 'В', 'Е'];
+    for (let r = 0; r < 10; r++) {
+      const syl = makeItemTasks('syllables', letters, rnd, ['ш']);
+      expect(syl).toHaveLength(WR_ITEMS_ROUND);
+      expect(new Set(syl.map((t) => t.text)).size).toBe(WR_ITEMS_ROUND);
+      expect(syl.filter((t) => t.text.includes('ш'))).toHaveLength(3);
+      const words = makeItemTasks('words', letters, rnd, ['ш', 'р']);
+      expect(words.filter((t) => /[шр]/.test(t.text)).length).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('a sound the letters do not make: the round as without it', async () => {
+    const { makeItemTasks } = await import('../../js/data/write.js');
+    const tasks = makeItemTasks('syllables', ['М', 'А', 'О', 'Л'], rnd, ['ж']);
+    expect(tasks).toHaveLength(5);
+    expect(tasks.every((t) => [...t.text].every((ch) => 'мало'.includes(ch)))).toBe(true);
+  });
+
   it('says the task; by ear only «a syllable» or «a word»', async () => {
     const { wrItemQuestion, wrItemRight } = await import('../../js/data/write.js');
     const word = { kind: 'words', text: 'мама' };

@@ -614,7 +614,11 @@ voice says the sample, the child says it, can record it and hear it back, and th
     has one of the child's sounds, when the letters make such items (`drawFavored` in `js/data/bag.js`, through the
     reading bag: `ReadingBag.favor`). One item (a syllable of another kind in a mixed round) has one with that chance.
     Nothing new is shown, only which of the readable items come out; with too few such items the rest are as before.
-    A switch under the sounds on `#/speech` («Частіше давати ці звуки в «Читанні»», on by default) turns it off;
+  - **«Письмо»**: the same in its rounds of syllables and words (`makeItemTasks` in `js/data/write.js`): about half of
+    the five has one of the child's sounds. Single letters (the whole alphabet), own words and a lesson's words are as
+    they were.
+    A switch under the sounds on `#/speech` («Частіше давати ці звуки в «Читанні» й «Письмі»», on by default) turns
+    both off;
   - **a section «Вимова» in «Успіхи дитини»**: the child's sounds (when picked) and, for each exercise, every sound,
     word or cluster said, the most said first: «Ш ✓1 ✗5 ⚠️». ⚠️ — at least 3 «✗ Ще раз» and more of them than clean
     ones; such sounds get a tip («Тренуйте потроху щодня і розкажіть про це логопеду»). The app does not hear the

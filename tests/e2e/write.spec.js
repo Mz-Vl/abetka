@@ -311,6 +311,30 @@ test.describe('«Письмо»: syllables and words, a letter in each cell', ()
     await expect(sheet(page)).toHaveAttribute('data-cells', '1');
   });
 
+  test('the child\'s sounds («Вимова»): three of the five syllables have one', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('seeded')) return;
+      sessionStorage.setItem('seeded', '1');
+      const learned = { upper: 3, lower: 3, game: [0, 1, 2, 3], upperTimes: 1, lowerTimes: 1 };
+      localStorage.setItem('abetka-progress-v1', JSON.stringify(Object.fromEntries(['М', 'А', 'Ш', 'О', 'Л', 'С', 'Н', 'У'].map((ch) => [ch, learned]))));
+      localStorage.setItem('abetka-settings-v1', JSON.stringify({ speechSounds: ['ш'], writeKind: 'syllables' }));
+    });
+    await page.goto(WRITE);
+    const texts = [];
+    for (let i = 0; i < 5; i++) {
+      await expect(page.locator('#wr-count')).toHaveText(`${i} / 5`);
+      const text = await target(page).textContent();
+      texts.push(text);
+      await write(page, await cellStrokes(page, text));
+      await done(page).click();
+      await expect(sheet(page)).toHaveAttribute('data-result', 'ok');
+      await page.clock.runFor(1700);
+    }
+    // 30 syllables of these letters, 6 with «ш»: by chance one or two in a round
+    expect(new Set(texts).size).toBe(5);
+    expect(texts.filter((t) => t.includes('ш'))).toHaveLength(3);
+  });
+
   test('words: an empty cell and a wrong letter are marked; the right ones stay, only the marked ones are written again', async ({ page }) => {
     await page.goto(WRITE);
     await (await settings(page)).getByRole('button', { name: 'Слова', exact: true }).click();

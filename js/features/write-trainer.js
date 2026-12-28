@@ -44,7 +44,7 @@ const CROWDED = 3;
  */
 export class WriteTrainer {
   constructor({ rnd = Math.random, caseMode, order, show, kind, line, learned = () => [], sampling = () => false, strict = () => false,
-    ownWords = () => [], saveOwnWords = () => {} } = {}) {
+    ownWords = () => [], saveOwnWords = () => {}, sounds = () => [] } = {}) {
     this.svg = document.getElementById('svg-write');
     this.targetEl = document.getElementById('wr-target');
     this.countEl = document.getElementById('wr-count');
@@ -63,6 +63,8 @@ export class WriteTrainer {
     this.sampling = sampling;
     this.strict = strict;
     this.ownWords = ownWords;
+    /** The child's hard sounds («Вимова»): favoured in the rounds of syllables and words. */
+    this.sounds = sounds;
     this.saveOwnWords = saveOwnWords;
     this.ownPanel = document.getElementById('wr-own');
     this.panel = document.getElementById('panel-write');
@@ -412,7 +414,7 @@ export class WriteTrainer {
       : this.kind === 'letters'
       ? makeTasks(this.caseMode, this.order, this.rnd).map((t) => ({ kind: 'letters', cells: [t] }))
       // no own words yet: the usual ones meanwhile
-      : own.length ? own : makeItemTasks(this.kind === 'own' ? 'words' : this.kind, this.learned(), this.rnd);
+      : own.length ? own : makeItemTasks(this.kind === 'own' ? 'words' : this.kind, this.learned(), this.rnd, this.sounds());
     this.total = this.tasks.length;
     this.done = 0;
     this.firstTry = 0;

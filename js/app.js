@@ -185,7 +185,7 @@ const similarTrainer = lazyTrainer(() => import('./features/similar-trainer.js')
 const speechSounds = () => cleanSpeechSounds(Settings.get('speechSounds'));
 /** «Вимова» is in use: the grown-up picked the sounds, or the child practised there. */
 const speechInUse = () => Array.isArray(Settings.get('speechSounds')) || Object.keys(SpeechProgress.stats()).length > 0;
-/** The child's sounds in «Читання»: while «Вимова» is in use, unless switched off. */
+/** The child's sounds in «Читання» and «Письмо»: while «Вимова» is in use, unless switched off. */
 const readingFavor = () => (speechInUse() && Settings.get('speechInReading') !== false ? speechSounds() : []);
 ReadingBag.favor(readingFavor());
 const mirrorTrainer = lazyTrainer(() => import('./features/speech-mirror.js'), ({ SpeechMirrorTrainer }) => {
@@ -244,6 +244,7 @@ const writeTrainer = lazyTrainer(() => Promise.all([import('./features/write-tra
   const t = new WriteTrainer({
     caseMode: Settings.get('writeCase'), order: Settings.get('writeOrder'), show: Settings.get('writeShow'), kind: Settings.get('writeKind'), line: Settings.get('writeLine'),
     learned: () => learnedLetters(),
+    sounds: () => readingFavor(),
     sampling: () => Settings.get('writeSamples') === true,
     strict: () => Settings.get('writeStrict') === true,
     ownWords: () => {
