@@ -57,6 +57,11 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
 - **«Продовжити» on top:** where the child stopped — the letter and its step (`lastLetter`, `lastStep`), the maths
   exercise or digit (`lastMath`). A new pupil sees «Почати з літери А» / «Почати з цифри 1». With a lesson on, the lesson
   card has its own «▶ Продовжити урок» and the letters' one is hidden.
+- **One big button on «Літери»:** while today's «Заняття на 5 хвилин» is not done, its card goes first and
+  «Продовжити» / «Почати з літери» under it is a quiet grey button (`.daily-first`, set in `index.html` for a new pupil
+  and kept by `js/features/daily-session.js`); once the session is done, «Продовжити» is the big one on top again.
+- **One «up» button:** every link from a screen to its section's home has the same tiles icon ⊞ (the arrow ‹ only
+  goes back to the exercise a picker was opened from; on a letter ‹ › turn the letters).
 - **The exercises as tiles:** a picture, one or two words and a «⭐ N» count (hidden while there is nothing to count),
   three in a row on a phone, all in one row on a wide screen. Records, runs without mistakes and the letters mixed up are
   for the grown-up, in «Успіхи дитини». Each picture says what the exercise is: «Числовий промінь» shows the ray with
@@ -294,7 +299,7 @@ Tests: `tests/e2e/blend-source.spec.js`, `tests/e2e/own-add.spec.js`.
 - **Letters — «Письмо» (writing):** school asks for printed letters written by hand, so a child who can read script
   letters can also write the printed ones. A printed letter is shown and said («Напиши велику букву Бе.»); the child
   writes it with a finger on a clean sheet with the four notebook lines — nothing to trace — and presses «✅ Готово».
-  «↩️ Назад» takes back the last stroke, «🧽 Стерти» the sheet. Modes (kept in the settings): capitals, small letters
+  «↶ Відмінити» takes back the last stroke (it was «Назад», read as leaving the screen), «🧽 Стерти» the sheet. Modes (kept in the settings): capitals, small letters
   or both by turns; А–Я or shuffled; «👀 Бачу» or «👂 На слух» — by ear the letter is only said (a «?» in its
   place, the loudspeaker says it again), the child recalls how it looks; «💡 Підказка» shows it, and then the letter
   no longer counts as written at the first try. Written well: the ink turns green, «Так! Це «Б» ⭐», the next letter

@@ -71,7 +71,9 @@
     <div class="voice-notice" id="voice-notice" role="status" aria-live="polite"></div>
 
     <!-- ========== ГОЛОВНА: ВИБІР ЛІТЕРИ ========== -->
-    <section class="screen section-home" id="screen-home" data-screen="home" aria-labelledby="home-title">
+    <!-- daily-first: while today's «Заняття на 5 хвилин» is not done, it is the one big button (its card goes first,
+         «Почати з літери» becomes a quiet one); set here for a new pupil, kept by the daily session -->
+    <section class="screen section-home daily-first" id="screen-home" data-screen="home" aria-labelledby="home-title">
       <a class="ctrl-btn btn-next continue-btn" id="btn-continue" href="#/">
         <span id="text-continue">Почати з літери А</span><span class="nudge" aria-hidden="true">➡️</span>
       </a>
@@ -743,7 +745,7 @@
     <section class="screen" id="screen-digits" data-screen="digits" hidden aria-labelledby="digits-title">
       <div class="card">
         <div class="stats-head">
-          <a class="icon-btn" href="#/math" aria-label="До розділу «Математика»" title="Математика"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
+          <a class="icon-btn" href="#/math" aria-label="До розділу «Математика»" title="Математика"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></a>
           <h1 class="screen-title" id="digits-title">Цифри</h1>
         </div>
         <div class="letter-chips-row digit-chips-row" id="digit-chips"></div>
@@ -1227,7 +1229,7 @@
             <button type="button" class="ctrl-btn btn-secondary small" id="btn-wr-wrong">❌ Ні, неправильна</button>
           </div>
           <div class="controls-bar" data-work-end>
-            <button type="button" class="icon-btn lg tool-btn" id="btn-undo-wr" title="Назад" disabled><span class="tool-icon" aria-hidden="true">↩️</span><span class="tool-label">Назад</span></button>
+            <button type="button" class="icon-btn lg tool-btn" id="btn-undo-wr" title="Відмінити останній штрих" disabled><span class="tool-icon" aria-hidden="true">↶</span><span class="tool-label">Відмінити</span></button>
             <button type="button" class="icon-btn lg tool-btn" id="btn-clear-wr" title="Стерти" disabled><span class="tool-icon" aria-hidden="true">🧽</span><span class="tool-label">Стерти</span></button>
             <button type="button" class="icon-btn lg tool-btn" id="btn-peek-wr" title="Підказка" hidden><span class="tool-icon" aria-hidden="true">💡</span><span class="tool-label">Підказка</span></button>
             <span class="controls-spacer"></span>
@@ -1424,7 +1426,7 @@
     <section class="screen" id="screen-lessons" data-screen="lessons" hidden aria-labelledby="lessons-title">
       <div class="card">
         <div class="stats-head">
-          <a class="icon-btn" href="#/parents" aria-label="До розділу «Батькам»" title="Батькам"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></a>
+          <a class="icon-btn" href="#/parents" aria-label="До розділу «Батькам»" title="Батькам"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></a>
           <h1 class="screen-title" id="lessons-title">Уроки</h1>
         </div>
         <p class="screen-lead">Урок — це кілька літер і слів, які дитина проходить по черзі. Зручно, щоб повторити те, що вчили в класі.</p>
@@ -1925,7 +1927,7 @@
     <section class="screen" id="screen-stats" data-screen="stats" hidden aria-labelledby="stats-title">
       <div class="card settings-card stats-card">
         <div class="stats-head">
-          <a class="icon-btn" href="#/parents" aria-label="До розділу «Батькам»" title="Батькам"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></a>
+          <a class="icon-btn" href="#/parents" aria-label="До розділу «Батькам»" title="Батькам"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></a>
           <h1 class="screen-title" id="stats-title">Успіхи дитини</h1>
         </div>
         <p class="stats-intro">Для батьків: що дитина вже зробила і що варто повторити. Дані зберігаються лише в цьому браузері.</p>
@@ -1987,7 +1989,7 @@
     <section class="screen" id="screen-own" data-screen="own" hidden aria-labelledby="own-title">
       <div class="card settings-card own-card">
         <div class="stats-head">
-          <a class="icon-btn" href="#/parents" aria-label="До розділу «Батькам»" title="Батькам"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></a>
+          <a class="icon-btn" href="#/parents" aria-label="До розділу «Батькам»" title="Батькам"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></a>
           <h1 class="screen-title" id="own-title">Свої склади й слова</h1>
         </div>
         <div class="own-reading">
@@ -2011,7 +2013,7 @@
     <section class="screen" id="screen-settings" data-screen="settings" hidden aria-labelledby="settings-title">
       <div class="card settings-card">
         <div class="stats-head">
-          <a class="icon-btn" href="#/parents" aria-label="До розділу «Батькам»" title="Батькам"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></a>
+          <a class="icon-btn" href="#/parents" aria-label="До розділу «Батькам»" title="Батькам"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></a>
           <h1 class="screen-title" id="settings-title">Налаштування</h1>
         </div>
         <div class="setting-row">

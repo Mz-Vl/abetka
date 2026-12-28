@@ -60,6 +60,8 @@ export function createDailySession({ snapshot, navigate, now = () => new Date() 
     }));
     const btn = $('btn-daily-start');
     btn.hidden = s.finished;
+    // while the session waits, it is the one big button of the page (see .daily-first)
+    card.closest('.screen')?.classList.toggle('daily-first', !card.hidden && !s.finished);
     btn.textContent = s.doneCount ? `▶ Продовжити · ${sessionProgressText(s.doneCount, s.steps.length)}` : '▶ Почати заняття';
   }
 

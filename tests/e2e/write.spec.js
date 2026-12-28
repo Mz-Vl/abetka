@@ -69,7 +69,7 @@ test.describe('Letters: «Письмо» — write a printed letter by hand', ()
     // nothing written yet: nothing to check or erase
     await expect(done(page)).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Стерти' })).toBeDisabled();
-    await expect(page.getByRole('button', { name: 'Назад' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Відмінити' })).toBeDisabled();
   });
 
   test('a letter that comes out like another one is kept as a pair for «Схожі літери», once a task', async ({ page }) => {
@@ -217,11 +217,11 @@ test.describe('Letters: «Письмо» — write a printed letter by hand', ()
     await expect(hint(page)).toContainText('Подивись, як її пишуть.');
   });
 
-  test('«Назад» takes back the last stroke, «Стерти» the whole sheet', async ({ page }) => {
+  test('«Відмінити» takes back the last stroke, «Стерти» the whole sheet', async ({ page }) => {
     await page.goto(WRITE);
     await write(page, await strokesOf(page, 'А', 'upper'));
     await expect(sheet(page).locator('.wr-ink path')).toHaveCount(3);
-    await page.getByRole('button', { name: 'Назад' }).click();
+    await page.getByRole('button', { name: 'Відмінити' }).click();
     await expect(sheet(page).locator('.wr-ink path')).toHaveCount(2);
     await page.getByRole('button', { name: 'Стерти' }).click();
     await expect(sheet(page).locator('.wr-ink *')).toHaveCount(0);
