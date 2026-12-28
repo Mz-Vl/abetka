@@ -194,6 +194,8 @@ test.describe('A lesson of steps', () => {
     await expect(steps(page)).toHaveText(['✔ Літери', '💬 Речення']);
     // a round of sentences in a lesson: no «Що далі?», but the end of the lesson
     for (let k = 0; k < 3; k++) {
+      // the next sentence is on the screen before its words are counted (else the old ones are tapped)
+      await expect(page.locator('#sent-count')).toHaveText(`${k + 1} / 3`);
       const words = page.locator('#sent-words .sent-word');
       const n = await words.count();
       for (let i = 0; i < n; i++) await words.nth(i).click();

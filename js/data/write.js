@@ -2,6 +2,7 @@ import { LETTER_PHONETICS, UKRAINIAN_ALPHABET_ORDER, spokenCase } from './alphab
 import { shuffled } from './script-find.js';
 import { blendSyllables, closedSyllables, randomPick, readingLetters } from './reading.js';
 import { dictationLetters, dictationWords } from './dictation.js';
+import { drawFavored, hasSound } from './bag.js';
 
 /**
  * «Письмо»: a printed letter is shown, the child writes it by hand on a clean lined sheet, the app checks it.
@@ -166,8 +167,13 @@ export function makeOwnTasks(words, rnd = Math.random) {
   }));
 }
 
-export function makeItemTasks(kind, learned = [], rnd = Math.random) {
-  const pick = randomPick(rnd);
+/**
+ * A round of syllables or words made of the learned letters. sounds — the child's hard sounds («Вимова»): about half
+ * of the round has one of them, when the letters make such items (see drawFavored).
+ */
+export function makeItemTasks(kind, learned = [], rnd = Math.random, sounds = []) {
+  const random = randomPick(rnd);
+  const pick = sounds.length ? (items, n) => drawFavored(items, n, (it) => hasSound(it.text, sounds), (list, k) => random(list, k), rnd) : random;
   const pool = wrKind(kind) === 'words'
     ? dictationWords(dictationLetters(learned).letters).map((w) => w.word)
     : (() => {
