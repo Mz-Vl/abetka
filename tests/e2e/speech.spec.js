@@ -44,13 +44,21 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe('Letters: «Вимова» — the sounds a child finds hard to say', () => {
-  test('opens from the home screen: the child’s sounds start as в, л, ш, ж, ч, щ; the grown-up picks others', async ({ page }) => {
+  test('opens from the home screen: the child’s sounds start as в, л, ш, ж, ч, щ; the grown-up picks others in «Батькам»', async ({ page }) => {
     await page.goto('/#/');
     await page.locator('#btn-open-speech').click();
     await settled(page);
     await expect(page).toHaveURL(/#\/speech$/);
     await expect(page).toHaveTitle('Вимова · Літери · Першачок');
     await expect(page.locator('[data-nav="home"]')).toHaveAttribute('aria-current', 'page');
+    // the child's screen only says which sounds; the picker is the grown-up's page
+    await expect(page.locator('#speech-groups')).toBeHidden();
+    await expect(page.locator('#speech-sounds-now')).toHaveText('Ш, Ж, Ч, Щ, Л, В');
+    await page.getByRole('link', { name: '✏️ Змінити (для дорослого)' }).click();
+    await settled(page);
+    await expect(page).toHaveURL(/#\/sounds$/);
+    await expect(page).toHaveTitle('Звуки для «Вимови» · Батькам · Першачок');
+    await expect(page.locator('[data-nav="parents"]')).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('#speech-groups [role="group"]')).toHaveCount(5);
     await expect(sounds(page)).toHaveCount(21);
     await expect(page.locator('#speech-groups [aria-pressed="true"]')).toHaveText(['Ш', 'Ж', 'Ч', 'Щ', 'Л', 'В']);
@@ -64,10 +72,14 @@ test.describe('Letters: «Вимова» — the sounds a child finds hard to sa
     await page.reload();
     await settled(page);
     await expect(page.locator('#speech-sounds-note')).toHaveText('Обрано: Ж, Ч, Щ, Р, Л, В');
+    // back to the exercises: they start from the new sounds
+    await page.getByRole('link', { name: '🗣 До вправ «Вимови»' }).click();
+    await expect(page).toHaveURL(/#\/speech$/);
+    await expect(page.locator('#speech-sounds-now')).toHaveText('Ж, Ч, Щ, Р, Л, В');
   });
 
   test('at most 8 sounds at once; with none chosen the note asks for one', async ({ page }) => {
-    await page.goto('/#/speech');
+    await page.goto('/#/sounds');
     await settled(page);
     for (const s of ['с', 'з']) await sound(page, s).click();
     await expect(page.locator('#speech-groups [aria-pressed="true"]')).toHaveCount(8);

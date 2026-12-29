@@ -116,8 +116,8 @@ test.describe('The child\'s sounds in «Читання»', () => {
     expect(await drawn(page)).toHaveLength(5);
   });
 
-  test('the switch on «Вимова» is on by default and stays as set', async ({ page }) => {
-    await page.goto('/#/speech');
+  test('the switch with the sounds in «Батькам» is on by default and stays as set', async ({ page }) => {
+    await page.goto('/#/sounds');
     const sw = page.getByRole('checkbox', { name: /Частіше давати ці звуки в «Читанні»/ });
     await expect(sw).toBeChecked();
     await sw.uncheck();

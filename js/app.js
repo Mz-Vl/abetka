@@ -698,7 +698,8 @@ function render() {
     if (route.screen === 'voicecheck') renderVoiceCheck($('voicecheck-groups'), $('voicecheck-voice-name'));
     if (route.screen === 'stats') renderStats();
     if (route.screen === 'speech') renderSpeechHome();
-    document.title = pageTitle(route.screen, { home: 'Літери', digits: 'Цифри', parents: 'Батькам', own: 'Свої склади й слова', lessons: 'Уроки', settings: 'Налаштування', voicecheck: 'Перевірка голосу', speech: 'Вимова', stats: 'Успіхи дитини', pick: 'Свої склади', pickwords: 'Свої слова', picksentences: 'Свої речення' }[route.screen]);
+    if (route.screen === 'sounds') renderSoundsPicker();
+    document.title = pageTitle(route.screen, { home: 'Літери', digits: 'Цифри', parents: 'Батькам', own: 'Свої склади й слова', lessons: 'Уроки', settings: 'Налаштування', voicecheck: 'Перевірка голосу', speech: 'Вимова', stats: 'Успіхи дитини', sounds: 'Звуки для «Вимови»', pick: 'Свої склади', pickwords: 'Свої слова', picksentences: 'Свої речення' }[route.screen]);
     if (screenChanged) window.scrollTo({ top: 0 });
   }
   renderLessonSteps();
@@ -1811,7 +1812,14 @@ $('btn-progress-next').addEventListener('click', () => closeProgress({ restoreFo
 $('btn-progress-stats').addEventListener('click', () => closeProgress({ restoreFocus: false }));
 
 // ---------- «Вимова»: the child's sounds (#/speech) ----------
+/** «Вимова»: which sounds are the child's (the grown-up picks them in «Батькам», #/sounds). */
 function renderSpeechHome() {
+  const chosen = speechSounds();
+  $('speech-sounds-now').textContent = chosen.length ? chosen.map((x) => x.toUpperCase()).join(', ') : 'ще не обрано';
+}
+
+/** «Батькам» → «Звуки для «Вимови»»: the groups of sounds, the ones chosen pressed. */
+function renderSoundsPicker() {
   const chosen = speechSounds();
   const box = $('speech-groups');
   box.replaceChildren(...SPEECH_GROUPS.map((g) => {
@@ -1854,7 +1862,7 @@ $('speech-groups').addEventListener('click', (e) => {
   if (!on && chosen.length >= MAX_SPEECH_SOUNDS) { showToast(`Не більше ${MAX_SPEECH_SOUNDS} звуків за раз`); return; }
   Settings.set({ speechSounds: on ? chosen.filter((x) => x !== b.dataset.sound) : [...chosen, b.dataset.sound] });
   ReadingBag.favor(readingFavor());
-  renderSpeechHome();
+  renderSoundsPicker();
 });
 
 /** «Вимова» for the daily session and the stats: in use once the grown-up picked the sounds or the child practised. */

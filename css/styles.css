@@ -1951,6 +1951,11 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .magnet.speech-sound-btn[aria-pressed="true"] { --mag: var(--consonant); --mag-shade: var(--consonant-shade); --mag-ink: #fff; }
 .magnet.speech-sound-btn[aria-pressed="true"]::after { content: '✓'; font-size: 13px; margin-left: 2px; }
 .speech-sounds-note { margin: 12px 0 0; font-weight: 700; }
+/* on «Вимова»: which sounds are the child's, and the way to the grown-up's page that picks them */
+.speech-sounds-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.speech-sounds-now { margin: 0; font-size: 16px; }
+.speech-sounds-card .speech-in-reading { margin-top: 12px; }
+.speech-sounds-go { margin-top: 14px; }
 .sm-sounds .segmented-btn { min-width: 42px; font-size: 18px; font-weight: 800; }
 .sm-dir { margin: 6px 0 0; text-align: center; font-weight: 800; color: var(--text-muted); min-height: 1.3em; }
 .sm-stage { display: flex; justify-content: center; align-items: center; min-height: 110px; width: 100%; box-sizing: border-box; margin: 6px auto 10px; padding: 12px; max-width: 640px;

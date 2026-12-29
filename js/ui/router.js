@@ -43,6 +43,7 @@
  *   #/settings               — settings
  *   #/stats                  — the child's progress («Успіхи дитини»)
  *   #/voice-check            — a parent checks how the device voice says sounds
+ *   #/sounds                 — a parent picks the child's sounds for «Вимова» (and for reading)
  */
 export const STEPS = ['upper', 'lower', 'forms', 'game', 'words'];
 
@@ -105,6 +106,7 @@ export function parseHash(hash, isKnownLetter = () => true) {
   if (parts[0] === 'settings') return { screen: 'settings' };
   if (parts[0] === 'stats') return { screen: 'stats' };
   if (parts[0] === 'voice-check') return { screen: 'voicecheck' };
+  if (parts[0] === 'sounds') return { screen: 'sounds' };
   if (parts[0] === 'math') {
     if (parts[1] === 'digits') return { screen: 'digits' };
     if (parts[1] === 'count') return { screen: 'count' };

@@ -33,6 +33,7 @@ const pages = [
   ['parents', '/#/parents'],
   ['lessons', '/#/lessons'],
   ['own', '/#/own'],
+  ['sounds of speech', '/#/sounds'],
   ['settings', '/#/settings'],
   ['voice check', '/#/voice-check'],
   ['parent stats', '/#/stats'],

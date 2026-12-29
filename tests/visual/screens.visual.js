@@ -30,6 +30,7 @@ const SCREENS = [
   ['parents', '/#/parents', {}],
   ['lessons', '/#/lessons', {}],
   ['own', '/#/own', {}],
+  ['sounds', '/#/sounds', {}],
   ['settings', '/#/settings', {}],
   ['stats-empty', '/#/stats', {}],
   ['stats', '/#/stats', {
