@@ -277,6 +277,35 @@ test.describe('Maths: number bonds on the scales', () => {
     await expect.poll(() => page.locator('#scales-beam').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(26, 122, 66)');
   });
 
+  test('the page stays put while the beam swings: never wider than the screen, never shorter, no jump', async ({ page }) => {
+    await page.goto(SCALES);
+    await pageStill(page);
+    // the widest the page gets and the scroll, every frame (a tilted pan swings a bit past its place)
+    await page.evaluate(() => {
+      window.__wide = 0;
+      window.__ys = new Set();
+      const look = () => {
+        window.__wide = Math.max(window.__wide, document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        window.__ys.add(Math.round(window.scrollY));
+        requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+    // scrolled to the end, where a page getting shorter would pull it up
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await pageStill(page);
+    const y = await page.evaluate(() => window.scrollY);
+    await page.evaluate(() => window.__ys.clear());
+    for (let i = 0; i < 3; i++) {
+      await tray(page).first().dispatchEvent('click');
+      await page.waitForTimeout(900);
+    }
+    await pan(page).first().dispatchEvent('click');
+    await page.waitForTimeout(900);
+    expect(await page.evaluate(() => window.__wide)).toBe(0);
+    expect(await page.evaluate(() => [...window.__ys])).toEqual([y]);
+  });
+
   test('works from the keyboard: Enter puts a weight on and takes it off', async ({ page }) => {
     await page.goto(SCALES);
     await tray(page).first().focus();
