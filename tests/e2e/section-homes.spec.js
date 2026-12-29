@@ -22,10 +22,13 @@ test.describe('«Літери»', () => {
     await expect(page).toHaveURL(/\/lower$/);
   });
 
-  test('the tiles: «Чистомовки», «Писані літери», «Письмо» and «Схожі літери» after the letters; no card of the reading any more', async ({ page }) => {
+  test('the tiles after the letters, in two groups: «Вчимо літери» and «Говоримо»; no card of the reading any more', async ({ page }) => {
     await page.goto('/#/');
-    const tiles = page.getByRole('navigation', { name: 'Ще з літерами' }).locator('.tile-name');
-    await expect(tiles).toHaveText(['Чистомовки', 'Писані літери', 'Письмо', 'Вимова', 'Схожі літери']);
+    const nav = page.getByRole('navigation', { name: 'Ще з літерами' });
+    await expect(nav.getByRole('heading')).toHaveText(['Вчимо літери', 'Говоримо']);
+    await expect(nav.getByRole('region', { name: 'Вчимо літери' }).locator('.tile-name')).toHaveText(['Писані літери', 'Схожі літери', 'Письмо']);
+    await expect(nav.getByRole('region', { name: 'Говоримо' }).locator('.tile-name')).toHaveText(['Чистомовки', 'Вимова']);
+    await expect(nav.locator('.tile-name')).toHaveText(['Писані літери', 'Схожі літери', 'Письмо', 'Чистомовки', 'Вимова']);
     await expect(page.locator('#tw-count-home')).toBeHidden();
     await expect(page.locator('#screen-home').getByRole('link', { name: '📖 Читати' })).toHaveCount(0);
     const letters = await page.locator('#letter-groups-container').boundingBox();
@@ -35,10 +38,15 @@ test.describe('«Літери»', () => {
 });
 
 test.describe('«Математика»', () => {
-  test('nine tiles, the digits first; a new pupil starts with the digit 1', async ({ page }) => {
+  test('nine tiles in three groups, the digits first; a new pupil starts with the digit 1', async ({ page }) => {
     await page.goto('/#/math');
-    const tiles = page.getByRole('navigation', { name: 'Вправи з математики' }).locator('.tile-name');
-    await expect(tiles).toHaveText(['Цифри', 'Лічба', 'Сусіди числа', 'Фігури', 'Числовий промінь', 'Приклади', 'Порівняння', 'Склад числа', 'Таблиця Шульте']);
+    const nav = page.getByRole('navigation', { name: 'Вправи з математики' });
+    await expect(nav.getByRole('heading')).toHaveText(['Числа', 'Рахуємо', 'Фігури й увага']);
+    await expect(nav.getByRole('region', { name: 'Числа' }).locator('.tile-name')).toHaveText(['Цифри', 'Лічба', 'Сусіди числа', 'Порівняння']);
+    await expect(nav.getByRole('region', { name: 'Рахуємо' }).locator('.tile-name')).toHaveText(['Числовий промінь', 'Приклади', 'Склад числа']);
+    await expect(nav.getByRole('region', { name: 'Фігури й увага' }).locator('.tile-name')).toHaveText(['Фігури', 'Таблиця Шульте']);
+    const tiles = nav.locator('.tile-name');
+    await expect(tiles).toHaveText(['Цифри', 'Лічба', 'Сусіди числа', 'Порівняння', 'Числовий промінь', 'Приклади', 'Склад числа', 'Фігури', 'Таблиця Шульте']);
     await expect(page.locator('.tile-count:visible')).toHaveCount(0);
     const cont = page.locator('#btn-math-continue');
     await expect(cont).toHaveText(/Почати з цифри 1/);
@@ -71,7 +79,7 @@ test.describe('«Математика»', () => {
     await expect(about.locator('dt')).toHaveCount(9);
   });
 
-  test('on a wide screen the nine tiles stand in one row', async ({ page, isMobile }) => {
+  test('on a wide screen the three groups and their nine tiles stand in one row', async ({ page, isMobile }) => {
     test.skip(isMobile, 'a desktop layout');
     await page.goto('/#/math');
     const tops = await page.locator('#screen-math .tile').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));

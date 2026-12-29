@@ -11,6 +11,7 @@ test.beforeEach(async ({ page }) => {
 const card = (page) => page.locator('#home-daily');
 const bar = (page) => page.locator('#daily-bar');
 const steps = (page) => card(page).locator('.daily-step b');
+const top = async (page, sel) => (await page.locator(sel).boundingBox()).y;
 
 /** Letters А and М learned, О started; И and Н mixed up in «Писані літери» twice. */
 async function seed(page) {
@@ -41,6 +42,9 @@ test.describe('«Заняття на 5 хвилин»', () => {
     await expect(card(page).getByRole('heading')).toHaveText('☀️ Заняття на 5 хвилин');
     await expect(page.locator('#home-daily-progress')).toHaveText('2 короткі вправи');
     await expect(steps(page)).toHaveText(['Нова літера А', 'Лічба']);
+    // one big button: the session waits, so it goes first and «Почати з літери А» under it is a quiet one
+    await expect(page.locator('#screen-home')).toHaveClass(/daily-first/);
+    expect(await top(page, '#btn-daily-start')).toBeLessThan(await top(page, '#btn-continue'));
     await page.goto('/#/math/count');
     await expect(bar(page)).toBeHidden();
   });
@@ -108,5 +112,8 @@ test.describe('«Заняття на 5 хвилин»', () => {
     await expect(page.locator('#home-daily-progress')).toHaveText('🎉 На сьогодні все!');
     await expect(page.locator('#btn-daily-start')).toBeHidden();
     await expect(card(page).locator('.daily-step')).toHaveClass([/is-done/]);
+    // done for today: «Продовжити» is the big button again, on top
+    await expect(page.locator('#screen-home')).not.toHaveClass(/daily-first/);
+    expect(await top(page, '#btn-continue')).toBeLessThan(await top(page, '#home-daily'));
   });
 });

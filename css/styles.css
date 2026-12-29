@@ -815,8 +815,26 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .continue-btn { width: 100%; min-height: 60px; font-size: 19px; justify-content: center; }
 .continue-btn[hidden] { display: none; }
+/* One big button on «Літери»: today's session while it is not done; «Почати з літери» under it, as a quiet one */
+.daily-first > .daily-card { order: -1; }
+.daily-first > .continue-btn { min-height: 50px; font-size: 17px; background: var(--fill); color: var(--text-main); box-shadow: none; }
+.daily-first > .continue-btn:hover { background: var(--fill-strong); }
 .tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; padding: 12px; }
 @media (min-width: 700px) { .tile-grid { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); } }
+/* The tiles of a section home in groups, each with a small title: what is learned together stands together */
+.tile-groups { display: flex; flex-direction: column; }
+.tile-group { min-width: 0; }
+.tile-group + .tile-group { border-top: 2px dashed var(--fill-strong); }
+.tile-group-title { margin: 0; padding: 12px 16px 0; font-size: 15px; font-weight: 800; color: var(--text-muted); }
+.tile-groups .tile-grid { padding: 8px 12px 12px; }
+@media (min-width: 700px) {
+  /* side by side, each as wide as its tiles (the titles tell them apart); a group that does not fit goes to the next
+     line, its tiles no wider than in a full row */
+  .tile-groups { flex-direction: row; flex-wrap: wrap; }
+  .tile-group { flex: var(--tiles) 1 calc(var(--tiles) * 112px); max-width: calc(var(--tiles) * 190px); }
+  .tile-group + .tile-group { border-top: 0; }
+  .tile-groups .tile-grid { grid-template-columns: repeat(var(--tiles), minmax(0, 1fr)); }
+}
 .tile {
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; min-width: 0; min-height: 118px;
   padding: 10px 4px 8px; border: 2px solid var(--board-frame); border-radius: 16px; background: var(--bg-card);

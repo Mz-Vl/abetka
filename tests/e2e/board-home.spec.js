@@ -3,6 +3,7 @@ import { stubSpeech } from './helpers.js';
 
 const BLUE = 'rgb(30, 91, 184)';
 const INK = 'rgb(34, 40, 49)';
+const GREY = 'rgb(236, 238, 236)';
 
 const box = (loc) => loc.boundingBox();
 const css = (loc, prop) => loc.evaluate((el, p) => getComputedStyle(el)[p], prop);
@@ -11,12 +12,13 @@ const font = (loc) => css(loc, 'fontFamily').then((f) => f.split(',')[0].replace
 test.beforeEach(async ({ page }) => stubSpeech(page));
 
 for (const [screen, url, names] of [
-  ['letters', '/', ['Чистомовки', 'Писані літери', 'Письмо', 'Вимова', 'Схожі літери']],
-  ['maths', '/#/math', ['Цифри', 'Лічба', 'Сусіди числа', 'Фігури', 'Числовий промінь', 'Приклади', 'Порівняння', 'Склад числа', 'Таблиця Шульте']],
+  ['letters', '/', ['Писані літери', 'Схожі літери', 'Письмо', 'Чистомовки', 'Вимова']],
+  ['maths', '/#/math', ['Цифри', 'Лічба', 'Сусіди числа', 'Порівняння', 'Числовий промінь', 'Приклади', 'Склад числа', 'Фігури', 'Таблиця Шульте']],
 ]) {
   test(`${screen}: every exercise is a tile on an inked card — a picture, then its name; «Продовжити» is a blue magnet`, async ({ page }) => {
+    // on «Літери» of a new pupil today's session is the big button, «Почати з літери А» a quiet grey one under it
     await page.goto(url);
-    const grid = page.locator('.screen:not([hidden]) .tile-grid');
+    const grid = page.locator('.screen:not([hidden]) .tile-groups');
     expect(await css(grid, 'borderTopStyle')).toBe('solid');
     expect(await css(grid, 'borderTopColor')).toBe(INK);
     const tiles = grid.locator('.tile');
@@ -29,11 +31,11 @@ for (const [screen, url, names] of [
       const [p, n] = await Promise.all([pic, tile.locator('.tile-name')].map(box));
       expect(p.y + p.height).toBeLessThanOrEqual(n.y + 1);
     }
-    expect(await css(page.locator('.screen:not([hidden]) .continue-btn'), 'backgroundColor')).toBe(BLUE);
+    expect(await css(page.locator('.screen:not([hidden]) .continue-btn'), 'backgroundColor')).toBe(screen === 'letters' ? GREY : BLUE);
   });
 }
 
-test('wide screens: the tiles stand side by side; the letters card spans the whole row', async ({ page }) => {
+test('wide screens: the groups and their tiles stand side by side; the letters card spans the whole row', async ({ page }) => {
   test.skip(page.viewportSize().width < 700, 'phones put three tiles in a row');
   await page.goto('/');
   const tiles = await page.locator('#screen-home .tile').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));

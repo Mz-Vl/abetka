@@ -14,7 +14,7 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
 
 | Screen | Route | What is there |
 |---|---|---|
-| Home («Літери») | `#/` | «Продовжити: літера «М»» (or «Почати з літери А»), the current lesson, the letter picker (folded to the current stage), tiles «Чистомовки», «Писані літери», «Письмо», «Вимова» and «Схожі літери» |
+| Home («Літери») | `#/` | «Продовжити: літера «М»» (or «Почати з літери А»), the current lesson, the letter picker (folded to the current stage), the tiles in two groups: «Вчимо літери» (Писані літери, Схожі літери, Письмо) and «Говоримо» (Чистомовки, Вимова) |
 | Letter | `#/letter/А/<step>` | 5 steps: `upper` → `lower` → `forms` → `game` → `words` |
 | Чистомовки | `#/say`, `#/say/<letter>`, `#/say/<letter>/<n>` | short rhymes on one sound («Ма-ма-ма — в нас іде зима.»): the voice says a line, the child says it after it |
 | Script letters | `#/script` | the whole script alphabet in a table: hear a letter, see it printed, find its script form |
@@ -26,7 +26,7 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
 | Speech: the sound in a word | `#/speech/sound`, `#/speech/sound/<sound>` | «Не губимо звук»: words with the sound at the start, in the middle, at the end; «Де живе звук?» |
 | Speech: consonants together | `#/speech/cluster`, `#/speech/cluster/<cluster>` | «Будуємо збіг»: «с · та → ссс-та → ста → ста-сто-сту-сти → стіл, місто, міст» |
 | Writing in a lesson | `#/write/lesson` | «📝 Напиши»: the active lesson's letters (capital and small) and its words |
-| Maths | `#/math` | «Продовжити: Лічба» / «…: цифра 3» (or «Почати з цифри 1») and nine tiles: «Цифри» and the eight exercises |
+| Maths | `#/math` | «Продовжити: Лічба» / «…: цифра 3» (or «Почати з цифри 1») and nine tiles in three groups: «Числа» (Цифри, Лічба, Сусіди числа, Порівняння), «Рахуємо» (Числовий промінь, Приклади, Склад числа) and «Фігури й увага» (Фігури, Таблиця Шульте) |
 | Digits | `#/math/digits` | digits 0–9 in the school order (1 … 9, 0) with how many times each was written |
 | Digit | `#/math/<0–9>` | how to write the digit: morph → strokes → trace, then the next digit |
 | Counting | `#/math/count` | how many objects: 1–10 (or 11–20) in rows of five, pick the number on a pad |
@@ -57,10 +57,19 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
 - **«Продовжити» on top:** where the child stopped — the letter and its step (`lastLetter`, `lastStep`), the maths
   exercise or digit (`lastMath`). A new pupil sees «Почати з літери А» / «Почати з цифри 1». With a lesson on, the lesson
   card has its own «▶ Продовжити урок» and the letters' one is hidden.
+- **One big button on «Літери»:** while today's «Заняття на 5 хвилин» is not done, its card goes first and
+  «Продовжити» / «Почати з літери» under it is a quiet grey button (`.daily-first`, set in `index.html` for a new pupil
+  and kept by `js/features/daily-session.js`); once the session is done, «Продовжити» is the big one on top again.
+- **One «up» button:** every link from a screen to its section's home has the same tiles icon ⊞ (the arrow ‹ only
+  goes back to the exercise a picker was opened from; on a letter ‹ › turn the letters).
 - **The exercises as tiles:** a picture, one or two words and a «⭐ N» count (hidden while there is nothing to count),
   three in a row on a phone, all in one row on a wide screen. Records, runs without mistakes and the letters mixed up are
   for the grown-up, in «Успіхи дитини». Each picture says what the exercise is: «Числовий промінь» shows the ray with
   a hop from 3 to 5 (it had «3 + 1» magnets, like «2 + 3» of «Приклади» next to it).
+- **The tiles in groups, each with a small title** (`.tile-groups` / `.tile-group`): what is learned together stands
+  together — on «Літери» the letters and writing apart from speaking («Вимова» is about sounds, not letters), on
+  «Математика» the numbers, the sums and the shapes with Schulte's table (attention). On a phone the groups stand one
+  under another; on a wide screen side by side, each as wide as its tiles (`--tiles` on the group).
 - **The letters folded to where the child is:** the «Обери літеру» card shows one stage — the one with the last letter
   (`lastLetter`; stage 1 for a new pupil) — or, «А–Я», 8 letters from the last one. «Усі літери (33) ▾» unfolds the
   whole alphabet with the legend in place, «Згорнути» folds it; the choice is kept (`homeLettersOpen`). On a phone
@@ -294,7 +303,7 @@ Tests: `tests/e2e/blend-source.spec.js`, `tests/e2e/own-add.spec.js`.
 - **Letters — «Письмо» (writing):** school asks for printed letters written by hand, so a child who can read script
   letters can also write the printed ones. A printed letter is shown and said («Напиши велику букву Бе.»); the child
   writes it with a finger on a clean sheet with the four notebook lines — nothing to trace — and presses «✅ Готово».
-  «↩️ Назад» takes back the last stroke, «🧽 Стерти» the sheet. Modes (kept in the settings): capitals, small letters
+  «↶ Відмінити» takes back the last stroke (it was «Назад», read as leaving the screen), «🧽 Стерти» the sheet. Modes (kept in the settings): capitals, small letters
   or both by turns; А–Я or shuffled; «👀 Бачу» or «👂 На слух» — by ear the letter is only said (a «?» in its
   place, the loudspeaker says it again), the child recalls how it looks; «💡 Підказка» shows it, and then the letter
   no longer counts as written at the first try. Written well: the ink turns green, «Так! Це «Б» ⭐», the next letter
