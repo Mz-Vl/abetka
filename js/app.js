@@ -702,6 +702,7 @@ function render() {
     if (screenChanged) window.scrollTo({ top: 0 });
   }
   renderLessonSteps();
+  placeToday(app.screen);
   daily.update(location.hash, app.screen);
   showSection(sectionOf(app.screen));
   // the counter in the header counts letters: it is shown only in «Літери»
@@ -1464,15 +1465,41 @@ function renderHome() {
   setTileCount('sim-count-home', SimilarProgress.total());
   setTileCount('tw-count-home', TongueProgress.count(), TWISTERS.length);
 
+  // a lesson has its own «▶ Продовжити урок»: the letters' one is hidden then
+  cont.hidden = Boolean(renderLessonCard());
+}
+
+/** The card of the current lesson (on the homes of «Літери» and «Математика»); the lesson, if any. */
+function renderLessonCard() {
   const lesson = activeLesson();
   $('home-lesson').hidden = !lesson;
-  cont.hidden = Boolean(lesson);
   if (lesson) {
     $('home-lesson-title').textContent = `📚 Урок «${lesson.name}»`;
     const row = $('home-lesson-letters');
     row.innerHTML = '';
     lesson.letters.forEach((ch) => row.appendChild(letterChip(ch)));
   }
+  return lesson;
+}
+
+/**
+ * «Заняття на 5 хвилин» and the current lesson are for the day, not for one section. Their cards (one of each, kept in
+ * the page) go to the home shown, «Літери» or «Математика», under its «Продовжити»; «Читання», whose tab opens an
+ * exercise and not a home, has two small buttons for them next to «Що читаємо».
+ */
+const READING_SCREENS = ['reading', 'ladder', 'sylwords', 'pictures', 'sentences', 'dictation'];
+function placeToday(screen) {
+  const home = { home: 'screen-home', math: 'screen-math' }[screen];
+  if (home) {
+    $(home).querySelector('.continue-btn').after($('home-daily'), $('home-lesson'));
+    if (screen === 'math') renderLessonCard();
+  }
+  // in the box of «Що читаємо», so the two go to the next line together when the row is full
+  if (READING_SCREENS.includes(screen)) $(`screen-${screen}`).querySelector('.reading-source').prepend($('reading-today'));
+  const lesson = activeLesson();
+  const pill = $('btn-lesson-pill');
+  pill.hidden = !lesson;
+  if (lesson) pill.textContent = `📚 Урок «${lesson.name}»`;
 }
 // «Усі літери (33)»: the whole alphabet unfolds in place; the choice is kept
 $('btn-letters-toggle').addEventListener('click', () => {
@@ -1988,6 +2015,8 @@ $('btn-lesson-edit2').addEventListener('click', () => lessonEditor.open(activeLe
 $('btn-lesson-exit').addEventListener('click', exitLesson);
 $('btn-lesson-steps-exit').addEventListener('click', exitLesson);
 $('btn-home-lesson-exit').addEventListener('click', exitLesson);
+// on «Читання»: the lesson goes on where it stopped, as from its card
+$('btn-lesson-pill').addEventListener('click', () => $('btn-home-lesson-continue').click());
 $('btn-home-lesson-continue').addEventListener('click', () => {
   const lesson = activeLesson();
   if (!lesson) return;

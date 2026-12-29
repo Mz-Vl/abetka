@@ -60,8 +60,8 @@ export function createDailySession({ snapshot, navigate, now = () => new Date() 
     }));
     const btn = $('btn-daily-start');
     btn.hidden = s.finished;
-    // while the session waits, it is the one big button of the page (see .daily-first)
-    card.closest('.screen')?.classList.toggle('daily-first', !card.hidden && !s.finished);
+    // while the session waits, it is the one big button of the home it stands on (see .daily-first)
+    document.querySelectorAll('.section-home').forEach((home) => home.classList.toggle('daily-first', home.contains(card) && !card.hidden && !s.finished));
     btn.textContent = s.doneCount ? `▶ Продовжити · ${sessionProgressText(s.doneCount, s.steps.length)}` : '▶ Почати заняття';
   }
 
@@ -90,17 +90,28 @@ export function createDailySession({ snapshot, navigate, now = () => new Date() 
     }
   }
 
-  function update(hash = location.hash, screen = '') {
-    const s = session();
-    if (screen === 'home') drawCard(s);
-    drawBar(s, hash);
+  /** The small button of the session on «Читання»: while it waits and no step of it is open. */
+  function drawPill(s) {
+    const pill = $('btn-daily-pill');
+    if (!pill) return;
+    pill.hidden = !s.steps.length || s.finished || !bar.hidden;
+    pill.textContent = s.doneCount ? `☀️ Продовжити заняття · ${sessionProgressText(s.doneCount, s.steps.length)}` : '☀️ Заняття на 5 хвилин';
   }
 
-  $('btn-daily-start')?.addEventListener('click', () => {
+  function update(hash = location.hash, screen = '') {
+    const s = session();
+    if (screen === 'home' || screen === 'math') drawCard(s);
+    drawBar(s, hash);
+    drawPill(s);
+  }
+
+  const start = () => {
     DailySession.start();
     const s = session();
     if (s.current) navigate(s.current.href);
-  });
+  };
+  $('btn-daily-start')?.addEventListener('click', start);
+  $('btn-daily-pill')?.addEventListener('click', start);
   $('btn-daily-next').addEventListener('click', (e) => {
     const href = e.currentTarget.dataset.href || '#/';
     if (href === '#/') DailySession.stop();
