@@ -133,7 +133,7 @@ test.describe('reading: find the picture', () => {
     expect(await page.evaluate(() => document.activeElement.classList.contains('pic-option'))).toBe(false);
   });
 
-  test('on a small phone the six reading tabs fit in two rows of three, and «Далі» is seen above the tab bar', async ({ page }) => {
+  test('on a small phone the six reading tabs fit in two rows of three (one row from 375 px), and «Далі» is seen above the tab bar', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 520 });
     await learn(page, THREE_WORDS);
     await page.goto('/#/reading/pictures');

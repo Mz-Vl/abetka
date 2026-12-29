@@ -729,7 +729,7 @@ function revealWork(step = app.step, { smooth = true, onlyIfHidden = false, now 
     if (document.querySelector('.pen-down')) return;
     // a step of a lesson: from its steps, so the child sees where in the lesson they are
     const steps = $('lesson-steps');
-    const start = (single && !steps.hidden && steps) || panel.querySelector('[data-work-start]') || panel.querySelector('.trainer-card') || panel;
+    const work = panel.querySelector('[data-work-start]') || panel.querySelector('.trainer-card') || panel;
     const end = panel.querySelector('[data-work-end]') || panel;
     // the bar of «Заняття на 5 хвилин» sticks under the header: the task starts under both
     const dailyBar = $('daily-bar');
@@ -737,6 +737,12 @@ function revealWork(step = app.step, { smooth = true, onlyIfHidden = false, now 
     const tabH = document.querySelector('.tab-bar')?.offsetHeight || 0;
     const viewTop = headerH;
     const viewBottom = window.innerHeight - tabH;
+    // a reading exercise: from the switcher of the exercises when the task fits under it too (10 px above it, a few
+    // below the task), so the child sees where they are and can go to another one; «Що читаємо» is a scroll up
+    const modes = single && $(`screen-${step}`)?.querySelector('.reading-modes');
+    const withModes = modes?.offsetParent
+      && Math.round(end.getBoundingClientRect().bottom - modes.getBoundingClientRect().top) + 12 <= viewBottom - viewTop;
+    const start = (single && !steps.hidden && steps) || (withModes && modes) || work;
     const startRect = start.getBoundingClientRect();
     // in the two-column layout (landscape) the canvas can end lower than the buttons
     const canvas = panel.querySelector('.canvas-wrapper');

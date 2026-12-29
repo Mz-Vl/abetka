@@ -10,6 +10,7 @@ const RED = 'rgb(198, 47, 47)';
 const MATH = 'rgb(31, 122, 53)';
 const BLUE_LIGHT = 'rgb(219, 231, 248)';
 const BLUE_TEXT = 'rgb(26, 79, 159)';
+const FILL = 'rgb(236, 238, 236)';
 
 const css = (loc, prop, pseudo = null) => loc.evaluate((el, [p, ps]) => getComputedStyle(el, ps)[p], [prop, pseudo]);
 
@@ -91,12 +92,13 @@ test('the new lesson dialog: a picked letter has a green outline and tick', asyn
   expect(await css(letter, 'backgroundColor', '::before')).toBe(GREEN);
 });
 
-test('reading exercises: square tiles with a picture; the open one is blue; on a phone two rows of three', async ({ page }) => {
+test('reading exercises: a switcher, not tiles — a grey track, the open one raised and blue; on a phone one low row of six', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto('/#/reading/ladder');
-  const tiles = page.locator('#screen-ladder .reading-modes .reading-mode');
+  const modes = page.locator('#screen-ladder .reading-modes');
+  const tiles = modes.locator('.reading-mode');
   await expect(tiles).toHaveCount(6);
-  await expect(page.locator('#screen-ladder .reading-modes').getByRole('link', { name: 'Драбинка', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(modes.getByRole('link', { name: 'Драбинка', exact: true })).toHaveAttribute('aria-current', 'page');
   // the picture is for the eye only: the link is named by its title
   await expect(tiles.locator('.mode-pic[aria-hidden="true"]')).toHaveCount(6);
   // the same on every reading screen
@@ -105,18 +107,20 @@ test('reading exercises: square tiles with a picture; the open one is blue; on a
   expect(new Set(srcs)).toEqual(new Set(['img/words/kit.svg']));
   await expect(tiles.locator('.mode-picture img')).toHaveJSProperty('complete', true);
   expect(await tiles.locator('.mode-picture img').evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
+  // one track; the open exercise is a raised white segment with blue text and a blue edge, the others lie on the track
+  expect(await css(modes, 'backgroundColor')).toBe(FILL);
   const open = tiles.nth(1);
   const other = tiles.nth(0);
-  expect(await css(open, 'backgroundColor')).toBe(BLUE_LIGHT);
-  expect(await css(open, 'borderTopColor')).toBe('rgb(30, 91, 184)');
-  expect(await css(other, 'backgroundColor')).toBe(WHITE);
-  expect(await css(other, 'borderTopColor')).toBe(FRAME);
-  expect(await css(other, 'boxShadow')).toContain(FRAME);
-  const boxes = await tiles.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ top: Math.round(r.top), w: r.width, h: r.height })));
-  for (const [i, b] of boxes.entries()) {
-    expect(b.top).toBe(boxes[i < 3 ? 0 : 3].top);
-    // squarish: no taller than 1.4 of its width
-    expect(b.h / b.w).toBeLessThan(1.4);
+  expect(await css(open, 'backgroundColor')).toBe(WHITE);
+  expect(await css(open, 'color')).toBe(BLUE_TEXT);
+  expect(await css(open, 'boxShadow')).toContain('rgb(30, 91, 184)');
+  expect(await css(other, 'backgroundColor')).toBe('rgba(0, 0, 0, 0)');
+  expect(await css(other, 'boxShadow')).toBe('none');
+  // one row, low: the exercise fits under it
+  const boxes = await tiles.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ top: Math.round(r.top), h: r.height })));
+  for (const b of boxes) {
+    expect(b.top).toBe(boxes[0].top);
+    expect(b.h).toBeLessThanOrEqual(64);
   }
   // the titles stay whole words (no «Картин-ки»)
   const lines = await tiles.locator('.mode-name').evaluateAll((els) => els.map((e) => {
@@ -125,4 +129,22 @@ test('reading exercises: square tiles with a picture; the open one is blue; on a
     return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size;
   }));
   expect(lines[3], 'Картинки').toBe(1);
+});
+
+test('reading: the page opens with the switcher in sight when the exercise fits under it (a phone)', async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 915 });
+  for (const url of ['/#/reading', '/#/reading/dictation']) {
+    await page.goto(url);
+    const screen = page.locator('.screen:not([hidden])');
+    await expect(screen.locator('.trainer-card')).toBeVisible();
+    // once the page has scrolled to the task: «Далі» above the tab bar, the switcher under the header
+    await expect.poll(() => page.evaluate(() => {
+      const s = document.querySelector('.screen:not([hidden])');
+      const header = document.querySelector('.app-bar').getBoundingClientRect();
+      const tabs = document.querySelector('.tab-bar').getBoundingClientRect();
+      const modes = s.querySelector('.reading-modes').getBoundingClientRect();
+      const next = s.querySelector('.stage-panel .btn-next').getBoundingClientRect();
+      return { modesInSight: modes.top >= header.bottom - 1, nextInSight: next.bottom <= tabs.top + 1 };
+    }), { message: url }).toEqual({ modesInSight: true, nextInSight: true });
+  }
 });

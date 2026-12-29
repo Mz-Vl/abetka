@@ -1579,20 +1579,27 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 @media (max-width: 480px) {
   .reading-source-panel .reading-letters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* the reading exercises: square tiles on the board, each with a small picture of what it is */
-.reading-modes { display: grid; grid-template-columns: repeat(6, minmax(0, 92px)); gap: 8px; }
+/* the reading exercises: a switcher (they are the same section, one is open), not tiles that lead away — a strip on
+   a grey track, the open one raised and blue; each with a small picture of what it is. Low, so the exercise fits
+   under it and the page need not scroll it away. */
+.reading-modes {
+  display: grid; grid-template-columns: repeat(6, auto); gap: 4px; padding: 4px; border-radius: 16px; background: var(--fill);
+}
 .reading-mode {
-  display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 4px; min-width: 0;
-  min-height: 80px; padding: 6px 3px 7px; border: 2px solid var(--board-frame); border-radius: 14px; background: var(--bg-card);
-  box-shadow: 0 3px 0 var(--board-frame); color: var(--text-main); font-size: 12px; font-weight: 700; line-height: 1.1;
-  text-align: center; text-decoration: none; transition: transform 0.15s var(--ease-spring), border-color 0.2s ease;
+  display: flex; align-items: center; justify-content: flex-start; gap: 6px; min-width: 0; min-height: 44px;
+  padding: 4px 10px 4px 6px; border-radius: 12px; color: var(--text-main); font-size: 14px; font-weight: 700;
+  line-height: 1.1; text-align: left; text-decoration: none; transition: background 0.15s ease, box-shadow 0.15s ease;
 }
 .reading-mode[hidden] { display: none; }
-.reading-mode:hover { border-color: var(--primary); }
-.reading-mode:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--board-frame); }
-.reading-mode:focus-visible { outline: 3px solid var(--primary-bright); outline-offset: 2px; }
-.reading-mode[aria-current="page"] { border: 3px solid var(--primary); background: var(--primary-light); box-shadow: 0 3px 0 var(--primary-hover); color: var(--primary-text); }
-.mode-name { min-height: 2.2em; display: flex; align-items: center; }
+.reading-mode:hover { background: var(--fill-strong); }
+.reading-mode:active { transform: translateY(1px); }
+.reading-mode:focus-visible { outline: 3px solid var(--primary-bright); outline-offset: 1px; }
+.reading-mode[aria-current="page"] {
+  background: var(--bg-card); color: var(--primary-text); box-shadow: 0 2px 0 var(--primary), 0 3px 8px rgba(0, 0, 0, 0.12);
+}
+/* the pictures of the tiles, three quarters of their size (zoom: they take that room in the row too) */
+.reading-mode .mode-pic { flex: 0 0 auto; zoom: 0.75; }
+.mode-name { display: flex; align-items: center; }
 .mode-pic { flex: 0 0 40px; height: 40px; display: flex; align-items: center; justify-content: center; min-height: 0; font-family: var(--font-magnet); font-weight: 800; color: var(--ink); }
 .mode-magnets { gap: 2px; }
 .mode-magnets .magnet { min-width: 22px; height: 26px; padding: 0 3px; font-size: 16px; border-radius: 6px; box-shadow: 0 2px 0 var(--mag-shade); }
@@ -1647,12 +1654,18 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .magnet .dict-script { width: 40px; height: 46px; overflow: visible; }
 .dict-slot .magnet .dict-script { width: 36px; height: 42px; }
 @media (prefers-reduced-motion: reduce) { .dict-magnet.hint { animation: none; box-shadow: 0 3px 0 var(--mag-shade), 0 0 0 5px var(--accent); } }
-/* narrow screens: the exercises take their own row, full width */
-@media (max-width: 600px) {
-  .reading-modes { order: 3; flex: 1 1 100%; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+/* narrower screens: the switcher takes its own row under «Що читаємо», full width */
+@media (max-width: 960px) {
+  .reading-modes { order: 3; flex: 1 1 100%; grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
-/* phones: six squares do not fit in one row — two rows of three */
-@media (max-width: 480px) {
+/* phones and small tablets: one row of six, like the tab bar — the picture over the name */
+@media (max-width: 760px) {
+  .reading-modes { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; padding: 3px; }
+  .reading-mode { flex-direction: column; justify-content: center; gap: 1px; min-height: 52px; padding: 3px 1px; font-size: 11px; text-align: center; }
+  .reading-mode .mode-pic { zoom: 0.6; }
+}
+/* small phones: «Драбинка» does not fit a sixth of the row — two rows of three */
+@media (max-width: 374px) {
   .reading-modes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .pick-tabs .segmented-btn[aria-current="page"] { background: var(--seg-on); color: var(--text-main); font-weight: 700; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.04); }
