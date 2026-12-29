@@ -1483,6 +1483,11 @@
           <a class="reading-mode" href="#/reading/dictation"><span aria-hidden="true" class="mode-pic mode-dictation"><i>🔊</i><span class="magnet m-blue">К</span></span><span class="mode-name">Диктант</span></a>
         </nav>
         <div class="reading-source">
+          <!-- «Заняття на 5 хвилин» and the current lesson on «Читання»; moved to the reading screen shown -->
+          <div class="today-pills" id="reading-today">
+            <button type="button" class="ctrl-btn small today-pill daily-pill" id="btn-daily-pill" hidden>☀️ Заняття на 5 хвилин</button>
+            <button type="button" class="ctrl-btn small today-pill lesson-pill" id="btn-lesson-pill" hidden>📚 Урок</button>
+          </div>
           <button type="button" class="ctrl-btn btn-secondary small reading-source-btn" id="btn-source-reading" aria-expanded="false" aria-controls="source-panel-reading"><span class="reading-source-what">Що читаємо:</span> <b class="reading-source-value">вивчені літери</b> <span class="reading-source-caret" aria-hidden="true">▾</span></button>
         </div>
         <div class="reading-source-panel" id="source-panel-reading" hidden>

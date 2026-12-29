@@ -57,9 +57,17 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
 - **«Продовжити» on top:** where the child stopped — the letter and its step (`lastLetter`, `lastStep`), the maths
   exercise or digit (`lastMath`). A new pupil sees «Почати з літери А» / «Почати з цифри 1». With a lesson on, the lesson
   card has its own «▶ Продовжити урок» and the letters' one is hidden.
-- **One big button on «Літери»:** while today's «Заняття на 5 хвилин» is not done, its card goes first and
-  «Продовжити» / «Почати з літери» under it is a quiet grey button (`.daily-first`, set in `index.html` for a new pupil
-  and kept by `js/features/daily-session.js`); once the session is done, «Продовжити» is the big one on top again.
+- **The day's session and the lesson in every section:** «Заняття на 5 хвилин» (it has maths too) and the current
+  lesson are for the day, not for one section. Their cards (one of each in the page) go to the home shown, «Літери» or
+  «Математика», under its «Продовжити» (`placeToday` in `js/app.js`); on «Математика» the lesson card stands beside
+  «Продовжити», which stays (a lesson is not about maths). «Читання», whose tab opens an exercise and not a home, has two
+  small buttons in the colours of the cards next to «Що читаємо»: «☀️ Заняття на 5 хвилин» (or «☀️ Продовжити
+  заняття · 1 з 2»; none while a step of the session is open — its bar is there) and «📚 Урок «…»», which goes on with
+  the lesson as its card does.
+- **One big button on a home:** while today's «Заняття на 5 хвилин» is not done, its card goes first and
+  «Продовжити» / «Почати з…» under it is a quiet grey button (`.daily-first`, set in `index.html` for a new pupil and
+  kept by `js/features/daily-session.js` on the home the card stands on); once the session is done, «Продовжити» is
+  the big one on top again.
 - **One «up» button:** every link from a screen to its section's home has the same tiles icon ⊞ (the arrow ‹ only
   goes back to the exercise a picker was opened from; on a letter ‹ › turn the letters).
 - **The exercises as tiles:** a picture, one or two words and a «⭐ N» count (hidden while there is nothing to count),

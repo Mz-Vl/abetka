@@ -16,7 +16,7 @@ for (const [screen, url, names] of [
   ['maths', '/#/math', ['Цифри', 'Лічба', 'Сусіди числа', 'Порівняння', 'Числовий промінь', 'Приклади', 'Склад числа', 'Фігури', 'Таблиця Шульте']],
 ]) {
   test(`${screen}: every exercise is a tile on an inked card — a picture, then its name; «Продовжити» is a blue magnet`, async ({ page }) => {
-    // on «Літери» of a new pupil today's session is the big button, «Почати з літери А» a quiet grey one under it
+    // a new pupil: today's session is the big button on both homes, «Почати з…» a quiet grey one under it
     await page.goto(url);
     const grid = page.locator('.screen:not([hidden]) .tile-groups');
     expect(await css(grid, 'borderTopStyle')).toBe('solid');
@@ -31,7 +31,10 @@ for (const [screen, url, names] of [
       const [p, n] = await Promise.all([pic, tile.locator('.tile-name')].map(box));
       expect(p.y + p.height).toBeLessThanOrEqual(n.y + 1);
     }
-    expect(await css(page.locator('.screen:not([hidden]) .continue-btn'), 'backgroundColor')).toBe(screen === 'letters' ? GREY : BLUE);
+    expect(await css(page.locator('.screen:not([hidden]) .continue-btn'), 'backgroundColor')).toBe(GREY);
+    // once the session is done it is the blue magnet
+    await page.evaluate(() => document.querySelector('.screen:not([hidden])').classList.remove('daily-first'));
+    await expect.poll(() => css(page.locator('.screen:not([hidden]) .continue-btn'), 'backgroundColor')).toBe(BLUE);
   });
 }
 

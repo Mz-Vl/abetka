@@ -69,10 +69,10 @@ test.describe('dark theme: the green chalkboard', () => {
     expect(await css(card, 'borderTopColor')).toBe('rgb(228, 236, 228)');
     expect(await css(page.locator('.app-bar'), 'borderBottomColor')).toBe('rgb(138, 101, 65)');
     expect(await css(page.locator('.tab-bar'), 'borderTopColor')).toBe('rgb(138, 101, 65)');
-    // a blue button stays the blue magnet with white text («Продовжити» of «Математика»: on «Літери» today's session
-    // is the big button for a new pupil)
-    await page.goto('/#/math');
-    const btn = page.locator('#btn-math-continue');
+    // a blue button stays the blue magnet with white text («Далі» of a letter: on the homes today's session is the big
+    // button for a new pupil)
+    await page.goto(letterUrl('А', 'upper'));
+    const btn = page.locator('#btn-next-stage-1');
     expect(await css(btn, 'backgroundColor')).toBe('rgb(30, 91, 184)');
     expect(await css(btn, 'color')).toBe('rgb(255, 255, 255)');
   });
