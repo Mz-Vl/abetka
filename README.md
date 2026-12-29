@@ -20,7 +20,7 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
 | Script letters | `#/script` | the whole script alphabet in a table: hear a letter, see it printed, find its script form |
 | Writing | `#/write` | «Письмо»: write a printed letter, a syllable or a word by hand on a clean lined sheet; the app checks every letter |
 | Similar letters | `#/similar`, `#/similar/<pair>` | «Схожі літери»: two letters a child mixes up (и/н, б/д…), told apart in a short round |
-| Speech | `#/speech` | «Вимова»: the sounds a child finds hard to say (the grown-up picks them) and the exercises for them |
+| Speech | `#/speech` | «Вимова»: the exercises for the sounds a child finds hard to say, and which sounds they are |
 | Speech: there and back | `#/speech/mirror`, `#/speech/mirror/<sound>` | «Туди й назад»: a syllable one way and the other — «ка → ак», chains, the sound between vowels |
 | Speech: a word from its end | `#/speech/word` | «Слово з кінця»: «тан → пі-тан → ка-пі-тан», then the syllables put in order |
 | Speech: the sound in a word | `#/speech/sound`, `#/speech/sound/<sound>` | «Не губимо звук»: words with the sound at the start, in the middle, at the end; «Де живе звук?» |
@@ -43,7 +43,8 @@ to its section and tab (`sectionOf`, `tabOf`, `pageTitle`).
 | Word by syllables | `#/reading/words` | a word under syllable arcs («со‿ва»): read syllable by syllable, then the whole word, and check yourself |
 | Find the picture | `#/reading/pictures` | read a word on your own (the voice does not say it first) and tap its picture among three look-alikes («кіт» 🐱 / «кит» 🐳); a miss shows the word by syllables |
 | Dictation | `#/reading/dictation` | the voice says a word («Склади слово: сова.»), the child builds it from magnet letters, sound by sound |
-| For parents | `#/parents` | «Батькам»: links to the progress, the own syllables and words, the lessons, the settings and the voice check; each of them leads back here |
+| For parents | `#/parents` | «Батькам»: links to the progress, the own syllables and words, the sounds of «Вимова», the lessons, the settings and the voice check; each of them leads back here. The lead says the rest is set right in the exercises («Що читаємо», ⚙️) |
+| Sounds of «Вимова» | `#/sounds` | «Звуки для «Вимови»»: the grown-up picks the child's sounds (at most 8) and whether «Читання» and «Письмо» give them more often; «🗣 До вправ «Вимови»» |
 | Own syllables and words | `#/own` | «Свої склади й слова»: the parent's own syllables, words and sentences for «Мої» in the reading exercises |
 | Lessons | `#/lessons` | lessons of steps — letters, words, reading, the dictation, a чистомовка — managed by a parent or teacher |
 | Settings | `#/settings` | only what is set once: sound, animation speed, letter order, theme, offline, progress reset |
@@ -572,7 +573,8 @@ Practice between a speech therapist's sessions for the sounds a child swallows, 
 does not hear the child (speech recognition of a child's Ukrainian is not reliable, and it needs the internet): the
 voice says the sample, the child says it, can record it and hear it back, and the grown-up marks how it went.
 
-- **The child's sounds** (`#/speech`, `js/data/speech.js`): the grown-up ticks them, in the groups a therapist names —
+- **The child's sounds** (`#/sounds`, «Батькам» → «Звуки для «Вимови»», `js/data/speech-sounds.js`; the «Вимова»
+  home only says which they are, with «✏️ Змінити (для дорослого)»): the grown-up ticks them, in the groups a therapist names —
   свистячі (с, з, ц), шиплячі (ш, ж, ч, щ), р and л, задньоязикові (к, г, х, ґ), губні та інші (в, ф, п, б, т, д, м,
   н). At most 8 at once. A child new to «Вимова» starts with в, л, ш, ж, ч, щ — the sounds most often swallowed
   inside a word. Kept in the settings (`speechSounds`); every exercise of «Вимова» starts from them.

@@ -264,12 +264,10 @@
           </a>
         </nav>
       </section>
-      <section class="card speech-sounds-card" aria-labelledby="speech-sounds-title">
-        <h2 class="card-title" id="speech-sounds-title">Звуки дитини <small>(для дорослого)</small></h2>
-        <p class="speech-intro">Позначте звуки, які дитина пропускає чи плутає, — з них почнуться вправи. Краще кілька за раз; які саме — підкаже логопед.</p>
-        <div class="speech-groups" id="speech-groups"></div>
-        <p class="speech-sounds-note" id="speech-sounds-note" role="status"></p>
-        <label class="pickw-switch speech-in-reading"><input type="checkbox" id="speech-in-reading" checked> Частіше давати ці звуки в «Читанні» й «Письмі»: склади, слова, речення, диктант</label>
+      <!-- the sounds are picked by the grown-up in «Батькам» (#/sounds); here only which ones they are -->
+      <section class="card speech-sounds-line" aria-label="Звуки дитини">
+        <p class="speech-sounds-now">Звуки дитини: <b id="speech-sounds-now">Ш, Ж, Ч, Щ, Л, В</b></p>
+        <a class="ctrl-btn btn-secondary small" id="btn-speech-sounds" href="#/sounds">✏️ Змінити (для дорослого)</a>
       </section>
       <details class="card about-card">
         <summary>ℹ️ Для батьків: як займатися</summary>
@@ -1953,6 +1951,21 @@
       </div>
     </section>
 
+    <!-- ========== БАТЬКАМ: ЗВУКИ ДЛЯ «ВИМОВИ» ========== -->
+    <section class="screen" id="screen-sounds" data-screen="sounds" hidden aria-labelledby="sounds-title">
+      <div class="card settings-card speech-sounds-card">
+        <div class="stats-head">
+          <a class="icon-btn" href="#/parents" aria-label="До розділу «Батькам»" title="Батькам"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></a>
+          <h1 class="screen-title" id="sounds-title">Звуки для «Вимови»</h1>
+        </div>
+        <p class="speech-intro">Позначте звуки, які дитина пропускає чи плутає, — з них почнуться вправи. Краще кілька за раз; які саме — підкаже логопед.</p>
+        <div class="speech-groups" id="speech-groups"></div>
+        <p class="speech-sounds-note" id="speech-sounds-note" role="status"></p>
+        <label class="pickw-switch speech-in-reading"><input type="checkbox" id="speech-in-reading" checked> Частіше давати ці звуки в «Читанні» й «Письмі»: склади, слова, речення, диктант</label>
+        <a class="ctrl-btn btn-next small speech-sounds-go" href="#/speech">🗣 До вправ «Вимови»</a>
+      </div>
+    </section>
+
     <!-- ========== БАТЬКАМ: УСПІХИ ДИТИНИ ========== -->
     <section class="screen" id="screen-stats" data-screen="stats" hidden aria-labelledby="stats-title">
       <div class="card settings-card stats-card">
@@ -1969,7 +1982,7 @@
     <section class="screen" id="screen-parents" data-screen="parents" hidden aria-labelledby="parents-title">
       <div class="card">
         <h1 class="screen-title" id="parents-title">Батькам</h1>
-        <p class="screen-lead">Тут те, що налаштовує дорослий: що дитина вже вміє, уроки, налаштування. Дитина вчиться у вкладках «Літери», «Читання» і «Математика».</p>
+        <p class="screen-lead">Тут те, що налаштовує дорослий: що дитина вже вміє, уроки, звуки, налаштування. Дитина вчиться у вкладках «Літери», «Читання» і «Математика». Дещо налаштовується просто у вправі: «Що читаємо» в «Читанні» і ⚙️ в інших.</p>
       </div>
       <div class="parents-grid">
         <section class="card line-card" aria-labelledby="parents-stats-title">
@@ -1987,6 +2000,14 @@
             <a class="ctrl-btn btn-next small" id="btn-parents-own" href="#/own">✏️ Додати</a>
           </div>
           <p class="line-card-text">Склади, слова й речення, які дитина читатиме у вправах, коли обере «Мої».</p>
+        </section>
+        <section class="card line-card" aria-labelledby="parents-sounds-title">
+          <span class="card-magnets" aria-hidden="true"><span class="magnet m-blue">Ш</span></span>
+          <div class="card-head">
+            <h2 class="card-title" id="parents-sounds-title">Звуки для «Вимови»</h2>
+            <a class="ctrl-btn btn-next small" id="btn-parents-sounds" href="#/sounds">🗣 Обрати</a>
+          </div>
+          <p class="line-card-text">Звуки, які дитина пропускає чи плутає: з них починаються вправи «Вимови», і їх частіше дає «Читання».</p>
         </section>
         <section class="card line-card" aria-labelledby="parents-lessons-title">
           <span class="card-magnets" aria-hidden="true"><span class="magnet m-red">У</span></span>

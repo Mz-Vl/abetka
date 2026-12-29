@@ -113,12 +113,13 @@ test.describe('Tab bar', () => {
     await expect(tabs.getByRole('link', { name: 'Батькам' })).toHaveAttribute('aria-current', 'page');
   });
 
-  test('«Батькам» leads to the progress, the own lists, the lessons, the settings and the voice check; the tab stays current there and «Назад» leads back', async ({ page }) => {
+  test('«Батькам» leads to the progress, the own lists, the sounds of «Вимова», the lessons, the settings and the voice check; the tab stays current there and «Назад» leads back', async ({ page }) => {
     await page.goto('/#/parents');
     const tabs = page.getByRole('navigation', { name: 'Розділи' });
     for (const [link, url, heading] of [
       ['📊 Відкрити', /#\/stats$/, 'Успіхи дитини'],
       ['✏️ Додати', /#\/own$/, 'Свої склади й слова'],
+      ['🗣 Обрати', /#\/sounds$/, 'Звуки для «Вимови»'],
       ['📚 Уроки', /#\/lessons$/, 'Уроки'],
       ['⚙️ Змінити', /#\/settings$/, 'Налаштування'],
       ['🔊 Перевірити', /#\/voice-check$/, null],
