@@ -35,6 +35,20 @@ async function balance(page) {
   return n;
 }
 
+/**
+ * The page has stopped moving: it glides to the task when the exercise loads, and the browser shifts it a little when
+ * a weight moves between the tray and the pan (scroll anchoring). A box measured before that would be missed.
+ */
+async function pageStill(page) {
+  let y = -1;
+  await expect.poll(async () => {
+    const now = await page.evaluate(() => window.scrollY);
+    const still = now === y;
+    y = now;
+    return still;
+  }, { intervals: [150] }).toBe(true);
+}
+
 test.describe('Maths: number bonds on the scales', () => {
   test('opens from «Склад числа»: the number on the left pan, more weights of 1 than needed, the beam down on the left', async ({ page }) => {
     await page.goto('/#/math/bonds');
@@ -178,6 +192,7 @@ test.describe('Maths: number bonds on the scales', () => {
     const n = await target(page);
     const first = tray(page).first();
     // dropped on the empty board: back to the tray
+    await pageStill(page);
     const box = await first.boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
@@ -187,6 +202,7 @@ test.describe('Maths: number bonds on the scales', () => {
     await expect(pan(page)).toHaveCount(0);
     await expect(first).not.toHaveClass(/dragging/);
     // onto the right pan: on it, and the dish lights up while it is over it
+    await pageStill(page);
     const dish = await page.locator('#scales-hanger-right').boundingBox();
     const b2 = await first.boundingBox();
     await page.mouse.move(b2.x + b2.width / 2, b2.y + b2.height / 2);
@@ -198,6 +214,7 @@ test.describe('Maths: number bonds on the scales', () => {
     await expect(pan(page)).toHaveCount(1);
     expect(await tilt(page)).toBe(Math.max(-16, (1 - n) * 4));
     // and off the pan by dragging it away
+    await pageStill(page);
     const b3 = await pan(page).first().boundingBox();
     await page.mouse.move(b3.x + b3.width / 2, b3.y + b3.height / 2);
     await page.mouse.down();
