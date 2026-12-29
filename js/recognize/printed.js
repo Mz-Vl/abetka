@@ -25,6 +25,8 @@ const DENSE_POINTS = 120;
 const RUN = 6;
 /** A part counts as written (or as on the letter) when this share of its points is near. */
 const RUN_SHARE = 0.6;
+/** A stroke of at least this many runs is long: its tips may be forgiven (TIPS). */
+const MIN_TIP_RUNS = 4;
 /** A dot (a tap) counts as this many points of the cloud, so «ї» is not the same cloud as «і». */
 const DOT_WEIGHT = 3;
 /** Shorter than this part of the letter's size is a dot (a tap or a short dash). */
@@ -36,7 +38,7 @@ const DOT_PENALTY = 1.6;
  * The ordinary check forgives a child's finger more than the strict one (THRESHOLDS): a bit farther from the template,
  * a bit less of it covered, the size freer. The parts and the mirror image are told apart the same way.
  */
-export const GENTLE = { MAX_DISTANCE: 0.13, NEAR: 0.15, COVERAGE: 0.84, SIZE: [0.45, 2] };
+export const GENTLE = { MAX_DISTANCE: 0.13, NEAR: 0.15, COVERAGE: 0.84, SIZE: [0.45, 2], TIPS: 1 };
 
 export const THRESHOLDS = {
   MAX_DISTANCE: 0.11, // mean distance between matched points, in letter sizes
@@ -45,6 +47,8 @@ export const THRESHOLDS = {
   COVERAGE: 0.88,
   SIZE: [0.55, 1.7], // the written height / the template height
   PART: 0.07, // a point farther than this from a letter is a part it has not
+  // the ordinary check (GENTLE) forgives one, as real samples of a child's writing showed (tests/unit/fixtures):
+  TIPS: 0, // this many runs at the end of a long stroke may be left short (the hook of «а» ended early)
   OWN_PART: 0.03, // a close letter differs by a part when this share of it is beyond the other
   OWN_INK: 0.5,
   // a letter is its own mirror image when this share lies on it (О, Н, Т); the writing is the mirror image when it is
@@ -129,7 +133,13 @@ function partsOf(strokes) {
   const runs = [];
   let at = 0;
   counts.forEach((c) => {
-    for (let k = 0; k < c; k += RUN) runs.push(flat.slice(at + k, at + Math.min(c, k + RUN)));
+    const n = Math.ceil(c / RUN);
+    for (let k = 0; k < c; k += RUN) {
+      const run = flat.slice(at + k, at + Math.min(c, k + RUN));
+      // the first or the last run of a long stroke: its tip (a small part — a breve, a dot, a short tail — is not)
+      run.tip = n >= MIN_TIP_RUNS && (k === 0 || k + RUN >= c);
+      runs.push(run);
+    }
     at += c;
   });
   return { flat, runs: runs.filter((r) => r.length) };
@@ -207,7 +217,9 @@ function nearShare(from, to, near) {
 function covers(a, b, lim = THRESHOLDS) {
   const near = lim.NEAR;
   if (nearShare(a.flat, b.flat, near) < lim.COVERAGE) return false;
-  return a.runs.every((run) => nearShare(run, b.flat, near) >= RUN_SHARE);
+  const short = a.runs.filter((run) => nearShare(run, b.flat, near) < RUN_SHARE);
+  // the ordinary check forgives a tip or so ended early, if it is begun at least
+  return short.length <= (lim.TIPS || 0) && short.every((run) => run.tip && nearShare(run, b.flat, near) > 0);
 }
 
 /** The points of template `t` that template `o` has not, on the canvas where both are drawn. Cached per pair. */

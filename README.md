@@ -358,7 +358,11 @@ Tests: `tests/e2e/blend-source.spec.js`, `tests/e2e/own-add.spec.js`.
   stroke; a different number of dots costs ×1.6). The asked letter must be among the nearest (within ×1.25 of the
   best) and near enough (≤ 0.11; the ordinary check, `GENTLE`, ≤ 0.13 with a bit looser coverage and size — the
   strict one is `THRESHOLDS`). Then by parts, on a denser cloud cut into runs of 6 points: the writing must cover
-  every run of the template and the template every run of the writing (else «missing» / «extra»); a close letter
+  every run of the template and the template every run of the writing (else «missing» / «extra»; the ordinary check
+  forgives one run at the tip of a long stroke, if begun — `TIPS`: a child ends the hook of «а» or the end of «с»
+  early; a breve, a dot or a short tail is not a long stroke). Tuned on real samples
+  (`tests/unit/fixtures/write-samples.json`, one child, 53 checks; `tests/unit/write-real-samples.test.js`: the
+  writing the grown-up called right taken more often, no letter taken for one of its nearest); a close letter
   that is this one without a part (Ш for Щ, Г for Ґ, И for Й) must not do as well — the part the asked letter has
   beyond it must be drawn at its place (the writing laid over the template and moved a little to fit). Mirrored: the
   writing lies on the letter flipped and clearly not on the letter itself (letters that are their own mirror image,
