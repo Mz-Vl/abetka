@@ -91,6 +91,7 @@ export class ScalesTrainer {
       this.bindWeight(el);
       this.trayEl.appendChild(el);
     });
+    this.holdTrayHeight();
     this.rootEl.classList.remove('balanced');
     this.nextBtn.classList.remove('ready');
     this.update(false);
@@ -134,6 +135,27 @@ export class ScalesTrainer {
     el.addEventListener('pointercancel', (e) => end(e, true));
     // the keyboard (Enter, Space) clicks without a pointer
     el.addEventListener('click', (e) => { if (e.detail === 0 && !this.solved) this.toggle(el); });
+  }
+
+  /**
+   * The tray keeps the height it has with all the weights: taking some to the pan would make it a row shorter, and the
+   * page under a child scrolled to its end would jump up. Measured again when the screen turns (or the window resizes).
+   */
+  holdTrayHeight() {
+    this.trayEl.style.minHeight = '';
+    if (this.panEl.children.length) return; // measured with all the weights in it only
+    const h = this.trayEl.offsetHeight;
+    if (h) this.trayEl.style.minHeight = `${h}px`;
+    if (!this.watchingResize) {
+      this.watchingResize = true;
+      let w = window.innerWidth;
+      window.addEventListener('resize', () => {
+        if (window.innerWidth === w) return;
+        w = window.innerWidth;
+        // back in the tray all at once is not the child's to wait for: the new height is measured at the next task
+        this.trayEl.style.minHeight = '';
+      });
+    }
   }
 
   overPan(x, y) {

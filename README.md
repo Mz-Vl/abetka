@@ -243,6 +243,10 @@ Tests: `tests/e2e/blend-source.spec.js`, `tests/e2e/own-add.spec.js`.
   один.»; with weights of 1: «Шість гир — це шість.»), and the weights are locked until «Далі». Counted in
   `abetka-math-v1` (`scales`) — on the «Склад числа» tile of the maths home (with the houses) and on the parent page («Склад числа:
   терези»); the choice of weights is kept (`scalesWeights`). With reduced motion the beam moves without the swing.
+  The page stays put while the weights move: the screen cuts what a tilted pan reaches beyond its edge (`overflow-x:
+  clip` — else a phone zoomed the wider page out, then back at the first tap), the hint is kept two lines high and
+  the tray as high as with all its weights (`holdTrayHeight`), so the page does not get shorter under a child
+  scrolled to its end.
 - **Schulte table:** the numbers scattered over a square grid, never in order (forwards or backwards) and never
   the same table twice in a row. Three switches, kept in the settings: the size «3×3 / 4×4», the way «Вперед /
   Назад» (1, 2, 3… or 16, 15, 14…) and what is counted «по 1 / по 10 / по 100» (1–16, 10–160, 100–1600; long
