@@ -480,7 +480,7 @@ Tests: `tests/e2e/blend-source.spec.js`, `tests/e2e/own-add.spec.js`.
   consonants by turns — mixed (with only two, the word could be half guessed from what is left); vowels are red, consonants blue. A tap on the next letter makes the magnet fly to its place (its
   spot in the bank stays empty); a wrong one shakes and stays, and the voice says the word slowly by syllables
   («Послухай ще раз: со, ва.»); after 2 wrong ones for a place the right magnet lights up. The built word counts with
-  the words read. The reading tabs are six now: one row on a wider screen, two rows of three on a phone (up to 480 px).
+  the words read. The reading tabs are six now (see «the reading exercises are a switcher» below).
 - **Reading — pictures:** every word of the reading exercises has its own drawing (`img/words/`, 164 SVG files named
   by the word in Latin letters: «кіт» → `kit.svg`; one style — flat colours, a dark outline, 256×256). The ladder,
   «По складах», «Картинки», «Речення» and «Чистомовки» show the drawing of the item's emoji (`js/data/word-pictures.js`,
@@ -735,9 +735,15 @@ sentence gets a blue outline with an edge, and the chosen syllables are blue mag
 a blue magnet and the table is white tiles on the board, and the lesson on now is green, with its name
 in Pangolin like the other lessons.
 
-The reading exercises («Склади», «Драбинка», «По складах», «Картинки», «Речення») are square tiles with a small
-picture of what each is (magnets «М А», a little ladder, «со‿ва» under arcs, a cat, «Ми тут.»); the open one is
-light blue with a blue outline. On a phone (up to 480 px) the six stand in two rows of three. The pairs game
+The reading exercises («Склади», «Драбинка», «По складах», «Картинки», «Речення», «Диктант») are a switcher, not
+tiles: they are one section with one exercise open, while tiles on «Літери» and «Математика» lead away. A grey
+track (`.reading-modes`), each exercise with a small picture of what it is (magnets «М А», a little ladder, «со‿ва»
+under arcs, a cat, «Ми тут.», «🔊 К»; `zoom: 0.75`); the open one is a raised white segment with blue text and a blue
+edge. On a wide screen it stands in one row beside «Що читаємо»; up to 960 px in its own row under it; up to 760 px
+the picture goes over the name, like the tab bar, in one row of six (two rows of three under 375 px). It is 52–61 px
+high instead of 183 (the square tiles), so the page opens with it in sight: `revealWork` starts from the switcher when
+the task fits under it too (all six exercises on a 412×915 phone), otherwise from the task, with the switcher scrolled
+away whole rather than cut in half. The pairs game
 cards are white cards outlined in ink (a wrong one red, the right one green), the lesson strip over a letter is green
 like the other lesson cards, the steps to come are white dots in the frame colour, and the last iOS colours are gone:
 the counting dots, the number line, the crossed-out answers and the picked letters in the lesson dialog use the tokens.
