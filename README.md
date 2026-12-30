@@ -761,7 +761,12 @@ edge. On a wide screen it stands in one row beside «Що читаємо»; up t
 the picture goes over the name, like the tab bar, in one row of six (two rows of three under 375 px). It is 52–61 px
 high instead of 183 (the square tiles), so the page opens with it in sight: `revealWork` starts from the switcher when
 the task fits under it too (all six exercises on a 412×915 phone), otherwise from the task, with the switcher scrolled
-away whole rather than cut in half. The pairs game
+away whole rather than cut in half. A letter's screen does the same with its bar (‹ Мм ›) and the steps («1 Велика …
+5 Слова»): it opens from the highest of them with which the task still fits (on a laptop the whole screen). When they
+are scrolled away (a phone), the header shows them in short — ‹ Мм ⑤ Слова › (`#bar-letter-nav`, only the step's
+number under 360 px), so the child always sees which letter and step they are on and can go to the next letter; a tap
+on it scrolls back to the steps. The header's «0/33» (letters learned) is shown on the home of «Літери» and on a
+letter's screens only: on «Письмо» it stood next to the task counter «0 / 33», which means another thing. The pairs game
 cards are white cards outlined in ink (a wrong one red, the right one green), the lesson strip over a letter is green
 like the other lesson cards, the steps to come are white dots in the frame colour, and the last iOS colours are gone:
 the counting dots, the number line, the crossed-out answers and the picked letters in the lesson dialog use the tokens.

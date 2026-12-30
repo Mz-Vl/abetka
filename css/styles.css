@@ -469,6 +469,27 @@ b.legend-count { color: #3a1f00; background: #ffb340; border-radius: 50%; font-s
 .swipe-tip { margin: 14px 0 0; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--primary-soft); color: var(--tip-text); font-size: 14px; font-weight: 600; }
 .swipe-tip[hidden] { display: none; }
 .swipe-tip-ok { margin-left: 6px; padding: 4px 10px; border: 0; border-radius: 999px; background: var(--primary); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+/* the letter's nav in the header, while the letter's bar is scrolled away: the brand's name gives it room */
+.bar-letter-nav { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.bar-letter-nav[hidden] { display: none; }
+.app-bar.letter-nav-on .brand-text { display: none; }
+.bar-letter {
+  display: flex; align-items: baseline; gap: 6px; min-width: 0; padding: 6px 10px; border: 0; border-radius: 14px;
+  background: var(--bg-soft, #eef1f5); font: inherit; color: inherit; cursor: pointer; white-space: nowrap;
+}
+.bar-letter:active { transform: scale(0.97); }
+.bar-letter-glyph { font-family: var(--font-display, inherit); font-size: 22px; font-weight: 800; line-height: 1; }
+.bar-letter { align-items: center; }
+.bar-letter-dot {
+  display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--primary); color: #fff; font-size: 12px; font-weight: 800;
+}
+.bar-letter-step { font-size: 13px; font-weight: 700; color: var(--text-muted); }
+@media (max-width: 360px) { .bar-letter-step { display: none; } } /* the narrowest phone: the step's number is enough */
+@media (max-width: 420px) {
+  /* a phone: the letters learned wait until the letter's bar is back */
+  .app-bar.letter-nav-on .progress-counter { display: none; }
+}
 .letter-bar {
   display: flex; align-items: center; gap: 8px;
   background: var(--bg-card); border-radius: var(--radius-lg); padding: 10px; box-shadow: var(--shadow-sm);

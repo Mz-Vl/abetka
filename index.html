@@ -33,6 +33,12 @@
         </span>
         <span class="visually-hidden"> — на головну</span>
       </a>
+      <!-- a letter's screen scrolled to its task: which letter and step, and ‹ › — the letter's own bar is above the screen then -->
+      <div class="bar-letter-nav" id="bar-letter-nav" hidden>
+        <button type="button" class="icon-btn small" id="bar-prev-letter" aria-label="Попередня літера" title="Попередня літера"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+        <button type="button" class="bar-letter" id="bar-letter"><span class="bar-letter-glyph" id="bar-letter-glyph">Аа</span> <span class="bar-letter-dot" id="bar-letter-dot">1</span> <span class="bar-letter-step" id="bar-letter-step">Велика</span></button>
+        <button type="button" class="icon-btn small" id="bar-next-letter" aria-label="Наступна літера" title="Наступна літера"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+      </div>
       <span class="app-bar-spacer"></span>
       <button type="button" class="progress-counter" id="progress-counter" aria-haspopup="dialog" aria-label="0/33 літер вивчено. Показати успіхи">
         <svg class="progress-ring" viewBox="0 0 24 24" aria-hidden="true"><circle class="progress-ring-track" cx="12" cy="12" r="9"></circle><circle class="progress-ring-fill" id="progress-ring-fill" cx="12" cy="12" r="9" pathLength="100" stroke-dasharray="0 100"></circle></svg>
