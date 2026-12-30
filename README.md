@@ -783,6 +783,18 @@ with the setting and the system and sets the browser bar colour (`theme-color`).
 in one block, `:root[data-theme="dark"]`; the light board is exactly as it was. Checked by axe on every page in both
 themes (`a11y (dark)`) and by `tests/e2e/dark-theme.spec.js`.
 
+## The page stays put
+
+A page that moves by itself makes a child miss the button they reach for. Checked on every screen on an iPhone SE,
+a Pixel 7, an iPad and a desktop (tests/e2e/no-jumps.spec.js keeps the two cases below):
+- **Never wider than the screen.** A phone zooms a too wide page out, then back at the first tap — the page jumps.
+  Under 360 px a row of switches (`.segmented`: the modes of a letter, «Будиночок / Терези», the theme) shares the
+  width and a label may take two lines; «Терези» cut what a tilted pan reaches beyond the edge.
+- **Not pulled up when it gets shorter.** A hint of three lines becomes one, «Далі» goes, a panel folds: under a
+  child scrolled to the end the browser would pull the page up by as much. `js/ui/keep-scroll.js` sees that pull
+  (the page shorter, the scroll gone up to its new end) and puts the scroll back before the paint, holding the height
+  with a min-height on `#main` until the next route.
+
 ## Sounds
 
 `sounds/` holds recorded single sounds for the reading trainer, generated with [ElevenLabs](https://elevenlabs.io)

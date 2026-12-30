@@ -60,6 +60,7 @@ import { createDailySession } from './features/daily-session.js';
 import { SPEECH_GROUPS, MAX_SPEECH_SOUNDS, cleanSpeechSounds } from './data/speech-sounds.js';
 import { SpeechProgress } from './state/speech-progress.js';
 import { ReadingBag } from './state/reading-bag.js';
+import { keepScrollOnShrink } from './ui/keep-scroll.js';
 
 const STEP_TITLES = { upper: 'Велика', lower: 'Маленька', forms: 'Порівняй', game: 'Гра', words: 'Слова' };
 const isKnownLetter = (ch) => Boolean(ALPHABET_DATA[ch]);
@@ -373,9 +374,13 @@ function showSection(key) {
   $('app-header').dataset.section = key;
 }
 
+/** The page keeps where it is when something on it gets shorter under a child scrolled to its end. */
+const scrollKeeper = keepScrollOnShrink($('main'));
+
 function render() {
   // the route drawn last (tests wait for it after a navigation)
   document.body.dataset.route = location.hash;
+  scrollKeeper.release();
   const route = parseHash(location.hash, isKnownLetter);
   const isFirstRender = app.screen === null;
   const screenChanged = route.screen !== app.screen;

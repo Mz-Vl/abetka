@@ -286,6 +286,11 @@ body.audio-muted .form-card-speaker { opacity: 0.5; filter: grayscale(1); }
 .offline-status { margin: 0; font-size: 15px; font-weight: 700; color: var(--text-muted); }
 .offline-status[data-state="ready"] { color: var(--success-fg); }
 .segmented.small .segmented-btn { min-height: 36px; padding: 5px 12px; font-size: 14px; }
+/* a narrow phone (iPhone SE, 320 px): the buttons share the width and a label may take two lines — kept on one, a row
+   of them ran past the screen's edge, and the phone zoomed the whole page out (then back at a tap: a jump) */
+@media (max-width: 360px) {
+  .segmented-btn, .segmented.small .segmented-btn, .bond-modes .segmented-btn, .trainer-top-bar .mode-btn { flex: 1 1 auto; min-width: 0; white-space: normal; padding: 5px 6px; font-size: 13px; line-height: 1.2; }
+}
 
 .text-input {
   flex: 1 1 180px; min-height: var(--tap); border-radius: var(--radius-sm); border: none;
