@@ -138,3 +138,20 @@ export async function settings(page) {
   if (!(await fold.evaluate((el) => el.open))) await fold.locator('summary').click();
   return fold;
 }
+
+/**
+ * A letter's bar (⊞ ‹ Мм ›), reached as a child does: scrolled back to the top of the page. Scrolled to the task, the
+ * bar is under the header, hidden, and the header shows the letter and ‹ › instead.
+ */
+export async function toLetterBar(page) {
+  // the screen glides to its task once it is drawn: when it has stopped, back up
+  let y = -1;
+  await expect.poll(async () => {
+    const now = await page.evaluate(() => window.scrollY);
+    const still = now === y;
+    y = now;
+    return still;
+  }, { intervals: [150] }).toBe(true);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await expect(page.locator('#screen-letter .letter-bar')).toBeVisible();
+}

@@ -473,6 +473,7 @@ b.legend-count { color: #3a1f00; background: #ffb340; border-radius: 50%; font-s
 .bar-letter-nav { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .bar-letter-nav[hidden] { display: none; }
 .app-bar.letter-nav-on .brand-text { display: none; }
+.letter-bar.under-header:not(:focus-within) { visibility: hidden; } /* a button of it in focus stays seen */
 .bar-letter {
   display: flex; align-items: baseline; gap: 6px; min-width: 0; padding: 6px 10px; border: 0; border-radius: 14px;
   background: var(--bg-soft, #eef1f5); font: inherit; color: inherit; cursor: pointer; white-space: nowrap;

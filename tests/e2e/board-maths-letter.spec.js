@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.js';
-import { stubSpeech } from './helpers.js';
+import { stubSpeech, toLetterBar } from './helpers.js';
 
 const INK = 'rgb(34, 40, 49)';
 const WHITE = 'rgb(255, 255, 255)';
@@ -62,6 +62,7 @@ for (const [name, url, bg] of [
     // a narrow phone (iPhone SE / mini width): the bar is tightest there
     await page.setViewportSize({ width: 375, height: 740 });
     await page.goto(url);
+    if (url.includes('/letter/')) await toLetterBar(page); // scrolled to the task, the bar is under the header
     const badge = page.locator('.screen:not([hidden]) .letter-bar .big-letter');
     await expect(badge).toBeVisible();
     expect(await css(badge, 'backgroundColor')).toBe(bg);

@@ -913,14 +913,17 @@ wordTrainer.onFinished = () => $('btn-next-letter-words').classList.add('ready')
 $('btn-prev-letter').addEventListener('click', () => goLetter(neighbourLetter(-1), app.step, { replace: true }));
 $('btn-next-letter').addEventListener('click', () => goLetter(neighbourLetter(1), app.step, { replace: true }));
 
-/* The letter's nav in the header: when a letter's screen is scrolled to its task, the letter's bar (‹ Мм ›) and the
-   steps («1 Велика … 5 Слова») are above the screen — the child would not see which letter and step they are on, nor
-   how to go to the next letter. Then the header shows them in short: ‹ Мм · 1 Велика ›; a tap on it scrolls back up. */
-let stepsAbove = false;
+/* The letter's nav in the header: when a letter's screen is scrolled to its task, the letter's bar (‹ Мм ›) is
+   above the screen or under the header, often with the steps («1 Велика … 5 Слова») — the child would not see which
+   letter and step they are on, nor how to go to the next letter. Then the header shows them in short: ‹ Мм ① Велика ›;
+   a tap on it scrolls back up. The bar under the header is hidden then (its buttons are in the header now: one set of
+   them, and none a finger or a screen reader finds under the header). */
+let barAbove = false;
 function updateBarLetterNav() {
-  const on = app.screen === 'letter' && stepsAbove;
+  const on = app.screen === 'letter' && barAbove;
   $('bar-letter-nav').hidden = !on;
   $('app-header').classList.toggle('letter-nav-on', on);
+  $('screen-letter').querySelector('.letter-bar').classList.toggle('under-header', on);
   if (!on) return;
   const current = document.querySelector('#stepper .step[aria-current="step"]');
   const glyph = $('active-letter-badge').textContent;
@@ -932,10 +935,10 @@ function updateBarLetterNav() {
   $('bar-letter').setAttribute('aria-label', `${glyph} ${dot} ${label} — до кроків літери`);
 }
 new IntersectionObserver(([entry]) => {
-  // above: scrolled up past the header; below the screen (a long lesson strip) does not count
-  stepsAbove = !entry.isIntersecting && entry.boundingClientRect.bottom <= entry.rootBounds.top + 1;
+  // above: scrolled up under the header, even a part of it; below the screen does not count
+  barAbove = entry.intersectionRatio < 1 && entry.boundingClientRect.top < entry.rootBounds.top;
   updateBarLetterNav();
-}, { rootMargin: `-${$('app-header').offsetHeight}px 0px 0px 0px` }).observe($('stepper'));
+}, { rootMargin: `-${$('app-header').offsetHeight}px 0px 0px 0px`, threshold: [0, 1] }).observe($('screen-letter').querySelector('.letter-bar'));
 $('bar-prev-letter').addEventListener('click', () => $('btn-prev-letter').click());
 $('bar-next-letter').addEventListener('click', () => $('btn-next-letter').click());
 $('bar-letter').addEventListener('click', () => window.scrollTo({ top: 0, behavior: reducedMotion?.matches ? 'auto' : 'smooth' }));

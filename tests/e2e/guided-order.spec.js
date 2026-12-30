@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.js';
-import { letterUrl, spoken, stubSpeech, traceLetter, watchAnimationsAndOpenTrace } from './helpers.js';
+import { letterUrl, spoken, stubSpeech, traceLetter, watchAnimationsAndOpenTrace, toLetterBar } from './helpers.js';
 
 test.beforeEach(async ({ page }) => stubSpeech(page));
 
@@ -54,6 +54,7 @@ test.describe('Guided order: morph → strokes → trace', () => {
     await watchAnimationsAndOpenTrace(page, 1);
     await traceLetter(page, { stage: 1, letter: 'А', caseKey: 'uppercase' });
     await expect(modeBtn(page, 'strokes')).not.toHaveAttribute('aria-disabled');
+    await toLetterBar(page);
     await page.locator('#btn-next-letter').click();
     await expect(page.locator('#active-letter-badge')).not.toHaveText('Аа');
     await expect(modeBtn(page, 'morph')).toHaveAttribute('aria-pressed', 'true');

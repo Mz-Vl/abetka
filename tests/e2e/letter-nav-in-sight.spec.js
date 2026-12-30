@@ -9,11 +9,17 @@ test.beforeEach(async ({ page }) => {
 const headerNav = (page) => page.locator('#bar-letter-nav');
 
 test.describe('A letter\'s screen keeps its nav in sight', () => {
-  test('on a laptop the letter\'s bar and the steps are shown together with the task', async ({ page }) => {
+  test('on a laptop the steps are shown together with the task, the letter in its bar or in the header', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(letterUrl('М', 'upper'));
     await expect(page.locator('#stepper')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('#panel-stage-1 .controls-bar')).toBeInViewport({ ratio: 1 });
+    // the bar does not fit above the canvas: it is under the header, hidden, and the header shows the letter
+    await expect(headerNav(page)).toBeVisible();
+    await expect(page.locator('#screen-letter .letter-bar')).toBeHidden();
+    // «Порівняй» fits whole: the bar is in sight, the header as it was
+    await page.goto(letterUrl('М', 'forms'));
+    await expect(page.locator('#screen-letter .letter-bar')).toBeInViewport({ ratio: 1 });
     await expect(headerNav(page)).toBeHidden();
   });
 

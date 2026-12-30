@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.js';
-import { letterUrl, stubSpeech } from './helpers.js';
+import { letterUrl, stubSpeech, toLetterBar } from './helpers.js';
 
 test.beforeEach(async ({ page }) => stubSpeech(page));
 
@@ -81,6 +81,7 @@ test.describe('How many times a letter was practised', () => {
   test('the letter title opens exact counts for each form and the game', async ({ page }) => {
     await seed(page, { 'А': { upper: 3, lower: 2, game: [0, 1], upperTimes: 1500, lowerTimes: 3 } });
     await page.goto(letterUrl('А', 'upper'));
+    await toLetterBar(page);
     await page.getByRole('button', { name: /Скільки разів практикувалась/ }).click();
 
     const sheet = page.getByRole('dialog', { name: 'Літера «А»' });
@@ -97,6 +98,7 @@ test.describe('How many times a letter was practised', () => {
   test('a letter never written says so, and a broken saved count is not shown', async ({ page }) => {
     await seed(page, { 'Б': { upper: 3, lower: 0, game: [], upperTimes: 'lots', lowerTimes: -5 } });
     await page.goto(letterUrl('Б', 'upper'));
+    await toLetterBar(page);
     await page.locator('#btn-letter-info').click();
     await expect(page.locator('#letter-info-upper')).toHaveText('1 раз'); // traced, count unreadable → once
     await expect(page.locator('#letter-info-lower')).toHaveText('ще не писали');
