@@ -242,10 +242,10 @@
         <a class="icon-btn" href="#/" aria-label="До літер" title="До літер">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
         </a>
-        <span class="line-bar-title">Вимова</span>
+        <!-- one title: the bar's (the card under it had «🗣 Вимова» again) -->
+        <h1 class="line-bar-title" id="speech-title">Вимова</h1>
       </div>
       <section class="card speech-card">
-        <h1 class="screen-title" id="speech-title">🗣 Вимова</h1>
         <p class="speech-intro">Склади й слова зі звуками, які дитині важко вимовляти. Послухай, скажи, запиши свій голос і порівняй.</p>
         <nav class="tile-grid speech-tiles" aria-label="Вправи на вимову">
           <a class="tile" id="btn-open-mirror" href="#/speech/mirror">
@@ -1495,6 +1495,12 @@
           <button type="button" class="ctrl-btn btn-secondary small reading-source-btn" id="btn-source-reading" aria-expanded="false" aria-controls="source-panel-reading"><span class="reading-source-what">Що читаємо:</span> <b class="reading-source-value">вивчені літери</b> <span class="reading-source-caret" aria-hidden="true">▾</span></button>
         </div>
         <div class="reading-source-panel" id="source-panel-reading" hidden>
+          <p class="reading-source-why" hidden></p>
+          <!-- what is read now, in full; the card keeps just the syllables of the round -->
+          <div class="blend-from">
+            <span class="blend-from-label" id="blend-from-label">Склади з літер:</span>
+            <span class="blend-from-letters" id="blend-from-letters"></span>
+          </div>
           <p class="reading-source-title">З чого читати:</p>
           <div class="segmented small reading-letters" role="group" aria-label="З чого читати">
             <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені літери</button>
@@ -1533,10 +1539,6 @@
             <span class="ex-streak blend-count" id="blend-count">1 / 5</span>
           </div>
           <div class="blend-source" id="blend-source">
-            <div class="blend-from">
-              <span class="blend-from-label" id="blend-from-label">Склади з літер:</span>
-              <span class="blend-from-letters" id="blend-from-letters"></span>
-            </div>
             <ol class="blend-round" id="blend-round" aria-label="Склади цього кола"></ol>
           </div>
           <p class="blend-note" id="blend-note" hidden></p>
@@ -1693,6 +1695,7 @@
           <button type="button" class="ctrl-btn btn-secondary small reading-source-btn" id="btn-source-ladder" aria-expanded="false" aria-controls="source-panel-ladder"><span class="reading-source-what">Що читаємо:</span> <b class="reading-source-value">вивчені літери</b> <span class="reading-source-caret" aria-hidden="true">▾</span></button>
         </div>
         <div class="reading-source-panel" id="source-panel-ladder" hidden>
+          <p class="reading-source-why" hidden></p>
           <p class="reading-source-title">З чого читати:</p>
           <div class="segmented small reading-letters" role="group" aria-label="З чого читати">
             <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені літери</button>
@@ -1742,6 +1745,7 @@
           <button type="button" class="ctrl-btn btn-secondary small reading-source-btn" id="btn-source-sylwords" aria-expanded="false" aria-controls="source-panel-sylwords"><span class="reading-source-what">Що читаємо:</span> <b class="reading-source-value">вивчені літери</b> <span class="reading-source-caret" aria-hidden="true">▾</span></button>
         </div>
         <div class="reading-source-panel" id="source-panel-sylwords" hidden>
+          <p class="reading-source-why" hidden></p>
           <p class="reading-source-title">З чого читати:</p>
           <div class="segmented small reading-letters" role="group" aria-label="З чого читати">
             <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені літери</button>
@@ -1796,6 +1800,7 @@
           <button type="button" class="ctrl-btn btn-secondary small reading-source-btn" id="btn-source-pictures" aria-expanded="false" aria-controls="source-panel-pictures"><span class="reading-source-what">Що читаємо:</span> <b class="reading-source-value">вивчені літери</b> <span class="reading-source-caret" aria-hidden="true">▾</span></button>
         </div>
         <div class="reading-source-panel" id="source-panel-pictures" hidden>
+          <p class="reading-source-why" hidden></p>
           <p class="reading-source-title">З чого читати:</p>
           <div class="segmented small reading-letters" role="group" aria-label="З чого читати">
             <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені літери</button>
@@ -1846,6 +1851,7 @@
           <button type="button" class="ctrl-btn btn-secondary small reading-source-btn" id="btn-source-dictation" aria-expanded="false" aria-controls="source-panel-dictation"><span class="reading-source-what">Що читаємо:</span> <b class="reading-source-value">вивчені літери</b> <span class="reading-source-caret" aria-hidden="true">▾</span></button>
         </div>
         <div class="reading-source-panel" id="source-panel-dictation" hidden>
+          <p class="reading-source-why" hidden></p>
           <p class="reading-source-title">З чого читати:</p>
           <div class="segmented small reading-letters" role="group" aria-label="З чого читати">
             <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені літери</button>
@@ -1912,6 +1918,7 @@
           <button type="button" class="ctrl-btn btn-secondary small reading-source-btn" id="btn-source-sentences" aria-expanded="false" aria-controls="source-panel-sentences"><span class="reading-source-what">Що читаємо:</span> <b class="reading-source-value">вивчені літери</b> <span class="reading-source-caret" aria-hidden="true">▾</span></button>
         </div>
         <div class="reading-source-panel" id="source-panel-sentences" hidden>
+          <p class="reading-source-why" hidden></p>
           <p class="reading-source-title">З чого читати:</p>
           <div class="segmented small reading-letters" role="group" aria-label="З чого читати">
             <button type="button" class="segmented-btn" data-reading-letters="learned" aria-pressed="true">Вивчені літери</button>

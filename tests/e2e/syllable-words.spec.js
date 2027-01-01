@@ -39,8 +39,11 @@ test.describe('reading: a word by syllables', () => {
     await expect(page.getByRole('heading', { name: 'Слово по складах' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'По складах' })).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('[data-nav="reading"]')).toHaveAttribute('aria-current', 'page');
-    await expect(page.locator('#sw-note'))
+    // too few letters: «Що читаємо» says «перші літери», and why inside it, not over the task
+    await expect(page.locator('#screen-sylwords .reading-source-value')).toHaveText('перші літери');
+    await expect(page.locator('#screen-sylwords .reading-source-why'))
       .toHaveText('Вивчених літер поки замало, тому читаємо з А, О, У, И, І, М, Н, В, Л, С, К, П, Р, Т, Е.');
+    await expect(page.locator('#sw-note')).toBeHidden();
     await expect(page.locator('#sw-count')).toHaveText('1 / 3');
     expect(await syllables(page).count()).toBeGreaterThanOrEqual(2);
     await expect(syllables(page).first()).toHaveClass(/active/);

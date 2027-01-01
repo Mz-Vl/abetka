@@ -1163,6 +1163,9 @@ function applyReadingLetters() {
   };
   [pairs[app.screen]].filter(Boolean).forEach(([trainer, noteId, lettersOf, ownList, ownWhat]) => {
     const note = $(noteId);
+    const why = $(`screen-${app.screen}`).querySelector('.reading-source-why');
+    why.hidden = true;
+    why.textContent = '';
     if (lessonSrc) {
       // a step of the lesson: the syllables, words and sentences of its letters
       const list = letterLists(lessonSrc)[app.screen];
@@ -1230,9 +1233,15 @@ function applyReadingLetters() {
       return;
     }
     const { letters, fallback } = mode === 'all' ? all : lettersOf(mode === 'chosen' ? chosenLetters() : learned);
-    note.hidden = !fallback && mode !== 'own';
+    note.hidden = mode !== 'own';
     const whose = mode === 'chosen' ? 'Вибраних' : 'Вивчених';
-    note.textContent = fallback ? `${whose} літер поки замало, тому читаємо з ${letters.join(', ')}.` : '';
+    note.textContent = '';
+    if (fallback && mode !== 'own') {
+      // too few letters: «Що читаємо» says what is read indeed, and why inside — not a line over the task
+      $(`screen-${app.screen}`).querySelector('.reading-source-value').textContent = 'перші літери';
+      why.textContent = `${whose} літер поки замало, тому читаємо з ${letters.join(', ')}.`;
+      why.hidden = false;
+    }
     if (mode === 'own') {
       // nothing of the parent's for this exercise yet: read from the learned letters, and say where to add them
       const link = document.createElement('a');

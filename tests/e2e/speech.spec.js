@@ -93,6 +93,13 @@ test.describe('Letters: «Вимова» — the sounds a child finds hard to sa
     await expect(page.locator('#speech-sounds-now')).toHaveText('Ж, Ч, Щ, Р, Л, В');
   });
 
+  test('the home has one title, «Вимова» in the bar; the card under it starts with what it is for', async ({ page }) => {
+    await page.goto('/#/speech');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(['Вимова']);
+    await expect(page.locator('#screen-speech')).toHaveAccessibleName('Вимова');
+    await expect(page.locator('.speech-card').getByText('Вимова', { exact: false })).toHaveCount(0);
+  });
+
   test('at most 8 sounds at once; with none chosen the note asks for one', async ({ page }) => {
     await page.goto('/#/sounds');
     await settled(page);
