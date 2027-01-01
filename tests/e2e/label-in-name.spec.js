@@ -69,9 +69,9 @@ test.describe('Label in Name (WCAG 2.5.3)', () => {
   test('the names that used to differ: the header, the counter, the rhyme chips, the form cards, «Ь»', async ({ page }) => {
     await page.goto('/#/say');
     await expect(page.locator('.brand')).toHaveAccessibleName(/^Літери (Першачок )?— на головну$/); // «Першачок» is hidden on a phone
-    await expect(page.locator('#progress-counter')).toHaveAccessibleName('1/33 літер вивчено. Показати успіхи');
     await expect(page.locator('.tw-chip[data-letter="М"]')).toHaveAccessibleName('Мм: чистомовки на М');
     await page.goto(letterUrl('А', 'forms'));
+    await expect(page.locator('#progress-counter')).toHaveAccessibleName('1/33 літер вивчено. Показати успіхи');
     await expect(page.locator('#reference-grid .form-card').first()).toHaveAccessibleName(/^Велика друкована — послухати$/);
     await page.goto('/');
     await page.getByRole('button', { name: 'Усі літери (33)' }).click();

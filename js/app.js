@@ -712,7 +712,10 @@ function render() {
   daily.update(location.hash, app.screen);
   showSection(sectionOf(app.screen));
   // the counter in the header counts letters: it is shown only in «Літери»
-  $('progress-counter').hidden = sectionOf(app.screen) !== 'letters';
+  // the letters learned: on the home of «Літери» and on a letter's screens — elsewhere in the section («Письмо» has its
+  // own «0 / 33» of the tasks, «Вимова» is about sounds) it was a second count that meant another thing
+  $('progress-counter').hidden = !['home', 'letter'].includes(app.screen);
+  updateBarLetterNav();
   // After switching screens move focus to the content start (keyboard and screen reader users)
   if (screenChanged && !isFirstRender) $('main').focus({ preventScroll: true });
 }
@@ -749,11 +752,15 @@ function revealWork(step = app.step, { smooth = true, onlyIfHidden = false, now 
     const modes = single && $(`screen-${step}`)?.querySelector('.reading-modes');
     const withModes = modes?.offsetParent
       && Math.round(end.getBoundingClientRect().bottom - modes.getBoundingClientRect().top) + 12 <= viewBottom - viewTop;
-    const start = (single && !steps.hidden && steps) || (withModes && modes) || work;
-    const startRect = start.getBoundingClientRect();
     // in the two-column layout (landscape) the canvas can end lower than the buttons
     const canvas = panel.querySelector('.canvas-wrapper');
     const endBottom = Math.max(end.getBoundingClientRect().bottom, canvas ? canvas.getBoundingClientRect().bottom : 0);
+    // a step of a letter: from the highest of the letter's bar (which letter, ‹ ›), the lesson strip and the steps
+    // («1 Велика … 5 Слова») with which the task still fits — so the child sees where they are; else from the task
+    const fits = (el) => el && !el.hidden && el.offsetParent && Math.round(endBottom - el.getBoundingClientRect().top) + 12 <= viewBottom - viewTop;
+    const letterTop = !single && [$('screen-letter').querySelector('.letter-bar'), $('lesson-banner'), $('stepper')].find(fits);
+    const start = (single && !steps.hidden && steps) || (withModes && modes) || letterTop || work;
+    const startRect = start.getBoundingClientRect();
     if (onlyIfHidden && startRect.top >= viewTop && endBottom <= viewBottom) return;
     const startY = startRect.top + window.scrollY;
     const endY = endBottom + window.scrollY;
@@ -788,6 +795,7 @@ function showStep(step, restart) {
     el.href = letterHref(app.letter, el.dataset.step);
     if (el.dataset.step === step) el.setAttribute('aria-current', 'step'); else el.removeAttribute('aria-current');
   });
+  updateBarLetterNav();
   if (!restart) return;
   speechManager.stop();
   Object.entries(animatedByStep).forEach(([key, t]) => { if (key === step) t.restart(); else t.stopLoop(); });
@@ -904,6 +912,36 @@ lowerTrainer.onModeChange = () => revealWork('lower', { onlyIfHidden: true });
 wordTrainer.onFinished = () => $('btn-next-letter-words').classList.add('ready');
 $('btn-prev-letter').addEventListener('click', () => goLetter(neighbourLetter(-1), app.step, { replace: true }));
 $('btn-next-letter').addEventListener('click', () => goLetter(neighbourLetter(1), app.step, { replace: true }));
+
+/* The letter's nav in the header: when a letter's screen is scrolled to its task, the letter's bar (‹ Мм ›) is
+   above the screen or under the header, often with the steps («1 Велика … 5 Слова») — the child would not see which
+   letter and step they are on, nor how to go to the next letter. Then the header shows them in short: ‹ Мм ① Велика ›;
+   a tap on it scrolls back up. The bar under the header is hidden then (its buttons are in the header now: one set of
+   them, and none a finger or a screen reader finds under the header). */
+let barAbove = false;
+function updateBarLetterNav() {
+  const on = app.screen === 'letter' && barAbove;
+  $('bar-letter-nav').hidden = !on;
+  $('app-header').classList.toggle('letter-nav-on', on);
+  $('screen-letter').querySelector('.letter-bar').classList.toggle('under-header', on);
+  if (!on) return;
+  const current = document.querySelector('#stepper .step[aria-current="step"]');
+  const glyph = $('active-letter-badge').textContent;
+  const dot = current?.querySelector('.step-dot').textContent ?? '';
+  const label = current?.querySelector('.step-label').textContent ?? '';
+  $('bar-letter-glyph').textContent = glyph;
+  $('bar-letter-dot').textContent = dot;
+  $('bar-letter-step').textContent = label;
+  $('bar-letter').setAttribute('aria-label', `${glyph} ${dot} ${label} — до кроків літери`);
+}
+new IntersectionObserver(([entry]) => {
+  // above: scrolled up under the header, even a part of it; below the screen does not count
+  barAbove = entry.intersectionRatio < 1 && entry.boundingClientRect.top < entry.rootBounds.top;
+  updateBarLetterNav();
+}, { rootMargin: `-${$('app-header').offsetHeight}px 0px 0px 0px`, threshold: [0, 1] }).observe($('screen-letter').querySelector('.letter-bar'));
+$('bar-prev-letter').addEventListener('click', () => $('btn-prev-letter').click());
+$('bar-next-letter').addEventListener('click', () => $('btn-next-letter').click());
+$('bar-letter').addEventListener('click', () => window.scrollTo({ top: 0, behavior: reducedMotion?.matches ? 'auto' : 'smooth' }));
 
 // Mode toggles inside an exercise
 document.querySelectorAll('.mode-btn').forEach((btn) => {

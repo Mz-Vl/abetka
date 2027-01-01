@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from './fixtures.js';
-import { letterUrl, stubSpeech } from './helpers.js';
+import { letterUrl, stubSpeech, toLetterBar } from './helpers.js';
 
 test.beforeEach(async ({ page }) => stubSpeech(page));
 
@@ -101,6 +101,7 @@ test('a11y: progress sheet has no serious violations', async ({ page }) => {
 
 test('a11y: letter info sheet has no serious violations', async ({ page }) => {
   await page.goto(letterUrl('А', 'upper'));
+  await toLetterBar(page);
   await page.locator('#btn-letter-info').click();
   await page.waitForTimeout(500);
   const { violations } = await new AxeBuilder({ page }).include('#letter-info-modal').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();

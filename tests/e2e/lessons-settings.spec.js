@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.js';
-import { letterUrl, stubSpeech } from './helpers.js';
+import { letterUrl, stubSpeech, toLetterBar } from './helpers.js';
 
 test.beforeEach(async ({ page }) => stubSpeech(page));
 
@@ -21,8 +21,10 @@ test.describe('Lessons', () => {
     await expect(page.locator('#lesson-banner')).toBeVisible();
     await expect(page.locator('#lesson-banner-title')).toHaveText('📚 Мама');
     await expect(page.locator('#active-letter-badge')).toHaveText('Аа'); // letters are sorted alphabetically
+    await toLetterBar(page);
     await page.locator('#btn-next-letter').click();
     await expect(page.locator('#active-letter-badge')).toHaveText('Мм');
+    await toLetterBar(page);
     await page.locator('#btn-next-letter').click();
     await expect(page.locator('#active-letter-badge')).toHaveText('Аа'); // wraps around within the lesson only
 

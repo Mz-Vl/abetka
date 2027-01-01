@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.js';
-import { letterUrl, stubSpeech, watchWordAndOpenTrace } from './helpers.js';
+import { letterUrl, stubSpeech, watchWordAndOpenTrace, toLetterBar } from './helpers.js';
 
 test.beforeEach(async ({ page }) => stubSpeech(page));
 
@@ -65,11 +65,13 @@ test.describe('Navigation', () => {
 
   test('◀ ▶ buttons and arrow keys change the letter and keep the step', async ({ page }) => {
     await page.goto(letterUrl('А', 'lower'));
+    await toLetterBar(page);
     await page.locator('#btn-next-letter').click();
     await expect(page.locator('#active-letter-badge')).toHaveText('Оо');
     await expect(page).toHaveURL(/\/lower$/);
     await page.keyboard.press('ArrowLeft');
     await expect(page.locator('#active-letter-badge')).toHaveText('Аа');
+    await toLetterBar(page);
     await page.locator('#btn-prev-letter').click();
     await expect(page.locator('#active-letter-badge')).toHaveText('ь'); // wraps from the first letter to the last one (Ь)
   });
@@ -82,6 +84,7 @@ test.describe('Navigation', () => {
   test('Continue on home returns to the last letter and step', async ({ page }) => {
     await page.goto(letterUrl('К', 'game'));
     await expect(page.locator('#heading-game')).toBeVisible();
+    await toLetterBar(page);
     await page.getByRole('link', { name: 'Усі літери' }).click();
     const cont = page.locator('#btn-continue');
     await expect(cont).toContainText('літера «К»');
