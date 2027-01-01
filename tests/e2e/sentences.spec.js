@@ -150,7 +150,10 @@ test.describe('reading: sentences, word by word', () => {
 
   test('with too few learned letters, the sentences of NUSH stages 1–2, and that is said', async ({ page }) => {
     await page.goto('/#/reading/sentences');
-    await expect(page.locator('#sent-note')).toHaveText('Вивчених літер поки замало, тому читаємо з А, О, У, И, І, М, Н, В, Л, С, К, П, Р, Т, Е.');
+    // too few letters: «Що читаємо» says «перші літери», and why inside it, not over the task
+    await expect(page.locator('#screen-sentences .reading-source-value')).toHaveText('перші літери');
+    await expect(page.locator('#screen-sentences .reading-source-why')).toHaveText('Вивчених літер поки замало, тому читаємо з А, О, У, И, І, М, Н, В, Л, С, К, П, Р, Т, Е.');
+    await expect(page.locator('#sent-note')).toBeHidden();
   });
 
   test('with «Мої»: there are no own sentences — the learned letters are read, and where to add them is said', async ({ page }) => {

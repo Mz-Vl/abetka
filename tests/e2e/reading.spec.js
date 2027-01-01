@@ -47,7 +47,10 @@ test.describe('reading: blending two sounds', () => {
     await expect(page).toHaveURL(/#\/reading$/);
     await expect(page.getByRole('heading', { name: 'Злий звуки' })).toBeVisible();
     await expect(page.locator('[data-nav="reading"]')).toHaveAttribute('aria-current', 'page');
-    await expect(page.locator('#blend-note')).toHaveText('Вивчених літер поки замало, тому читаємо з А, О, У, И, І, М, Н.');
+    // too few letters: «Що читаємо» says «перші літери», and why inside it, not over the task
+    await expect(page.locator('#screen-reading .reading-source-value')).toHaveText('перші літери');
+    await expect(page.locator('#screen-reading .reading-source-why')).toHaveText('Вивчених літер поки замало, тому читаємо з А, О, У, И, І, М, Н.');
+    await expect(page.locator('#blend-note')).toBeHidden();
     await expect(page.locator('#blend-syl')).toHaveAttribute('aria-label', /^Склад [мн][аоуиі]$/);
     await expect(page.locator('#blend-count')).toHaveText('1 / 5');
     await expect.poll(() => spoken(page)).toContain('Веди пальцем і читай.');

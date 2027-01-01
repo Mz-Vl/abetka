@@ -402,9 +402,12 @@ Tests: `tests/e2e/blend-source.spec.js`, `tests/e2e/own-add.spec.js`.
   («ля», «ям», «юла», «ряд» are taken, «мя», «лї» are refused with the reason), the «Свої склади» grid has «ля лю лє»
   in the rows of the soft consonants, and «📖 Читай з Я» reads its soft syllables («ля», «ня»), «Читай з Ї» — «їм».
   There are no soft consonant recordings yet: «л» in «ля» is the hard one (see `sounds/README.md`).
-- **Reading — where the syllables come from:** above the syllable (on a wide screen — on the left) the letters read
-  with are shown, vowels red and consonants blue («Склади з вивчених літер: А М Н О У»), or «Мої склади: N», or
-  «Склади з літерою Г». «Що читаємо» opens a panel: every letter the slide reads, a tap adds or takes one away —
+- **Reading — where the syllables come from:** over the task there is just the round («мо ми ом ім іні»); what is
+  read is in «Що читаємо». Its panel starts with the letters read with, vowels red and consonants blue («Склади з
+  вивчених літер: А М Н О У»), or «Мої склади: N», or «Склади з літерою Г». With too few learned (or picked) letters
+  the button of every reading exercise says «перші літери» and the panel says why («Вивчених літер поки замало, тому
+  читаємо з А, О, У…», `.reading-source-why`) — it used to be a line over the task, for the grown-up, on every screen
+  of a new child. Then every letter the slide reads, a tap adds or takes one away —
   the reading switches to «Вибрані» (`readingChosen`) —
   and the kind of syllables (`blendKind`): each button has a name over an example — «Мікс / усі види», «Злиття / ма»,
   «М’які / ля», «З голосної / ам», «Закриті / мак», «Два склади / ама», «Збіг / сто». With «Мої» there are no letters

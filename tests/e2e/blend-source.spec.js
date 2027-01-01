@@ -51,14 +51,20 @@ test.describe('«Склади»: where the syllables come from', () => {
     await expect(note(page)).toContainText('Складів на зразок «ля» з цих літер не виходить — читаємо мікс.');
   });
 
-  test('the letters read with are shown, vowels and consonants by colour', async ({ page }) => {
+  test('the letters read with are shown in «Що читаємо», vowels and consonants by colour; over the task just the round', async ({ page }) => {
     await seed(page, { letters: ['М', 'Н', 'А', 'О', 'У', 'И', 'Л'] });
     await page.goto('/#/reading');
+    await expect(page.locator('#blend-round li')).toHaveCount(5);
+    await expect(label(page)).toBeHidden();
+    await expect(page.locator('#source-panel-reading #blend-from-letters')).toHaveCount(1);
+    await expect(page.locator('#panel-reading .blend-from')).toHaveCount(0);
+    await edit(page).click();
+    await expect(label(page)).toBeVisible();
+    await expect(page.locator('#screen-reading .reading-source-why')).toBeHidden(); // enough letters: nothing to explain
     await expect(label(page)).toHaveText('Склади з вивчених літер:');
     await expect(chips(page)).toHaveText(['А', 'И', 'Л', 'М', 'Н', 'О', 'У']);
     await expect(page.locator('#blend-from-letters .is-vowel')).toHaveText(['А', 'И', 'О', 'У']);
     await expect(note(page)).toBeHidden();
-    await expect(page.locator('#blend-editor')).toBeHidden();
   });
 
   test('the round in a row: the syllable now, then ✓ once read; «Далі» moves on', async ({ page }) => {
@@ -138,7 +144,10 @@ test.describe('«Склади»: where the syllables come from', () => {
   test('picked letters that make no syllable: the first letters, and that is said', async ({ page }) => {
     await seed(page, { settings: { readingLetters: 'chosen', readingChosen: ['А', 'О'] } });
     await page.goto('/#/reading');
-    await expect(note(page)).toHaveText('Вибраних літер поки замало, тому читаємо з А, О, У, И, І, М, Н.');
+    // said inside «Що читаємо», which reads «перші літери»
+    await expect(sourceValue(page)).toHaveText('перші літери');
+    await expect(page.locator('#screen-reading .reading-source-why')).toHaveText('Вибраних літер поки замало, тому читаємо з А, О, У, И, І, М, Н.');
+    await expect(note(page)).toBeHidden();
     await expect(label(page)).toHaveText('Склади з літер:');
     // the panel shows what was picked, not the letters read with meanwhile
     await edit(page).click();
@@ -146,7 +155,8 @@ test.describe('«Склади»: where the syllables come from', () => {
     await expect(pickLetter(page, 'М')).toHaveAttribute('aria-pressed', 'false');
     // a consonant picked: syllables of the picked letters
     await pickLetter(page, 'М').click();
-    await expect(note(page)).toBeHidden();
+    await expect(page.locator('#screen-reading .reading-source-why')).toBeHidden();
+    await expect(sourceValue(page)).toHaveText('вибрані літери');
     await expect(chips(page)).toHaveText(['А', 'М', 'О']);
   });
 

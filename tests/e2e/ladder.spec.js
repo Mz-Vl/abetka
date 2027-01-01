@@ -40,8 +40,11 @@ test.describe('reading: the word ladder', () => {
     await expect(page.getByRole('heading', { name: 'Драбинка слів' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Драбинка' })).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('[data-nav="reading"]')).toHaveAttribute('aria-current', 'page');
-    await expect(page.locator('#ladder-note'))
+    // too few letters: «Що читаємо» says «перші літери», and why inside it, not over the task
+    await expect(page.locator('#screen-ladder .reading-source-value')).toHaveText('перші літери');
+    await expect(page.locator('#screen-ladder .reading-source-why'))
       .toHaveText('Вивчених літер поки замало, тому читаємо з А, О, У, И, І, М, Н, В, Л, С, К, П, Р, Т, Е.');
+    await expect(page.locator('#ladder-note')).toBeHidden();
     await expect(page.locator('#ladder-count')).toHaveText('1 / 3');
     // the first rung is one known letter (the voice cannot say a single sound); the second is to read
     await expect(rungs(page)).toHaveCount(2);

@@ -914,7 +914,7 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .line-card-text { font-size: 16px; color: var(--text-muted); font-weight: 500; }
 .line-card-text b { color: var(--text-main); }
 .line-card-count { font-size: 15px; font-weight: 700; color: var(--accent-text); }
-.line-bar-title { flex: 1; font-size: 19px; font-weight: 800; text-align: center; }
+.line-bar-title { flex: 1; margin: 0; font-size: 19px; font-weight: 800; text-align: center; }
 .line-kind .segmented-btn { min-width: 46px; font-size: 20px; font-weight: 800; }
 /* within 10 / within 20: on the left, the kind of examples on the right */
 .line-range { margin-right: auto; }
@@ -1609,6 +1609,10 @@ b.legend-digit-done { box-shadow: inset 0 0 0 2.5px var(--accent); }
 }
 .reading-source-panel[hidden] { display: none; }
 .reading-source-title { margin: 0; font-size: 14px; font-weight: 700; color: var(--text-main); }
+/* why the letters read are not the chosen ones (too few of them): said inside «Що читаємо», not over the task */
+.reading-source-why { margin: 0; padding: 8px 10px; border-radius: 10px; background: var(--bg-card); font-size: 14px; font-weight: 600; color: var(--text-muted); }
+.reading-source-why[hidden] { display: none; }
+.reading-source-panel .blend-from { padding-bottom: 2px; }
 .reading-source-panel .reading-letters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; max-width: 720px; background: var(--bg-card); }
 .reading-source-panel .btn-secondary { background: var(--bg-card); }
 .reading-source-panel .blend-editor { padding: 0; background: none; width: 100%; }
