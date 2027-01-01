@@ -5,8 +5,8 @@ import { spoken, stubSpeech } from './helpers.js';
  * A fake microphone: getUserMedia gives a stream, MediaRecorder hands back one chunk when stopped, and every Audio
  * played is noted in window.__played (the recordings of letter sounds too).
  */
-async function stubRecorder(page, { allowed = true } = {}) {
-  await page.addInitScript((allowed) => {
+async function stubRecorder(page, { allowed = true, failWith = null } = {}) {
+  await page.addInitScript(({ allowed, failWith }) => {
     window.__played = [];
     window.__mic = 0;
     window.__tracksStopped = 0;
@@ -15,6 +15,10 @@ async function stubRecorder(page, { allowed = true } = {}) {
     navigator.mediaDevices.getUserMedia = async () => {
       window.__mic += 1;
       if (!allowed) throw Object.assign(new Error('no'), { name: 'NotAllowedError' });
+      if (failWith) throw Object.assign(new Error('no'), { name: failWith });
+      // as Safari on iPhone: no microphone while the page's audio session is «playback», and no question asked
+      if (navigator.audioSession?.type === 'playback') throw Object.assign(new Error('no'), { name: 'InvalidStateError' });
+      window.__sessionWhileRecording = navigator.audioSession?.type;
       return { getTracks: () => [track] };
     };
     window.MediaRecorder = class {
@@ -31,7 +35,18 @@ async function stubRecorder(page, { allowed = true } = {}) {
       play() { window.__played.push(this.src); setTimeout(() => this.onended?.(), 10); return Promise.resolve(); }
       pause() {}
     };
-  }, allowed);
+  }, { allowed, failWith });
+}
+
+/** Safari 17+ on iPhone: navigator.audioSession, set to «playback» by the letters' sounds (as after the first tap). */
+async function stubAudioSession(page) {
+  await page.addInitScript(() => {
+    const session = { type: 'playback' };
+    window.__sessionTypes = [];
+    Object.defineProperty(navigator, 'audioSession', { configurable: true, value: new Proxy(session, {
+      set(target, key, value) { if (key === 'type') window.__sessionTypes.push(value); target[key] = value; return true; },
+    }) });
+  });
 }
 
 const stage = (page) => page.locator('#sm-stage');
@@ -195,6 +210,22 @@ test.describe('«Вимова»: «Туди й назад» — a syllable one w
     await expect(page.locator('#btn-sm-play')).toBeHidden();
   });
 
+  test('on iPhone the audio session lets the microphone in for the recording, then goes back to «playback»', async ({ page }) => {
+    await stubAudioSession(page);
+    await page.goto('/#/speech/mirror');
+    await settled(page);
+    const rec = page.locator('#btn-sm-record');
+    await rec.click();
+    await expect(rec).toHaveClass(/is-recording/);
+    expect(await page.evaluate(() => window.__sessionWhileRecording)).toBe('play-and-record');
+    await rec.click();
+    await expect(page.locator('#btn-sm-play')).toBeVisible();
+    // back to «playback»: the letters' sounds play with the silent switch on
+    expect(await page.evaluate(() => navigator.audioSession.type)).toBe('playback');
+    expect(await page.evaluate(() => window.__sessionTypes)).toEqual(['play-and-record', 'playback']);
+    await expect(page.locator('#hint-text-sm')).not.toContainText('мікрофон');
+  });
+
   test('recording stops by itself after 5 s, and when the child leaves the screen', async ({ page }) => {
     await page.clock.install();
     await page.goto('/#/speech/mirror');
@@ -219,6 +250,16 @@ test.describe('«Вимова»: no microphone', () => {
     await page.locator('#btn-sm-record').click();
     await expect(page.locator('#hint-text-sm')).toContainText('Мікрофон не дозволено');
     await expect(page.locator('#btn-sm-record')).not.toHaveClass(/is-recording/);
+  });
+
+  test('a microphone that will not start: the hint gives the browser\'s reason, for the adult', async ({ page }) => {
+    await stubRecorder(page, { failWith: 'NotReadableError' });
+    await stubAudioSession(page);
+    await page.goto('/#/speech/mirror');
+    await settled(page);
+    await page.locator('#btn-sm-record').click();
+    await expect(page.locator('#hint-text-sm')).toContainText('Не вдалося увімкнути мікрофон (NotReadableError).');
+    expect(await page.evaluate(() => navigator.audioSession.type)).toBe('playback');
   });
 
   test('a browser that cannot record: no «Скажи» button, the rest works', async ({ page }) => {

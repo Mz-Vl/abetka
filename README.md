@@ -581,6 +581,12 @@ Practice between a speech therapist's sessions for the sounds a child swallows, 
 does not hear the child (speech recognition of a child's Ukrainian is not reliable, and it needs the internet): the
 voice says the sample, the child says it, can record it and hear it back, and the grown-up marks how it went.
 
+The recording («🎙 Скажи», `js/audio/recorder.js`) stays in the tab: never saved or sent. On iPhone (Safari 17+) the
+page's audio session is «playback», so the letters' sounds play with the silent switch on; in «playback» Safari gives
+no microphone at all — getUserMedia fails at once, without asking. So the recorder switches the session to
+«play-and-record» for the recording and back to «playback» after it. A microphone that will not start says why for the
+grown-up («Не вдалося увімкнути мікрофон (NotReadableError).»); a refused one tells where to allow it.
+
 - **The child's sounds** (`#/sounds`, «Батькам» → «Звуки для «Вимови»», `js/data/speech-sounds.js`; the «Вимова»
   home only says which they are, with «✏️ Змінити (для дорослого)»): the grown-up ticks them, in the groups a therapist names —
   свистячі (с, з, ц), шиплячі (ш, ж, ч, щ), р and л, задньоязикові (к, г, х, ґ), губні та інші (в, ф, п, б, т, д, м,

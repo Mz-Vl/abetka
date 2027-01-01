@@ -7,6 +7,19 @@
  */
 export const MAX_RECORD_MS = 5000;
 
+/*
+ * iPhone (Safari 17+): the page's audio session is set to «playback» so that the letters' sounds play with the silent
+ * switch on (slide-sound.js). In «playback» Safari gives no microphone at all: getUserMedia fails at once, without
+ * asking the user. So the session is switched to «play-and-record» for the recording and back when it is over.
+ */
+function audioSession() {
+  return typeof navigator !== 'undefined' ? navigator.audioSession : undefined;
+}
+function setSessionType(type) {
+  const session = audioSession();
+  try { if (session && type && session.type !== type) session.type = type; } catch (e) { /* not supported */ }
+}
+
 export class VoiceRecorder {
   static get supported() {
     return typeof window !== 'undefined' && typeof window.MediaRecorder === 'function'
@@ -26,10 +39,14 @@ export class VoiceRecorder {
     if (this.recording) return;
     this.stopPlayback();
     let stream;
+    this.sessionBefore = audioSession()?.type;
+    if (this.sessionBefore === 'playback') setSessionType('play-and-record');
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
     } catch (e) {
-      this.onError(e?.name === 'NotAllowedError' ? 'denied' : 'failed');
+      this.restoreSession();
+      this.lastError = e?.name || String(e);
+      this.onError(e?.name === 'NotAllowedError' ? 'denied' : 'failed', this.lastError);
       return;
     }
     const chunks = [];
@@ -39,6 +56,7 @@ export class VoiceRecorder {
     rec.onstop = () => {
       clearTimeout(this.timer);
       stream.getTracks().forEach((t) => t.stop());
+      this.restoreSession();
       this.recording = false;
       this.forget();
       if (chunks.length) {
@@ -51,6 +69,12 @@ export class VoiceRecorder {
     this.recording = true;
     this.timer = setTimeout(() => this.stop(), MAX_RECORD_MS);
     this.onState();
+  }
+
+  /** The audio session as it was before the recording (back to «playback»: the sounds play with the silent switch on). */
+  restoreSession() {
+    if (this.sessionBefore) setSessionType(this.sessionBefore);
+    this.sessionBefore = undefined;
   }
 
   stop() {
@@ -82,7 +106,7 @@ export class VoiceRecorder {
 
   /** Off: no recording, no playback, the microphone released. */
   reset() {
-    if (this.recording) { this.rec.onstop = null; this.rec.stop(); this.rec.stream?.getTracks().forEach((t) => t.stop()); this.recording = false; clearTimeout(this.timer); }
+    if (this.recording) { this.rec.onstop = null; this.rec.stop(); this.rec.stream?.getTracks().forEach((t) => t.stop()); this.recording = false; clearTimeout(this.timer); this.restoreSession(); }
     this.forget();
     this.onState();
   }

@@ -15,10 +15,16 @@ export class SayTools {
     record.hidden = !VoiceRecorder.supported;
     this.recorder.onState = () => this.draw();
     this.recorder.onRecorded = () => { this.recorder.play(); };
-    this.recorder.onError = (why) => hint(why === 'denied'
-      ? 'Мікрофон не дозволено. Дозвольте його в налаштуваннях браузера, щоб записати голос.'
-      : 'Не вдалося увімкнути мікрофон.');
-    record.addEventListener('click', () => (this.recorder.recording ? this.recorder.stop() : this.recorder.start()));
+    // for the adult: the browser's reason, so a microphone that will not start can be looked into
+    this.recorder.onError = (why, name) => hint(why === 'denied'
+      ? 'Мікрофон не дозволено. Дозвольте його в налаштуваннях браузера (на iPhone: Налаштування → Safari → Мікрофон), щоб записати голос.'
+      : `Не вдалося увімкнути мікрофон${name ? ` (${name})` : ''}.`);
+    record.addEventListener('click', () => {
+      if (this.recorder.recording) { this.recorder.stop(); return; }
+      // the voice of the app is quiet while the child speaks (and on iPhone it would hold the audio session)
+      speechManager.stop();
+      this.recorder.start();
+    });
     play.addEventListener('click', () => this.recorder.play());
   }
 
